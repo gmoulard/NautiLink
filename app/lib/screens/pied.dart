@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../data.dart';
 import '../depot/depot.dart';
 import '../l10n/app_localizations.dart';
 import '../theme.dart';
@@ -39,6 +41,24 @@ class PiedDePage extends StatelessWidget {
             BuildFooterLine(
               style: theme.textTheme.bodySmall?.copyWith(fontSize: 11),
               beta: () => ouvrirAvertissement(context),
+            ),
+            // Politique de confidentialité, section du site (D-195).
+            InkWell(
+              key: const Key('footer-privacy'),
+              onTap: () => launchUrl(
+                Uri.parse(privacyUrl),
+                mode: LaunchMode.externalApplication,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Text(
+                  l.footerPrivacy,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    fontSize: 11,
+                    decoration: TextDecoration.underline,
+                  ),
+                ),
+              ),
             ),
           ],
         ),

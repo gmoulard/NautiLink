@@ -1542,4 +1542,7 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get deleteAccountDone =>
       'Votre compte et toutes ses données sont supprimés.';
+
+  @override
+  String get footerPrivacy => 'Confidentialité';
 }

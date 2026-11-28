@@ -204,14 +204,16 @@ String smsTypeLabel(AppLocalizations l, SmsType t) => switch (t) {
 };
 
 /// Section « Tarifs » du site de présentation, page unique (RG-ECO-10, D-192).
-const subscriptionInfoUrl =
-    'https://nautilink.moulard.org/index.html#tarifs';
+const subscriptionInfoUrl = 'https://nautilink.moulard.org/index.html#tarifs';
 
 /// Mémo sécurité en mer du site, page à part pour les applications, identique à la copie hors ligne (TODO-3.12, RG-SOS-22, D-193).
 const securityMemoUrl = 'https://nautilink.moulard.org/memo.html';
 
 /// Site vitrine, cité en pied de page (TODO-3.13 ; lien « NautiLink » : D-149, D-178).
 const siteUrl = 'https://nautilink.moulard.org/index.html';
+
+/// Politique de confidentialité, section du site (D-195).
+const privacyUrl = '$siteUrl#confidentialite';
 
 class AppState extends ChangeNotifier {
   AppState() {

@@ -25,6 +25,7 @@ Ce dépôt contient la **spécification fonctionnelle**, le **site de présentat
 | Questions fréquentes | <https://nautilink.moulard.org/index.html#faq> |
 | À propos | <https://nautilink.moulard.org/index.html#a-propos> |
 | Avertissement bêta | <https://nautilink.moulard.org/index.html#avertissement> |
+| Politique de confidentialité | <https://nautilink.moulard.org/index.html#confidentialite> |
 
 Le site tient sur une seule page à sections ([D-192](docs/07-decisions.md#d-192)) ; les anciennes adresses (`telecharger.html`, `abonnement.html`, `securite.html`, `faq.html`, `a-propos.html`, `avertissement.html`) restent valables et renvoient à leur section (`securite.html` à `memo.html`).
 

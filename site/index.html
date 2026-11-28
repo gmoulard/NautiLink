@@ -34,6 +34,7 @@
       <a href="#faq">FAQ</a>
       <a href="#securite">Sécurité en mer</a>
       <a href="#a-propos">À propos</a>
+      <a href="#confidentialite">Confidentialité</a>
       <a class="button" href="#installer"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 3h2v9.6l3.3-3.3 1.4 1.4-5.7 5.7-5.7-5.7 1.4-1.4 3.3 3.3zM4 18h16v2H4z"/></svg>Télécharger</a>
     </nav>
   </div>
@@ -654,6 +655,70 @@
     </div>
   </section>
 
+  <section id="confidentialite" aria-labelledby="h-confidentialite">
+    <div class="wrap narrow">
+      <div class="head">
+        <span class="kicker">Mentions</span>
+        <h2 id="h-confidentialite">Politique de confidentialité</h2>
+      </div>
+      <div class="legal">
+        <p>Cette page explique quelles données NautiLink garde, pourquoi, combien de temps, avec qui elles sont échangées et comment exercer vos droits. Elle vaut pour l'application Android, l'application iPhone, l'Application web et ce site. Mise à jour le 28 novembre 2026.</p>
+
+        <h3>1. Qui est responsable</h3>
+        <p>NautiLink est édité par Guillaume Moulard, responsable du traitement de vos données. Pour toute question ou demande sur vos données : « Écrire à l'équipe NautiLink » dans l'assistance de l'application, qui ouvre la <a href="https://github.com/gmoulard/NautiLink/issues">page de suivi du projet</a>, en attendant une adresse e-mail dédiée.</p>
+
+        <h3>2. Les données gardées</h3>
+        <ul>
+          <li><b>Votre compte</b> : nom, adresse e-mail, mot de passe (gardé sous une forme qui ne permet pas de le relire), numéro de téléphone si vous le donnez, langue, réglages des notifications, date d'acceptation de l'avertissement bêta. Si vous vous connectez avec Google ou Apple : l'identifiant que ce service donne à votre compte.</li>
+          <li><b>Vos bateaux</b> : la fiche (nom, type, longueur, immatriculation, port d'attache, photo, caractéristiques).</li>
+          <li><b>Vos navigations</b> : destination, personnes à bord, chef de bord, heures, positions envoyées par le téléphone pendant la navigation, et le nom du lieu le plus proche de chaque position.</li>
+          <li><b>Votre journal de bord</b> : notes, photos, notes vocales, incidents.</li>
+          <li><b>Vos alertes SOS</b> : heure, position, problème signalé, personnes à bord, personnes prévenues.</li>
+          <li><b>Vos amis</b> : le nom, l'adresse e-mail et le numéro de téléphone des personnes que vous ajoutez, les invitations envoyées et les accès donnés. Une personne ajoutée sans compte NautiLink reçoit seulement les messages que vous choisissez de lui envoyer.</li>
+          <li><b>Votre abonnement</b> : dates de début et de fin, et par quel moyen il a été payé. Le paiement lui-même passe par Google Play, l'App Store ou Stripe : NautiLink ne voit jamais votre carte bancaire.</li>
+          <li><b>Données techniques</b> : les téléphones liés à votre compte (modèle, version de l'application, jeton qui permet de vous envoyer des notifications), vos sessions de connexion et les journaux techniques du serveur.</li>
+        </ul>
+        <p>NautiLink ne lit pas le carnet d'adresses de votre téléphone : les amis sont saisis à la main. La position n'est prise que pendant une navigation que vous avez démarrée, ou pour une alerte SOS.</p>
+
+        <h3>3. Pourquoi</h3>
+        <p>Ces données servent seulement à faire fonctionner NautiLink : suivre vos navigations, les partager avec les amis que vous avez invités, les prévenir en cas de SOS, tenir le journal de bord, compter le temps gratuit et l'abonnement, vous permettre de vous connecter sur plusieurs appareils, et assurer la sécurité du service. Elles sont traitées pour vous rendre le service que vous demandez en créant un compte (exécution du contrat) et, pour les journaux techniques et les données de vos amis, pour l'intérêt légitime de faire fonctionner et protéger le service.</p>
+        <p><b>Pas de publicité, pas de revente.</b> NautiLink n'affiche aucune publicité, ne vend ni ne loue vos données, ne les utilise pas pour du profilage et n'utilise aucun outil de statistiques ni de traçage.</p>
+
+        <h3>4. Où sont les données, et avec qui elles sont échangées</h3>
+        <p>Le serveur de NautiLink est administré par l'éditeur lui-même, sur un Raspberry Pi sous pi-appliance, et non chez un hébergeur. Certaines fonctions passent par d'autres services, qui ne reçoivent que ce dont ils ont besoin :</p>
+        <ul>
+          <li><b>Météo-France</b> : le serveur demande la météo du lieu de la navigation (une position, sans votre nom).</li>
+          <li><b>OpenStreetMap</b> : le serveur demande le nom du lieu le plus proche d'une position (géocodage) ; les fonds de carte d'OpenStreetMap et le balisage d'OpenSeaMap sont chargés par votre appareil quand il affiche une carte, et par le serveur pour la carte du PDF.</li>
+          <li><b>Google et Apple</b> : pour la connexion « avec Google » ou « avec Apple » si vous la choisissez, pour les notifications envoyées aux téléphones, et pour l'achat de l'abonnement dans Google Play ou l'App Store.</li>
+          <li><b>Stripe</b> : pour l'achat de l'abonnement sur le Web.</li>
+          <li><b>Votre opérateur mobile</b> : sur Android, les SMS de navigation et de SOS partent de votre téléphone, comme vos autres SMS.</li>
+          <li><b>Le service d'envoi d'e-mails</b> du serveur, pour les e-mails envoyés à vous et à vos amis.</li>
+          <li><b>Google Fonts</b> : ce site charge ses polices de caractères depuis Google.</li>
+        </ul>
+        <p>Ces services appliquent leurs propres règles de confidentialité. Le site et l'Application web ne déposent aucun cookie de suivi : seulement le cookie de votre session de connexion sur l'Application web.</p>
+
+        <h3>5. Combien de temps</h3>
+        <ul>
+          <li><b>Compte</b> : tant que vous le gardez ; vous pouvez le supprimer à tout moment (point 7).</li>
+          <li><b>Navigations, positions, journaux de bord, photos et notes vocales</b> : sans limite de durée, jusqu'à ce que vous les supprimiez. Une navigation supprimée reste 30 jours dans la corbeille, où vous pouvez la restaurer, puis elle est supprimée définitivement.</li>
+          <li><b>Journaux techniques</b> du serveur : 1 an.</li>
+          <li><b>Journal des actions d'administration</b> : 3 ans.</li>
+          <li><b>Sauvegardes</b> : une sauvegarde par jour, gardée 30 jours. Des données supprimées disparaissent donc des sauvegardes au plus tard 30 jours après.</li>
+        </ul>
+
+        <h3>6. Vos droits</h3>
+        <p>Vous pouvez à tout moment accéder à vos données, les corriger, les faire effacer, en limiter l'usage, vous opposer à leur traitement et les récupérer pour les emporter ailleurs (droits du règlement général sur la protection des données, RGPD). Beaucoup se font directement : vous modifiez votre compte, vos bateaux et vos amis dans l'application ou l'Application web, vous exportez chaque navigation en PDF, CSV ou YAML depuis sa page de l'Application web, et vous supprimez vos navigations ou votre compte vous-même. Pour le reste, et pour recevoir toutes les données de votre compte (fichier JSON) et vos traces (fichiers GPX), écrivez à l'équipe NautiLink (point 1). Un ami que vous avez ajouté peut aussi demander à être retiré.</p>
+        <p>Si vous pensez que vos droits ne sont pas respectés, vous pouvez adresser une réclamation à la CNIL (<a href="https://www.cnil.fr/" target="_blank" rel="noopener">cnil.fr</a>).</p>
+
+        <h3>7. Supprimer votre compte</h3>
+        <p>Dans l'application (« Assistance », puis « Supprimer mon compte ») ou dans « Mon compte » de l'Application web, après confirmation et votre mot de passe (compte créé avec Google ou Apple : en vous connectant de nouveau). La suppression est immédiate et définitive : votre compte, vos bateaux, vos navigations, vos journaux de bord, vos photos, vos notes vocales, vos alertes SOS, vos amis, les accès donnés et reçus, vos téléphones et vos sessions sont effacés, et vos amis ne voient plus vos navigations. Votre abonnement est perdu, sans remboursement. Un e-mail vous confirme la suppression. Les sauvegardes du serveur s'en vident sous 30 jours.</p>
+
+        <h3>8. Changements</h3>
+        <p>Si cette politique change, la nouvelle version est publiée sur cette page, avec sa date.</p>
+      </div>
+    </div>
+  </section>
+
   <!-- memo:debut -->
   <section id="avertissement" aria-labelledby="h-avertissement">
     <div class="wrap narrow">
@@ -706,7 +771,7 @@
 </div>
 <footer>
   <div class="wrap">
-    <p><b>NautiLink</b> · Your sea, your safety, your story. · <a href="#accueil">Accueil</a> · <a href="#avertissement">Avertissement</a> · <a href="https://github.com/gmoulard/NautiLink">Code source sur GitHub</a></p>
+    <p><b>NautiLink</b> · Your sea, your safety, your story. · <a href="#accueil">Accueil</a> · <a href="#avertissement">Avertissement</a> · <a href="#confidentialite">Confidentialité</a> · <a href="https://github.com/gmoulard/NautiLink">Code source sur GitHub</a></p>
     <p class="commit">Tous droits réservés · <a href="https://github.com/gmoulard/NautiLink">https://github.com/gmoulard/NautiLink</a> · V@VERSION@ · build @BUILD@ · commit <a href="https://github.com/gmoulard/NautiLink/commit/@COMMIT@">@COMMIT_COURT@</a></p>
   </div>
 </footer>

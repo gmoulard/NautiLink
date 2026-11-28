@@ -47,6 +47,12 @@ func (construction) Depot() string { return depot }
 // administrateur garde le dépôt (D-128).
 func (construction) Site() string { return "https://nautilink.moulard.org/index.html" }
 
+// Confidentialite : politique de confidentialité, section du site (D-195),
+// lien du pied de page de chaque page de l'Application web.
+func (construction) Confidentialite() string {
+	return "https://nautilink.moulard.org/index.html#confidentialite"
+}
+
 // Memo : mémo sécurité en mer du site, lien du pied de page de chaque page
 // de l'Application web (RG-SOS-22, D-166).
 func (construction) Memo() string { return adresseMemo }

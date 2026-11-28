@@ -501,5 +501,6 @@
   "deleteAccountNoPassword": "Votre compte n'a pas de mot de passe : confirmez en vous connectant de nouveau.",
   "deleteAccountGoogle": "Confirmer avec Google",
   "deleteAccountApple": "Confirmer avec Apple",
-  "deleteAccountDone": "Votre compte et toutes ses données sont supprimés."
+  "deleteAccountDone": "Votre compte et toutes ses données sont supprimés.",
+  "footerPrivacy": "Confidentialité"
 }

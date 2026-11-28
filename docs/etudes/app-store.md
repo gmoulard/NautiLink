@@ -121,7 +121,7 @@ L'application ne vise que l'iPhone ([D-195](../07-decisions.md#d-195)) : `TARGET
 
 ### 6.3 Confidentialité (« Confidentialité de l'app »)
 
-- **URL de la politique de confidentialité** : obligatoire. Elle n'existe pas encore (RG-DON-03, TODO-8.3 : texte à rédiger et à faire relire par un juriste) : sans elle, la soumission est impossible. Question au § 10.
+- **URL de la politique de confidentialité** : obligatoire : `https://nautilink.moulard.org/index.html#confidentialite` (section « Politique de confidentialité » du site, [D-195](../07-decisions.md#d-195) ; liens « Confidentialité » en pied de page de l'application et de l'Application web). Texte rédigé d'après la spécification, encore à faire relire par un juriste (RG-DON-03, TODO-8.3).
 - **Données collectées** (« Commencer » puis cocher), proposition d'après [`02-regles-metier.md`](../02-regles-metier.md) et [`08-architecture.md`](../08-architecture.md). Pour toutes : « liées à l'identité de l'utilisateur » : oui ; « utilisées pour le suivi » (pistage publicitaire) : **non** ; finalité : « Fonctionnalités de l'app » seulement (pas de publicité, pas de statistiques d'usage, pas d'outil d'analyse ni de rapport de plantage).
 
 | Catégorie Apple | Type | Pourquoi dans NautiLink |
@@ -187,7 +187,7 @@ Les versions suivantes : changer la version dans `app/pubspec.yaml`, pousser, pu
 |---------------|-----------------------|-----------------|
 | 5.1.5 : les API de localisation ne doivent pas servir à des services d'urgence ([étude](localisation-arriere-plan-iphone.md#3-règles-de-lapp-store)) | Le SOS (RG-IOS-03) peut être lu comme un service d'urgence. | Présenter l'alerte comme envoyée à des proches choisis, pas aux secours ; renvoyer aux moyens officiels dans la description, les notes et l'application (mémo sécurité). Décision encore ouverte dans l'étude. |
 | 2.5.4 : modes d'arrière-plan à leur seul usage | Mode `location` déclaré. | Notes du § 6.7, vidéo ; autorisation « Pendant l'utilisation » seulement (D-54). |
-| 5.1.1 (i) : politique de confidentialité | Absente aujourd'hui (TODO-8.3). | Bloquant : à rédiger avant la soumission. |
+| 5.1.1 (i) : politique de confidentialité | Section `#confidentialite` du site, liens dans l'application et l'Application web. | Fait (D-195) ; à faire relire par un juriste (TODO-8.3). |
 | 5.1.1 (v) : suppression du compte | Une application qui permet de créer un compte doit permettre de le supprimer depuis l'application. | Fait ([D-195](../07-decisions.md#d-195), RG-CPT-14) : « Assistance » → « Supprimer mon compte », suppression immédiate et totale après le mot de passe (compte Google ou Apple : nouvelle connexion). |
 | 2.1 : application complète, compte de démonstration | Connexion obligatoire. | Compte de démonstration (§ 6.7). |
 | 2.2 : pas de version bêta, démonstration ou essai sur l'App Store | L'application et le site affichent un avertissement « version bêta » ([avertissement](../textes/avertissement-beta.md)). | À relire avant la soumission ; Apple réserve les bêtas à TestFlight. |
@@ -200,7 +200,7 @@ Les versions suivantes : changer la version dans `app/pubspec.yaml`, pousser, pu
 Non tranchées ici ([D-194](../07-decisions.md#d-194) ne les couvre pas) :
 
 1. ~~iPad~~ : tranché, iPhone seulement ([D-195](../07-decisions.md#d-195), fait).
-2. Politique de confidentialité : adresse et texte (RG-DON-03, TODO-8.3), obligatoires pour soumettre.
+2. ~~Politique de confidentialité~~ : tranché, section `#confidentialite` du site ([D-195](../07-decisions.md#d-195), fait ; relecture par un juriste : TODO-8.3).
 3. Compte de démonstration pour la relecture d'Apple : lequel, sur quel serveur, avec quelles données ?
 4. Rôle de la clé d'API : « Admin » (signature gérée par Apple) ou une autre manière de signer (certificat et profil de distribution posés à la main en secrets, clé « App Manager ») ?
 5. ~~Suppression du compte~~ : tranché, « Supprimer mon compte » dans l'application et l'Application web ([D-195](../07-decisions.md#d-195), RG-CPT-14, fait).

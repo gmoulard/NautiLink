@@ -68,7 +68,7 @@ func (a *app) supprimerCompte(ctx context.Context, r *http.Request, utilisateur 
 		"Bonjour "+nom+",\n\nVotre compte NautiLink et toutes ses données (bateaux, navigations, journaux, "+
 			"photos, notes vocales, amis et accès) ont été supprimés à votre demande. Ils ne peuvent pas être "+
 			"récupérés. Les sauvegardes du serveur s'en vident sous 30 jours.\n\n"+
-			"Si vous n'avez pas demandé cette suppression, répondez à cet e-mail.\n\n"+
+			"Si vous n'avez pas demandé cette suppression, écrivez à l'équipe NautiLink : "+adresseEquipe+"\n\n"+
 			"NautiLink — Version bêta\n")
 	return nil
 }

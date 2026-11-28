@@ -2684,6 +2684,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Votre compte et toutes ses données sont supprimés.'**
   String get deleteAccountDone;
+
+  /// No description provided for @footerPrivacy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confidentialité'**
+  String get footerPrivacy;
 }
 
 class _AppLocalizationsDelegate

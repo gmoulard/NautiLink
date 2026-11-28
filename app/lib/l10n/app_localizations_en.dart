@@ -1531,4 +1531,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAccountDone => 'Your account and all its data are deleted.';
+
+  @override
+  String get footerPrivacy => 'Privacy';
 }
