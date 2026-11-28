@@ -8,6 +8,12 @@ Tout ce qui n'est pas encore décidé est ici, et seulement ici. Chaque question
 
 ## 1. Questions fonctionnelles
 
+### <a id="q-103"></a>Q-103 — Ce qu'affiche le bouton « Arome/Arpege »
+
+- Priorité : avant TODO-5.17.
+- Cas : demande du 2026-11-28 : un bouton « Arome/Arpege » à côté de « Météo marine » ([RG-NAV-37](02-regles-metier.md#rg-nav-37)), au-dessus de « Envoyer position », dans l'application mobile et sur la page de la navigation en cours de l'Application web. Rien ne dit ce qu'il ouvre, ni ce qu'il fait sans position connue.
+- Proposition (non validée) : le serveur relève à la demande la prévision de Météo-France pour l'heure en cours à la dernière position connue de la navigation, avec le même client que la météo du départ et de l'arrivée ([RG-NAV-28](02-regles-metier.md#rg-nav-28)) : vent et pression d'AROME, ARPEGE hors de son domaine, vagues de MFWAM ; affichage du texte de la page de la navigation, avec le modèle utilisé et la position ; rien n'est gardé avec la navigation ; une même prévision est resservie 30 minutes ; sans position reçue : « Aucune position reçue pour l'instant. » ; sans code Météo-France : bouton absent ([RG-NAV-38](02-regles-metier.md#rg-nav-38)). Autres possibilités : carte Windy centrée sur la position (modèle AROME seulement), cartes AROME et ARPEGE de Meteociel (non centrées sur le bateau).
+
 ### <a id="q-93"></a>Q-93 — Texte des SMS ordinaires
 
 - Priorité : avant la version Android réelle (TODO-5.4).
