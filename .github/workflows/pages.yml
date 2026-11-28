@@ -202,7 +202,9 @@ jobs:
           # Réglages Flutter (définitions, numéro de build, version de
           # pubspec.yaml) sans construire : xcodebuild compile ensuite le code
           # Dart en mode release, avec les mêmes définitions que l'IPA non signée.
-          flutter build ios --release --config-only $DEFINES --dart-define=NAUTILINK_MODE=reel
+          # --no-codesign : Flutter ne cherche pas de certificat ; xcodebuild signe ensuite
+          # avec la clé d'API (signature gérée par Apple).
+          flutter build ios --release --config-only --no-codesign $DEFINES --dart-define=NAUTILINK_MODE=reel
           archive="$RUNNER_TEMP/NautiLink.xcarchive"
           export_dir="$RUNNER_TEMP/app-store"
           rm -rf "$archive" "$export_dir"
