@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:nautilink/depot/depot.dart';
 import 'package:nautilink/main.dart';
 import 'package:nautilink/reel/api.dart';
 import 'package:nautilink/reel/base_locale.dart';
@@ -345,7 +346,10 @@ void main() {
         telephone: '06 98 76 54 32',
         perimetre: 'navigateur',
       );
-      expect(serveur.corps['POST /v1/contacts'], containsPair('inviter', false));
+      expect(
+        serveur.corps['POST /v1/contacts'],
+        containsPair('inviter', false),
+      );
       expect(serveur.contacts[id]!['etatInvitation'], 'aucune');
       expect(serveur.contacts[id]!['telephone'], '06 98 76 54 32');
       expect(d.compte.dernierRefus, 'Confirmez d\'abord votre adresse e-mail.');
@@ -418,7 +422,10 @@ void main() {
         'navigationId': 'n1',
       });
       await d.compte.retirerAcces('a1');
-      expect(d.contacts.firstWhere((c) => c.id == 'c1').etatInvitation, 'aucune');
+      expect(
+        d.contacts.firstWhere((c) => c.id == 'c1').etatInvitation,
+        'aucune',
+      );
 
       serveur.coupe = true;
       await expectLater(d.compte.invitations(), throwsA(isA<HorsConnexion>()));
@@ -587,6 +594,56 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(serveur.corps['PATCH /v1/parametres'], {'photoEnMms': true});
+      },
+    );
+
+    testWidgets(
+      '« Supprimer mon compte » depuis l\'assistance : case, mot de passe, refus, puis écran de connexion (RG-CPT-14)',
+      (tester) async {
+        final d = await ouvrir(tester);
+        await menu(tester, 'Assistance');
+        await tapKey(tester, 'assistance-delete-account');
+        expect(find.textContaining('sans remboursement'), findsOneWidget);
+        expect(find.textContaining('sous 30 jours'), findsOneWidget);
+        FilledButton bouton() => tester.widget<FilledButton>(
+          find.byKey(const Key('delete-account-button')),
+        );
+        await tester.enterText(
+          find.byKey(const Key('delete-account-password')),
+          'faux',
+        );
+        await tester.pumpAndSettle();
+        expect(bouton().onPressed, isNull); // case non cochée
+        await tapKey(tester, 'delete-account-confirm');
+        expect(bouton().onPressed, isNotNull);
+        await tester.runAsync(() async {
+          await tester.tap(find.byKey(const Key('delete-account-button')));
+          await Future<void>.delayed(const Duration(milliseconds: 100));
+        });
+        await tester.pumpAndSettle();
+        expect(find.textContaining('Mot de passe incorrect'), findsOneWidget);
+        expect(serveur.compteSupprime, isFalse);
+
+        await tester.enterText(
+          find.byKey(const Key('delete-account-password')),
+          'secret123',
+        );
+        await tester.pumpAndSettle();
+        await tester.runAsync(() async {
+          await tester.tap(find.byKey(const Key('delete-account-button')));
+          await Future<void>.delayed(const Duration(milliseconds: 100));
+        });
+        await tester.pumpAndSettle();
+        expect(serveur.compteSupprime, isTrue);
+        expect(d.etatSession, EtatSession.deconnecte);
+        expect(
+          find.text('Votre compte et toutes ses données sont supprimés.'),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const Key('assistance-delete-account')),
+          findsNothing,
+        );
       },
     );
 

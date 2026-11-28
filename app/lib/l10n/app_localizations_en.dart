@@ -1497,4 +1497,38 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get weatherUnavailable => 'Weather unavailable';
+
+  @override
+  String get deleteAccount => 'Delete my account';
+
+  @override
+  String get deleteAccountHint => 'Immediate and permanent';
+
+  @override
+  String get deleteAccountText =>
+      'Your account is deleted right away and permanently, with your boats, voyages, logbooks, photos, voice notes, friends and the access you gave and received. Your friends no longer see your voyages. Nothing can be recovered.';
+
+  @override
+  String get deleteAccountSubscription =>
+      'Your subscription is lost, with no refund. The server backups are cleared of it within 30 days.';
+
+  @override
+  String get deleteAccountConfirm =>
+      'I want to delete my account and all its data';
+
+  @override
+  String get deleteAccountPassword => 'Password';
+
+  @override
+  String get deleteAccountNoPassword =>
+      'Your account has no password: confirm by signing in again.';
+
+  @override
+  String get deleteAccountGoogle => 'Confirm with Google';
+
+  @override
+  String get deleteAccountApple => 'Confirm with Apple';
+
+  @override
+  String get deleteAccountDone => 'Your account and all its data are deleted.';
 }

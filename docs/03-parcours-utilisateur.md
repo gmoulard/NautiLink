@@ -128,6 +128,10 @@ Paramètres généraux (interrupteur SMS, préférences par type, fréquence par
 
 Le navigateur consulte le temps consommé, le temps disponible et l'heure à laquelle des minutes redeviennent disponibles (RG-ECO-09). Il peut s'abonner sur le Web, sur Android (Google Play) ou sur iPhone (App Store) (RG-ECO-07).
 
+### 5.6 Supprimer son compte
+
+Application mobile : « Assistance » → « Supprimer mon compte » ; Application web : « Mon compte » → « Supprimer mon compte ». L'écran dit ce qui sera supprimé, que l'abonnement est perdu sans remboursement et que les sauvegardes s'en vident sous 30 jours ; l'utilisateur coche la case puis saisit son mot de passe (compte sans mot de passe : « Confirmer avec Google » ou « Confirmer avec Apple »). Le compte et toutes ses données sont supprimés tout de suite ; un e-mail le confirme ; l'application revient à l'écran de connexion, données du téléphone effacées (RG-CPT-14).
+
 ## 6. Points restant à concevoir
 
 Maquettes, autorisations Android et iPhone, reprise après perte de réseau ou redémarrage, erreurs d'envoi, hors connexion, accessibilité : voir [06-questions-ouvertes.md](06-questions-ouvertes.md).

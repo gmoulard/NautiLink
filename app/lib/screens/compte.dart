@@ -6,6 +6,7 @@ import '../data.dart';
 import '../depot/depot.dart';
 import '../l10n/app_localizations.dart';
 import '../reel/depot_reel.dart';
+import '../reel/identites.dart';
 import '../reel/sms_navigation.dart';
 import '../theme.dart';
 import 'pied.dart';
@@ -1035,6 +1036,164 @@ class AssistanceScreen extends StatelessWidget {
               onTap: () => openSecurityMemo(context),
             ),
           ),
+          // « Supprimer mon compte » (RG-CPT-14), vraie application seulement.
+          if (depot is DepotReel)
+            Card(
+              child: ListTile(
+                key: const Key('assistance-delete-account'),
+                leading: Icon(
+                  Icons.delete_forever_outlined,
+                  color: Theme.of(context).colorScheme.error,
+                ),
+                title: Text(l.deleteAccount),
+                subtitle: Text(l.deleteAccountHint),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => const SupprimerCompteScreen(),
+                  ),
+                ),
+              ),
+            ),
+          const PiedDePage(),
+        ],
+      ),
+    );
+  }
+}
+
+const _identites = Identites();
+
+/// « Supprimer mon compte » (RG-CPT-14, D-195) : ce qui est supprimé,
+/// abonnement perdu, case à cocher, puis mot de passe ou, pour un compte sans
+/// mot de passe, nouvelle connexion par Google ou par Apple. Supprimé : retour
+/// à l'écran de connexion, données du téléphone effacées.
+class SupprimerCompteScreen extends StatefulWidget {
+  const SupprimerCompteScreen({super.key});
+
+  @override
+  State<SupprimerCompteScreen> createState() => _SupprimerCompteScreenState();
+}
+
+class _SupprimerCompteScreenState extends State<SupprimerCompteScreen> {
+  final _mdp = TextEditingController();
+  bool _coche = false;
+  bool _occupe = false;
+  String? _erreur;
+
+  @override
+  void dispose() {
+    _mdp.dispose();
+    super.dispose();
+  }
+
+  Future<void> _supprimer(DepotReel depot, {String? fournisseur}) async {
+    final l = AppLocalizations.of(context);
+    final messager = ScaffoldMessenger.of(context);
+    final navigateur = Navigator.of(context);
+    setState(() {
+      _occupe = true;
+      _erreur = null;
+    });
+    try {
+      String? jeton;
+      if (fournisseur != null) {
+        jeton = fournisseur == 'google'
+            ? await _identites.jetonGoogle()
+            : await _identites.jetonApple();
+        if (jeton == null) return; // abandon
+      }
+      await depot.supprimerCompte(
+        motDePasse: fournisseur == null ? _mdp.text : null,
+        fournisseur: fournisseur,
+        jetonIdentite: jeton,
+      );
+      navigateur.popUntil((r) => r.isFirst);
+      messager.showSnackBar(SnackBar(content: Text(l.deleteAccountDone)));
+    } catch (e) {
+      if (mounted) setState(() => _erreur = messageErreur(l, e));
+    } finally {
+      if (mounted) setState(() => _occupe = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final depot = DepotScope.of(context) as DepotReel;
+    final avecMdp = depot.profil?.avecMotDePasse ?? true;
+    final pret = _coche && !_occupe;
+    final rouge = Theme.of(context).colorScheme.error;
+    final style = FilledButton.styleFrom(backgroundColor: rouge);
+    return Scaffold(
+      appBar: AppBar(title: Text(l.deleteAccount)),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Text(l.deleteAccountText),
+          const SizedBox(height: 12),
+          Text(
+            l.deleteAccountSubscription,
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 12),
+          CheckboxListTile(
+            key: const Key('delete-account-confirm'),
+            contentPadding: EdgeInsets.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            value: _coche,
+            onChanged: _occupe
+                ? null
+                : (v) => setState(() => _coche = v ?? false),
+            title: Text(l.deleteAccountConfirm),
+          ),
+          const SizedBox(height: 8),
+          if (avecMdp) ...[
+            TextField(
+              key: const Key('delete-account-password'),
+              controller: _mdp,
+              obscureText: true,
+              autofillHints: const [AutofillHints.password],
+              decoration: InputDecoration(labelText: l.deleteAccountPassword),
+              onChanged: (_) => setState(() {}),
+            ),
+            const SizedBox(height: 16),
+            FilledButton(
+              key: const Key('delete-account-button'),
+              style: style,
+              onPressed: pret && _mdp.text.isNotEmpty
+                  ? () => _supprimer(depot)
+                  : null,
+              child: Text(l.deleteAccount),
+            ),
+          ] else ...[
+            Text(l.deleteAccountNoPassword),
+            const SizedBox(height: 16),
+            if (_identites.google)
+              FilledButton(
+                key: const Key('delete-account-google'),
+                style: style,
+                onPressed: pret
+                    ? () => _supprimer(depot, fournisseur: 'google')
+                    : null,
+                child: Text(l.deleteAccountGoogle),
+              ),
+            if (_identites.apple) ...[
+              const SizedBox(height: 8),
+              FilledButton(
+                key: const Key('delete-account-apple'),
+                style: style,
+                onPressed: pret
+                    ? () => _supprimer(depot, fournisseur: 'apple')
+                    : null,
+                child: Text(l.deleteAccountApple),
+              ),
+            ],
+          ],
+          if (_erreur != null) ...[
+            const SizedBox(height: 12),
+            Text(_erreur!, style: TextStyle(color: rouge)),
+          ],
           const PiedDePage(),
         ],
       ),

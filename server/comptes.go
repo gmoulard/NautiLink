@@ -328,6 +328,7 @@ type profilJSON struct {
 	ID                           string    `json:"id"`
 	Email                        string    `json:"email"`
 	EmailVerifie                 bool      `json:"emailVerifie"`
+	AvecMotDePasse               bool      `json:"avecMotDePasse"` // confirmation de « Supprimer mon compte » (RG-CPT-14)
 	Nom                          string    `json:"nom"`
 	Telephone                    *string   `json:"telephone"`
 	RecevoirSms                  bool      `json:"recevoirSms"`
@@ -341,10 +342,10 @@ type profilJSON struct {
 func (a *app) profil(ctx context.Context, id string) (profilJSON, error) {
 	var p profilJSON
 	var verifie *time.Time
-	err := a.b.pool.QueryRow(ctx, `SELECT id, email, email_verifie_le, nom, telephone, recevoir_sms, langue,
+	err := a.b.pool.QueryRow(ctx, `SELECT id, email, email_verifie_le, mot_de_passe <> '', nom, telephone, recevoir_sms, langue,
 		emails_debut, push_debut, push_fin, push_photo, push_position_en_retard,
 		avertissement_version, avertissement_accepte_le FROM utilisateurs WHERE id = $1`, id).Scan(
-		&p.ID, &p.Email, &verifie, &p.Nom, &p.Telephone, &p.RecevoirSms, &p.Langue, &p.EmailsDebut,
+		&p.ID, &p.Email, &verifie, &p.AvecMotDePasse, &p.Nom, &p.Telephone, &p.RecevoirSms, &p.Langue, &p.EmailsDebut,
 		&p.Push.Debut, &p.Push.Fin, &p.Push.Photo, &p.Push.PositionEnRetard,
 		&p.AvertissementVersionAcceptee, &p.AvertissementAccepteLe)
 	p.EmailVerifie = verifie != nil
@@ -428,6 +429,7 @@ func (a *app) modifierProfil(ctx context.Context, id string, c champs) (profilJS
 
 func (a *app) routesComptes(mux *http.ServeMux, v string) {
 	a.routesMotDePasse(mux, v)
+	a.routesSuppressionCompte(mux, v)
 
 	mux.HandleFunc("GET "+v+"/avertissement", a.api(false, func(w http.ResponseWriter, r *http.Request, _ *session) error {
 		ecrireJSON(w, http.StatusOK, map[string]string{"version": versionAvertissement, "adresseTexte": adresseAvertissement})

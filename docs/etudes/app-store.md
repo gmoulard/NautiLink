@@ -188,7 +188,7 @@ Les versions suivantes : changer la version dans `app/pubspec.yaml`, pousser, pu
 | 5.1.5 : les API de localisation ne doivent pas servir à des services d'urgence ([étude](localisation-arriere-plan-iphone.md#3-règles-de-lapp-store)) | Le SOS (RG-IOS-03) peut être lu comme un service d'urgence. | Présenter l'alerte comme envoyée à des proches choisis, pas aux secours ; renvoyer aux moyens officiels dans la description, les notes et l'application (mémo sécurité). Décision encore ouverte dans l'étude. |
 | 2.5.4 : modes d'arrière-plan à leur seul usage | Mode `location` déclaré. | Notes du § 6.7, vidéo ; autorisation « Pendant l'utilisation » seulement (D-54). |
 | 5.1.1 (i) : politique de confidentialité | Absente aujourd'hui (TODO-8.3). | Bloquant : à rédiger avant la soumission. |
-| 5.1.1 (v) : suppression du compte | Une application qui permet de créer un compte doit permettre de le supprimer depuis l'application. Aucune règle de suppression du compte n'existe aujourd'hui dans la spécification ni dans l'application. | Question au § 10. |
+| 5.1.1 (v) : suppression du compte | Une application qui permet de créer un compte doit permettre de le supprimer depuis l'application. | Fait ([D-195](../07-decisions.md#d-195), RG-CPT-14) : « Assistance » → « Supprimer mon compte », suppression immédiate et totale après le mot de passe (compte Google ou Apple : nouvelle connexion). |
 | 2.1 : application complète, compte de démonstration | Connexion obligatoire. | Compte de démonstration (§ 6.7). |
 | 2.2 : pas de version bêta, démonstration ou essai sur l'App Store | L'application et le site affichent un avertissement « version bêta » ([avertissement](../textes/avertissement-beta.md)). | À relire avant la soumission ; Apple réserve les bêtas à TestFlight. |
 | 3.1.1 : achats numériques par l'achat intégré seulement | L'application ouvre la section « Tarifs » du site, qui peut mener au paiement Web (Stripe). | Vérifier que l'application iPhone ne renvoie pas vers un autre moyen de paiement que l'achat intégré. |
@@ -203,5 +203,5 @@ Non tranchées ici ([D-194](../07-decisions.md#d-194) ne les couvre pas) :
 2. Politique de confidentialité : adresse et texte (RG-DON-03, TODO-8.3), obligatoires pour soumettre.
 3. Compte de démonstration pour la relecture d'Apple : lequel, sur quel serveur, avec quelles données ?
 4. Rôle de la clé d'API : « Admin » (signature gérée par Apple) ou une autre manière de signer (certificat et profil de distribution posés à la main en secrets, clé « App Manager ») ?
-5. Suppression du compte depuis l'application (règle 5.1.1 (v) d'Apple) : à ajouter à la spécification ?
+5. ~~Suppression du compte~~ : tranché, « Supprimer mon compte » dans l'application et l'Application web ([D-195](../07-decisions.md#d-195), RG-CPT-14, fait).
 6. Présentation du SOS face à la règle 5.1.5 (question déjà posée par l'[étude](localisation-arriere-plan-iphone.md#6-questions-pour-lutilisateur-non-tranchées)) et mention « bêta » (règle 2.2).

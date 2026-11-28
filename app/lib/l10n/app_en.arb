@@ -433,5 +433,15 @@
   "recapOffline": "Summary made with the phone's data: the end will be sent to the server when the connection is back.",
   "weatherWind": "wind {speed} knots",
   "weatherSea": "sea {state}",
-  "weatherUnavailable": "Weather unavailable"
+  "weatherUnavailable": "Weather unavailable",
+  "deleteAccount": "Delete my account",
+  "deleteAccountHint": "Immediate and permanent",
+  "deleteAccountText": "Your account is deleted right away and permanently, with your boats, voyages, logbooks, photos, voice notes, friends and the access you gave and received. Your friends no longer see your voyages. Nothing can be recovered.",
+  "deleteAccountSubscription": "Your subscription is lost, with no refund. The server backups are cleared of it within 30 days.",
+  "deleteAccountConfirm": "I want to delete my account and all its data",
+  "deleteAccountPassword": "Password",
+  "deleteAccountNoPassword": "Your account has no password: confirm by signing in again.",
+  "deleteAccountGoogle": "Confirm with Google",
+  "deleteAccountApple": "Confirm with Apple",
+  "deleteAccountDone": "Your account and all its data are deleted."
 }

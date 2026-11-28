@@ -491,5 +491,15 @@
   "@weatherWind": {"placeholders": {"speed": {"type": "String"}}},
   "weatherSea": "mer {state}",
   "@weatherSea": {"placeholders": {"state": {"type": "String"}}},
-  "weatherUnavailable": "Météo indisponible"
+  "weatherUnavailable": "Météo indisponible",
+  "deleteAccount": "Supprimer mon compte",
+  "deleteAccountHint": "Suppression immédiate et définitive",
+  "deleteAccountText": "Votre compte est supprimé tout de suite et définitivement, avec vos bateaux, vos navigations, vos journaux de bord, vos photos, vos notes vocales, vos amis et les accès donnés et reçus. Vos amis ne voient plus vos navigations. Rien ne peut être récupéré.",
+  "deleteAccountSubscription": "Votre abonnement est perdu, sans remboursement. Les sauvegardes du serveur s'en vident sous 30 jours.",
+  "deleteAccountConfirm": "Je veux supprimer mon compte et toutes ses données",
+  "deleteAccountPassword": "Mot de passe",
+  "deleteAccountNoPassword": "Votre compte n'a pas de mot de passe : confirmez en vous connectant de nouveau.",
+  "deleteAccountGoogle": "Confirmer avec Google",
+  "deleteAccountApple": "Confirmer avec Apple",
+  "deleteAccountDone": "Votre compte et toutes ses données sont supprimés."
 }

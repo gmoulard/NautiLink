@@ -91,6 +91,10 @@ abstract class BaseLocale {
   /// Efface les copies reçues du serveur (changement de compte) ; la file reste.
   Future<void> effacerCopies();
 
+  /// Efface tout : file d'attente, numéros d'ordre et copies (compte
+  /// supprimé, RG-CPT-14).
+  Future<void> effacerTout();
+
   Future<void> fermer();
 }
 
@@ -250,6 +254,13 @@ class BaseSqlite implements BaseLocale {
   Future<void> effacerCopies() => _db.delete('copies');
 
   @override
+  Future<void> effacerTout() async {
+    await _db.delete('file_attente');
+    await _db.delete('numeros_ordre');
+    await _db.delete('copies');
+  }
+
+  @override
   Future<void> fermer() => _db.close();
 }
 
@@ -341,6 +352,13 @@ class BaseMemoire implements BaseLocale {
 
   @override
   Future<void> effacerCopies() async => _copies.clear();
+
+  @override
+  Future<void> effacerTout() async {
+    _file.clear();
+    _ordres.clear();
+    _copies.clear();
+  }
 
   @override
   Future<void> fermer() async {}

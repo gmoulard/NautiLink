@@ -27,5 +27,20 @@
   <button type="submit">Enregistrer</button>
 </form>
 </div>
+<div class="carte" id="suppression">
+<h2>Supprimer mon compte</h2>
+<p>Votre compte est supprimé tout de suite et définitivement, avec vos bateaux, vos navigations, vos journaux de bord, vos photos, vos notes vocales, vos amis et les accès donnés et reçus. Vos amis ne voient plus vos navigations. Rien ne peut être récupéré.</p>
+<p>Votre abonnement est perdu, sans remboursement. Les sauvegardes du serveur s'en vident sous 30 jours.</p>
+{{if .AvecMotDePasse}}
+<form method="post" action="{{$.Base}}/compte/suppression">
+  <label for="motdepasse-suppression">Mot de passe</label>
+  <input id="motdepasse-suppression" name="motdepasse" type="password" autocomplete="current-password" required>
+  <label class="case"><input type="checkbox" name="confirmation" value="oui" required><span>Je veux supprimer mon compte et toutes ses données</span></label>
+  <button class="danger" type="submit">Supprimer mon compte</button>
+</form>
+{{else}}
+<p class="aide">Votre compte n'a pas de mot de passe : supprimez-le depuis l'application mobile, en confirmant avec Google ou Apple.</p>
+{{end}}
+</div>
 {{end}}
 {{template "bas" .}}

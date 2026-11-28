@@ -2624,6 +2624,66 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Météo indisponible'**
   String get weatherUnavailable;
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer mon compte'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteAccountHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suppression immédiate et définitive'**
+  String get deleteAccountHint;
+
+  /// No description provided for @deleteAccountText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre compte est supprimé tout de suite et définitivement, avec vos bateaux, vos navigations, vos journaux de bord, vos photos, vos notes vocales, vos amis et les accès donnés et reçus. Vos amis ne voient plus vos navigations. Rien ne peut être récupéré.'**
+  String get deleteAccountText;
+
+  /// No description provided for @deleteAccountSubscription.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre abonnement est perdu, sans remboursement. Les sauvegardes du serveur s\'en vident sous 30 jours.'**
+  String get deleteAccountSubscription;
+
+  /// No description provided for @deleteAccountConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je veux supprimer mon compte et toutes ses données'**
+  String get deleteAccountConfirm;
+
+  /// No description provided for @deleteAccountPassword.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe'**
+  String get deleteAccountPassword;
+
+  /// No description provided for @deleteAccountNoPassword.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre compte n\'a pas de mot de passe : confirmez en vous connectant de nouveau.'**
+  String get deleteAccountNoPassword;
+
+  /// No description provided for @deleteAccountGoogle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmer avec Google'**
+  String get deleteAccountGoogle;
+
+  /// No description provided for @deleteAccountApple.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmer avec Apple'**
+  String get deleteAccountApple;
+
+  /// No description provided for @deleteAccountDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre compte et toutes ses données sont supprimés.'**
+  String get deleteAccountDone;
 }
 
 class _AppLocalizationsDelegate

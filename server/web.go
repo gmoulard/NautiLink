@@ -65,12 +65,13 @@ type donneesPage struct {
 
 // messages : messages affichés après un renvoi (?ok=…).
 var messages = map[string]string{
-	"inscrit":    "Compte créé. Un e-mail vous a été envoyé pour confirmer votre adresse.",
-	"verifie":    "Adresse e-mail confirmée.",
-	"lien":       "Un nouveau lien vous a été envoyé par e-mail.",
-	"enregistre": "Modifications enregistrées.",
-	"deconnecte": "Vous êtes déconnecté.",
-	"motdepasse": "Mot de passe changé. Connectez-vous avec le nouveau mot de passe.",
+	"inscrit":         "Compte créé. Un e-mail vous a été envoyé pour confirmer votre adresse.",
+	"verifie":         "Adresse e-mail confirmée.",
+	"lien":            "Un nouveau lien vous a été envoyé par e-mail.",
+	"enregistre":      "Modifications enregistrées.",
+	"deconnecte":      "Vous êtes déconnecté.",
+	"motdepasse":      "Mot de passe changé. Connectez-vous avec le nouveau mot de passe.",
+	"compte_supprime": "Votre compte et toutes ses données sont supprimés.",
 }
 
 type pageWeb func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error
@@ -184,6 +185,7 @@ func ajouterOK(adresse, ok string) string {
 
 func (a *app) routesWebComptes(mux *http.ServeMux, c string) {
 	a.routesWebMotDePasse(mux, c)
+	a.routesWebSuppressionCompte(mux, c)
 
 	mux.HandleFunc("GET "+c+"/{$}", a.web(false, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
 		if s != nil {

@@ -35,6 +35,12 @@ class FauxServeurNautiLink {
   bool avertissementChange = false;
   bool emailVerifie = true;
 
+  /// « Supprimer mon compte » (RG-CPT-14) : compte avec mot de passe, et
+  /// corps des demandes de suppression reçues.
+  bool avecMotDePasse = true;
+  final suppressions = <Map>[];
+  bool compteSupprime = false;
+
   /// Annonces de l'administrateur (RG-ADM-06) et celles fermées.
   final annonces = <Map<String, Object?>>[];
   final annoncesFermees = <String>{};
@@ -413,6 +419,7 @@ class FauxServeurNautiLink {
           'email': 'marin@example.org',
           'nom': 'Marin',
           'emailVerifie': emailVerifie,
+          'avecMotDePasse': avecMotDePasse,
           'telephone': ?telephoneNavigateur,
           'langue': 'fr',
         });
@@ -516,6 +523,22 @@ class FauxServeurNautiLink {
         }
         return reponse(200, []);
       case ('DELETE', '/v1/sessions/courante'):
+        return reponse(204);
+      case ('POST', '/v1/compte/suppression'):
+        final m = c as Map;
+        suppressions.add(m);
+        final ok = avecMotDePasse
+            ? m['motDePasse'] == motDePasse
+            : m['fournisseur'] != null &&
+                  m['jetonIdentite'] == 'jeton-$motDePasse';
+        if (!ok) {
+          return erreur(
+            403,
+            'interdit',
+            'Mot de passe incorrect : le compte n\'est pas supprimé.',
+          );
+        }
+        compteSupprime = true;
         return reponse(204);
       case ('POST', '/v1/synchronisation'):
         final el = (c as Map)['elements'] as List;

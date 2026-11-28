@@ -509,6 +509,7 @@ class ProfilNl {
     this.langue,
     this.id,
     this.push = const {},
+    this.avecMotDePasse = true,
   });
   final String email;
   final String nom;
@@ -527,6 +528,11 @@ class ProfilNl {
   /// positionEnRetard.
   final Map<String, bool> push;
 
+  /// Le compte a un mot de passe ; faux pour un compte créé par Google ou
+  /// par Apple, qui confirme « Supprimer mon compte » par une nouvelle
+  /// connexion (RG-CPT-14).
+  final bool avecMotDePasse;
+
   static ProfilNl? depuisJson(Object? j) {
     if (j is! Map) return null;
     return ProfilNl(
@@ -536,6 +542,7 @@ class ProfilNl {
       telephone: j['telephone'] as String?,
       langue: j['langue'] as String?,
       id: j['id'] as String?,
+      avecMotDePasse: j['avecMotDePasse'] != false,
       push: {
         if (j['push'] is Map)
           for (final e in (j['push'] as Map).entries)

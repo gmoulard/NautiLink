@@ -1507,4 +1507,39 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get weatherUnavailable => 'Météo indisponible';
+
+  @override
+  String get deleteAccount => 'Supprimer mon compte';
+
+  @override
+  String get deleteAccountHint => 'Suppression immédiate et définitive';
+
+  @override
+  String get deleteAccountText =>
+      'Votre compte est supprimé tout de suite et définitivement, avec vos bateaux, vos navigations, vos journaux de bord, vos photos, vos notes vocales, vos amis et les accès donnés et reçus. Vos amis ne voient plus vos navigations. Rien ne peut être récupéré.';
+
+  @override
+  String get deleteAccountSubscription =>
+      'Votre abonnement est perdu, sans remboursement. Les sauvegardes du serveur s\'en vident sous 30 jours.';
+
+  @override
+  String get deleteAccountConfirm =>
+      'Je veux supprimer mon compte et toutes ses données';
+
+  @override
+  String get deleteAccountPassword => 'Mot de passe';
+
+  @override
+  String get deleteAccountNoPassword =>
+      'Votre compte n\'a pas de mot de passe : confirmez en vous connectant de nouveau.';
+
+  @override
+  String get deleteAccountGoogle => 'Confirmer avec Google';
+
+  @override
+  String get deleteAccountApple => 'Confirmer avec Apple';
+
+  @override
+  String get deleteAccountDone =>
+      'Votre compte et toutes ses données sont supprimés.';
 }

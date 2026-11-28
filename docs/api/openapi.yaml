@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API NautiLink
-  version: 0.2.0
+  version: 0.2.1
   summary: 'API HTTPS entre les applications mobiles, l''Application web, l''espace administrateur et le serveur NautiLink.'
   description: |
     Description de l'API du serveur NautiLink (TODO-3.2). **Validée** : voir
@@ -327,6 +327,34 @@ paths:
         '204': {description: 'Mot de passe changé ; reconnectez-vous.'}
         '404': {$ref: '#/components/responses/Introuvable'}
         '422': {$ref: '#/components/responses/Invalide'}
+  /v1/compte/suppression:
+    post:
+      tags: [Comptes]
+      summary: '« Supprimer mon compte » : suppression immédiate et définitive du compte et de toutes ses données.'
+      description: |
+        Confirmée par le mot de passe du compte ; pour un compte sans mot de passe (`avecMotDePasse`
+        faux, créé par Google ou par Apple), par le jeton d'identité d'une nouvelle connexion avec une
+        identité rattachée au compte. Supprime le compte, ses bateaux, navigations, journaux, fichiers
+        (photos, notes vocales), alertes SOS, amis, invitations, accès donnés et reçus, appareils et
+        jetons push, sessions, paramètres et abonnement (perdu, sans remboursement), puis envoie un
+        e-mail court à l'adresse du compte. 5 confirmations fausses en 15 minutes au plus, comme la
+        connexion. Sur l'Application web, le cookie de session est effacé.
+      x-regles: [RG-CPT-14, RG-DON-02]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                motDePasse: {type: string}
+                fournisseur: {type: string, enum: [google, apple]}
+                jetonIdentite: {type: string}
+      responses:
+        '204': {description: 'Compte supprimé ; la session n''existe plus.'}
+        '401': {$ref: '#/components/responses/NonAuthentifie'}
+        '403': {$ref: '#/components/responses/Interdit'}
+        '429': {$ref: '#/components/responses/TropDEssais'}
 
   # ---------------------------------------------------- Appareils et bateaux
   /v1/appareils/{appareilId}:
@@ -1566,6 +1594,7 @@ components:
             id: {type: string, format: uuid}
             email: {type: string, format: email}
             emailVerifie: {type: boolean, description: 'Adresse confirmée par le lien reçu ; exigée pour démarrer une navigation et pour inviter (RG-CPT-09).'}
+            avecMotDePasse: {type: boolean, description: 'Le compte a un mot de passe ; faux pour un compte créé par Google ou par Apple, qui confirme « Supprimer mon compte » par une nouvelle connexion (RG-CPT-14).'}
             avertissementVersionAcceptee: {type: string}
             avertissementAccepteLe: {type: string, format: date-time}
 

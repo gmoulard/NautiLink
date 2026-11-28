@@ -24,6 +24,7 @@ class StockageSession {
   /// Adresse du dernier compte connecté sur ce téléphone (changement de compte : D-133).
   String? get compteEmail => _p.getString(_compte);
   Future<void> retenirCompte(String email) => _p.setString(_compte, email);
+  Future<void> oublierCompte() => _p.remove(_compte);
 
   /// Enregistre une réponse `Session` du serveur.
   Future<void> enregistrer(Map<String, Object?> session) async {

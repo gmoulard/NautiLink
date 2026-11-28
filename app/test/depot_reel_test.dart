@@ -245,4 +245,58 @@ void main() {
       isFalse,
     ); // autre compte : tout relu
   });
+
+  test('« Supprimer mon compte » : mot de passe exigé, puis données du téléphone effacées, file comprise (RG-CPT-14)', () async {
+    final d = serveur.depot(session, base);
+    await d.ouvrir();
+    await d.connexion('marin@example.org', 'secret123');
+    expect(d.profil?.avecMotDePasse, isTrue);
+    expect(d.navigationEnCours?.id, 'n1');
+    serveur.coupe = true;
+    await d.envois.evenement('n1', {'type': 'note', 'texte': 'en attente'});
+    await d.file.attendrePasse();
+    expect(await d.envois.enAttente(), 1);
+    serveur.coupe = false;
+
+    // Mauvais mot de passe : refus, rien n'est effacé.
+    await expectLater(
+      d.supprimerCompte(motDePasse: 'faux'),
+      throwsA(isA<ErreurApi>().having((e) => e.statut, 'statut', 403)),
+    );
+    expect(serveur.compteSupprime, isFalse);
+    expect(d.etatSession, EtatSession.connecte);
+    expect(d.profil, isNotNull);
+
+    await d.supprimerCompte(motDePasse: 'secret123');
+    expect(serveur.compteSupprime, isTrue);
+    expect(serveur.suppressions.last, {'motDePasse': 'secret123'});
+    expect(d.etatSession, EtatSession.deconnecte);
+    expect(d.sessionExpiree, isFalse);
+    expect(session.ouverte, isFalse);
+    expect(session.compteEmail, isNull);
+    expect(d.profil, isNull);
+    expect(d.bateaux, isEmpty);
+    expect(d.contacts, isEmpty);
+    expect(d.navigationEnCours, isNull);
+    expect(await d.envois.enAttente(), 0);
+    expect(await base.elementsMisDeCote(), isEmpty);
+    expect(await base.lireCopie('navigations'), isNull);
+  });
+
+  test('« Supprimer mon compte » sans mot de passe : jeton d\'une nouvelle connexion (RG-CPT-14)', () async {
+    serveur.avecMotDePasse = false;
+    final d = serveur.depot(session, base);
+    await d.ouvrir();
+    await d.connexion('marin@example.org', 'secret123');
+    expect(d.profil?.avecMotDePasse, isFalse);
+    await d.supprimerCompte(
+      fournisseur: 'google',
+      jetonIdentite: 'jeton-secret123',
+    );
+    expect(serveur.suppressions.last, {
+      'fournisseur': 'google',
+      'jetonIdentite': 'jeton-secret123',
+    });
+    expect(d.etatSession, EtatSession.deconnecte);
+  });
 }

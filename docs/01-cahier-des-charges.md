@@ -115,7 +115,7 @@ Chaque note, photo et note vocale est enregistrée dans le journal et transmise 
 - **Contacts** : liste unique des amis, sans rôle à choisir (D-176), invitations, périmètre, retrait (RG-CTC-01 à RG-CTC-05, RG-PAR-02 à RG-PAR-06) ;
 - **Quota et abonnement**, souscription Google Play (RG-ECO-07, RG-ECO-09) ;
 - **Historique des alertes SOS** (RG-SOS-13) ;
-- **Assistance** : contact de l'équipe NautiLink.
+- **Assistance** : contact de l'équipe NautiLink ; « Supprimer mon compte » (RG-CPT-14).
 
 ### 5.6 Particularités de l'iPhone
 
@@ -155,6 +155,7 @@ Pendant une navigation en cours, la page se met à jour à mesure que les positi
 - **Quota et abonnement**, souscription Web (RG-ECO-07, RG-ECO-09) ;
 - **Corbeille** : navigations supprimées, restauration (RG-NAV-20) ;
 - **Historique des alertes SOS** (RG-SOS-13) ;
+- **Mon compte** : profil, notifications, « Supprimer mon compte » (RG-CPT-14) ;
 - **Assistance**.
 
 ### 6.4 Côté ami

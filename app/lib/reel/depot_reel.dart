@@ -14,6 +14,7 @@ import 'compte.dart';
 import 'conduite.dart';
 import 'file_attente.dart';
 import 'gps.dart';
+import 'lecture_fichier.dart';
 import 'medias.dart';
 import 'notifications.dart';
 import 'sms.dart';
@@ -825,6 +826,49 @@ class DepotReel extends Depot {
       // Hors connexion : la session est oubliée sur le téléphone quand même.
     }
     await session.effacer(); // la file d'attente reste (RG-CPT-08)
+    sessionExpiree = false;
+    _etat = EtatSession.deconnecte;
+    _notifier();
+  }
+
+  /// « Supprimer mon compte » (RG-CPT-14) : le serveur supprime le compte
+  /// après le mot de passe, ou le jeton d'identité d'une nouvelle connexion
+  /// par Google ou par Apple pour un compte sans mot de passe ; lève
+  /// [ErreurApi] (403 : confirmation refusée) ou [HorsConnexion], et rien
+  /// n'est effacé. Supprimé : retour à l'écran de connexion et effacement
+  /// des données du compte sur le téléphone, file d'attente et fichiers en
+  /// attente compris.
+  Future<void> supprimerCompte({
+    String? motDePasse,
+    String? fournisseur,
+    String? jetonIdentite,
+  }) async {
+    await api.appel(
+      'POST',
+      '/v1/compte/suppression',
+      json: {
+        'motDePasse': ?motDePasse,
+        'fournisseur': ?fournisseur,
+        'jetonIdentite': ?jetonIdentite,
+      },
+    );
+    await conduite.oublierTerminee();
+    for (final e in [
+      ...await base.elementsAEnvoyer(),
+      ...await base.elementsMisDeCote(),
+    ]) {
+      final c = e.chemin;
+      if (c != null) {
+        try {
+          await effacerFichier(c);
+        } catch (_) {}
+      }
+    }
+    await base.effacerTout();
+    await compte.charger();
+    await _chargerCopies();
+    await session.effacer();
+    await session.oublierCompte();
     sessionExpiree = false;
     _etat = EtatSession.deconnecte;
     _notifier();
