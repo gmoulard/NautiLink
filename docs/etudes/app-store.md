@@ -116,9 +116,8 @@ App Store Connect, NautiLink, onglet « Distribution », version « 1.0 Prepare 
 |----------|--------|-------------------|
 | iPhone 6,9 pouces (iPhone 16 Pro Max, 15 Pro Max…) | obligatoire | 1320 × 2868 (ou 1290 × 2796) |
 | iPhone 6,5 pouces (iPhone 11 Pro Max, XS Max…) | demandée si la 6,9 pouces manque ; reprise automatiquement sinon | 1284 × 2778 (ou 1242 × 2688) |
-| iPad 13 pouces | **obligatoire, car l'application se déclare aussi pour l'iPad** | 2064 × 2752 (ou 2048 × 2732) |
 
-L'application se déclare aujourd'hui pour l'iPhone et l'iPad (`TARGETED_DEVICE_FAMILY = "1,2"` dans `app/ios/Runner.xcodeproj/project.pbxproj`). Apple essaie alors aussi l'application sur iPad et demande ses captures. Si l'iPad n'est pas prévu, on peut limiter à l'iPhone (`TARGETED_DEVICE_FAMILY = 1`) : non changé ici, c'est une question (§ 10). Les captures se font sur un vrai iPhone 6,9 pouces ou dans le simulateur d'Xcode (Mac nécessaire).
+L'application ne vise que l'iPhone ([D-195](../07-decisions.md#d-195)) : `TARGETED_DEVICE_FAMILY = 1` dans `app/ios/Runner.xcodeproj/project.pbxproj` (toutes les configurations) et pas d'orientations iPad dans `Info.plist`. Pas de captures iPad à fournir ; Apple peut encore ouvrir l'application sur iPad en mode iPhone (agrandi), sans le demander à la fiche. Les captures se font sur un vrai iPhone 6,9 pouces ou dans le simulateur d'Xcode (Mac nécessaire).
 
 ### 6.3 Confidentialité (« Confidentialité de l'app »)
 
@@ -200,7 +199,7 @@ Les versions suivantes : changer la version dans `app/pubspec.yaml`, pousser, pu
 
 Non tranchées ici ([D-194](../07-decisions.md#d-194) ne les couvre pas) :
 
-1. iPad : limiter l'application à l'iPhone (`TARGETED_DEVICE_FAMILY = 1`, pas de captures iPad, pas d'essai sur iPad par Apple) ou garder l'iPad ?
+1. ~~iPad~~ : tranché, iPhone seulement ([D-195](../07-decisions.md#d-195), fait).
 2. Politique de confidentialité : adresse et texte (RG-DON-03, TODO-8.3), obligatoires pour soumettre.
 3. Compte de démonstration pour la relecture d'Apple : lequel, sur quel serveur, avec quelles données ?
 4. Rôle de la clé d'API : « Admin » (signature gérée par Apple) ou une autre manière de signer (certificat et profil de distribution posés à la main en secrets, clé « App Manager ») ?
