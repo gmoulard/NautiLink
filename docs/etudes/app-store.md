@@ -159,10 +159,39 @@ NautiLink, « Monétisation », « Achats intégrés », « + » :
 
 ### 6.7 Informations pour la relecture d'Apple
 
-- **Connexion requise** : oui, l'application demande un compte. Apple exige un **compte de démonstration** (identifiant et mot de passe) qui fonctionne pendant toute la relecture, sur le serveur de production, avec un bateau et si possible une navigation terminée et un ami. Question au § 10.
+- **Connexion requise** : oui, l'application demande un compte. Apple exige un compte qui fonctionne pendant toute la relecture, sur le serveur de production : le compte dédié du § 6.8 ([D-195](../07-decisions.md#d-195)).
 - **Coordonnées** : nom, téléphone et e-mail pour qu'Apple puisse vous joindre.
-- **Notes**, proposition : « NautiLink aide les plaisanciers à partager leur navigation avec des proches qu'ils ont eux-mêmes invités. La localisation est demandée "Pendant l'utilisation de l'app" seulement ; le mode d'arrière-plan "location" sert uniquement pendant une navigation que l'utilisateur démarre à l'écran ("Démarrer navigation") et s'arrête à "Terminer la navigation" : les positions sont envoyées à ses amis pendant que l'écran est éteint. L'alerte SOS prévient seulement les amis choisis par l'utilisateur (e-mail et notification) ; ce n'est pas un service d'urgence et l'application renvoie vers les moyens officiels (VHF canal 16, 196). Pour essayer : se connecter avec le compte de démonstration, ouvrir "Démarrer navigation", puis verrouiller l'écran. » ([D-54](../07-decisions.md#d-54), RG-IOS-08).
+- **Notes** : texte proposé au § 6.8.
 - **Pièce jointe** (facultative) : une courte vidéo de l'iPhone qui démarre une navigation et continue écran éteint ; Apple la demande souvent pour la localisation en arrière-plan.
+
+### 6.8 Compte pour la relecture d'Apple
+
+Un compte dédié, créé par vous sur le serveur de production ([D-195](../07-decisions.md#d-195)). Personne d'autre ne le crée : ni le dépôt, ni un agent.
+
+**Créer le compte**
+
+1. Choisir une **adresse e-mail dédiée** que vous lisez (un alias de votre messagerie suffit), réservée à ce compte.
+2. Sur l'Application web (`https://nautilink.moulard.org/`, « Créer un compte ») : nom, par exemple « Relecture Apple », cette adresse, un mot de passe long et unique, acceptation de l'avertissement bêta.
+3. Ouvrir le lien reçu par e-mail pour **confirmer l'adresse** : sans confirmation, le compte ne peut ni démarrer une navigation ni inviter un ami (RG-CPT-09), et Apple ne pourrait pas essayer l'essentiel.
+4. Garder le mot de passe **hors du dépôt et de toute conversation** : dans votre gestionnaire de mots de passe, puis seulement dans App Store Connect (ci-dessous).
+
+**Contenu d'essai**
+
+- **Un bateau** : « Bateaux », « Ajouter un bateau » (nom, type ; le reste est facultatif).
+- **Une navigation terminée avec quelques positions** : connecté à ce compte sur un téléphone (Android, ou l'iPhone par TestFlight), « Démarrer navigation » avec ce bateau, envoyer deux ou trois positions (« Envoyer position ») et une note, puis « Terminer la navigation ». Sur le téléphone de cet essai, se déconnecter ensuite (ou changer de compte) pour que l'iPhone d'Apple devienne le téléphone du bateau à sa connexion. Une navigation courte garde du temps gratuit : vérifier dans « Quota et abonnement » qu'il en reste pour l'essai d'Apple.
+- **Un ami** : un ami avec une autre adresse que vous lisez (« Contacts », « Ajouter un contact »), invité par e-mail. Il reçoit les e-mails des navigations et des SOS que fera Apple : choisir une adresse qui ne prévient personne d'autre que vous. Pas de numéro de téléphone (l'iPhone n'envoie pas de SMS, RG-IOS-02).
+
+**Avant de soumettre** : se connecter une fois avec ce compte sur l'iPhone (build TestFlight) ; vérifier qu'aucune navigation n'est en cours sur ce compte.
+
+**Dans App Store Connect** : page de la version, section « Informations pour la vérification de l'app », bloc « Informations de connexion » : cocher « Connexion requise », saisir l'adresse dans « Nom d'utilisateur » et le mot de passe dans « Mot de passe ». Les mettre à jour si le mot de passe change.
+
+**Après la relecture** : garder le compte, il resservira à chaque nouvelle version. Si Apple l'a supprimé en essayant « Supprimer mon compte » (RG-CPT-14), le recréer de la même manière avant la soumission suivante.
+
+**Notes pour la relecture** (champ « Notes »), proposition :
+
+> NautiLink helps boaters share their trips with friends they invited themselves. Location permission is requested "While Using the App" only; the "location" background mode is used only during a trip the user starts on screen ("Démarrer navigation") and stops with "Terminer la navigation": positions are sent to the user's friends while the screen is locked. The SOS alert notifies only the friends chosen by the user (e-mail and push notification); it is not an emergency service and does not alert rescue services. The app says so and points to the official means: VHF channel 16, 196 (French maritime rescue) and 112. To try it: sign in with the demo account, open "Démarrer navigation", choose the boat, then lock the screen. Account deletion: "Assistance" then "Supprimer mon compte" (immediate and permanent); please create your own account to try it, so that the demo account stays available. The app is in French (and English when the iPhone is set to English).
+
+En français, pour mémoire : NautiLink aide les plaisanciers à partager leurs navigations avec des amis qu'ils ont eux-mêmes invités. Localisation « Pendant l'utilisation de l'app » seulement ; le mode d'arrière-plan « location » ne sert que pendant une navigation démarrée à l'écran et s'arrête à « Terminer la navigation ». L'alerte SOS prévient seulement les amis choisis (e-mail et notification) : ce n'est pas un service d'urgence, elle ne prévient pas les secours ; l'application renvoie au canal 16 de la VHF, au 196 et au 112. « Supprimer mon compte » est dans « Assistance » ([D-54](../07-decisions.md#d-54), RG-IOS-08, RG-CPT-14).
 
 ## 7. Soumettre à la relecture
 
@@ -186,10 +215,10 @@ Les versions suivantes : changer la version dans `app/pubspec.yaml`, pousser, pu
 | Règle d'Apple | Risque pour NautiLink | Parade proposée |
 |---------------|-----------------------|-----------------|
 | 5.1.5 : les API de localisation ne doivent pas servir à des services d'urgence ([étude](localisation-arriere-plan-iphone.md#3-règles-de-lapp-store)) | Le SOS (RG-IOS-03) peut être lu comme un service d'urgence. | Présenter l'alerte comme envoyée à des proches choisis, pas aux secours ; renvoyer aux moyens officiels dans la description, les notes et l'application (mémo sécurité). Décision encore ouverte dans l'étude. |
-| 2.5.4 : modes d'arrière-plan à leur seul usage | Mode `location` déclaré. | Notes du § 6.7, vidéo ; autorisation « Pendant l'utilisation » seulement (D-54). |
+| 2.5.4 : modes d'arrière-plan à leur seul usage | Mode `location` déclaré. | Notes du § 6.8, vidéo ; autorisation « Pendant l'utilisation » seulement (D-54). |
 | 5.1.1 (i) : politique de confidentialité | Section `#confidentialite` du site, liens dans l'application et l'Application web. | Fait (D-195) ; à faire relire par un juriste (TODO-8.3). |
 | 5.1.1 (v) : suppression du compte | Une application qui permet de créer un compte doit permettre de le supprimer depuis l'application. | Fait ([D-195](../07-decisions.md#d-195), RG-CPT-14) : « Assistance » → « Supprimer mon compte », suppression immédiate et totale après le mot de passe (compte Google ou Apple : nouvelle connexion). |
-| 2.1 : application complète, compte de démonstration | Connexion obligatoire. | Compte de démonstration (§ 6.7). |
+| 2.1 : application complète, compte de démonstration | Connexion obligatoire. | Compte de relecture dédié (§ 6.8). |
 | 2.2 : pas de version bêta, démonstration ou essai sur l'App Store | L'application et le site affichent un avertissement « version bêta » ([avertissement](../textes/avertissement-beta.md)). | À relire avant la soumission ; Apple réserve les bêtas à TestFlight. |
 | 3.1.1 : achats numériques par l'achat intégré seulement | L'application ouvre la section « Tarifs » du site, qui peut mener au paiement Web (Stripe). | Vérifier que l'application iPhone ne renvoie pas vers un autre moyen de paiement que l'achat intégré. |
 | 4.8 : connexion avec Apple quand une connexion tierce est proposée | Google est proposé. | Déjà fait : « Se connecter avec Apple » (RG-CPT-02) ; serveur : `NAUTILINK_APPLE_CLIENTS` doit contenir `org.moulard.nautilink`. |
@@ -201,7 +230,7 @@ Non tranchées ici ([D-194](../07-decisions.md#d-194) ne les couvre pas) :
 
 1. ~~iPad~~ : tranché, iPhone seulement ([D-195](../07-decisions.md#d-195), fait).
 2. ~~Politique de confidentialité~~ : tranché, section `#confidentialite` du site ([D-195](../07-decisions.md#d-195), fait ; relecture par un juriste : TODO-8.3).
-3. Compte de démonstration pour la relecture d'Apple : lequel, sur quel serveur, avec quelles données ?
+3. ~~Compte de démonstration~~ : tranché, compte dédié créé par l'utilisateur sur le serveur de production ([D-195](../07-decisions.md#d-195)) ; préparation au § 6.8.
 4. Rôle de la clé d'API : « Admin » (signature gérée par Apple) ou une autre manière de signer (certificat et profil de distribution posés à la main en secrets, clé « App Manager ») ?
 5. ~~Suppression du compte~~ : tranché, « Supprimer mon compte » dans l'application et l'Application web ([D-195](../07-decisions.md#d-195), RG-CPT-14, fait).
 6. Présentation du SOS face à la règle 5.1.5 (question déjà posée par l'[étude](localisation-arriere-plan-iphone.md#6-questions-pour-lutilisateur-non-tranchées)) et mention « bêta » (règle 2.2).
