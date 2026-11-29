@@ -15,6 +15,7 @@
 - dans le detaile d'une nav, dans
 - prendre en compte note1.tmp et la supprimer 
 - prendre en compte note2.tmp et la supprimer 
+- pouvoir faire des fréquences d'envois automatique a 1 minutes. le défaut reste 1 heure
  
 
 
