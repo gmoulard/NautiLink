@@ -11,3 +11,5 @@ Pour toute l'Application web
 - Navigation en cours « Alizé — Port-Tudy (Groix) » : Ajouter les liens vers meteo france et vers Arome. / afficher les heures uniquement en local sans le préciser. envoyer en SMS les heurs local +TU
 - « Démarrer navigation » : envoyer une copie de la méteo dans le sms et la garder sur le serveur
 "
+
+- me un numéro de nav dans la log de nav. 
