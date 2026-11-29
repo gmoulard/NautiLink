@@ -186,29 +186,41 @@ func decalageDe(curseur string) int {
 }
 
 type utilisateurAdminJSON struct {
-	ID           string    `json:"id"`
-	Email        string    `json:"email"`
-	EmailVerifie bool      `json:"emailVerifie"`
-	Nom          string    `json:"nom"`
-	Telephone    *string   `json:"telephone"`
-	CreeLe       time.Time `json:"creeLe"`
-	Bateaux      int       `json:"bateaux"`
-	Contacts     int       `json:"contacts"`
+	ID           string         `json:"id"`
+	Email        string         `json:"email"`
+	EmailVerifie bool           `json:"emailVerifie"`
+	Nom          string         `json:"nom"`
+	Telephone    *string        `json:"telephone"`
+	CreeLe       time.Time      `json:"creeLe"`
+	Bateaux      int            `json:"bateaux"`
+	Contacts     int            `json:"contacts"`
+	Abonnement   abonnementJSON `json:"abonnement"`
 }
 
-func (a *app) utilisateursAdmin(ctx context.Context, recherche string, decalage int) ([]utilisateurAdminJSON, error) {
+// utilisateursAdmin : comptes, avec l'état de leur abonnement (RG-ADM-09) ;
+// filtre « abonnes » (abonnement actif) ou « gratuits » (sans abonnement
+// actif), vide : tous.
+func (a *app) utilisateursAdmin(ctx context.Context, recherche, filtre string, decalage int) ([]utilisateurAdminJSON, error) {
+	if filtre != "" && filtre != "abonnes" && filtre != "gratuits" {
+		return nil, errInvalide("Filtre « abonnement » : « abonnes » ou « gratuits ».")
+	}
+	t := a.maintenant()
 	rows, err := a.b.pool.Query(ctx, `SELECT u.id, u.email, u.email_verifie_le IS NOT NULL, u.nom, u.telephone, u.cree_le,
 		(SELECT count(*) FROM bateaux b WHERE b.proprietaire_id = u.id),
-		(SELECT count(*) FROM contacts c WHERE c.navigateur_id = u.id AND c.supprime_le IS NULL)
-		FROM utilisateurs u WHERE $1 = '' OR u.email ILIKE '%'||$1||'%' OR u.nom ILIKE '%'||$1||'%'
-		OR coalesce(u.telephone, '') LIKE '%'||$1||'%'
-		ORDER BY u.cree_le DESC, u.id LIMIT $2 OFFSET $3`, strings.TrimSpace(recherche), tailleAdminPage, decalage)
+		(SELECT count(*) FROM contacts c WHERE c.navigateur_id = u.id AND c.supprime_le IS NULL),
+		ab.canal, ab.debut, ab.fin, coalesce(ab.debut <= $5 AND ab.fin > $5, false)
+		FROM utilisateurs u LEFT JOIN abonnements ab ON ab.utilisateur_id = u.id
+		WHERE ($1 = '' OR u.email ILIKE '%'||$1||'%' OR u.nom ILIKE '%'||$1||'%'
+		OR coalesce(u.telephone, '') LIKE '%'||$1||'%')
+		AND ($4 = '' OR ($4 = 'abonnes') = coalesce(ab.debut <= $5 AND ab.fin > $5, false))
+		ORDER BY u.cree_le DESC, u.id LIMIT $2 OFFSET $3`, strings.TrimSpace(recherche), tailleAdminPage, decalage, filtre, t)
 	if err != nil {
 		return nil, err
 	}
 	return pgx.CollectRows(rows, func(l pgx.CollectableRow) (utilisateurAdminJSON, error) {
 		var u utilisateurAdminJSON
-		err := l.Scan(&u.ID, &u.Email, &u.EmailVerifie, &u.Nom, &u.Telephone, &u.CreeLe, &u.Bateaux, &u.Contacts)
+		err := l.Scan(&u.ID, &u.Email, &u.EmailVerifie, &u.Nom, &u.Telephone, &u.CreeLe, &u.Bateaux, &u.Contacts,
+			&u.Abonnement.Canal, &u.Abonnement.Debut, &u.Abonnement.Fin, &u.Abonnement.Actif)
 		return u, err
 	})
 }

@@ -62,7 +62,7 @@ func (a *app) routesAdmin(mux *http.ServeMux, v string) {
 		var err error
 		switch res {
 		case "utilisateurs":
-			v, err = a.utilisateursAdmin(ctx, recherche, dec)
+			v, err = a.utilisateursAdmin(ctx, recherche, q.Get("abonnement"), dec)
 		case "bateaux":
 			v, err = a.bateauxAdmin(ctx, recherche, q.Get("utilisateur"), dec)
 		case "contacts":

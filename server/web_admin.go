@@ -97,9 +97,10 @@ type donneesAdminAccueil struct {
 }
 
 type donneesAdminUtilisateur struct {
-	Profil   profilJSON
-	Bateaux  []bateauAdminJSON
-	Contacts []contactJSON
+	Profil     profilJSON
+	Abonnement donneesAbonnementFiche
+	Bateaux    []bateauAdminJSON
+	Contacts   []contactJSON
 }
 
 // dateFin : « 2026-12-31 » saisi dans le formulaire → fin de ce jour, heure de
@@ -185,11 +186,12 @@ func (a *app) routesWebAdmin(mux *http.ServeMux, c string) {
 
 	// Utilisateurs.
 	mux.HandleFunc("GET "+ca+"/utilisateurs", a.webAdmin(true, func(w http.ResponseWriter, r *http.Request, s *sessionAdmin, d *donneesAdmin) error {
-		l, err := a.utilisateursAdmin(r.Context(), d.Recherche, decalageDe(r.URL.Query().Get("curseur")))
+		d.F["abonnement"] = r.URL.Query().Get("abonnement")
+		l, err := a.utilisateursAdmin(r.Context(), d.Recherche, d.F["abonnement"], decalageDe(r.URL.Query().Get("curseur")))
 		if err != nil {
 			return err
 		}
-		if err := tracer(r, s, "consultation", "utilisateurs", "", map[string]string{"recherche": d.Recherche}); err != nil {
+		if err := tracer(r, s, "consultation", "utilisateurs", "", map[string]string{"recherche": d.Recherche, "abonnement": d.F["abonnement"]}); err != nil {
 			return err
 		}
 		d.Titre, d.D = "Utilisateurs", l
@@ -213,7 +215,11 @@ func (a *app) routesWebAdmin(mux *http.ServeMux, c string) {
 		if err != nil {
 			return err
 		}
-		d.Titre, d.D = p.Nom, donneesAdminUtilisateur{p, b, k}
+		ab, err := a.abonnementFiche(r.Context(), id)
+		if err != nil {
+			return err
+		}
+		d.Titre, d.D = p.Nom, donneesAdminUtilisateur{p, ab, b, k}
 		a.rendreAdmin(w, "admin-utilisateur.html", d)
 		return nil
 	}
@@ -256,6 +262,7 @@ func (a *app) routesWebAdmin(mux *http.ServeMux, c string) {
 		}
 		return vers(w, r, "/utilisateurs", "supprime")
 	}))
+	a.routesAbonnementsAdmin(mux, ca, tracer, vers, ficheUtilisateur)
 	mux.HandleFunc("POST "+ca+"/contacts/{id}/suppression", a.webAdmin(true, func(w http.ResponseWriter, r *http.Request, s *sessionAdmin, d *donneesAdmin) error {
 		id := r.PathValue("id")
 		n, err := a.navigateurDuContact(r.Context(), id)
