@@ -12,4 +12,6 @@ Pour toute l'Application web
 - « Démarrer navigation » : envoyer une copie de la méteo dans le sms et la garder sur le serveur
 "
 
-- me un numéro de nav dans la log de nav. 
+- mettre un numéro de nav dans la log de nav. 
+- dans le choix des amis quand on note un nouvelle amis fair ele lien si l'email existe deja. 
+- il ne doit pas y avoir deux personnes dans la base avec le même email. 
