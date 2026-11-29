@@ -18,6 +18,7 @@ Dépôt de spécification fonctionnelle de NautiLink (Android + iPhone + Web + s
 | Versions des composants, numéros de build, matrice de compatibilité, licence | `docs/09-versions.md`, `LICENSE` |
 | API du serveur (OpenAPI), formats de données, synchronisation | `docs/api/openapi.yaml`, `docs/08-architecture.md` §4 |
 | Scénarios de tests fonctionnels | `docs/tests/scenarios-fonctionnels.md` (`TS-<DOMAINE>-<nn>`) |
+| Documentation technique en ligne (MkDocs, construite depuis `docs/`, `server/README.md`, `app/README.md`) | <https://gmoulard.github.io/NautiLink-techDoc/>, dépôt NautiLink-techDoc ; republiée par `.github/workflows/techdoc.yml` (secret `TECHDOC_TOKEN`, D-196) |
 | Ce qu'il reste à faire, dans quel ordre | `docs/TODO.md` (`TODO-x.y`), `docs/Todo-done.md` |
 | Demandes en vrac de l'utilisateur | `docs/Todo-ithem-for-todo.md` |
 | Textes affichés aux utilisateurs (avertissement bêta) | `docs/textes/` |

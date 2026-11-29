@@ -16,7 +16,7 @@ Les trois composants partent de la version **0.0.1** (2026-11-25).
   - **correctif** : correction sans changement de comportement attendu ;
   - **mineur** : nouvelle fonction compatible avec les autres composants de la matrice ;
   - **majeur** : rupture de compatibilité (API, format de données) ; tant que le majeur vaut 0, une rupture peut aussi passer par le mineur.
-- **Changer de version** : un commit qui modifie le fichier de version du composant **et** la [matrice](#3-matrice-de-compatibilite) (nouvelle ligne).
+- **Changer de version** : un commit qui modifie le fichier de version du composant **et** la [matrice](#3-matrice-de-compatibilité) (nouvelle ligne).
 - **Build** : numéro d'exécution du workflow qui a construit le livrable (`github.run_number`), propre à chaque workflow. Deux constructions de la même version se distinguent par leur build et leur commit.
 - **Commit** : SHA du commit construit, affiché sur 7 caractères avec un lien vers GitHub.
 

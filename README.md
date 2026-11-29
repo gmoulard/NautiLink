@@ -33,6 +33,8 @@ Pas de publication sur Google Play ; l'application iPhone est en préparation po
 
 ## Documents
 
+Documentation technique en ligne, construite à partir de ces documents : <https://gmoulard.github.io/NautiLink-techDoc/> (dépôt [NautiLink-techDoc](https://github.com/gmoulard/NautiLink-techDoc), republiée à chaque modification de `docs/` sur `main`, [D-196](docs/07-decisions.md#d-196)).
+
 | Fichier | Contenu |
 |---------|---------|
 | [`docs/00-glossaire.md`](docs/00-glossaire.md) | Vocabulaire commun à tous les documents. |

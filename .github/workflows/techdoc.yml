@@ -1,0 +1,38 @@
+name: Documentation technique
+
+# Demande la republication du site de documentation technique
+# (https://gmoulard.github.io/NautiLink-techDoc/, dépôt NautiLink-techDoc, D-196)
+# à chaque modification de la documentation sur main.
+#
+# Secret TECHDOC_TOKEN : jeton d'accès personnel « fine-grained » limité au dépôt
+# gmoulard/NautiLink-techDoc, permission « Contents : Read and write » (exigée par
+# GitHub pour envoyer un repository_dispatch). Sans lui, l'étape est sautée sans
+# échec : le site est alors republié chaque nuit par NautiLink-techDoc.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - "server/README.md"
+      - "app/README.md"
+      - ".github/workflows/techdoc.yml"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  republier:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Republier NautiLink-techDoc
+        env:
+          GH_TOKEN: ${{ secrets.TECHDOC_TOKEN }}
+          COMMIT: ${{ github.sha }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::notice title=Documentation technique::Étape sautée : secret TECHDOC_TOKEN absent (republication chaque nuit)"
+            exit 0
+          fi
+          gh api repos/gmoulard/NautiLink-techDoc/dispatches \
+            -f event_type=nautilink-docs -f "client_payload[commit]=$COMMIT"
+          echo "::notice title=Documentation technique::Republication demandée pour le commit ${COMMIT::7}"
