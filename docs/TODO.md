@@ -329,6 +329,7 @@ Tout est réalisé : voir [Actions réalisées](Todo-done.md).
   - Fait (2026-11-25) : lien « Code source sur GitHub » en pied de page de `index.html`, `telecharger.html`, `abonnement.html`, `securite.html` et `avertissement.html`. Reste : vérification sur le site en ligne.
 - [ ] **TODO-8.4**: Publication sur Google Play. Dépend de : TODO-2.1, TODO-5.1 à TODO-5.8, TODO-8.3.
   - Critères d'acceptation : application acceptée par Google Play avec les autorisations SMS et localisation en arrière-plan.
+  - Fait (2026-11-29) : mode d'emploi de la publication, partie 2 du [guide](etudes/app-store.md#partie-2--google-play-android) (compte, clé de signature et AAB, déclarations, fiche, achat intégré et compte de service, essais et production), sommaire ajouté au guide. Reste : questions du § 20 du guide (type de compte, clé de signature, `SEND_SMS`, envoi par le workflow), puis toute la publication.
 
 ## 9. Évolutions futures
 

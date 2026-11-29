@@ -33,7 +33,7 @@ Dépôt de spécification fonctionnelle de NautiLink (Android + iPhone + Web + s
 | Disponibilité du nom NautiLink : marques, domaines, réseaux sociaux | `docs/etudes/nom-nautilink.md` |
 | Cartes et données du SHOM sur la carte du Web : licences, WMTS | `docs/etudes/shom-cartes.md` |
 | Plusieurs versions de l'Application web : déploiement, compatibilité | `docs/etudes/versions-web.md` |
-| Publier l'application iPhone sur l'App Store : identifiant, secrets du workflow, fiche, relecture | `docs/etudes/app-store.md` |
+| Publier l'application sur l'App Store (iPhone : identifiant, secrets du workflow, fiche, relecture) et sur Google Play (Android : compte, clé, AAB, déclarations, achat, essais) | `docs/etudes/app-store.md` |
 
 ## Ordre de priorité en cas d'écart
 

@@ -1,4 +1,51 @@
-# Publier NautiLink sur l'App Store
+# Publier NautiLink sur l'App Store et sur Google Play
+
+Deux modes d'emploi pour l'utilisateur : la partie 1 pour l'iPhone (App Store, en cours), la partie 2 pour Android (Google Play, préparée, pas encore décidée).
+
+## Sommaire
+
+- [Partie 1 — App Store (iPhone)](#partie-1--app-store-iphone)
+  - [1. Enregistrer l'identifiant de l'application](#1-enregistrer-lidentifiant-de-lapplication)
+  - [2. Créer l'application dans App Store Connect](#2-créer-lapplication-dans-app-store-connect)
+  - [3. Créer la clé d'API App Store Connect et relever le Team ID](#3-créer-la-clé-dapi-app-store-connect-et-relever-le-team-id)
+  - [4. Poser les secrets dans GitHub](#4-poser-les-secrets-dans-github)
+  - [5. Premier envoi](#5-premier-envoi)
+  - [6. Fiche App Store](#6-fiche-app-store)
+    - [6.1 Textes](#61-textes)
+    - [6.2 Captures d'écran](#62-captures-décran)
+    - [6.3 Confidentialité (« Confidentialité de l'app »)](#63-confidentialité--confidentialité-de-lapp-)
+    - [6.4 Classement par âge](#64-classement-par-âge)
+    - [6.5 Prix et disponibilité](#65-prix-et-disponibilité)
+    - [6.6 Achat intégré](#66-achat-intégré)
+    - [6.7 Informations pour la relecture d'Apple](#67-informations-pour-la-relecture-dapple)
+    - [6.8 Compte pour la relecture d'Apple](#68-compte-pour-la-relecture-dapple)
+  - [7. Soumettre à la relecture](#7-soumettre-à-la-relecture)
+  - [8. Une fois l'application acceptée](#8-une-fois-lapplication-acceptée)
+  - [9. Risques de refus connus](#9-risques-de-refus-connus)
+  - [10. Questions à trancher avant la soumission](#10-questions-à-trancher-avant-la-soumission)
+- [Partie 2 — Google Play (Android)](#partie-2--google-play-android)
+  - [11. Ce qui est en place et ce qui manque](#11-ce-qui-est-en-place-et-ce-qui-manque)
+  - [12. Créer le compte développeur Google Play](#12-créer-le-compte-développeur-google-play)
+  - [13. Clé de signature et fichier AAB](#13-clé-de-signature-et-fichier-aab)
+    - [13.1 Signature des applications par Google Play](#131-signature-des-applications-par-google-play)
+    - [13.2 Construire l'AAB à la main](#132-construire-laab-à-la-main)
+  - [14. Créer l'application dans la Play Console](#14-créer-lapplication-dans-la-play-console)
+  - [15. Contenu de l'application (déclarations)](#15-contenu-de-lapplication-déclarations)
+    - [15.1 Sécurité des données](#151-sécurité-des-données)
+    - [15.2 Autorisation d'envoi de SMS](#152-autorisation-denvoi-de-sms)
+  - [16. Fiche Play Store](#16-fiche-play-store)
+  - [17. Achat intégré et compte de service du serveur](#17-achat-intégré-et-compte-de-service-du-serveur)
+    - [17.1 Profil de paiement et produit](#171-profil-de-paiement-et-produit)
+    - [17.2 Compte de service pour le serveur](#172-compte-de-service-pour-le-serveur)
+  - [18. Essais et mise en production](#18-essais-et-mise-en-production)
+    - [18.1 Test interne](#181-test-interne)
+    - [18.2 Test fermé (compte personnel)](#182-test-fermé-compte-personnel)
+    - [18.3 Production](#183-production)
+  - [19. Une fois l'application acceptée](#19-une-fois-lapplication-acceptée)
+  - [20. Risques et questions à trancher avant Google Play](#20-risques-et-questions-à-trancher-avant-google-play)
+  - [21. Sources (Google Play)](#21-sources-google-play)
+
+# Partie 1 — App Store (iPhone)
 
 Mode d'emploi pour l'utilisateur ([D-194](../07-decisions.md#d-194), TODO-10.9, TODO-10.7). Il suit l'ordre à respecter : chaque étape a besoin de la précédente. Compter une à deux heures pour la première fois, sans la relecture d'Apple (un à trois jours en général).
 
@@ -234,3 +281,253 @@ Non tranchées ici ([D-194](../07-decisions.md#d-194) ne les couvre pas) :
 4. Rôle de la clé d'API : « Admin » (signature gérée par Apple) ou une autre manière de signer (certificat et profil de distribution posés à la main en secrets, clé « App Manager ») ?
 5. ~~Suppression du compte~~ : tranché, « Supprimer mon compte » dans l'application et l'Application web ([D-195](../07-decisions.md#d-195), RG-CPT-14, fait).
 6. Présentation du SOS face à la règle 5.1.5 (question déjà posée par l'[étude](localisation-arriere-plan-iphone.md#6-questions-pour-lutilisateur-non-tranchées)) et mention « bêta » (règle 2.2).
+
+---
+
+# Partie 2 — Google Play (Android)
+
+Mode d'emploi préparé pour TODO-8.4. **Rien n'est encore décidé pour Google Play** : pendant la bêta, il n'y a pas de publication sur Google Play ([D-145](../07-decisions.md#d-145)), et la publication dépend de la permission d'envoi de SMS ([Q-12](../06-questions-ouvertes.md#q-12), TODO-2.1) et de la politique de confidentialité (TODO-8.3). Les choix ouverts sont listés au § 20. Les textes proposés sont des propositions à relire. Règles de Google Play relues le 2026-11-29 (sources au § 21) ; les libellés de la Play Console peuvent changer.
+
+Identifiants à reprendre tels quels :
+
+| Quoi | Valeur |
+|------|--------|
+| Nom du paquet (« applicationId ») | `fr.nautilink.nautilink` (`app/android/app/build.gradle.kts` ; le serveur l'attend dans `NAUTILINK_GOOGLE_PLAY_PAQUET`) ; la démonstration V0 (`fr.nautilink.nautilink.demo`) ne va pas sur Google Play |
+| Nom de l'application | NautiLink |
+| Achat intégré | `nautilink_abonnement_10_ans` (achat unique, 15 € pour 10 ans, RG-ECO-06, `NAUTILINK_PRODUIT`) |
+| Version (« versionName ») | celle de `app/pubspec.yaml` (partie avant « + », par exemple `0.5.7`) |
+| Code de version (« versionCode ») | le numéro de build ; il doit augmenter à chaque envoi à Google Play |
+| Version d'Android visée | API 36 (Android 16), valeur par défaut de Flutter 3.47.9 : c'est le minimum exigé par Google Play depuis le 31 août 2026 pour les nouvelles applications et les mises à jour |
+
+## 11. Ce qui est en place et ce qui manque
+
+En place :
+
+- l'APK de production est signé par le workflow « Site GitHub Pages » avec une **clé fixe** (secrets `ANDROID_KEYSTORE_*`, voir `app/README.md`) ;
+- l'achat unique est codé dans l'application (`app/lib/reel/achats.dart`) et vérifié par le serveur (`POST /v1/abonnement/google-play`, `server/achats.go`, TODO-5.8) ;
+- la suppression du compte existe dans l'application et l'Application web (RG-CPT-14), exigée aussi par Google Play ;
+- pas de localisation en arrière-plan (`ACCESS_BACKGROUND_LOCATION` absente du manifeste, D-51) : pas de déclaration à remplir pour elle.
+
+Manque :
+
+- **Google Play n'accepte que le format Android App Bundle (`.aab`)** pour une nouvelle application ; le workflow ne construit que des APK. Le § 13 donne la construction à la main ; un job du workflow qui construit l'AAB et l'envoie à la Play Console (comme pour l'App Store) reste à faire (§ 20, question 4) ;
+- le compte développeur, l'application dans la Play Console, ses déclarations, l'achat intégré et le compte de service du serveur (§ 12 à § 17).
+
+Ordre à suivre : compte (§ 12), clé et AAB (§ 13), application (§ 14), déclarations (§ 15), fiche (§ 16), achat (§ 17), essais et production (§ 18). Compter une demi-journée pour la saisie, plus **au moins 14 jours d'essai fermé** pour un compte personnel (§ 18.2) et la relecture de Google (quelques heures à 7 jours, souvent plus pour un nouveau compte ou une déclaration SMS).
+
+## 12. Créer le compte développeur Google Play
+
+Site : [Play Console](https://play.google.com/console/signup), avec un compte Google.
+
+1. Choisir le type de compte :
+   - **Personnel** : pour une personne. Les comptes personnels créés après le 13 novembre 2023 doivent faire un **essai fermé avec au moins 12 testeurs inscrits sans interruption pendant 14 jours** avant de demander l'accès à la production (§ 18.2) ;
+   - **Organisation** : pour une entreprise ou une association ; exempté de cet essai, mais demande un numéro D-U-N-S et des justificatifs de l'organisation.
+
+   C'est une question pour vous (§ 20, question 1).
+2. Payer les frais d'inscription, **25 $ une seule fois**.
+3. Vérifier votre identité (nom légal, adresse, pièce d'identité) et vos coordonnées (e-mail et téléphone de contact). Google peut aussi demander de prouver l'accès à un vrai téléphone Android avec l'application Play Console. La vérification prend de quelques heures à quelques jours.
+4. Renseigner l'**adresse e-mail de contact publique** (affichée sur la fiche) : par exemple celle de l'assistance NautiLink (D-138).
+
+## 13. Clé de signature et fichier AAB
+
+### 13.1 Signature des applications par Google Play
+
+La signature des applications par Google Play (« Play App Signing ») est obligatoire avec les AAB : Google garde la **clé de signature de l'application**, qui signe ce que les téléphones installent, et vous signez vos envois avec une **clé d'importation**.
+
+Point propre à NautiLink : les téléphones qui ont installé `nautilink.apk` depuis le site ont une application signée avec la clé fixe du workflow. Android n'accepte une mise à jour que si elle est signée avec la même clé. Donc :
+
+- si Google crée une nouvelle clé de signature (choix par défaut), l'application de Google Play **ne pourra pas remplacer** celle du site : il faudra la désinstaller (les données gardées sur le téléphone sont perdues, celles du serveur restent) ;
+- pour garder la continuité, à la création de la première version, choisir **« Utiliser une autre clé de signature »** et envoyer la clé fixe actuelle à Google avec l'outil PEPK proposé par la Play Console (la page donne la commande et une clé de chiffrement). La clé fixe peut ensuite servir aussi de clé d'importation, ou une clé d'importation séparée peut être créée (`keytool`, comme dans `app/README.md`).
+
+Le choix ne peut plus être changé une fois la première version envoyée : question pour vous (§ 20, question 2).
+
+### 13.2 Construire l'AAB à la main
+
+Sur un poste avec Flutter 3.47.9 et le SDK Android, à la racine du dépôt à jour (`main`), avec le fichier de la clé fixe et ses mots de passe (jamais dans le dépôt) :
+
+```bash
+cd app
+export NAUTILINK_KEYSTORE=/chemin/vers/nautilink-production.jks
+export NAUTILINK_KEYSTORE_PASSWORD='…'   # mot de passe du fichier
+export NAUTILINK_KEY_ALIAS=nautilink
+VERSION=$(sed -n 's/^version: *\([^+]*\).*/\1/p' pubspec.yaml)
+BUILD=1000   # plus grand que tout code de version déjà envoyé à Google Play
+flutter build appbundle --release --build-number=$BUILD \
+  --dart-define=NAUTILINK_MODE=reel \
+  --dart-define=NAUTILINK_VERSION=$VERSION \
+  --dart-define=NAUTILINK_BUILD=$BUILD \
+  --dart-define=NAUTILINK_COMMIT=$(git rev-parse HEAD)
+```
+
+Fichier produit : `app/build/app/outputs/bundle/release/app-release.aab`. Sans la variable `NAUTILINK_KEYSTORE`, l'AAB est signé avec la clé de débogage et la Play Console le refuse. Ce sont les mêmes définitions que l'APK du workflow (`DEFINES` de `.github/workflows/pages.yml`) ; le workflow prend comme numéro de build son numéro d'exécution, d'où la proposition de partir de 1000 pour ne jamais retomber sur un numéro déjà pris.
+
+## 14. Créer l'application dans la Play Console
+
+1. « Toutes les applications », « Créer une application ».
+2. Remplir :
+   - **Nom de l'application** : `NautiLink` ;
+   - **Langue par défaut** : Français (France) ;
+   - **Application ou jeu** : Application ;
+   - **Gratuite ou payante** : **Gratuite** (l'abonnement s'achète dans l'application ; une application gratuite ne peut plus devenir payante, l'inverse est possible) ;
+   - cocher les déclarations (règles du programme pour les développeurs, lois américaines sur l'exportation).
+3. « Créer l'application ». Le tableau de bord liste les tâches « Configurer votre application » : les § 15 à § 17 les suivent.
+
+## 15. Contenu de l'application (déclarations)
+
+Play Console, NautiLink, « Règles et programmes », « Contenu de l'application ». Propositions d'après [`02-regles-metier.md`](../02-regles-metier.md) et le manifeste `app/android/app/src/main/AndroidManifest.xml` :
+
+| Déclaration | Réponse proposée |
+|-------------|------------------|
+| **Règles de confidentialité** | `https://nautilink.moulard.org/index.html#confidentialite` (comme le § 6.3 ; relecture par un juriste : TODO-8.3) |
+| **Accès aux applications** | « Toutes les fonctionnalités ou certaines sont limitées » : connexion obligatoire. Donner un compte de relecture créé comme au § 6.8, **distinct de celui d'Apple** (proposition : un bateau n'a qu'un téléphone, RG-BAT-04 ; deux relectures en même temps sur le même compte se le prendraient), avec des instructions en anglais reprises du § 6.8 |
+| **Annonces** | Non, l'application ne contient pas d'annonces |
+| **Identifiant publicitaire** | Non utilisé (vérifier qu'aucune bibliothèque n'ajoute `com.google.android.gms.permission.AD_ID` au manifeste fusionné : `app/build/app/intermediates/merged_manifests/`) |
+| **Classification du contenu** | Questionnaire IARC, catégorie « Toutes les autres types d'applications » (ou équivalent) ; répondre non à la violence, la sexualité, les jeux d'argent, etc. ; **oui** au partage de la position avec d'autres utilisateurs (les amis) et aux échanges de contenu entre utilisateurs (journal vu des amis invités) ; pas d'achat de biens numériques hors achat intégré. Classement attendu : tout public (PEGI 3), avec la mention du partage de la position, à constater |
+| **Public cible** | 18 ans et plus (proposition non validée : NautiLink n'est pas conçue pour les enfants, ce qui évite les règles « Familles ») |
+| **Applications d'actualités**, **gouvernementales**, **fonctionnalités financières**, **santé** | Non / aucune |
+| **Sécurité des données** | Voir § 15.1 |
+| **Services de premier plan** | Type `location` (« Localisation ») : service qui garde la navigation active écran éteint et envoie les positions aux amis ([étude GPS](gps-arriere-plan-android.md)). Joindre une vidéo : « Démarrer navigation », notification permanente, écran verrouillé, positions reçues sur l'Application web |
+| **Autorisations SMS** (déclaration des autorisations) | Voir § 15.2 |
+
+### 15.1 Sécurité des données
+
+« Commencer », puis :
+
+- **Collecte ou partage de données** : oui ; **chiffrées en transit** : oui (HTTPS) ;
+- **Suppression des données** : l'utilisateur peut demander la suppression : dans l'application (« Assistance », « Supprimer mon compte ») et sur le Web. Google demande une **adresse Web** où demander la suppression sans installer l'application : `https://vdl.moulard.org/nautilink/` (connexion, page « Compte », « Supprimer mon compte »), ou une page du site qui l'explique (à décider, proposition non validée) ;
+- **Données collectées**, toutes « collectées », non « partagées » (les envois aux amis sont faits à la demande du navigateur, les prestataires du serveur ne comptent pas comme partage), obligatoires sauf mention, finalité « Fonctionnalités de l'application » et « Gestion du compte » :
+
+| Catégorie Google | Type | Pourquoi dans NautiLink |
+|------------------|------|-------------------------|
+| Position | Position exacte | Positions de la navigation et du SOS |
+| Informations personnelles | Nom, adresse e-mail, ID utilisateur, numéro de téléphone | Compte (RG-CPT-02) ; amis saisis par le navigateur, prévenus par e-mail ou SMS |
+| Informations financières | Historique des achats | Abonnement de 10 ans (le paiement passe par Google) |
+| Photos et vidéos | Photos | Photos du journal et du bateau (facultatif) |
+| Fichiers audio | Enregistrements vocaux ou sonores | Notes vocales (facultatif) |
+| Infos et performances de l'application | — | Aucune (pas de rapport de plantage ni de statistiques) |
+| ID d'appareil ou autres ID | ID d'appareil | Téléphone associé au bateau, jeton des notifications push |
+| Autre contenu généré par l'utilisateur | — | Notes, destination, personnes à bord, fiche du bateau |
+
+Pas de contacts du téléphone (les amis sont saisis à la main), pas de SMS lus ni envoyés au serveur (seul leur statut d'envoi l'est, RG-SOS-12 ; à déclarer en « Messages : autres messages » si Google le demande), pas d'historique de navigation Web.
+
+### 15.2 Autorisation d'envoi de SMS
+
+`SEND_SMS` est déclarée dans le manifeste (SMS SOS, positions automatiques et tous les SMS de l'application, D-48, D-82, D-158). Google Play la réserve à l'application SMS par défaut, sauf exception accordée au cas par cas ([étude SMS § 1](sms-mms-android.md#1-ce-que-dit-google-play)). Dès qu'un AAB qui la contient est envoyé, la Play Console exige la **déclaration des autorisations** (« Permissions Declaration Form ») :
+
+1. Fonction principale : sécurité en mer, alerte d'amis choisis par le navigateur.
+2. Exception demandée : la ligne « sécurité / alertes d'urgence » ; préciser honnêtement que les SMS de positions automatiques et les autres SMS partent aussi automatiquement (D-158), ce qui sort de l'exception (risque accepté par D-82).
+3. Vidéo : un SOS qui part écran verrouillé, sans appui sur « Envoyer » dans l'application SMS.
+
+Un refus bloque **toute la version** tant que `SEND_SMS` reste dans le manifeste ; la voie de repli est une version Google Play sans `SEND_SMS` (positions au serveur seulement, D-91 ; SMS préremplis, RG-AND-04). Elle demande une construction séparée, non faite : question pour vous (§ 20, question 3), qui rejoint Q-12.
+
+## 16. Fiche Play Store
+
+« Développer la présence sur le Play Store », « Fiche Play Store principale ».
+
+- **Nom** (30 caractères au plus) : `NautiLink`.
+- **Description courte** (80 caractères au plus) : proposition « Partagez votre navigation avec vos amis et alertez-les en cas de problème » (73).
+- **Description complète** (4 000 caractères au plus) : reprendre celle du § 6.1, en remplaçant la phrase sur l'iPhone par : « Sur Android, les amis qui n'ont pas Internet peuvent recevoir les positions par SMS. » ; garder la dernière phrase sur les moyens officiels de secours.
+- **Icône** : 512 × 512 pixels, PNG 32 bits, 1 Mo au plus (logo de la charte, [`05-identite-marque.md`](../05-identite-marque.md)).
+- **Image de présentation** : 1024 × 500 pixels, JPEG ou PNG 24 bits sans transparence.
+- **Captures d'écran du téléphone** : 2 à 8, JPEG ou PNG 24 bits sans transparence, côté le plus court d'au moins 320 pixels, le plus long de 3 840 pixels au plus, rapport de 2:1 au plus ; Google recommande au moins 4 captures de 1080 pixels de large. Prises sur un vrai téléphone ou un émulateur Android. Pas de captures de tablette (l'application vise le téléphone, comme sur iPhone, D-195).
+- **Catégorie** : proposition « Cartes et navigation » ; **tags** au choix de la Play Console (voile, sécurité).
+- **Coordonnées** : e-mail (obligatoire), site `https://nautilink.moulard.org/`.
+
+## 17. Achat intégré et compte de service du serveur
+
+### 17.1 Profil de paiement et produit
+
+1. Play Console, « Paramètres », « Profil de paiement » : créer le profil marchand (coordonnées bancaires et fiscales). Sans lui, aucun produit ne peut être vendu.
+2. La Play Console ne permet de créer un produit qu'après l'envoi d'un AAB qui contient l'autorisation de facturation : le paquet `in_app_purchase` l'ajoute ; envoyer d'abord l'AAB en test interne (§ 18.1).
+3. « Monétiser », « Produits », « Produits uniques » (ou « Produits intégrés »), « Créer un produit » :
+   - **ID du produit** : `nautilink_abonnement_10_ans` (exactement ; ne peut plus changer) ;
+   - **Nom** : « Abonnement 10 ans » ; **description** : « Navigations sans limite pendant 10 ans, sur tous vos appareils. » ;
+   - **Prix** : 15,00 € (prix de base en euros, Google calcule les autres pays) ;
+   - type d'achat : **achat unique, non consommable**, comme sur l'App Store : c'est le serveur qui compte les 10 ans (RG-ECO-06) ; pas d'abonnement Google Play ;
+   - « Enregistrer », puis « Activer ».
+4. **Testeurs de licence** : « Paramètres », « Test des licences » : ajouter vos adresses Gmail ; leurs achats passent par un moyen de paiement de test, sans débit.
+
+### 17.2 Compte de service pour le serveur
+
+Le serveur vérifie et acquitte chaque achat auprès de la Google Play Developer API (`NAUTILINK_GOOGLE_PLAY_COMPTE`, TODO-5.8).
+
+1. [Console Google Cloud](https://console.cloud.google.com/) : créer un projet (par exemple `nautilink`), puis « API et services », « Bibliothèque », activer **Google Play Android Developer API**.
+2. « IAM et administration », « Comptes de service », « Créer un compte de service » (par exemple `nautilink-serveur`), sans rôle Google Cloud ; puis « Clés », « Ajouter une clé », JSON : un fichier est téléchargé, **une seule fois**. Le garder hors du dépôt et de toute conversation.
+3. Play Console, « Utilisateurs et autorisations », « Inviter de nouveaux utilisateurs » : l'adresse du compte de service (`…@….iam.gserviceaccount.com`), application NautiLink, autorisations **« Afficher les données financières »** et **« Gérer les commandes et les abonnements »**. Les droits peuvent mettre jusqu'à 24 heures à s'appliquer (retours d'usage).
+4. Sur le Pi : poser le fichier JSON à côté de `server/compose.yaml`, le monter dans le conteneur et donner son chemin dans `NAUTILINK_GOOGLE_PLAY_COMPTE` du `.env` (voir `server/README.md`). Sans lui, l'achat est refusé (`achat_non_configure`).
+5. Essai : un testeur de licence achète dans l'application installée depuis le test interne ; « Quota et abonnement » doit afficher l'abonnement, et l'Application web aussi (critère de TODO-5.8).
+
+## 18. Essais et mise en production
+
+### 18.1 Test interne
+
+« Tester et publier », « Tests », « Test interne », « Créer une version » :
+
+1. À la première version, choisir la clé de signature (§ 13.1).
+2. Importer `app-release.aab` (§ 13.2) ; notes de version en français (`<fr-FR>…</fr-FR>`).
+3. « Testeurs » : une liste d'adresses e-mail (100 au plus), puis le lien d'inscription à ouvrir sur le téléphone. La version est disponible en quelques minutes, sans relecture complète.
+
+Installée depuis Google Play, l'application ne remplace celle du site que si la clé de signature est la même (§ 13.1).
+
+### 18.2 Test fermé (compte personnel)
+
+Obligatoire pour un compte personnel créé après le 13 novembre 2023 :
+
+1. « Test fermé », créer un canal, envoyer la même version (ou une plus récente), testeurs par liste d'adresses ou groupe Google.
+2. **12 testeurs au moins, inscrits sans interruption pendant 14 jours** au moment de la demande. Les testeurs doivent vraiment utiliser l'application : Google refuse des demandes pour engagement insuffisant (retours d'usage). Un test ouvert ne compte pas.
+3. Après 14 jours, tableau de bord, « Demander l'accès à la production » : questionnaire sur le test (recrutement des testeurs, retours, corrections), réponse de Google en général sous 7 jours.
+
+### 18.3 Production
+
+1. « Production », « Créer une version », choisir l'AAB, notes de version.
+2. « Examiner la version » : corriger les erreurs et avertissements affichés (déclarations du § 15 manquantes, version d'Android visée…).
+3. « Lancer le déploiement en production » ; un déploiement progressif (par exemple 20 %) est possible. Relecture de Google : de quelques heures à 7 jours, souvent plus pour la première version ou avec la déclaration SMS.
+
+Versions suivantes : changer la version dans `app/pubspec.yaml`, construire un AAB avec un code de version plus grand, l'envoyer en test interne, puis le promouvoir en production (« Promouvoir la version »).
+
+Messages courants :
+
+| Message | Cause et remède |
+|---------|-----------------|
+| « Vous avez importé un APK ou un Android App Bundle signé en mode débogage » | `NAUTILINK_KEYSTORE` absente ou fichier introuvable (§ 13.2). |
+| « Votre Android App Bundle a été signé avec la mauvaise clé » | Clé d'importation différente de celle enregistrée (§ 13.1) ; une clé d'importation perdue se remplace par une demande à l'assistance de la Play Console. |
+| « Le code de version … a déjà été utilisé » | Numéro de build déjà envoyé : en prendre un plus grand. |
+| « Votre application doit cibler Android 16 (niveau d'API 36) ou version ultérieure » | Ne devrait pas arriver avec Flutter 3.47.9 ; à revoir à chaque nouvelle exigence annuelle de Google. |
+| Déclaration des autorisations demandée ou refusée pour `SEND_SMS` | § 15.2. |
+| « Déclaration de service de premier plan manquante » | § 15, ligne « Services de premier plan ». |
+
+## 19. Une fois l'application acceptée
+
+1. Adresse de la fiche : `https://play.google.com/store/apps/details?id=fr.nautilink.nautilink`.
+2. Le site n'a pas encore d'emplacement pour ce lien (pas d'équivalent de `site/app-store.txt`) : à ajouter dans « Install Android » (`site/index.html`), avec le badge officiel « Disponible sur Google Play » pris sur la [page des badges de Google Play](https://play.google.com/intl/fr/badges/), sans le modifier.
+3. À décider : garder ou retirer `nautilink.apk` du site ([D-145](../07-decisions.md#d-145)). À noter : Google étend en 2027 à tous les pays la vérification des développeurs pour les applications installées hors Google Play sur les téléphones Android certifiés ; un APK du site devra alors venir d'un développeur vérifié et d'un nom de paquet enregistré (à vérifier à ce moment-là).
+
+## 20. Risques et questions à trancher avant Google Play
+
+Risques connus :
+
+| Règle de Google Play | Risque pour NautiLink | Parade proposée |
+|----------------------|-----------------------|-----------------|
+| Groupes d'autorisations SMS et journal d'appels | `SEND_SMS` hors application SMS par défaut ; usage plus large que l'exception « urgence » (D-158). | Déclaration du § 15.2 ; version de repli sans `SEND_SMS` (D-91). |
+| Services de premier plan | Type `location` à justifier. | Déclaration et vidéo (§ 15). |
+| Optimisation de la batterie (`REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`) | Demande directe acceptée seulement si Doze empêche la fonction principale ([étude](autorisations-android.md)). | Navigation de sécurité écran éteint : cas accepté ; sinon ouvrir seulement la page des réglages. |
+| Suppression du compte | Exigée dans l'application et par une adresse Web. | Fait (RG-CPT-14) ; adresse Web à donner (§ 15.1). |
+| Paiements | Les achats numériques sur Android passent par la facturation Google Play. | Vérifier que l'application Android ne renvoie pas vers le paiement Web (Stripe), comme pour l'App Store (§ 9). |
+| Fiche exacte, application complète | Fonctions annoncées et non ouvertes, connexion obligatoire. | Ne décrire que ce qui marche ; compte de relecture (§ 15). |
+
+Questions pour vous :
+
+1. Compte développeur **personnel** (essai fermé de 14 jours avec 12 testeurs) ou **organisation** (D-U-N-S) ?
+2. Clé de signature : **garder la clé fixe du site** (mises à jour par-dessus l'APK du site) ou laisser Google en créer une (désinstallation de l'APK du site) ?
+3. `SEND_SMS` : soumettre la première version avec, au risque d'un refus, ou d'abord une version sans (Q-12, D-91) ?
+4. Envoi à Google Play : à la main (§ 13.2) ou par un job du workflow (AAB construit et envoyé avec un compte de service qui a le droit de publier, secret dans GitHub) ?
+5. Public cible (18 ans et plus ?), catégorie de la fiche, adresse Web de suppression du compte.
+6. Garder l'APK du site après la publication (D-145) ?
+
+## 21. Sources (Google Play)
+
+- [Tester son application avec un test fermé, comptes personnels](https://support.google.com/googleplay/android-developer/answer/14151465) : 12 testeurs pendant 14 jours (lue en extrait le 2026-11-29).
+- [Exigences de Google Play concernant le niveau d'API cible](https://support.google.com/googleplay/android-developer/answer/11926878) : API 36 au 31 août 2026 (lue en extrait le 2026-11-29).
+- [Vérification des développeurs Android](https://developer.android.com/developer-verification/guides) et [annonce de juin 2026](https://android-developers.googleblog.com/2026/06/android-developer-verification.html) : quatre pays en septembre 2026, tous en 2027.
+- Règles SMS et déclaration des autorisations : sources [S1] à [S4] de l'[étude SMS](sms-mms-android.md#sources) ; autorisations Android : [étude](autorisations-android.md).
+- Le reste (Play App Signing, AAB, fiche, produits, compte de service) vient de l'aide de la Play Console, non relue en entier : à vérifier à la saisie.
