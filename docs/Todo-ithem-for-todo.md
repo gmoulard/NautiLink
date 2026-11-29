@@ -18,3 +18,16 @@ Pour toute l'Application web
 - dans la liste d'amis tant que la personne n'est pas enregistrer donner la possibilité de renvoyer les invitations. 
 - les invitations ont une durée de vie de 1 mois. 
 - quand on créer un compte si l'email est existant dans des invitations, on deviens amis avec les navigateurs des invitations. 
+- dans la vitrine le premier bouton télécharger doit être : utiliser. 
+- dans le detaile d'une nav:
+  - section information
+     - les données sont en gras. 
+  - tout est en lecture, en bas il y a un lien : modification pour arrivé sur un écran ou tout est modifiable. où on peut supprimer la nav, ajout des note photo et 
+- dans l'appli mobile le format de la log de nav sait etre la même que dans l'appli web
+- dans le detaile d'une nav, dans 
+
+
+
+
+
+
