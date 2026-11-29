@@ -15,3 +15,6 @@ Pour toute l'Application web
 - mettre un numéro de nav dans la log de nav. 
 - dans le choix des amis quand on note un nouvelle amis fair ele lien si l'email existe deja. 
 - il ne doit pas y avoir deux personnes dans la base avec le même email. 
+- dans la liste d'amis tant que la personne n'est pas enregistrer donner la possibilité de renvoyer les invitations. 
+- les invitations ont une durée de vie de 1 mois. 
+- quand on créer un compte si l'email est existant dans des invitations, on deviens amis avec les navigateurs des invitations. 
