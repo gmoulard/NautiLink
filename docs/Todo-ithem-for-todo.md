@@ -24,8 +24,10 @@ Pour toute l'Application web
      - les données sont en gras. 
   - tout est en lecture, en bas il y a un lien : modification pour arrivé sur un écran ou tout est modifiable. où on peut supprimer la nav, ajout des note photo et 
 - dans l'appli mobile le format de la log de nav sait etre la même que dans l'appli web
-- dans le detaile d'une nav, dans 
-
+- dans le detaile d'une nav, dans
+- prendre en compte note1.tmp et la supprimer 
+- prendre en compte note2.tmp et la supprimer 
+ 
 
 
 
