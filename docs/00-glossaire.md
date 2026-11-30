@@ -14,7 +14,7 @@ Ces termes ont le même sens dans tous les documents du dépôt. Un document qui
 | **Application web** | L'application NautiLink ouverte dans un navigateur Internet : tableau de bord, pages des navigations, gestion du compte et toutes les fonctions de l'application mobile, sans SMS ([RG-WEB-01](02-regles-metier.md#rg-web-01)). Anciennement « plateforme Web » ([D-147](07-decisions.md#d-147)). |
 | **Téléphone associé** | Téléphone Android ou iPhone enregistré pour un bateau. Un bateau a au plus un téléphone associé ; un téléphone peut être associé à plusieurs bateaux du même compte. |
 | **Navigation** | Période entre le démarrage et la fin d'une sortie en mer, effectuée avec un bateau et un téléphone associé, que d'autres téléphones du compte peuvent rejoindre ([RG-NAV-39](02-regles-metier.md#rg-nav-39)). États : *en cours*, *terminée*, *dans la corbeille*. |
-| **Log de nav** | Page d'accueil de l'Application web : navigations de chaque bateau, une ligne par navigation ([D-156](07-decisions.md#d-156)). |
+| **Log de nav** | Page d'accueil de l'Application web : navigations de chaque bateau, une ligne par navigation, avec son numéro pour le bateau ([D-156](07-decisions.md#d-156), [RG-NAV-40](02-regles-metier.md#rg-nav-40)). |
 | **Position** | Coordonnées GPS horodatées à l'instant de leur acquisition par le téléphone. |
 | **Position automatique** | Position acquise et transmise à la fréquence de la navigation. |
 | **Position manuelle** | Position acquise et transmise à la demande du navigateur (« Envoyer position »). |

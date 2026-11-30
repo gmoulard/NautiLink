@@ -25,6 +25,14 @@ Tout ce qui n'est pas encore décidé est ici, et seulement ici. Chaque question
   4. sur iPhone (aucun SMS, [RG-IOS-02](02-regles-metier.md#rg-ios-02)) et pour une navigation démarrée sur l'Application web : rien, ou la météo ajoutée à l'e-mail de début.
 - Proposition (non validée) : 1) rattaché au type « Début », sans nouvelle case ; 2) « NautiLink <bateau> — météo au départ à <heure> : vent <direction> <force> nœuds, mer <état>, pression <pression> hPa (Météo-France, modèle <modèle>). », l'heure du relevé selon [RG-PRM-07](02-regles-metier.md#rg-prm-07) ; 3) pas d'envoi si la météo arrive plus d'une heure après le début, ni avec « Météo indisponible » (pas de SMS sans météo) ; 4) rien sur iPhone ni sur l'Application web.
 
+### <a id="q-95"></a>Q-95 — Numéro d'une navigation changée de bateau
+
+- Priorité : avant la mise en service (TODO-6.19).
+- Cas : [RG-NAV-40](02-regles-metier.md#rg-nav-40) numérote les navigations de chaque bateau (1, 2, 3… dans l'ordre de démarrage, [D-197](07-decisions.md#d-197), point 6) ; une navigation terminée peut être rattachée à un autre bateau du navigateur ([RG-NAV-22](02-regles-metier.md#rg-nav-22)). Son ancien numéro peut déjà exister sur le nouveau bateau.
+- Options : 1) elle prend le numéro suivant du nouveau bateau (son ancien numéro reste libre sur l'ancien bateau) ; 2) elle garde son numéro, au risque de deux navigations du même numéro sur un bateau ; 3) les navigations du nouveau bateau sont renumérotées dans l'ordre de leur début (les numéros déjà affichés changent).
+- Proposition (non validée) : 1), qui garde des numéros uniques et stables.
+- Appliqué en attendant par le serveur (TODO-6.19).
+
 ## 2. Études techniques
 
 ### <a id="q-09"></a>Q-09 — GPS en arrière-plan et batterie

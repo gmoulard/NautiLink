@@ -101,14 +101,19 @@ func millesTexte(metres float64) string {
 // titreLog : une ligne du log de nav (D-156) : « 26-nov-26 14:00-18:00
 // 7 milles vers Toulon » ; heures locales du téléphone du navigateur
 // (RG-PRM-07), en UTC si son fuseau est inconnu ; « en cours » sans fin ;
-// « vers » la destination, sinon le lieu d'arrivée.
+// « vers » la destination, sinon le lieu d'arrivée ; en tête, le numéro de
+// la navigation pour son bateau (« n° 3 · », RG-NAV-40).
 func titreLog(n navigationJSON) string {
 	zone, utc := time.UTC, " UTC"
 	if n.decalage != nil {
 		zone, utc = time.FixedZone("", *n.decalage*60), ""
 	}
 	d := n.Debut.In(zone)
-	s := deuxChiffres(d.Day()) + "-" + moisCourts[d.Month()-1] + "-" + d.Format("06") + " " + d.Format("15:04") + "-"
+	s := ""
+	if n.Numero > 0 {
+		s = "n° " + strconv.Itoa(n.Numero) + " · "
+	}
+	s += deuxChiffres(d.Day()) + "-" + moisCourts[d.Month()-1] + "-" + d.Format("06") + " " + d.Format("15:04") + "-"
 	if n.Fin != nil {
 		s += n.Fin.In(zone).Format("15:04") + utc
 	} else {

@@ -126,6 +126,10 @@ func TestTitreLog(t *testing.T) {
 	if got := titreLog(n); got != "26-nov-26 13:00-en cours UTC 0,4 mille" {
 		t.Errorf("en cours, fuseau inconnu : %q", got)
 	}
+	n.Numero = 3
+	if got := titreLog(n); got != "n° 3 · 26-nov-26 13:00-en cours UTC 0,4 mille" {
+		t.Errorf("avec le numéro (RG-NAV-40) : %q", got)
+	}
 	if millesTexte(1852) != "1 mille" || millesTexte(2.6*1852) != "3 milles" {
 		t.Error("millesTexte")
 	}

@@ -184,17 +184,18 @@ type navLigne struct {
 	empreinte                             []byte
 	decalage                              *int
 	chef                                  *string // chef de bord saisi ; nul : le navigateur (RG-NAV-36)
+	numero                                int     // numéro de la navigation pour son bateau (RG-NAV-40)
 }
 
 const colonnesNav = `id, navigateur_id, bateau_id, coalesce(appareil_id::text, ''), nom, destination, frequence_minutes, parametres,
 	personnes_a_bord, personnes_alertees::text[], debut_enregistre, fin_enregistree, debut, fin, meteo_depart, meteo_arrivee,
-	epuise_le, cloture_automatique_le, supprimee_le, empreinte, version, decalage_minutes, chef_de_bord`
+	epuise_le, cloture_automatique_le, supprimee_le, empreinte, version, decalage_minutes, chef_de_bord, numero`
 
 func lireNav(l pgx.Row) (navLigne, error) {
 	var n navLigne
 	err := l.Scan(&n.id, &n.navigateur, &n.bateau, &n.appareil, &n.nom, &n.destination, &n.frequence, &n.parametres,
 		&n.personnes, &n.alertees, &n.debutEnr, &n.finEnr, &n.debut, &n.fin, &n.meteoDepart, &n.meteoArrivee,
-		&n.epuise, &n.cloture, &n.supprimee, &n.empreinte, &n.version, &n.decalage, &n.chef)
+		&n.epuise, &n.cloture, &n.supprimee, &n.empreinte, &n.version, &n.decalage, &n.chef, &n.numero)
 	return n, err
 }
 
@@ -289,6 +290,7 @@ type resumeBateau struct {
 type navigationJSON struct {
 	ID                        string           `json:"id"`
 	Nom                       string           `json:"nom"`
+	Numero                    int              `json:"numero,omitempty"` // RG-NAV-40
 	Role                      string           `json:"role"`
 	Etat                      string           `json:"etat"`
 	Bateau                    resumeBateau     `json:"bateau"`
@@ -337,7 +339,7 @@ func distance(p, q positionJSON) float64 {
 // d'arrivée (première et dernière position non masquées), durée, distance
 // (somme des distances entre positions successives, D-35).
 func (a *app) resumer(ctx context.Context, n navLigne, role string) (navigationJSON, error) {
-	r := navigationJSON{ID: n.id, Nom: n.nom, Role: role, Debut: n.debut, Fin: n.fin, decalage: n.decalage}
+	r := navigationJSON{ID: n.id, Nom: n.nom, Numero: n.numero, Role: role, Debut: n.debut, Fin: n.fin, decalage: n.decalage}
 	if role == "navigateur" {
 		r.AppareilID = n.appareil // RG-NAV-33, RG-NAV-39 : reprise par ce téléphone, ou rejoindre
 	}
@@ -647,11 +649,19 @@ func (a *app) demarrer(ctx context.Context, utilisateur, id string, d demarrageJ
 			return 0, navigationJSON{}, errTelephoneOccupe()
 		}
 	}
+	// Numéro de la navigation pour son bateau (RG-NAV-40) : le suivant du
+	// compteur du bateau, jamais réutilisé ; la ligne du bateau reste
+	// verrouillée jusqu'à la fin de la transaction.
+	var numero int
+	if err := tx.QueryRow(ctx, `UPDATE bateaux SET navigations_numerotees = navigations_numerotees + 1 WHERE id = $1
+		RETURNING navigations_numerotees`, d.BateauID).Scan(&numero); err != nil {
+		return 0, navigationJSON{}, err
+	}
 	_, err = tx.Exec(ctx, `INSERT INTO navigations (id, navigateur_id, bateau_id, appareil_id, nom, destination, frequence_minutes,
-		parametres, personnes_a_bord, personnes_alertees, debut_enregistre, debut, empreinte, decalage_minutes, chef_de_bord)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $11, $12, $13, $14)`,
+		parametres, personnes_a_bord, personnes_alertees, debut_enregistre, debut, empreinte, decalage_minutes, chef_de_bord, numero)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $11, $12, $13, $14, $15)`,
 		id, utilisateur, d.BateauID, appareil, nom, d.Destination, d.FrequenceMinutes, jsonOuNul(d.Parametres),
-		d.PersonnesABord, d.PersonnesAlertees, d.Debut.HeureAcquisition, emp, decalageHoraire(d.Debut.HeureAcquisition), d.ChefDeBord)
+		d.PersonnesABord, d.PersonnesAlertees, d.Debut.HeureAcquisition, emp, decalageHoraire(d.Debut.HeureAcquisition), d.ChefDeBord, numero)
 	if estDoublon(err) {
 		return 0, navigationJSON{}, &erreurAPI{http.StatusConflict, "navigation_en_cours",
 			"Une navigation est déjà en cours sur ce bateau ou sur ce téléphone.", 0}
@@ -1040,8 +1050,15 @@ func (a *app) modifierNavigation(ctx context.Context, utilisateur, id string, c 
 	if n.fin != nil && n.fin.Before(n.debut) {
 		return navigationJSON{}, errInvalide("La fin ne peut pas précéder le début.")
 	}
-	if _, err := a.b.pool.Exec(ctx, `UPDATE navigations SET nom = $2, destination = $3, bateau_id = $4, debut = $5, fin = $6,
-		chef_de_bord = $7, version = version + 1, modifiee_le = now() WHERE id = $1`, id, n.nom, n.destination, n.bateau, n.debut, n.fin, n.chef); err != nil {
+	// Changement de bateau : la navigation prend le numéro suivant de son
+	// nouveau bateau (RG-NAV-40).
+	if _, err := a.b.pool.Exec(ctx, `WITH nouveau AS (
+			UPDATE bateaux SET navigations_numerotees = navigations_numerotees + 1
+			WHERE id = $4 AND id <> (SELECT bateau_id FROM navigations WHERE id = $1)
+			RETURNING navigations_numerotees)
+		UPDATE navigations SET nom = $2, destination = $3, bateau_id = $4, debut = $5, fin = $6,
+		chef_de_bord = $7, numero = coalesce((SELECT navigations_numerotees FROM nouveau), numero),
+		version = version + 1, modifiee_le = now() WHERE id = $1`, id, n.nom, n.destination, n.bateau, n.debut, n.fin, n.chef); err != nil {
 		return navigationJSON{}, err
 	}
 	if n, err = a.navigation(ctx, a.b.pool, id); err != nil {

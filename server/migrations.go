@@ -374,6 +374,18 @@ var migrations = []string{
 	// mois. Invitations déjà en attente : un mois à partir de la migration
 	// (valeur par défaut calculée une fois pour les lignes existantes).
 	`ALTER TABLE invitations ADD COLUMN expire_le timestamptz NOT NULL DEFAULT now() + interval '1 month';`,
+	// 19 — RG-NAV-40, D-197 : numéro de chaque navigation pour son bateau
+	// (1, 2, 3… dans l'ordre de démarrage). Navigations existantes, corbeille
+	// comprise : numérotées dans l'ordre de leur début enregistré. Le
+	// compteur du bateau garde le dernier numéro donné, pour ne jamais
+	// réutiliser celui d'une navigation supprimée.
+	`ALTER TABLE navigations ADD COLUMN numero integer;
+	UPDATE navigations n SET numero = r.rang FROM (
+		SELECT id, row_number() OVER (PARTITION BY bateau_id ORDER BY debut_enregistre, id) AS rang FROM navigations) r
+	WHERE n.id = r.id;
+	ALTER TABLE navigations ALTER COLUMN numero SET NOT NULL;
+	ALTER TABLE bateaux ADD COLUMN navigations_numerotees integer NOT NULL DEFAULT 0;
+	UPDATE bateaux b SET navigations_numerotees = coalesce((SELECT max(numero) FROM navigations WHERE bateau_id = b.id), 0);`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de
