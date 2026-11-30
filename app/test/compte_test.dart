@@ -100,6 +100,27 @@ class FauxServeurCompte extends FauxServeurNautiLink {
       contacts[id] = k;
       return reponse(201, k);
     }
+    // « Renvoyer l'invitation » (RG-PAR-05, D-197) : même canal que la
+    // dernière invitation, tant que l'ami n'a pas de compte.
+    if (chemin.endsWith('/renvoi-invitation') && r.method == 'POST') {
+      final id = chemin.split('/')[3];
+      final k = contacts[id]!;
+      if (k['utilisateurId'] != null) {
+        return erreur(409, 'ami_avec_compte', 'Cet ami a un compte NautiLink.');
+      }
+      final derniere = invitations.lastWhere((i) => i['contactId'] == id);
+      derniere['etat'] = 'annulee';
+      final i = {
+        ...derniere,
+        'id': 'i${invitations.length + 1}',
+        'lien':
+            'https://essai.example/nautilink/invitation?jeton=J${invitations.length + 1}',
+        'etat': 'envoyee',
+      };
+      invitations.add(i);
+      k['etatInvitation'] = 'envoyee';
+      return reponse(201, i);
+    }
     if (chemin.startsWith('/v1/contacts/')) {
       final id = chemin.split('/').last;
       final k = contacts[id];
@@ -545,6 +566,75 @@ void main() {
         expect(find.byKey(const Key('invitation-link')), findsOneWidget);
         expect(find.byKey(const Key('invitation-sms')), findsOneWidget);
         expect(find.byKey(const Key('invitation-cancel')), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'liste des amis : « Renvoyer l\'invitation » tant que l\'ami n\'a pas de compte, expirée comprise (RG-PAR-05, D-197)',
+      (tester) async {
+        serveur.contacts['c2'] = {
+          'id': 'c2',
+          'nom': 'Léa',
+          'email': 'lea@example.org',
+          'perimetre': 'navigateur',
+          'etatInvitation': 'expiree',
+        };
+        serveur.contacts['c3'] = {
+          'id': 'c3',
+          'nom': 'Marc',
+          'telephone': '+33698765432',
+          'perimetre': 'navigateur',
+          'etatInvitation': 'envoyee',
+        };
+        serveur.invitations.addAll([
+          {
+            'id': 'i1',
+            'contactId': 'c2',
+            'canal': 'email',
+            'email': 'lea@example.org',
+            'perimetre': 'navigateur',
+            'lien': 'https://essai.example/nautilink/invitation?jeton=J1',
+            'etat': 'expiree',
+          },
+          {
+            'id': 'i2',
+            'contactId': 'c3',
+            'canal': 'telephone',
+            'telephone': '+33698765432',
+            'perimetre': 'navigateur',
+            'lien': 'https://essai.example/nautilink/invitation?jeton=J2',
+            'etat': 'envoyee',
+          },
+        ]);
+        await ouvrir(tester, plateforme: 'ios');
+        await menu(tester, 'Contacts');
+        expect(
+          find.text('Invitation expirée : valable un mois, elle n\'a pas été acceptée'),
+          findsOneWidget,
+        );
+        // Claire a un compte : pas de renvoi.
+        expect(find.byKey(const Key('invitation-resend-c1')), findsNothing);
+        expect(find.byKey(const Key('invitation-resend-c3')), findsOneWidget);
+
+        // Par e-mail : le serveur envoie la nouvelle invitation.
+        await tapKey(tester, 'invitation-resend-c2');
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)),
+        );
+        await tester.pumpAndSettle();
+        expect(serveur.invitations.last['canal'], 'email');
+        expect(serveur.invitations.last['etat'], 'envoyee');
+        expect(find.byKey(const Key('invitation-resend-c2')), findsOneWidget);
+        expect(find.text('Invitation envoyée, pas encore acceptée'), findsWidgets);
+
+        // Par téléphone sur iPhone : lien à copier, sans SMS (RG-IOS-02).
+        await tapKey(tester, 'invitation-resend-c3');
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('invitation-link')), findsOneWidget);
+        expect(find.textContaining('jeton=J4'), findsOneWidget);
       },
     );
 

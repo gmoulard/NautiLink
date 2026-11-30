@@ -299,6 +299,17 @@ class AppLocalizationsFr extends AppLocalizations {
   String get invitationCancelled => 'Invitation annulée';
 
   @override
+  String get invitationExpired =>
+      'Invitation expirée : valable un mois, elle n\'a pas été acceptée';
+
+  @override
+  String get invitationResend => 'Renvoyer l\'invitation';
+
+  @override
+  String get invitationResendOffline =>
+      'Renvoi de l\'invitation impossible hors connexion.';
+
+  @override
   String get inviteByEmail => 'Inviter par e-mail';
 
   @override

@@ -199,7 +199,8 @@ class ContactNl {
   final String? perimetre;
   final String? navigationId;
 
-  /// État de la dernière invitation : aucune, envoyee, acceptee, annulee.
+  /// État de la dernière invitation : aucune, envoyee, acceptee, annulee,
+  /// expiree (RG-PAR-05).
   final String etatInvitation;
 
   /// Compte de l'ami, une fois l'invitation acceptée.
@@ -255,17 +256,23 @@ class InvitationNl {
     this.telephone,
     this.navigationId,
     this.creeeLe,
+    this.expireLe,
   });
   final String id;
   final String canal; // email ou telephone
   final String perimetre;
   final String lien;
-  final String etat; // envoyee, acceptee, annulee
+  /// envoyee, acceptee, annulee, expiree (non acceptée au bout d'un mois,
+  /// RG-PAR-05).
+  final String etat;
   final String? contactId;
   final String? email;
   final String? telephone;
   final String? navigationId;
   final DateTime? creeeLe;
+
+  /// Fin de validité du lien : un mois après la création (RG-PAR-05).
+  final DateTime? expireLe;
 
   static InvitationNl? depuisJson(Object? j) {
     if (j is! Map || j['id'] is! String) return null;
@@ -280,6 +287,7 @@ class InvitationNl {
       telephone: j['telephone'] as String?,
       navigationId: j['navigationId'] as String?,
       creeeLe: _heure(j['creeeLe']),
+      expireLe: _heure(j['expireLe']),
     );
   }
 }

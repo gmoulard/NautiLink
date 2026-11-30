@@ -370,6 +370,10 @@ var migrations = []string{
 	// sans tenir compte des majuscules (les adresses sont déjà enregistrées
 	// en minuscules, normaliserEmail).
 	`CREATE UNIQUE INDEX utilisateurs_email_minuscules ON utilisateurs (lower(email));`,
+	// 18 — RG-PAR-05, D-197 : une invitation non acceptée expire au bout d'un
+	// mois. Invitations déjà en attente : un mois à partir de la migration
+	// (valeur par défaut calculée une fois pour les lignes existantes).
+	`ALTER TABLE invitations ADD COLUMN expire_le timestamptz NOT NULL DEFAULT now() + interval '1 month';`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de

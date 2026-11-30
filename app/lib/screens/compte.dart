@@ -52,8 +52,86 @@ String etatInvitationLabel(AppLocalizations l, String etat) => switch (etat) {
   'envoyee' => l.invitationSent,
   'acceptee' => l.invitationAccepted,
   'annulee' => l.invitationCancelled,
+  'expiree' => l.invitationExpired,
   _ => l.invitationNone,
 };
+
+/// « Renvoyer l'invitation » : tant que l'ami n'a pas de compte, pour une
+/// invitation en attente ou expirée (RG-PAR-05, D-197).
+bool peutRenvoyerInvitation(ContactNl c) =>
+    c.utilisateurId == null &&
+    (c.etatInvitation == 'envoyee' || c.etatInvitation == 'expiree');
+
+/// Texte du SMS d'invitation (RG-PAR-11).
+String texteSmsInvitation(String nom, String lien) =>
+    '$nom vous invite à suivre ses navigations sur NautiLink : $lien';
+
+/// Renvoie l'invitation de l'ami : par e-mail, le serveur l'envoie ; par
+/// téléphone, SMS sur Android (automatique avec la permission, sinon
+/// prérempli, copie au navigateur : RG-PAR-11, RG-SMS-08), lien à copier sur
+/// iPhone (RG-PAR-04, RG-IOS-02).
+Future<void> renvoyerInvitation(
+  BuildContext context,
+  DepotReel depot,
+  ContactNl c,
+) async {
+  final l = AppLocalizations.of(context);
+  if (depot.horsConnexion) {
+    _message(context, l.invitationResendOffline);
+    return;
+  }
+  final InvitationNl i;
+  try {
+    i = await depot.compte.renvoyerInvitation(c.id);
+  } catch (e) {
+    if (context.mounted) _message(context, messageErreur(l, e));
+    return;
+  }
+  await depot.actualiser();
+  if (!context.mounted) return;
+  if (i.canal == 'email') {
+    _message(context, l.invitationEmailSent(i.email ?? c.email ?? ''));
+    return;
+  }
+  final numero = i.telephone ?? c.telephone;
+  if (depot.plateforme == 'android' && numero != null) {
+    final (issue, _) = await depot.sms.invitation(
+      i.id,
+      numero,
+      texteSmsInvitation(depot.profil?.nom ?? '', i.lien),
+      contactId: c.id,
+    );
+    if (issue == IssueSms.automatique && context.mounted) {
+      _message(context, l.inviteSmsSent);
+    }
+    return;
+  }
+  await showDialog<void>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: Text(l.invitationLink),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SelectableText(i.lien, key: const Key('invitation-link')),
+          const SizedBox(height: 8),
+          Text(l.iphoneNoSmsInvite),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () async {
+            await Clipboard.setData(ClipboardData(text: i.lien));
+            if (ctx.mounted) Navigator.pop(ctx);
+          },
+          child: Text(l.invitationCopyLink),
+        ),
+        TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l.ok)),
+      ],
+    ),
+  );
+}
 
 // ======================================================================
 // Contacts
@@ -175,6 +253,16 @@ class _CarteContact extends StatelessWidget {
                     Expanded(child: entete),
                     const Icon(Icons.chevron_right),
                   ],
+                ),
+              ),
+            if (!demo && depot is DepotReel && peutRenvoyerInvitation(c))
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  key: Key('invitation-resend-${c.id}'),
+                  icon: const Icon(Icons.send_outlined),
+                  label: Text(l.invitationResend),
+                  onPressed: () => renvoyerInvitation(context, depot, c),
                 ),
               ),
           ],
@@ -465,9 +553,7 @@ class _ContactScreenState extends State<ContactScreen> {
   /// D-137).
   Future<void> _envoyerSms(ContactNl c, InvitationNl i) async {
     final l = AppLocalizations.of(context);
-    final nom = _depot.profil?.nom ?? '';
-    final texte =
-        '$nom vous invite à suivre ses navigations sur NautiLink : ${i.lien}';
+    final texte = texteSmsInvitation(_depot.profil?.nom ?? '', i.lien);
     final numero = i.telephone ?? c.telephone;
     if (numero == null) return;
     final (issue, _) = await _depot.sms.invitation(

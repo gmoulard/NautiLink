@@ -346,6 +346,18 @@ class GestionCompte {
     return InvitationNl.depuisJson(r)!;
   }
 
+  /// « Renvoyer l'invitation » de la liste des amis, tant que l'ami n'a pas
+  /// de compte : nouvelle invitation, valable un mois, par le même canal que
+  /// la dernière (RG-PAR-05, D-197). Par téléphone, le serveur rend le lien.
+  Future<InvitationNl> renvoyerInvitation(String contactId) async {
+    final r = await api.appel(
+      'POST',
+      '/v1/contacts/$contactId/renvoi-invitation',
+    );
+    await _relireContacts();
+    return InvitationNl.depuisJson(r)!;
+  }
+
   /// Annule une invitation pas encore acceptée (RG-PAR-05).
   Future<void> annulerInvitation(String id) async {
     await api.appel('DELETE', '/v1/invitations/$id');

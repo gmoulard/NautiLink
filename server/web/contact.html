@@ -11,11 +11,15 @@
 <div class="carte">
 <h2>Invitation</h2>
 {{range .Invitations}}{{if eq .Etat "envoyee"}}
-  {{if eq .Canal "email"}}<p>Invitation envoyée par e-mail à {{deref .Email}} le {{.CreeeLe.Format "02/01/2006"}}, pas encore acceptée.</p>
+  {{if eq .Canal "email"}}<p>Invitation envoyée par e-mail à {{deref .Email}} le {{.CreeeLe.Format "02/01/2006"}}, pas encore acceptée, valable jusqu'au {{.ExpireLe.Format "02/01/2006"}}.</p>
   {{else}}<p>Transmettez ce lien d'invitation à {{deref .Telephone}}, par SMS ou autrement :</p>
-  <p><code class="lien-invitation">{{.Lien}}</code></p>{{end}}
+  <p><code class="lien-invitation">{{.Lien}}</code></p>
+  <p>Lien valable jusqu'au {{.ExpireLe.Format "02/01/2006"}}.</p>{{end}}
   <form class="enligne" method="post" action="{{$.Base}}/invitations/{{.ID}}/annulation"><button class="secondaire" type="submit">Annuler l'invitation</button></form>
+{{else if eq .Etat "expiree"}}<p>Invitation du {{.CreeeLe.Format "02/01/2006"}} expirée le {{.ExpireLe.Format "02/01/2006"}}, sans avoir été acceptée.</p>
 {{else if eq .Etat "acceptee"}}<p>Invitation acceptée.</p>{{end}}{{end}}
+  {{if and $.D.Saisie.Invite (not $.D.Saisie.UtilisateurID) (or (eq $.D.Saisie.EtatInvitation "envoyee") (eq $.D.Saisie.EtatInvitation "expiree"))}}
+  <form class="enligne" method="post" action="{{$.Base}}/contacts/{{$.D.Saisie.ID}}/renvoi"><button class="secondaire" type="submit">Renvoyer l'invitation</button></form>{{end}}
 </div>
 {{end}}
 <div class="carte">

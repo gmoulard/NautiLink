@@ -55,7 +55,12 @@ type invitationJSON struct {
 	Lien         string    `json:"lien"`
 	Etat         string    `json:"etat"`
 	CreeeLe      time.Time `json:"creeeLe"`
+	ExpireLe     time.Time `json:"expireLe"`
 }
+
+// etatInvitationI : état de l'invitation « i », « expiree » pour une
+// invitation en attente dont le mois est passé (RG-PAR-05, D-197).
+const etatInvitationI = "CASE WHEN i.etat = 'envoyee' AND i.expire_le <= now() THEN 'expiree' ELSE i.etat END"
 
 type accesJSON struct {
 	ID           string       `json:"id"`
@@ -70,7 +75,7 @@ type accesJSON struct {
 // accès retirés), l'état de l'invitation est « aucune » (D-186).
 const colonnesContact = `c.id, c.navigateur_id, c.nom, c.telephone, c.email, c.invite, c.perimetre,
 	c.navigation_id, c.version, c.utilisateur_id, c.modifie_le, c.supprime_le IS NOT NULL,
-	CASE WHEN c.invite THEN coalesce((SELECT i.etat FROM invitations i WHERE i.contact_id = c.id ORDER BY i.creee_le DESC LIMIT 1), 'aucune')
+	CASE WHEN c.invite THEN coalesce((SELECT ` + etatInvitationI + ` FROM invitations i WHERE i.contact_id = c.id ORDER BY i.creee_le DESC LIMIT 1), 'aucune')
 		ELSE 'aucune' END,
 	coalesce((SELECT u.telephone IS NULL OR u.recevoir_sms FROM utilisateurs u WHERE u.id = c.utilisateur_id), true)`
 
@@ -352,12 +357,13 @@ func (a *app) lienInvitation(r *http.Request, jeton string) string {
 	return a.adressePublique(r) + "/invitation?jeton=" + jeton
 }
 
-const colonnesInvitation = `id, contact_id, canal, email, telephone, perimetre, navigation_id, jeton, etat, creee_le`
+const colonnesInvitation = `id, contact_id, canal, email, telephone, perimetre, navigation_id, jeton,
+	CASE WHEN etat = 'envoyee' AND expire_le <= now() THEN 'expiree' ELSE etat END, creee_le, expire_le`
 
 func (a *app) lireInvitation(r *http.Request, l pgx.Row) (invitationJSON, error) {
 	var i invitationJSON
 	var jeton string
-	err := l.Scan(&i.ID, &i.ContactID, &i.Canal, &i.Email, &i.Telephone, &i.Perimetre, &i.NavigationID, &jeton, &i.Etat, &i.CreeeLe)
+	err := l.Scan(&i.ID, &i.ContactID, &i.Canal, &i.Email, &i.Telephone, &i.Perimetre, &i.NavigationID, &jeton, &i.Etat, &i.CreeeLe, &i.ExpireLe)
 	i.Lien = a.lienInvitation(r, jeton)
 	return i, err
 }
@@ -432,6 +438,7 @@ func (a *app) inviter(ctx context.Context, tx pgx.Tx, r *http.Request, navigateu
 		a.courriel(*k.Email, "NautiLink : "+p.Nom+" vous invite à suivre ses navigations",
 			"Bonjour,\n\n"+p.Nom+" vous invite à suivre "+portee+" sur NautiLink : position, journal de bord et alertes.\n\n"+
 				"Pour accepter, ouvrez ce lien puis connectez-vous ou créez votre compte NautiLink :\n\n"+i.Lien+"\n\n"+
+				"Ce lien est valable un mois.\n\n"+
 				"Si vous ne connaissez pas cette personne, ignorez cet e-mail.\n\nNautiLink — Version bêta\n")
 		a.courriel(p.Email, "NautiLink : copie de votre invitation à "+k.Nom,
 			"Bonjour "+p.Nom+",\n\nCopie de l'invitation envoyée à "+k.Nom+" ("+*k.Email+") pour suivre "+portee+".\n\n"+
@@ -509,6 +516,60 @@ func (a *app) nouvelleInvitation(ctx context.Context, r *http.Request, navigateu
 	return i, nil
 }
 
+// errAmiAvecCompte : une invitation ne se renvoie que tant que l'ami n'a
+// pas de compte (RG-PAR-05, D-197).
+var errAmiAvecCompte = &erreurAPI{http.StatusConflict, "ami_avec_compte",
+	"Cet ami a un compte NautiLink : invitez-le de nouveau depuis sa fiche.", 0}
+
+// renvoyerInvitation : « Renvoyer l'invitation » de la liste des amis, tant
+// que l'ami n'a pas de compte : nouvelle invitation, valable un mois, par le
+// même canal que la dernière et avec le périmètre de l'ami ; celle en
+// attente est annulée (RG-PAR-05, D-197). Par e-mail, le serveur l'envoie ;
+// par téléphone, le lien est rendu (SMS sur Android, RG-PAR-11).
+func (a *app) renvoyerInvitation(ctx context.Context, r *http.Request, navigateur, contactID string) (invitationJSON, error) {
+	tx, err := a.b.pool.Begin(ctx)
+	if err != nil {
+		return invitationJSON{}, err
+	}
+	defer tx.Rollback(ctx)
+	k, err := a.contact(ctx, tx, navigateur, contactID)
+	if err != nil {
+		return invitationJSON{}, err
+	}
+	var avecCompte bool
+	if err := tx.QueryRow(ctx, "SELECT $1::uuid IS NOT NULL OR "+compteDeLAdresse("$2")+" IS NOT NULL",
+		k.UtilisateurID, k.Email).Scan(&avecCompte); err != nil {
+		return invitationJSON{}, err
+	}
+	if avecCompte {
+		return invitationJSON{}, errAmiAvecCompte
+	}
+	var canal string
+	err = tx.QueryRow(ctx, "SELECT canal FROM invitations WHERE contact_id = $1 ORDER BY creee_le DESC LIMIT 1", k.ID).Scan(&canal)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return invitationJSON{}, &erreurAPI{http.StatusConflict, "sans_invitation",
+			"Cet ami n'a pas encore été invité : invitez-le depuis sa fiche.", 0}
+	}
+	if err != nil {
+		return invitationJSON{}, err
+	}
+	if _, err := tx.Exec(ctx, `UPDATE contacts SET invite = true, version = version + 1, modification = nextval('modifications'),
+		modifie_le = now() WHERE id = $1 AND NOT invite`, k.ID); err != nil {
+		return invitationJSON{}, err
+	}
+	i, envoi, err := a.inviter(ctx, tx, r, navigateur, k, canal)
+	if err != nil {
+		return i, err
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return i, err
+	}
+	if envoi != nil {
+		envoi()
+	}
+	return i, nil
+}
+
 func (a *app) invitations(ctx context.Context, r *http.Request, navigateur, contact string) ([]invitationJSON, error) {
 	lignes, err := a.b.pool.Query(ctx, "SELECT "+colonnesInvitation+` FROM invitations
 		WHERE navigateur_id = $1 AND ($2 = '' OR contact_id::text = $2) ORDER BY creee_le DESC`, navigateur, contact)
@@ -518,7 +579,7 @@ func (a *app) invitations(ctx context.Context, r *http.Request, navigateur, cont
 	return pgx.CollectRows(lignes, func(l pgx.CollectableRow) (invitationJSON, error) { return a.lireInvitation(r, l) })
 }
 
-// annulerInvitation : tant qu'elle n'est pas acceptée ; elle n'expire pas
+// annulerInvitation : tant qu'elle n'est pas acceptée, expirée comprise
 // (RG-PAR-05).
 func (a *app) annulerInvitation(ctx context.Context, navigateur, id string) error {
 	if !estUUID(id) {
@@ -542,15 +603,25 @@ func (a *app) annulerInvitation(ctx context.Context, navigateur, id string) erro
 }
 
 // invitationParJeton : invitation en attente ou acceptée, avec le nom du
-// navigateur (page d'invitation).
+// navigateur (page d'invitation) ; une invitation expirée est refusée
+// (RG-PAR-05).
 func (a *app) invitationParJeton(ctx context.Context, jeton string) (id, navigateur, nomNavigateur, etat string, acceptePar *string, err error) {
-	err = a.b.pool.QueryRow(ctx, `SELECT i.id, i.navigateur_id, u.nom, i.etat, i.acceptee_par FROM invitations i
+	err = a.b.pool.QueryRow(ctx, `SELECT i.id, i.navigateur_id, u.nom, `+etatInvitationI+`, i.acceptee_par FROM invitations i
 		JOIN utilisateurs u ON u.id = i.navigateur_id WHERE i.jeton = $1 AND i.etat <> 'annulee'`, jeton).Scan(
 		&id, &navigateur, &nomNavigateur, &etat, &acceptePar)
 	if errors.Is(err, pgx.ErrNoRows) {
 		err = &erreurAPI{http.StatusNotFound, "introuvable", "Cette invitation n'existe pas ou a été annulée.", 0}
+	} else if err == nil && etat == "expiree" {
+		err = errInvitationExpiree(nomNavigateur)
 	}
 	return
+}
+
+// errInvitationExpiree : lien d'une invitation non acceptée au bout d'un
+// mois (RG-PAR-05, D-197).
+func errInvitationExpiree(navigateur string) error {
+	return &erreurAPI{http.StatusGone, "invitation_expiree", "Cette invitation a expiré : elle était valable un mois. " +
+		"Demandez à " + navigateur + " de vous en envoyer une nouvelle.", 0}
 }
 
 // accepterInvitation : l'accès est accordé dès que l'invité est connecté
@@ -564,8 +635,8 @@ func (a *app) accepterInvitation(ctx context.Context, ami, jeton string) (accesJ
 	defer tx.Rollback(ctx)
 	var id, navigateur, perimetre, etat string
 	var contact, navigation, acceptePar *string
-	err = tx.QueryRow(ctx, `SELECT id, navigateur_id, contact_id, perimetre, navigation_id, etat, acceptee_par
-		FROM invitations WHERE jeton = $1 AND etat <> 'annulee' FOR UPDATE`, jeton).Scan(
+	err = tx.QueryRow(ctx, `SELECT id, navigateur_id, contact_id, perimetre, navigation_id, `+etatInvitationI+`, acceptee_par
+		FROM invitations i WHERE jeton = $1 AND etat <> 'annulee' FOR UPDATE`, jeton).Scan(
 		&id, &navigateur, &contact, &perimetre, &navigation, &etat, &acceptePar)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return accesJSON{}, &erreurAPI{http.StatusNotFound, "introuvable", "Cette invitation n'existe pas ou a été annulée.", 0}
@@ -581,6 +652,13 @@ func (a *app) accepterInvitation(ctx context.Context, ami, jeton string) (accesJ
 			return a.accesDeLAmi(ctx, navigateur, ami, navigation)
 		}
 		return accesJSON{}, &erreurAPI{http.StatusConflict, "invitation_deja_acceptee", "Cette invitation a déjà été acceptée.", 0}
+	}
+	if etat == "expiree" {
+		var nom string
+		if err := tx.QueryRow(ctx, "SELECT nom FROM utilisateurs WHERE id = $1", navigateur).Scan(&nom); err != nil {
+			return accesJSON{}, err
+		}
+		return accesJSON{}, errInvitationExpiree(nom)
 	}
 	if _, err := tx.Exec(ctx, `INSERT INTO acces (navigateur_id, ami_id, perimetre, navigation_id, contact_id)
 		VALUES ($1, $2, $3, $4, $5) ON CONFLICT DO NOTHING`, navigateur, ami, perimetre, navigation, contact); err != nil {
@@ -785,6 +863,14 @@ func (a *app) routesContacts(mux *http.ServeMux, v string) {
 			return err
 		}
 		w.WriteHeader(http.StatusNoContent)
+		return nil
+	}))
+	mux.HandleFunc("POST "+v+"/contacts/{contactId}/renvoi-invitation", a.api(true, func(w http.ResponseWriter, r *http.Request, s *session) error {
+		i, err := a.renvoyerInvitation(r.Context(), r, s.utilisateur, r.PathValue("contactId"))
+		if err != nil {
+			return err
+		}
+		ecrireJSON(w, http.StatusCreated, i)
 		return nil
 	}))
 	mux.HandleFunc("POST "+v+"/invitations/acceptation", a.api(true, func(w http.ResponseWriter, r *http.Request, s *session) error {

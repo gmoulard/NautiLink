@@ -73,6 +73,7 @@ var messages = map[string]string{
 	"deconnecte":      "Vous êtes déconnecté.",
 	"motdepasse":      "Mot de passe changé. Connectez-vous avec le nouveau mot de passe.",
 	"compte_supprime": "Votre compte et toutes ses données sont supprimés.",
+	"renvoyee":        "Nouvelle invitation envoyée, valable un mois.",
 }
 
 type pageWeb func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error

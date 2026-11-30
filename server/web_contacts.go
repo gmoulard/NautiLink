@@ -129,6 +129,15 @@ func (a *app) routesWebContacts(mux *http.ServeMux, c string) {
 		http.Redirect(w, r, vers+"?ok=annulee", http.StatusSeeOther)
 		return nil
 	}))
+	// « Renvoyer l'invitation », tant que l'ami n'a pas de compte (RG-PAR-05,
+	// D-197) : par téléphone, la fiche affiche le nouveau lien.
+	mux.HandleFunc("POST "+c+"/contacts/{id}/renvoi", a.web(true, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
+		if _, err := a.renvoyerInvitation(r.Context(), r, s.utilisateur, r.PathValue("id")); err != nil {
+			return echec(w, d, err, func() error { return fiche(w, r, s, d, nil) })
+		}
+		http.Redirect(w, r, c+"/contacts/"+r.PathValue("id")+"?ok=renvoyee", http.StatusSeeOther)
+		return nil
+	}))
 	mux.HandleFunc("POST "+c+"/acces/{id}/retrait", a.web(true, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
 		if err := a.retirerAcces(r.Context(), s.utilisateur, r.PathValue("id")); err != nil {
 			return err

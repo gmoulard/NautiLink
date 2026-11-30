@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API NautiLink
-  version: 0.2.1
+  version: 0.2.2
   summary: 'API HTTPS entre les applications mobiles, l''Application web, l''espace administrateur et le serveur NautiLink.'
   description: |
     Description de l'API du serveur NautiLink (TODO-3.2). **Validée** : voir
@@ -609,7 +609,7 @@ paths:
         schema: {type: string, format: uuid}
     delete:
       tags: [Contacts et partage]
-      summary: 'Annuler une invitation pas encore acceptée (elle n''expire pas).'
+      summary: 'Annuler une invitation pas encore acceptée, expirée comprise.'
       x-regles: [RG-PAR-05]
       responses:
         '204': {description: Invitation annulée.}
@@ -622,6 +622,8 @@ paths:
         Le lien d'invitation ouvre la page Web `/invitation?jeton=…`. Accès accordé ; e-mail « nouvel
         accès » à l'ami, avec copie au navigateur. Rejouée par le même compte : 200, rien de plus.
         Acceptée par un autre compte : 409 `invitation_deja_acceptee` ; sa propre invitation : 422.
+        Invitation non acceptée au bout d'un mois : 410 `invitation_expiree`, avec un message qui
+        invite à demander une nouvelle invitation au navigateur (D-197).
       x-regles: [RG-PAR-01, RG-PAR-05, RG-NOT-02, RG-NOT-03]
       requestBody:
         required: true
@@ -640,7 +642,36 @@ paths:
               schema: {$ref: '#/components/schemas/Acces'}
         '404': {$ref: '#/components/responses/Introuvable'}
         '409': {$ref: '#/components/responses/Conflit'}
+        '410':
+          description: 'Invitation expirée (`invitation_expiree`).'
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Erreur'}
         '422': {$ref: '#/components/responses/Invalide'}
+  /v1/contacts/{contactId}/renvoi-invitation:
+    parameters:
+      - name: contactId
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+    post:
+      tags: [Contacts et partage]
+      summary: '« Renvoyer l''invitation » de la liste des amis, tant que l''ami n''a pas de compte.'
+      description: |
+        Nouvelle invitation, valable un mois, par le même canal que la dernière invitation de l'ami
+        et avec son périmètre ; celle en attente est annulée. Par e-mail, le serveur l'envoie (copie
+        au navigateur) ; par téléphone, le lien est rendu (SMS sur Android, RG-PAR-11). Ami qui a un
+        compte (rattaché ou à son adresse, RG-CTC-06) : 409 `ami_avec_compte` ; ami jamais invité :
+        409 `sans_invitation` ; adresse du navigateur non confirmée : 403 `email_non_verifie`.
+      x-regles: [RG-PAR-05, RG-PAR-04, RG-PAR-11, RG-CPT-09, RG-CTC-06]
+      responses:
+        '201':
+          description: 'Nouvelle invitation.'
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Invitation'}
+        '404': {$ref: '#/components/responses/Introuvable'}
+        '409': {$ref: '#/components/responses/Conflit'}
   /v1/acces:
     get:
       tags: [Contacts et partage]
@@ -1677,7 +1708,7 @@ components:
           properties:
             version: {type: integer}
             utilisateurId: {type: [string, 'null'], format: uuid, description: 'Compte de l''ami : celui de son adresse e-mail dès l''ajout s''il existe (RG-CTC-06), sinon celui qui a accepté l''invitation. Ne donne aucun accès avant l''acceptation.'}
-            etatInvitation: {type: string, enum: [aucune, envoyee, acceptee, annulee], description: 'État de la dernière invitation ; « aucune » sans invitation active (ami ajouté sans invitation ou accès retirés, D-186).'}
+            etatInvitation: {type: string, enum: [aucune, envoyee, acceptee, annulee, expiree], description: 'État de la dernière invitation ; « aucune » sans invitation active (ami ajouté sans invitation ou accès retirés, D-186).'}
             modifieLe: {type: string, format: date-time}
             recevoirSms: {type: boolean, description: 'Faux quand l''ami a refusé les SMS dans son profil (« Recevoir les SMS », RG-SMS-01) ; vrai sans compte rattaché.'}
 
@@ -1710,8 +1741,9 @@ components:
           properties:
             id: {type: string, format: uuid}
             lien: {type: string, format: uri, description: 'Lien d''invitation, jamais un accès public (RG-PAR-05).'}
-            etat: {type: string, enum: [envoyee, acceptee, annulee]}
+            etat: {type: string, enum: [envoyee, acceptee, annulee, expiree], description: '« expiree » : non acceptée au bout d''un mois (RG-PAR-05).'}
             creeeLe: {type: string, format: date-time}
+            expireLe: {type: string, format: date-time, description: 'Fin de validité du lien : un mois après la création (RG-PAR-05, D-197).'}
 
     Acces:
       type: object

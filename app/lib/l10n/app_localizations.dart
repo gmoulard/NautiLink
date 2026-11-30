@@ -608,6 +608,24 @@ abstract class AppLocalizations {
   /// **'Invitation annulée'**
   String get invitationCancelled;
 
+  /// No description provided for @invitationExpired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Invitation expirée : valable un mois, elle n\'a pas été acceptée'**
+  String get invitationExpired;
+
+  /// No description provided for @invitationResend.
+  ///
+  /// In fr, this message translates to:
+  /// **'Renvoyer l\'invitation'**
+  String get invitationResend;
+
+  /// No description provided for @invitationResendOffline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Renvoi de l\'invitation impossible hors connexion.'**
+  String get invitationResendOffline;
+
   /// No description provided for @inviteByEmail.
   ///
   /// In fr, this message translates to:
