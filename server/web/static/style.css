@@ -257,35 +257,39 @@ dl.resume { grid-template-columns: max-content minmax(0, 1fr); }
   .bulle { left: 0; width: calc(100vw - 40px); }
   .annonce { flex-wrap: wrap; }
 }
-/* Look du 2026-11-30 (TODO-6.21) : en-tête à la largeur de la page sur la
-   photo du voilier (copie de site/assets/mer-voilier.jpg), fond d'eau (copie
-   réduite de docs/etudes/fondEau.png) sous un panneau blanc, boutons bleus ; écrans d'accès : photo à la largeur de la
-   page sur ordinateur, sous un en-tête blanc. */
-body { background: url("fond-eau.jpg") center top / cover no-repeat fixed, #7FCCE0; }
-main { background: rgba(255,255,255,.94); border-radius: 0 0 var(--rayon) var(--rayon); box-shadow: var(--ombre); }
-body:has(.acces) main { background: transparent; box-shadow: none; }
-header { position: static; padding: 16px 16px 14px; border-bottom: 0;
-  background: linear-gradient(180deg, rgba(255,255,255,.55) 0, rgba(255,255,255,0) 70%), url("mer-voilier.jpg") 70% 62% / cover no-repeat, var(--surface); }
+/* Look du 2026-11-30 (TODO-6.21) : une seule image, la photo en hauteur
+   docs/assets/canetteMer.png (copie réduite canette-mer.jpg, 1000 px), à la
+   largeur de la page et sur la longueur nécessaire, qui défile avec la page :
+   le ciel et le voilier font le bandeau sous l'en-tête, la mer le fond de
+   page ; contenu sur un panneau blanc ; boutons bleus. */
+body { background: url("canette-mer.jpg") center top / 100% auto no-repeat, #2272B6; }
+header { position: static; padding: 16px 16px 14px; border-bottom: 0; box-shadow: none;
+  background: linear-gradient(180deg, rgba(255,255,255,.5) 0, rgba(255,255,255,0) 75%); }
 header .marque, header .signature { color: #0B2A55; text-shadow: 0 1px 2px rgba(255,255,255,.7); }
-body:not(.admin) header nav { padding-top: 72px; }
+body:not(.admin) header nav { padding-top: 24px; }
 body:not(.admin) header nav a, button.menu { background: rgba(255,255,255,.88); color: #0B2A55; }
 body:not(.admin) header nav a[aria-current="page"] { background: #0D4F8C; color: #FFFFFF; }
-body:has(.acces) header { background: var(--surface); box-shadow: var(--ombre); }
-body:has(.acces) header nav { padding-top: 0; }
+/* Bandeau : le voilier (vers 30 à 40 % de la largeur depuis le haut de la
+   photo) reste visible au-dessus du panneau. */
+main { margin-top: clamp(0px, calc(46vw - 180px), 480px); background: rgba(255,255,255,.95);
+  border-radius: var(--rayon); box-shadow: var(--ombre); }
+/* Écrans d'accès : le bandeau est celui de la page ; la carte du formulaire
+   est posée dessous. */
+body:has(.acces) main { margin-top: 0; background: transparent; box-shadow: none; }
+.acces { background: transparent; box-shadow: none; overflow: visible; }
+.acces-decor, .acces-marque, .acces-vagues { display: none; } /* logo et nom : ceux de l'en-tête */
+.acces-ciel { min-height: clamp(40px, calc(46vw - 190px), 420px); }
+.acces-corps { background: var(--surface); border-radius: 24px; box-shadow: var(--ombre); padding-bottom: 20px; }
 @media (prefers-color-scheme: dark) {
-  main { background: rgba(8,23,42,.92); }
-  header .marque, header .signature { color: #0B2A55; }
-  body:has(.acces) header .marque, body:has(.acces) header .signature { color: var(--texte); text-shadow: none; }
+  main { background: rgba(8,23,42,.93); }
+  body:has(.acces) main { background: transparent; }
 }
 @media (min-width: 721px) {
-  .acces { max-width: none; background: transparent; box-shadow: none; border-radius: 0; overflow: visible; margin-top: -24px; }
-  .acces-ciel { width: 100vw; margin-left: calc(50% - 50vw); min-height: 300px; }
-  .acces-decor { height: 300px; }
   .acces-marque { left: max(18px, calc(50vw - 600px)); }
   .acces-corps, .acces-vagues { max-width: 440px; margin: 0 auto; }
-  .acces-corps { background: var(--surface); border-radius: 24px 24px 0 0; box-shadow: var(--ombre); margin-top: -40px; position: relative; padding-top: 20px; }
+  .acces-corps { position: relative; padding-top: 20px; }
 }
-@media (max-width: 720px) { body:not(.admin) header nav { padding-top: 0; } header { padding-bottom: 96px; } header.ouvert, body:has(.acces) header { padding-bottom: 14px; } }
+@media (max-width: 720px) { body:not(.admin) header nav { padding-top: 0; } main { margin-top: clamp(0px, calc(46vw - 120px), 200px); } }
 /* Log de nav : fenêtre d'aperçu à droite de la ligne, au-dessus si la place
    manque en bas de l'écran (static/log.js). */
 @media (min-width: 721px) { .bulle { left: auto; right: 16px; } }

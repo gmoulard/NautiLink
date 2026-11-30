@@ -1,12 +1,12 @@
 {{/* Écrans d'accès (connexion, création du compte, mot de passe oublié) :
    apparence de l'écran de connexion de l'étude Nautilinkimages261126 (D-157,
-   docs/05-identite-marque.md §15) : photo du voilier (copie de
-   site/assets/mer-voilier.jpg, TODO-6.21), logo, nom et signature ; sur
-   ordinateur, photo à la largeur de la page. */}}
+   docs/05-identite-marque.md §15) : bandeau de la page (photo
+   docs/assets/canetteMer.png, TODO-6.21 ; l'image de la carte reste cachée),
+   logo, nom et signature. */}}
 {{define "acces-haut"}}
 <section class="acces" aria-labelledby="titre-acces">
 <div class="acces-ciel">
-  <img class="acces-decor" src="{{.Base}}/static/mer-voilier.jpg" alt="" width="2000" height="905">
+  <img class="acces-decor" src="{{.Base}}/static/canette-mer.jpg" alt="" width="1000" height="2993">
   <div class="acces-marque">
     <img src="{{.Base}}/static/logo-nautilink.png" alt="" width="72" height="72">
     <div><p class="acces-nom">NautiLink</p><p class="acces-signature">Your sea, your safety, your story.</p></div>
