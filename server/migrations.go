@@ -157,7 +157,7 @@ var migrations = []string{
 	);`,
 
 	// 5 — TODO-7.1 : espace administrateur : sessions distinctes (RG-ADM-01),
-	// journal des actions gardé 3 ans (RG-ADM-03, RG-DON-02), annonces en
+	// journal des actions gardé une semaine (RG-ADM-03, RG-DON-02, D-202), annonces en
 	// bandeau et leur fermeture par l'utilisateur (RG-ADM-06).
 	`CREATE TABLE sessions_admin (
 		id uuid PRIMARY KEY DEFAULT gen_random_uuid(),

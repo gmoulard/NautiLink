@@ -247,7 +247,7 @@ Les sujets encore ouverts renvoient à une question `Q-nn` de [06-questions-ouve
 
 - <a id="rg-adm-01"></a>**RG-ADM-01** — L'espace administrateur est distinct de l'espace utilisateur.
 - <a id="rg-adm-02"></a>**RG-ADM-02** — Au lancement, il permet : gestion des utilisateurs, gestion des bateaux et de leur rattachement aux comptes, gestion des abonnements, supervision technique (serveurs, erreurs, incidents, synchronisations), publication d'annonces et d'informations de maintenance, sécurité et journaux de traçabilité, statistiques générales.
-- <a id="rg-adm-03"></a>**RG-ADM-03** — Il existe un seul profil d'administrateur. Il peut consulter, modifier et supprimer toutes les données des utilisateurs : navigations, journaux, positions et alertes SOS comprises (le navigateur, lui, ne modifie jamais ses positions ni ses SOS, RG-JRN-07). Chaque action est tracée et gardée 3 ans (RG-DON-02) ([D-47](07-decisions.md#d-47)).
+- <a id="rg-adm-03"></a>**RG-ADM-03** — Il existe un seul profil d'administrateur. Il peut consulter, modifier et supprimer toutes les données des utilisateurs : navigations, journaux, positions et alertes SOS comprises (le navigateur, lui, ne modifie jamais ses positions ni ses SOS, RG-JRN-07). Chaque action est tracée dans le journal des actions, gardé une semaine (RG-DON-02) ([D-47](07-decisions.md#d-47), [D-202](07-decisions.md#d-202)).
 - <a id="rg-adm-04"></a>**RG-ADM-04** — La gestion des langues n'est pas une fonction de l'espace administrateur.
 - <a id="rg-adm-05"></a>**RG-ADM-05** — La gestion de plusieurs versions de l'application Web est une évolution future, hors lancement ([D-22](07-decisions.md#d-22)).
 - <a id="rg-adm-06"></a>**RG-ADM-06** — Les annonces publiées par l'administrateur s'affichent dans un bandeau en haut de l'écran d'accueil de l'application mobile et du tableau de bord Web, jusqu'à la date de fin choisie par l'administrateur ou jusqu'à leur fermeture par l'utilisateur ([D-103](07-decisions.md#d-103)).
@@ -258,7 +258,7 @@ Les sujets encore ouverts renvoient à une question `Q-nn` de [06-questions-ouve
 ## 14. Conservation des données
 
 - <a id="rg-don-01"></a>**RG-DON-01** — Navigations et journaux de bord : conservés sans limite de durée, sauf suppression par le navigateur ([RG-NAV-20](#rg-nav-20)) ou par un administrateur.
-- <a id="rg-don-02"></a>**RG-DON-02** — Positions détaillées : gardées comme leur navigation. Journaux techniques : 1 an. Journaux d'administration : 3 ans. Sauvegarde quotidienne, gardée 30 jours. Le navigateur exporte les données de son compte en JSON et ses traces en GPX depuis son compte ([D-46](07-decisions.md#d-46)).
+- <a id="rg-don-02"></a>**RG-DON-02** — Positions détaillées : gardées comme leur navigation. Journaux techniques : 1 an. Journal des actions de l'espace administrateur : une semaine ([D-202](07-decisions.md#d-202), qui remplace sur ce point [D-46](07-decisions.md#d-46)). Sauvegarde quotidienne, gardée 30 jours. Le navigateur exporte les données de son compte en JSON et ses traces en GPX depuis son compte ([D-46](07-decisions.md#d-46)).
 - <a id="rg-don-03"></a>**RG-DON-03** — Au lancement : conditions d'utilisation et politique de confidentialité rédigées puis relues par un juriste, sessions qui expirent, liste des obligations légales (RGPD notamment) avec leurs sources ([D-45](07-decisions.md#d-45)).
 
 ## 15. Application iPhone

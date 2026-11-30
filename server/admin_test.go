@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -183,4 +184,37 @@ func TestEspaceAdministrateur(t *testing.T) {
 	}
 	// Déconnexion de l'Application web sans effet sur l'API admin : déjà vu.
 	_ = code
+}
+
+// TestPurgeJournalAdmin : avec PostgreSQL : journal des actions gardé une
+// semaine (RG-DON-02, D-202), purgé par les tâches de fond.
+func TestPurgeJournalAdmin(t *testing.T) {
+	e := nouvelEssai(t)
+	ctx := context.Background()
+	for _, age := range []string{"8 days", "6 days", "1 minute"} {
+		if _, err := e.a.b.pool.Exec(ctx, `INSERT INTO journal_admin (le, admin_email, action, ressource)
+			VALUES (now() - $1::interval, 'admin@exemple.org', 'essai', $2)`, age, age); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, tache := range e.a.tachesMinute() {
+		if err := tache(ctx); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var restes []string
+	lignes, err := e.a.b.pool.Query(ctx, "SELECT ressource FROM journal_admin WHERE action = 'essai' ORDER BY le")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for lignes.Next() {
+		var r string
+		if err := lignes.Scan(&r); err != nil {
+			t.Fatal(err)
+		}
+		restes = append(restes, r)
+	}
+	if strings.Join(restes, ",") != "6 days,1 minute" {
+		t.Fatalf("journal après la purge : %v", restes)
+	}
 }

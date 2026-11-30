@@ -404,7 +404,7 @@ func (a *app) routesWebAdmin(mux *http.ServeMux, c string) {
 
 	a.routesReglagesAdmin(mux, ca, tracer, vers)
 
-	// Journal des actions (RG-ADM-03, gardé 3 ans).
+	// Journal des actions (RG-ADM-03, gardé une semaine, D-202).
 	mux.HandleFunc("GET "+ca+"/journal", a.webAdmin(true, func(w http.ResponseWriter, r *http.Request, s *sessionAdmin, d *donneesAdmin) error {
 		if err := tracer(r, s, "consultation", "journal", "", map[string]string{"recherche": d.Recherche}); err != nil {
 			return err

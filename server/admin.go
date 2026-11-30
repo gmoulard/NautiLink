@@ -19,12 +19,12 @@ import (
 // D-113) ; l'administrateur se connecte avec son compte NautiLink, dont
 // l'adresse doit être confirmée, et reçoit une session distincte (cookie
 // nautilink_admin, RG-ADM-01). Chaque action est tracée dans journal_admin,
-// gardé 3 ans (RG-DON-02).
+// gardé une semaine (RG-DON-02, D-202).
 
 const (
 	nomCookieAdmin      = "nautilink_admin"
 	dureeSansUsageAdmin = time.Hour // RG-ADM-07, D-160
-	dureeJournalAdmin   = "3 years" // RG-DON-02
+	dureeJournalAdmin   = "7 days"  // RG-DON-02, D-202
 )
 
 var errPasAdministrateur = &erreurAPI{http.StatusForbidden, "interdit",
@@ -80,9 +80,14 @@ func (a *app) connexionAdmin(ctx context.Context, r *http.Request, email, mdp st
 	if err := a.journaliser(ctx, s, "connexion", "session", "", nil); err != nil {
 		return "", err
 	}
-	// Journaux d'administration gardés 3 ans (RG-DON-02), purgés à chaque connexion.
-	_, err = a.b.pool.Exec(ctx, "DELETE FROM journal_admin WHERE le < now() - $1::interval", dureeJournalAdmin)
-	return jeton, err
+	return jeton, a.purgerJournalAdmin(ctx)
+}
+
+// purgerJournalAdmin : journal des actions gardé une semaine (RG-DON-02,
+// D-202), purgé chaque minute par les tâches de fond et à chaque connexion.
+func (a *app) purgerJournalAdmin(ctx context.Context) error {
+	_, err := a.b.pool.Exec(ctx, "DELETE FROM journal_admin WHERE le < now() - $1::interval", dureeJournalAdmin)
+	return err
 }
 
 // sessionAdminDe : session de l'espace administrateur, ou nil.
