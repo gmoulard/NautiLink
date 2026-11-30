@@ -37,7 +37,7 @@ Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo-lot` (un
 | LOT-25 | Site vitrine sur une seule page | TODO-3.23 | LOT-22 | [~] |
 | LOT-26 | Demandes du 2026-11-30 : amis, invitations, fréquence de 1 minute, météo du début | TODO-4.16, TODO-4.17, TODO-4.18, TODO-4.19, TODO-4.20 | aucun | [ ] |
 | LOT-27 | Demandes du 2026-11-30 : log de nav, détail des navigations, look et connexion de l'Application web, site vitrine | TODO-3.24, TODO-5.17, TODO-5.18, TODO-6.19, TODO-6.20, TODO-6.21, TODO-6.22, TODO-6.23 | aucun | [ ] |
-| LOT-28 | Retours d'Apple sur la version 0.5.7 | TODO-10.11 | aucun | [ ] |
+| LOT-28 | Retours d'Apple sur la version 0.5.7 | TODO-10.11 | aucun | [~] |
 
 ## 0. Ménage du dépôt
 
@@ -138,8 +138,9 @@ Tout est réalisé : voir [Actions réalisées](Todo-done.md).
 - [~] **TODO-3.5**: Scénarios de tests fonctionnels tirés des règles métier ([scénarios](tests/scenarios-fonctionnels.md)). Dépend de : aucune.
   - Critères d'acceptation : au moins un scénario par règle `RG-…`, en priorité RG-SOS, RG-ECO, RG-PAR.
   - Fait : 168 scénarios `TS-…`, les 150 règles citées (dont la section Android RG-AND, ajoutée le 2026-11-25, et les règles des décisions D-99 à D-109), domaines SOS, ECO et PAR en tête. Reste : validation par l'utilisateur.
-- [ ] **TODO-3.24**: Demande du 2026-11-30 (boîte de réception) : dans le site vitrine (`site/index.html`), le premier bouton « Télécharger » devient « Utiliser ». Dépend de : aucune.
+- [~] **TODO-3.24**: Demande du 2026-11-30 (boîte de réception) : dans le site vitrine (`site/index.html`), le premier bouton « Télécharger » devient « Utiliser ». Dépend de : aucune.
   - Critères d'acceptation : libellé changé, lien inchangé ; rendu regardé dans un navigateur Internet ; site en nouvelle version avec sa ligne dans `docs/09-versions.md`.
+  - Fait (2026-11-30) : libellé changé par l'utilisateur (commit `ae54750` du 2026-11-29, bouton de l'en-tête vers `#installer`) ; site 0.0.9 avec sa ligne dans `docs/09-versions.md`. Reste : rendu regardé après publication.
 
 ## 4. Étape 1 — Serveur
 
@@ -421,3 +422,4 @@ Construite après l'application Android et le Web (D-33).
   - Fait (2026-11-28) : iPhone seulement (`TARGETED_DEVICE_FAMILY = 1` dans toutes les configurations, orientations iPad retirées de `Info.plist`, guide sans captures iPad) ; « Supprimer mon compte » : règle [RG-CPT-14](02-regles-metier.md#rg-cpt-14), route `POST /v1/compte/suppression` (mot de passe, ou jeton d'une nouvelle connexion Google ou Apple pour un compte sans mot de passe ; e-mail de confirmation), « Mon compte » de l'Application web, écran « Assistance » de l'application (retour à la connexion, données du téléphone effacées, file comprise), essais Go avec PostgreSQL (plus aucune ligne du compte dans aucune table, plus de fichier, ami sans accès) et Flutter (TS-CPT-13) ; politique de confidentialité en section `#confidentialite` du site (menu, pied de page ; liens « Confidentialité » dans l'application et l'Application web ; adresse dans le guide), rendu vérifié dans Chromium (1280 et 390 px, clair et sombre) ; guide : compte pour la relecture d'Apple (§ 6.8 : création par l'utilisateur, contenu d'essai, « Informations de connexion », notes de relecture) ; serveur 0.2.5, application 0.5.7, API 0.2.1, site 0.0.8. Reste : relecture par un juriste (TODO-8.3), section en ligne après la publication du site, compte de relecture créé par l'utilisateur, essai sur un vrai iPhone.
 - [~] **TODO-10.11**: Retours d'Apple sur la version 0.5.7 (build 83), note du 2026-11-30 (boîte de réception) : ITMS-90683, clé `NSLocationAlwaysAndWhenInUseUsageDescription` manquante dans `Info.plist` (exigée parce qu'un paquet cite l'API « Toujours », même si l'application ne la demande pas, RG-IOS-08, D-54) ; ITMS-90725 : à partir d'avril 2027, construire avec le SDK iOS 27 (Xcode 27). Dépend de : aucune.
   - Critères d'acceptation : build suivant reçu dans App Store Connect sans l'avertissement ITMS-90683 ; job « ios » de `.github/workflows/pages.yml` sur Xcode 27 avant avril 2027.
+  - Fait (2026-11-30) : clé `NSLocationAlwaysAndWhenInUseUsageDescription` ajoutée à `app/ios/Runner/Info.plist`, même texte que « Pendant l'utilisation » ; l'application ne demande toujours que « Pendant l'utilisation » (D-54). Reste : build suivant constaté sans l'avertissement ; passage à Xcode 27.
