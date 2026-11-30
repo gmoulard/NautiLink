@@ -38,7 +38,7 @@ Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo-lot` (un
 | LOT-26 | Demandes du 2026-11-30 : amis, invitations, fréquence de 1 minute, météo du début | TODO-4.16, TODO-4.17, TODO-4.18, TODO-4.19, TODO-4.20 | aucun | [~] |
 | LOT-27 | Demandes du 2026-11-30 : log de nav, détail des navigations, look et connexion de l'Application web, site vitrine | TODO-3.24, TODO-5.17, TODO-5.18, TODO-6.19, TODO-6.20, TODO-6.21, TODO-6.22, TODO-6.23 | aucun | [~] |
 | LOT-28 | Retours d'Apple sur la version 0.5.7 | TODO-10.11 | aucun | [~] |
-| LOT-29 | Demandes du 2026-11-30 (2) : exports du log de nav, fond d'écran personnel, navigation précédente et suivante, icône de l'onglet, invitations par e-mail, administration | TODO-6.24, TODO-4.21, TODO-6.25, TODO-5.19, TODO-6.26, TODO-6.27, TODO-4.22, TODO-7.3, TODO-7.4, TODO-7.5 | aucun | [ ] |
+| LOT-29 | Demandes du 2026-11-30 (2) : exports du log de nav, fond d'écran personnel, navigation précédente et suivante, icône de l'onglet, invitations par e-mail, administration | TODO-6.24, TODO-4.21, TODO-6.25, TODO-5.19, TODO-6.26, TODO-6.27, TODO-4.22, TODO-7.3, TODO-7.4, TODO-7.5 | aucun | [~] |
 
 ## 0. Ménage du dépôt
 
@@ -373,8 +373,9 @@ Tout est réalisé : voir [Actions réalisées](Todo-done.md).
   - Critères d'acceptation : règle RG-WEB écrite ; navigations du même bateau visibles par l'utilisateur, dans l'ordre du log de nav ; boutons absents en bout de log ; essais Go.
 - [ ] **TODO-6.26**: Demande du 2026-11-30 (boîte de réception, [D-202](07-decisions.md#d-202), point 4) : quand le chef de bord est le navigateur, la ligne « Navigateur » est retirée des informations de la navigation (Application web, PDF, écran de détail de l'application mobile). Dépend de : aucune.
   - Critères d'acceptation : RG-WEB-12 et RG-NAV-41 complétées ; essais Go et Flutter.
-- [ ] **TODO-6.27**: Demande du 2026-11-30 (boîte de réception) : l'Application web n'a pas le logo NautiLink dans son onglet du navigateur Internet. Dépend de : aucune.
+- [~] **TODO-6.27**: Demande du 2026-11-30 (boîte de réception) : l'Application web n'a pas le logo NautiLink dans son onglet du navigateur Internet. Dépend de : aucune.
   - Critères d'acceptation : icône de l'onglet sur toutes les pages (Application web et espace administrateur) ; essai Go.
+  - Fait (2026-11-30, serveur 0.2.24) : logo NautiLink (`server/web/static/logo-nautilink.png`, 96 × 96 px) en icône de l'onglet (`<link rel="icon">`, et `apple-touch-icon` pour l'écran d'accueil d'un iPhone) dans l'en-tête de toutes les pages de l'Application web (`server/web/cadre.html`, écrans d'accès compris) et de l'espace administrateur (`server/web/admin/admin-cadre.html`) ; essai Go `TestIconeOnglet`. Reste : onglet regardé dans un navigateur Internet après déploiement.
 
 ## 7. Étape 4 — Administration
 

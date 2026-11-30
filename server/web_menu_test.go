@@ -28,3 +28,20 @@ func TestRenduMenu(t *testing.T) {
 		t.Fatal("menu hors connexion")
 	}
 }
+
+// TestIconeOnglet : logo NautiLink dans l'onglet du navigateur Internet, sur
+// les pages de l'Application web et de l'espace administrateur (TODO-6.27).
+func TestIconeOnglet(t *testing.T) {
+	var web, admin strings.Builder
+	if err := pages.ExecuteTemplate(&web, "message.html", &donneesPage{Base: "/nautilink", Connecte: true}); err != nil {
+		t.Fatal(err)
+	}
+	if err := pages.ExecuteTemplate(&admin, "admin-message.html", &donneesAdmin{Base: "/nautilink", Connecte: true}); err != nil {
+		t.Fatal(err)
+	}
+	for nom, s := range map[string]string{"Application web": web.String(), "espace administrateur": admin.String()} {
+		if !strings.Contains(s, `<link rel="icon" type="image/png" sizes="96x96" href="/nautilink/static/logo-nautilink.png">`) {
+			t.Errorf("%s : icône de l'onglet absente", nom)
+		}
+	}
+}
