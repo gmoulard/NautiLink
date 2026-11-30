@@ -146,6 +146,9 @@ func (a *app) donneesDeLaNavigationAvec(ctx context.Context, utilisateur, id str
 	if d.N, err = a.detailler(ctx, n, role); err != nil {
 		return d, err
 	}
+	if d.N.PrecedenteID, d.N.SuivanteID, err = a.voisines(ctx, utilisateur, n); err != nil {
+		return d, err
+	}
 	d.Navigateur, d.EnCours, d.Corbeille = role == "navigateur", d.N.Etat == "en_cours", d.N.Etat == "corbeille"
 	d.AvecTelephone = n.appareil != ""
 	if d.Corbeille {

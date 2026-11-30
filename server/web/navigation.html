@@ -2,7 +2,11 @@
 {{with .D}}
 {{if .Edition}}<h1>Modification de la navigation « {{.N.Nom}} »</h1>
 <p><a class="lien" href="{{$.Base}}/navigations/{{.N.ID}}">Retour à la navigation</a></p>
-{{else}}<h1>{{.N.Nom}}</h1>{{end}}
+{{else}}<h1>{{.N.Nom}}</h1>
+{{if or .N.SuivanteID .N.PrecedenteID}}<nav class="voisines" aria-label="Autres navigations de {{.N.Bateau.Nom}}">
+  {{if .N.SuivanteID}}<a class="bouton fleche" href="{{$.Base}}/navigations/{{.N.SuivanteID}}" rel="next" title="Navigation suivante"><span aria-hidden="true">←</span> Suivante</a>{{end}}
+  {{if .N.PrecedenteID}}<a class="bouton fleche precedente" href="{{$.Base}}/navigations/{{.N.PrecedenteID}}" rel="prev" title="Navigation précédente">Précédente <span aria-hidden="true">→</span></a>{{end}}
+</nav>{{end}}{{end}}
 {{if not .Navigateur}}<p class="aide suivi">Navigation de {{.N.Navigateur.Nom}} : vous la suivez en lecture seule.</p>{{end}}
 {{if not .Edition}}<p class="exports"><a class="bouton" href="{{$.Base}}/navigations/{{.N.ID}}/pdf" download>Exporter en PDF</a> <a class="bouton" href="{{$.Base}}/navigations/{{.N.ID}}/csv" download>Exporter en CSV</a> <a class="bouton" href="{{$.Base}}/navigations/{{.N.ID}}/yaml" download>Exporter en YAML</a></p>{{end}}
 {{if .Corbeille}}

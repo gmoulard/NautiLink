@@ -229,6 +229,32 @@ const conditionAmi = `n.supprimee_le IS NULL AND n.navigateur_id <> $1
 		AND (ac.perimetre = 'navigateur' OR ac.navigation_id = n.id))
 	AND NOT EXISTS (SELECT 1 FROM retraits_navigation r WHERE r.navigation_id = n.id AND r.ami_id = $1)`
 
+// voisines : navigations précédente et suivante de [n] sur le même bateau,
+// parmi celles que l'utilisateur voit dans son log de nav (les siennes hors
+// corbeille, celles qu'il suit), dans l'ordre de leur début (RG-WEB-13,
+// D-202) ; vides en bout de log et pour une navigation de la corbeille.
+func (a *app) voisines(ctx context.Context, utilisateur string, n navLigne) (precedente, suivante string, err error) {
+	if n.supprimee != nil {
+		return "", "", nil
+	}
+	visible := "((n.navigateur_id = $1 AND n.supprimee_le IS NULL) OR (" + conditionAmi + ")) AND n.bateau_id = $2 AND n.id <> $3"
+	for _, c := range []struct {
+		cible *string
+		sens  string
+	}{{&precedente, "(n.debut, n.id) < ($4, $3) ORDER BY n.debut DESC, n.id DESC"},
+		{&suivante, "(n.debut, n.id) > ($4, $3) ORDER BY n.debut, n.id"}} {
+		err = a.b.pool.QueryRow(ctx, "SELECT n.id::text FROM navigations n WHERE "+visible+" AND "+c.sens+" LIMIT 1",
+			utilisateur, n.bateau, n.id, n.debut).Scan(c.cible)
+		if errors.Is(err, pgx.ErrNoRows) {
+			err = nil
+		}
+		if err != nil {
+			return "", "", err
+		}
+	}
+	return precedente, suivante, nil
+}
+
 // navigationVue : la navigation et le rôle de l'utilisateur ; introuvable
 // sans accès (le serveur ne distingue pas les deux).
 func (a *app) navigationVue(ctx context.Context, utilisateur, id string) (navLigne, string, error) {
@@ -319,6 +345,8 @@ type navigationJSON struct {
 	TelephonesRejoints        []string         `json:"telephonesRejoints,omitempty"` // téléphones qui l'ont rejointe (RG-NAV-39)
 	Amis                      []amiJSON        `json:"amis,omitempty"`               // RG-PAR-08, D-186
 	AdressePage               string           `json:"adressePage,omitempty"`
+	PrecedenteID              string           `json:"precedenteId,omitempty"` // navigation précédente du même bateau (RG-WEB-13), dans le détail
+	SuivanteID                string           `json:"suivanteId,omitempty"`   // navigation suivante du même bateau (RG-WEB-13), dans le détail
 	decalage                  *int             // fuseau du téléphone au début (RG-PRM-07), pour l'affichage Web
 	destinationTexte          string           // destination en texte, pour le log de nav de l'Application web (D-156)
 }
@@ -1270,6 +1298,9 @@ func (a *app) routesNavigations(mux *http.ServeMux, v string) {
 		}
 		d, err := a.detailler(r.Context(), n, role)
 		if err != nil {
+			return err
+		}
+		if d.PrecedenteID, d.SuivanteID, err = a.voisines(r.Context(), s.utilisateur, n); err != nil {
 			return err
 		}
 		ecrireJSON(w, http.StatusOK, d)
