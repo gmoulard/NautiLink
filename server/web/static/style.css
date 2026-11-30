@@ -259,7 +259,7 @@ dl.resume { grid-template-columns: max-content minmax(0, 1fr); }
 }
 /* Look du 2026-11-30 (TODO-6.21) : en-tête à la largeur de la page sur la
    photo du voilier (copie de site/assets/mer-voilier.jpg), fond d'eau (copie
-   réduite de docs/assets/fondEau.png) sous un panneau blanc, boutons bleus ; écrans d'accès : photo à la largeur de la
+   réduite de docs/etudes/fondEau.png) sous un panneau blanc, boutons bleus ; écrans d'accès : photo à la largeur de la
    page sur ordinateur, sous un en-tête blanc. */
 body { background: url("fond-eau.jpg") center top / cover no-repeat fixed, #7FCCE0; }
 main { background: rgba(255,255,255,.94); border-radius: 0 0 var(--rayon) var(--rayon); box-shadow: var(--ombre); }

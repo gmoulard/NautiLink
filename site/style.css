@@ -15,8 +15,8 @@
   --alert-line: #F6C6C6;
   --sky: #DDEFFB;
   --page: #F4FAFE;
-  /* Fond d'eau (docs/assets/fondEau.png, copie réduite assets/fond-eau.jpg, 2026-11-30) sous un voile pour la lisibilité. */
-  --voile: linear-gradient(rgba(244,250,254,.6), rgba(244,250,254,.6));
+  /* Fond d'eau (docs/etudes/fondEau.png, copie réduite assets/fond-eau.jpg, 2026-11-30) sous un voile pour la lisibilité. */
+  --voile: linear-gradient(rgba(244,250,254,.72), rgba(244,250,254,.72));
   --surface: #FFFFFF;
   --fg: #0B2A55;
   --muted: #4A6380;
