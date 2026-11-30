@@ -97,6 +97,57 @@ class FauxServeurNautiLink {
   /// par `GET /v1/navigations/{id}/evenements` (récapitulatif, D-190).
   final journaux = <String, List<Map<String, Object?>>>{};
 
+  /// Navigation terminée n0 « Alizé — Belle-Île » : écran de détail et
+  /// écran « Modification » (RG-NAV-41) : champs reçus par `PATCH`,
+  /// suppression (`DELETE`), ajouts au journal (`PUT .../evenements`).
+  final modificationsN0 = <Map>[];
+  bool n0Supprimee = false;
+  final ajoutsN0 = <Map>[];
+  final journalN0 = <Map<String, Object?>>[
+    {
+      'id': 'd0',
+      'type': 'debut',
+      'heureAcquisition': '2026-11-20T09:00:00+01:00',
+      'position': {
+        'latitude': 47.48,
+        'longitude': -3.12,
+        'heureAcquisition': '2026-11-20T09:00:00+01:00',
+      },
+    },
+    {
+      'id': 'note0',
+      'type': 'note',
+      'heureAcquisition': '2026-11-20T10:00:00+01:00',
+      'texte': 'Dauphins par le travers',
+    },
+    {
+      'id': 'f0',
+      'type': 'fin',
+      'heureAcquisition': '2026-11-20T13:00:00+01:00',
+      'position': {
+        'latitude': 47.34,
+        'longitude': -3.15,
+        'heureAcquisition': '2026-11-20T13:00:00+01:00',
+      },
+    },
+  ];
+  Map<String, Object?> n0 = {
+    'id': 'n0',
+    'nom': 'Alizé — Belle-Île',
+    'role': 'navigateur',
+    'etat': 'terminee',
+    'numero': 1,
+    'bateau': {'id': 'b1', 'nom': 'Alizé'},
+    'debut': '2026-11-20T09:00:00+01:00',
+    'fin': '2026-11-20T13:00:00+01:00',
+    'chefDeBord': 'Marin',
+    'destination': {'texte': 'Belle-Île'},
+    'personnesABord': 2,
+    'dureeMinutes': 240,
+    'distanceMetres': 22224,
+    'lieuDepart': {'nom': 'Port-Haliguen'},
+  };
+
   /// Téléphone associé à chaque bateau (RG-BAT-02).
   final associations = <String, String>{};
 
@@ -294,6 +345,42 @@ class FauxServeurNautiLink {
       annoncesFermees.add(chemin.split('/')[3]);
       return reponse(204);
     }
+    // Navigation n0 : écran de détail et « Modification » (RG-NAV-41).
+    if (chemin == '/v1/navigations/n0/evenements' && r.method == 'GET') {
+      return reponse(200, {
+        'evenements': journalN0,
+        'supprimes': [],
+        'curseur': '${journalN0.length}',
+      });
+    }
+    if (r.method == 'PUT' && chemin.startsWith('/v1/navigations/n0/evenements/')) {
+      ajoutsN0.add(c as Map);
+      journalN0.insert(journalN0.length, {...c});
+      return reponse(201, c);
+    }
+    if (r.method == 'DELETE' && chemin.startsWith('/v1/navigations/n0/evenements/')) {
+      journalN0.removeWhere((e) => e['id'] == chemin.split('/').last);
+      return reponse(204);
+    }
+    if (chemin == '/v1/navigations/n0') {
+      switch (r.method) {
+        case 'GET':
+          return n0Supprimee ? erreur(404, 'introuvable', 'Introuvable.') : reponse(200, n0);
+        case 'PATCH':
+          final m = c as Map;
+          modificationsN0.add(m);
+          if (m['nom'] is String) n0['nom'] = m['nom'];
+          if (m.containsKey('chefDeBord')) n0['chefDeBord'] = m['chefDeBord'];
+          if (m['bateauId'] == 'b2') {
+            n0['bateau'] = {'id': 'b2', 'nom': 'Petit Pingouin'};
+            n0['numero'] = 4;
+          }
+          return reponse(200, n0);
+        case 'DELETE':
+          n0Supprimee = true;
+          return reponse(204);
+      }
+    }
     // RG-JRN-06 : modification et suppression d'un élément du journal.
     if ((r.method == 'PATCH' || r.method == 'DELETE') &&
         chemin.contains('/evenements/')) {
@@ -448,15 +535,16 @@ class FauxServeurNautiLink {
               'debut': '2026-11-25T09:00:00+01:00',
             },
             ...demarrees.values.where((n) => n['etat'] != 'en_cours'),
-            {
-              'id': 'n0',
-              'nom': 'Alizé — Belle-Île',
-              'role': 'navigateur',
-              'etat': 'terminee',
-              'bateau': {'id': 'b1', 'nom': 'Alizé'},
-              'debut': '2026-11-20T09:00:00+01:00',
-              'fin': '2026-11-20T13:00:00+01:00',
-            },
+            if (!n0Supprimee)
+              {
+                'id': 'n0',
+                'nom': n0['nom'],
+                'role': 'navigateur',
+                'etat': 'terminee',
+                'bateau': n0['bateau'],
+                'debut': '2026-11-20T09:00:00+01:00',
+                'fin': '2026-11-20T13:00:00+01:00',
+              },
           ],
           'curseurSuivant': null,
         });

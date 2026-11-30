@@ -556,6 +556,91 @@ class DepotReel extends Depot {
     );
   }
 
+  /// Écran « Modification » d'une navigation (RG-NAV-41, D-200) : nom, chef
+  /// de bord, et une fois la navigation terminée destination, bateau et
+  /// heures (`PATCH /v1/navigations/{id}`, RG-NAV-22 ; le bateau d'une
+  /// navigation en cours est refusé, D-199). Lève [HorsConnexion] sans
+  /// Internet, [ErreurApi] sur un refus.
+  Future<void> modifierNavigation(
+    String navigationId,
+    Map<String, Object?> champs,
+  ) async {
+    if (champs.isEmpty) return;
+    await api.appel('PATCH', '/v1/navigations/$navigationId', json: champs);
+    await actualiser();
+  }
+
+  /// Élément du journal d'une navigation modifié (texte) ou supprimé depuis
+  /// l'écran « Modification » (RG-JRN-06, RG-NAV-41) ; si c'est la
+  /// navigation en cours sur ce téléphone, son journal suit.
+  Future<void> changerEvenementDe(
+    String navigationId,
+    String evenementId, {
+    String? texte,
+    bool supprimer = false,
+  }) async {
+    final chemin = '/v1/navigations/$navigationId/evenements/$evenementId';
+    if (supprimer) {
+      await api.appel('DELETE', chemin);
+    } else {
+      await api.appel('PATCH', chemin, json: {'texte': texte});
+    }
+    if (conduite.enCours?.id == navigationId) {
+      await conduite.remplacerEvenement(
+        evenementId,
+        texte: texte,
+        supprime: supprimer,
+      );
+    }
+  }
+
+  /// Ajout au journal d'une navigation terminée depuis l'écran
+  /// « Modification » (RG-JRN-05, RG-NAV-41) : texte, photo ou les deux ;
+  /// il prend l'heure à laquelle il est fait. La photo est prise par
+  /// [Medias.photo] avec l'identifiant [evenementId].
+  Future<void> ajouterAuJournal(
+    String navigationId, {
+    required String evenementId,
+    String? texte,
+    FichierMedia? photo,
+  }) async {
+    final t = texte?.trim();
+    await api.appel(
+      'PUT',
+      '/v1/navigations/$navigationId/evenements/$evenementId',
+      json: {
+        'id': evenementId,
+        'type': 'ajout',
+        'heureAcquisition': heureRfc3339(DateTime.now()),
+        'origine': conduite.origine,
+        if (t != null && t.isNotEmpty) 'texte': t,
+        if (photo != null)
+          'fichier': {
+            'typeMedia': 'image/jpeg',
+            'tailleOctets': photo.tailleOctets,
+          },
+      },
+    );
+    if (photo != null) {
+      final r = await api.requete(
+        'PUT',
+        '/v1/fichiers/$evenementId',
+        octets: await lireFichier(photo.chemin),
+        typeContenu: 'image/jpeg',
+      );
+      if (!r.reussie) throw ErreurApi.depuis(r);
+      await medias?.oublier(evenementId);
+    }
+  }
+
+  /// Suppression d'une navigation terminée depuis l'écran « Modification »
+  /// (RG-NAV-20, RG-NAV-41) : elle passe dans la corbeille, restaurable
+  /// 30 jours depuis l'Application web.
+  Future<void> supprimerNavigation(String navigationId) async {
+    await api.appel('DELETE', '/v1/navigations/$navigationId');
+    await actualiser();
+  }
+
   /// Préférences des notifications push par type, sauf le SOS (RG-IOS-06) :
   /// `debut`, `fin`, `photo`, `positionEnRetard`.
   Future<void> modifierPush(Map<String, bool> champs) async {

@@ -1611,4 +1611,65 @@ class AppLocalizationsEn extends AppLocalizations {
   String logTowards(String place) {
     return 'to $place';
   }
+
+  @override
+  String get detailNumber => 'Number';
+
+  @override
+  String get detailEdit => 'Edit';
+
+  @override
+  String get detailEditTitle => 'Edit the trip';
+
+  @override
+  String get detailSkipperHint => 'Left empty: yourself.';
+
+  @override
+  String get detailStart => 'Start';
+
+  @override
+  String get detailEnd => 'End';
+
+  @override
+  String get detailHoursHint =>
+      'Phone time. Changing the times does not change your quota; positions outside the new times are kept but no longer shown on the track.';
+
+  @override
+  String get detailLaterFields =>
+      'Destination, boat and times can be changed once the trip has ended.';
+
+  @override
+  String get detailEndBeforeStart => 'The end cannot be before the start.';
+
+  @override
+  String get detailSaved => 'Changes saved.';
+
+  @override
+  String get detailAddTitle => 'Add to the logbook';
+
+  @override
+  String get detailAddText => 'Text or information';
+
+  @override
+  String get detailAddPhoto => 'Add a photo';
+
+  @override
+  String get detailAddHint =>
+      'The addition takes the time at which you make it and goes at the end of the logbook.';
+
+  @override
+  String get detailAdd => 'Add';
+
+  @override
+  String get detailAdded => 'Addition saved in the logbook.';
+
+  @override
+  String get detailDelete => 'Delete the trip';
+
+  @override
+  String get detailDeleteConfirm =>
+      'Delete this trip? It goes to the trash of the web app, where it can be restored for 30 days; your friends no longer have access to it.';
+
+  @override
+  String get detailDeleted => 'Trip moved to the trash.';
 }

@@ -36,13 +36,12 @@ func (a *app) navigationModifiable(ctx context.Context, utilisateur, id string) 
 	return n, err
 }
 
-// mettreALaCorbeille : DELETE /v1/navigations/{id} et bouton « Supprimer »
-// de la page de la navigation sur le Web. Rejouable : une navigation déjà
-// dans la corbeille y reste, sans repousser sa suppression définitive.
+// mettreALaCorbeille : DELETE /v1/navigations/{id}, bouton « Supprimer »
+// de la page « Modification » sur le Web et de l'écran « Modification » de
+// l'application mobile (RG-NAV-20, RG-NAV-41, D-200). Rejouable : une
+// navigation déjà dans la corbeille y reste, sans repousser sa suppression
+// définitive.
 func (a *app) mettreALaCorbeille(ctx context.Context, s *session, id string) error {
-	if s.support != "web" {
-		return errInterdit("web_seulement", "Une navigation se supprime depuis l'Application web.") // RG-NAV-20
-	}
 	n, err := a.navigationDuNavigateur(ctx, s.utilisateur, id)
 	if err != nil {
 		return err

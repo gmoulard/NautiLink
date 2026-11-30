@@ -51,15 +51,16 @@ func TestCorbeille(t *testing.T) {
 	bob := e.compte("bob@exemple.org", "Bob")
 	e.suivre(nav, bob, "bob@exemple.org", "navigation", id)
 
-	// Depuis le Web seulement, et par le navigateur seulement.
+	// Par le navigateur seulement, depuis le Web ou depuis l'écran
+	// « Modification » de l'application mobile (RG-NAV-20, D-200).
 	suppression := t0.Add(3 * time.Hour)
 	horloge(e, suppression)
-	if code, r := e.appel("DELETE", "/navigations/"+id, nav, nil); code != 403 || r["code"] != "web_seulement" {
-		t.Fatalf("suppression depuis le téléphone : %d %v", code, r)
-	}
 	webLea := e.webConnecte("lea@exemple.org")
 	if code := webLea.envoyer("DELETE", "/nautilink/api/v1/navigations/"+id, nil).Code; code != 403 {
 		t.Fatalf("suppression par un ami : %d", code)
+	}
+	if code, r := e.appel("DELETE", "/navigations/"+id, nav, nil); code != 204 {
+		t.Fatalf("suppression depuis le téléphone : %d %v", code, r)
 	}
 	if code := apiWeb("DELETE", "/navigations/"+id); code != 204 {
 		t.Fatalf("mise à la corbeille : %d", code)

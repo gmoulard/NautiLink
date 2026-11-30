@@ -13,6 +13,7 @@ import 'pied.dart';
 import 'compte.dart';
 import 'connexion.dart';
 import 'dashboard.dart';
+import 'detail_reel.dart';
 import 'memo.dart';
 import 'navigation.dart';
 import 'navigation_reel.dart';
@@ -407,8 +408,9 @@ List<(String, List<ResumeNavigation>)> logParBateau(
 /// « Navigations enregistrées » de la vraie application : liste reçue du
 /// serveur, au format du log de nav de l'Application web (« Log de nav de
 /// `<bateau>` », une ligne par navigation, TODO-5.17) ; hors connexion, la
-/// dernière liste reçue, marquée « hors connexion », et la page Web ne
-/// s'ouvre pas (cahier des charges §5.2, RG-COM-06).
+/// dernière liste reçue, marquée « hors connexion », et l'écran de détail
+/// ne s'ouvre pas (cahier des charges §5.2, RG-COM-06). Une navigation
+/// choisie s'ouvre sur l'écran de détail de l'application (RG-NAV-41).
 class SavedVoyagesScreen extends StatelessWidget {
   const SavedVoyagesScreen({super.key});
 
@@ -450,12 +452,26 @@ class SavedVoyagesScreen extends StatelessWidget {
                     subtitle: Text(n.nom),
                     trailing: n.enCours
                         ? Chip(label: Text(l.inProgress))
-                        : const Icon(Icons.open_in_new),
+                        : Icon(
+                            depot is DepotReel
+                                ? Icons.chevron_right
+                                : Icons.open_in_new,
+                          ),
                     onTap: () {
                       if (depot.horsConnexion) {
                         ScaffoldMessenger.of(
                           context,
                         ).showSnackBar(SnackBar(content: Text(l.pageOffline)));
+                        return;
+                      }
+                      // Écran de détail dans l'application (RG-NAV-41, D-200).
+                      if (depot is DepotReel) {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) =>
+                                DetailNavigationScreen(navigationId: n.id),
+                          ),
+                        );
                         return;
                       }
                       launchUrl(

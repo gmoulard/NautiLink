@@ -1,0 +1,146 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:nautilink/main.dart';
+import 'package:nautilink/reel/base_locale.dart';
+import 'package:nautilink/reel/stockage_session.dart';
+import 'package:nautilink/screens/dashboard.dart' show SeaMap;
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'faux_serveur.dart';
+import 'reel_widget_test.dart' show reveal, setPhone, tapText;
+
+/// Écran de détail d'une navigation en lecture seule et son écran
+/// « Modification » (RG-NAV-41, D-200 ; bateau : D-199).
+void main() {
+  late FauxServeurNautiLink serveur;
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    serveur = FauxServeurNautiLink();
+    SeaMap.tilesEnabled = false;
+  });
+
+  Future<void> ouvrirListe(WidgetTester tester) async {
+    setPhone(tester);
+    final session = await tester.runAsync(StockageSession.ouvrir);
+    await tester.pumpWidget(
+      NautiLinkApp(depot: serveur.depot(session!, BaseMemoire())),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('login-email')),
+      'marin@example.org',
+    );
+    await tester.enterText(
+      find.byKey(const Key('login-password')),
+      'secret123',
+    );
+    await tapText(tester, 'Se connecter');
+    await tapText(tester, 'Navigations enregistrées');
+  }
+
+  Future<void> toucher(WidgetTester tester, Key cle) async {
+    await reveal(tester, find.byKey(cle));
+    await tester.tap(find.byKey(cle));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets(
+    'navigation terminée : détail en lecture seule, informations en gras, « Modification »',
+    (tester) async {
+      await ouvrirListe(tester);
+      await tapText(tester, 'Alizé — Belle-Île');
+      // Écran de l'application, pas de page Web (RG-NAV-41).
+      expect(find.byKey(const Key('detail')), findsOneWidget);
+      expect(find.byKey(const Key('detail-title')), findsOneWidget);
+      final valeurs = <String>[];
+      for (final w in tester.widgetList<Text>(find.byType(Text))) {
+        for (final s in (w.textSpan as TextSpan?)?.children ?? const []) {
+          if (s is TextSpan && s.style?.fontWeight == FontWeight.w700) {
+            valeurs.add(s.text ?? '');
+          }
+        }
+      }
+      expect(valeurs, containsAll(['1', 'Alizé', '2', 'Marin', 'Belle-Île']));
+      expect(find.text('Dauphins par le travers'), findsWidgets);
+      // Lecture seule : aucun champ de saisie sur l'écran de détail.
+      expect(find.byType(TextField), findsNothing);
+
+      await toucher(tester, const Key('detail-edit'));
+      expect(find.text('Modification de la navigation'), findsOneWidget);
+      await tester.enterText(
+        find.byKey(const Key('detail-name')),
+        'Sortie à Belle-Île',
+      );
+      await reveal(tester, find.byKey(const Key('detail-boat')));
+      await tester.tap(find.byKey(const Key('detail-boat')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Petit Pingouin').last);
+      await tester.pumpAndSettle();
+      await toucher(tester, const Key('detail-save'));
+      expect(serveur.modificationsN0, [
+        {'nom': 'Sortie à Belle-Île', 'bateauId': 'b2'},
+      ]);
+      expect(find.text('Modifications enregistrées.'), findsOneWidget);
+
+      // Texte d'une note du journal (RG-JRN-06).
+      await toucher(tester, const Key('detail-event-note0'));
+      await tester.tap(find.text('Modifier'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('detail-event-text')),
+        'Dauphins et fous de Bassan',
+      );
+      await tester.tap(find.text('Enregistrer').last);
+      await tester.pumpAndSettle();
+      expect(
+        serveur.corps['PATCH /v1/navigations/n0/evenements/note0'],
+        {'texte': 'Dauphins et fous de Bassan'},
+      );
+
+      // Ajout au journal d'une navigation terminée (RG-JRN-05).
+      await reveal(tester, find.byKey(const Key('detail-add-text')));
+      await tester.enterText(
+        find.byKey(const Key('detail-add-text')),
+        'Escale à Sauzon',
+      );
+      await toucher(tester, const Key('detail-add'));
+      expect(serveur.ajoutsN0.single['type'], 'ajout');
+      expect(serveur.ajoutsN0.single['texte'], 'Escale à Sauzon');
+      expect(find.text('Ajout enregistré dans le journal.'), findsOneWidget);
+
+      // Suppression de la navigation, après confirmation (RG-NAV-20).
+      await toucher(tester, const Key('detail-delete'));
+      await tester.tap(find.byKey(const Key('detail-confirm')));
+      await tester.pumpAndSettle();
+      expect(serveur.n0Supprimee, isTrue);
+      expect(serveur.appels, contains('DELETE /v1/navigations/n0'));
+      expect(find.text('Navigations enregistrées'), findsWidgets);
+      expect(find.text('Sortie à Belle-Île'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'navigation en cours : ni bateau, ni heures, ni ajout, ni suppression (D-199)',
+    (tester) async {
+      serveur.journaux['n1'] = [];
+      await ouvrirListe(tester);
+      await tapText(tester, 'Alizé — Houat');
+      expect(find.byKey(const Key('detail')), findsOneWidget);
+      expect(find.text('En direct'), findsOneWidget);
+      await toucher(tester, const Key('detail-edit'));
+      expect(find.byKey(const Key('detail-name')), findsOneWidget);
+      expect(find.byKey(const Key('detail-skipper')), findsOneWidget);
+      expect(find.byKey(const Key('detail-later')), findsOneWidget);
+      for (final k in [
+        'detail-boat',
+        'detail-start',
+        'detail-destination',
+        'detail-add',
+        'detail-delete',
+      ]) {
+        expect(find.byKey(Key(k)), findsNothing, reason: k);
+      }
+    },
+  );
+}

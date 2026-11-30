@@ -251,6 +251,14 @@ class SuiviNavigation extends ChangeNotifier {
     if (r['curseur'] is String) _curseur = r['curseur'] as String;
   }
 
+  /// Relecture complète, après une modification (écran « Modification »,
+  /// RG-NAV-41) : détail, journal entier et alertes.
+  Future<void> recharger() async {
+    _evenements.clear();
+    _curseur = null;
+    await charger();
+  }
+
   /// Relecture : nouveaux événements, puis fin de la navigation.
   Future<void> actualiser() async {
     try {

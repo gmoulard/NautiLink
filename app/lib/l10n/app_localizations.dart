@@ -2791,6 +2791,120 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'vers {place}'**
   String logTowards(String place);
+
+  /// No description provided for @detailNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro'**
+  String get detailNumber;
+
+  /// No description provided for @detailEdit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modification'**
+  String get detailEdit;
+
+  /// No description provided for @detailEditTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modification de la navigation'**
+  String get detailEditTitle;
+
+  /// No description provided for @detailSkipperHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Laissé vide : vous-même.'**
+  String get detailSkipperHint;
+
+  /// No description provided for @detailStart.
+  ///
+  /// In fr, this message translates to:
+  /// **'Début'**
+  String get detailStart;
+
+  /// No description provided for @detailEnd.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fin'**
+  String get detailEnd;
+
+  /// No description provided for @detailHoursHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Heures du téléphone. Changer les heures ne change pas votre quota ; les positions en dehors des nouvelles heures sont gardées mais n\'apparaissent plus sur le tracé.'**
+  String get detailHoursHint;
+
+  /// No description provided for @detailLaterFields.
+  ///
+  /// In fr, this message translates to:
+  /// **'La destination, le bateau et les heures se modifient une fois la navigation terminée.'**
+  String get detailLaterFields;
+
+  /// No description provided for @detailEndBeforeStart.
+  ///
+  /// In fr, this message translates to:
+  /// **'La fin ne peut pas précéder le début.'**
+  String get detailEndBeforeStart;
+
+  /// No description provided for @detailSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifications enregistrées.'**
+  String get detailSaved;
+
+  /// No description provided for @detailAddTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter au journal'**
+  String get detailAddTitle;
+
+  /// No description provided for @detailAddText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Texte ou information'**
+  String get detailAddText;
+
+  /// No description provided for @detailAddPhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une photo'**
+  String get detailAddPhoto;
+
+  /// No description provided for @detailAddHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'ajout prend l\'heure à laquelle vous le faites et se place à la fin du journal.'**
+  String get detailAddHint;
+
+  /// No description provided for @detailAdd.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter'**
+  String get detailAdd;
+
+  /// No description provided for @detailAdded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajout enregistré dans le journal.'**
+  String get detailAdded;
+
+  /// No description provided for @detailDelete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer la navigation'**
+  String get detailDelete;
+
+  /// No description provided for @detailDeleteConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer cette navigation ? Elle passe dans la corbeille de l\'Application web, d\'où elle se restaure pendant 30 jours ; vos amis n\'y ont plus accès.'**
+  String get detailDeleteConfirm;
+
+  /// No description provided for @detailDeleted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Navigation mise dans la corbeille.'**
+  String get detailDeleted;
 }
 
 class _AppLocalizationsDelegate

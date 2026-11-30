@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API NautiLink
-  version: 0.2.6
+  version: 0.2.7
   summary: 'API HTTPS entre les applications mobiles, l''Application web, l''espace administrateur et le serveur NautiLink.'
   description: |
     Description de l'API du serveur NautiLink (TODO-3.2). **Validée** : voir
@@ -887,9 +887,9 @@ paths:
         '403': {$ref: '#/components/responses/Interdit'}
     delete:
       tags: [Navigations]
-      summary: 'Mettre une navigation terminée dans la corbeille (Web, navigateur seulement).'
-      description: 'Refusé pour une navigation en cours (`navigation_en_cours`) et depuis une session des applications mobiles (`web_seulement`). Rejouable : une navigation déjà dans la corbeille y reste, sans repousser sa suppression définitive. Le temps reste décompté du quota. Dans la corbeille, la navigation ne se modifie plus avant sa restauration (`navigation_corbeille`, RG-NAV-30).'
-      x-regles: [RG-NAV-20, RG-NAV-21]
+      summary: 'Mettre une navigation terminée dans la corbeille (navigateur seulement, Application web ou application mobile).'
+      description: 'Refusé pour une navigation en cours (`navigation_en_cours`). Depuis l''API 0.2.7, accepté aussi depuis une session des applications mobiles (écran « Modification », RG-NAV-41, D-200 ; avant : `web_seulement`). Rejouable : une navigation déjà dans la corbeille y reste, sans repousser sa suppression définitive. Le temps reste décompté du quota. Dans la corbeille, la navigation ne se modifie plus avant sa restauration (`navigation_corbeille`, RG-NAV-30).'
+      x-regles: [RG-NAV-20, RG-NAV-21, RG-NAV-41]
       responses:
         '204': {description: 'Navigation dans la corbeille, restaurable 30 jours.'}
         '403': {$ref: '#/components/responses/Interdit'}
@@ -1059,8 +1059,9 @@ paths:
         compte (D-182). Le fichier d'une photo ou d'une
         note vocale suit par `PUT /v1/fichiers/{evenementId}`. Refusé au-delà de 20 photos
         (`limite_photos`). Une nouvelle photo déclenche la notification push des amis ; une
-        position remet à zéro le délai de « position en retard ». Ajouts depuis le Web : navigation
-        terminée, navigateur seulement. Après une clôture automatique, un événement acquis avant
+        position remet à zéro le délai de « position en retard ». Ajouts (`ajout`, depuis l'Application web
+        ou l'écran « Modification » de l'application mobile, RG-NAV-41) : navigation terminée,
+        navigateur seulement. Après une clôture automatique, un événement acquis avant
         l'heure de clôture est gardé, un événement acquis après est refusé (409
         `navigation_cloturee`) ; l'application arrête alors les positions automatiques et le dit
         au navigateur (RG-ECO-12).

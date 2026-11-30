@@ -1,0 +1,641 @@
+import 'package:flutter/material.dart';
+
+import '../data.dart';
+import '../depot/depot.dart';
+import '../l10n/app_localizations.dart';
+import '../reel/api.dart';
+import '../reel/depot_reel.dart';
+import '../reel/medias.dart';
+import '../reel/suivi.dart';
+import '../theme.dart';
+import 'connexion.dart' show messageErreur;
+import 'pied.dart';
+import 'recapitulatif_reel.dart' show texteMeteo;
+import 'suivi_reel.dart' show CarteSuivi, EvenementSuiviTile;
+
+/// Écran de détail d'une navigation du navigateur, ouvert depuis
+/// « Navigations enregistrées » (RG-NAV-41, D-200) : en lecture seule,
+/// informations en gras, carte du tracé et journal de bord, comme le
+/// récapitulatif (RG-NAV-13) ; en bas, le lien « Modification » vers l'écran
+/// où tout se modifie. L'écran de conduite d'une navigation en cours ne
+/// change pas.
+class DetailNavigationScreen extends StatefulWidget {
+  const DetailNavigationScreen({
+    super.key,
+    required this.navigationId,
+    this.pas = const Duration(seconds: 30),
+  });
+  final String navigationId;
+
+  /// Relecture d'une navigation en cours ; vide : pas de minuterie (essais).
+  final Duration? pas;
+
+  @override
+  State<DetailNavigationScreen> createState() => _DetailNavigationScreenState();
+}
+
+class _DetailNavigationScreenState extends State<DetailNavigationScreen> {
+  SuiviNavigation? suivi;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (suivi != null) return;
+    final d = DepotScope.of(context) as DepotReel;
+    suivi = SuiviNavigation(
+      api: d.api,
+      navigationId: widget.navigationId,
+      pas: widget.pas,
+    )..charger();
+  }
+
+  @override
+  void dispose() {
+    suivi?.dispose();
+    super.dispose();
+  }
+
+  Future<void> _modifier(SuiviNavigation s) async {
+    final supprimee = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => ModificationNavigationScreen(suivi: s)),
+    );
+    if (!mounted) return;
+    if (supprimee == true) {
+      Navigator.of(context).pop();
+      return;
+    }
+    await s.recharger();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final s = suivi!;
+    return ListenableBuilder(
+      listenable: s,
+      builder: (context, _) {
+        final d = s.detail;
+        if (s.chargement) {
+          return Scaffold(
+            appBar: AppBar(),
+            body: const PageAvecPied(child: CircularProgressIndicator()),
+          );
+        }
+        if (d == null) {
+          return Scaffold(
+            appBar: AppBar(),
+            body: PageAvecPied(
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Text(l.followLoadError),
+              ),
+            ),
+          );
+        }
+        final r = d.resume;
+        final modifiable =
+            d.brut['role'] == 'navigateur' && d.brut['etat'] != 'corbeille';
+        return Scaffold(
+          appBar: AppBar(title: Text(r.nom, key: const Key('detail-title'))),
+          body: RefreshIndicator(
+            onRefresh: s.recharger,
+            child: ListView(
+              key: const Key('detail'),
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(16),
+              children: [
+                if (r.enCours)
+                  Text(
+                    l.live,
+                    style: const TextStyle(
+                      color: NlColors.alert,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                if (r.numero != null)
+                  InfoGras(l.detailNumber, '${r.numero}'),
+                InfoGras(l.boat, r.bateauNom),
+                if (d.personnesABord != null)
+                  InfoGras(l.personsOnBoard, '${d.personnesABord}'),
+                InfoGras(l.recapSkipper, d.chefDeBord ?? d.navigateur?.nom),
+                InfoGras(l.infoDeparture, fmtDate(l, r.debut.toLocal())),
+                InfoGras(l.infoDeparturePlace, d.lieuDepart),
+                if (d.destination != null)
+                  InfoGras(l.infoDestination, d.destination),
+                if (r.fin != null) ...[
+                  InfoGras(l.infoArrival, fmtDate(l, r.fin!.toLocal())),
+                  InfoGras(l.infoArrivalPlace, d.lieuArrivee),
+                ],
+                if (d.meteoDepart != null)
+                  InfoGras(l.infoWeatherStart, texteMeteo(l, d.meteoDepart!)),
+                if (d.meteoArrivee != null)
+                  InfoGras(l.infoWeatherEnd, texteMeteo(l, d.meteoArrivee!)),
+                if (r.dureeMinutes != null)
+                  InfoGras(
+                    l.infoDuration,
+                    fmtDuration(l, Duration(minutes: r.dureeMinutes!)),
+                  ),
+                if (r.distanceMetres != null)
+                  InfoGras(
+                    l.infoDistance,
+                    l.distanceNm((r.distanceMetres! / 1852).toStringAsFixed(1)),
+                  ),
+                if (s.trace.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    height: 260,
+                    child: CarteSuivi(trace: s.trace, enCours: r.enCours),
+                  ),
+                ],
+                const SizedBox(height: 16),
+                Text(l.logbook, style: Theme.of(context).textTheme.titleMedium),
+                for (final e in s.journal.reversed)
+                  EvenementSuiviTile(evenement: e, suivi: s),
+                if (modifiable) ...[
+                  const SizedBox(height: 16),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      key: const Key('detail-edit'),
+                      icon: const Icon(Icons.edit),
+                      label: Text(l.detailEdit),
+                      onPressed: () => _modifier(s),
+                    ),
+                  ),
+                ],
+                const PiedDePage(),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Une information de l'écran de détail : intitulé, puis valeur en gras
+/// (RG-NAV-41).
+class InfoGras extends StatelessWidget {
+  const InfoGras(this.intitule, this.valeur, {super.key});
+  final String intitule;
+  final String? valeur;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 2),
+    child: Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(text: '$intitule : '),
+          TextSpan(
+            text: valeur ?? '—',
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// Écran « Modification » d'une navigation (RG-NAV-41, D-200) : nom et chef
+/// de bord ; une fois la navigation terminée, destination, bateau et heures
+/// (RG-NAV-22 ; pas de bateau pendant la navigation, D-199) ; textes et
+/// suppression des éléments du journal (RG-JRN-06, RG-JRN-07) ; ajout de
+/// notes et de photos (RG-JRN-05) et suppression de la navigation
+/// (RG-NAV-20), une fois terminée. Rend `true` quand la navigation a été
+/// supprimée.
+class ModificationNavigationScreen extends StatefulWidget {
+  const ModificationNavigationScreen({super.key, required this.suivi});
+  final SuiviNavigation suivi;
+
+  @override
+  State<ModificationNavigationScreen> createState() =>
+      _ModificationNavigationScreenState();
+}
+
+class _ModificationNavigationScreenState
+    extends State<ModificationNavigationScreen> {
+  late final TextEditingController nom;
+  late final TextEditingController chef;
+  late final TextEditingController destination;
+  final ajout = TextEditingController();
+  String? bateauId;
+  late DateTime debut;
+  DateTime? fin;
+  FichierMedia? photo;
+  String? photoId;
+  bool occupe = false;
+
+  DetailNavigation get d => widget.suivi.detail!;
+  bool get terminee => d.brut['etat'] == 'terminee';
+
+  @override
+  void initState() {
+    super.initState();
+    nom = TextEditingController(text: d.resume.nom);
+    chef = TextEditingController(text: d.chefDeBord ?? '');
+    destination = TextEditingController(text: d.destination ?? '');
+    bateauId = d.resume.bateauId;
+    debut = d.resume.debut.toLocal();
+    fin = d.resume.fin?.toLocal();
+  }
+
+  @override
+  void dispose() {
+    nom.dispose();
+    chef.dispose();
+    destination.dispose();
+    ajout.dispose();
+    super.dispose();
+  }
+
+  DepotReel get depot => DepotScope.of(context) as DepotReel;
+
+  /// Action sur le serveur, avec le message d'erreur en cas d'échec ; vrai
+  /// si elle a réussi.
+  Future<bool> _faire(Future<void> Function() action, {String? ok}) async {
+    final l = AppLocalizations.of(context);
+    setState(() => occupe = true);
+    try {
+      await action();
+      await widget.suivi.recharger();
+      if (mounted && ok != null) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(ok)));
+      }
+      return true;
+    } catch (err) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              err is HorsConnexion
+                  ? l.eventChangeOffline
+                  : messageErreur(l, err),
+            ),
+          ),
+        );
+      }
+      return false;
+    } finally {
+      if (mounted) setState(() => occupe = false);
+    }
+  }
+
+  Future<void> _enregistrer() async {
+    final l = AppLocalizations.of(context);
+    final champs = <String, Object?>{};
+    final n = nom.text.trim();
+    if (n.isNotEmpty && n != d.resume.nom) champs['nom'] = n;
+    final c = chef.text.trim();
+    if (c != (d.chefDeBord ?? '')) champs['chefDeBord'] = c;
+    if (terminee) {
+      final dest = destination.text.trim();
+      if (dest != (d.destination ?? '')) {
+        champs['destination'] = dest.isEmpty ? null : {'texte': dest};
+      }
+      if (bateauId != null && bateauId != d.resume.bateauId) {
+        champs['bateauId'] = bateauId;
+      }
+      final f = fin;
+      if (f != null && f.isBefore(debut)) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l.detailEndBeforeStart)));
+        return;
+      }
+      if (!debut.isAtSameMomentAs(d.resume.debut)) {
+        champs['debut'] = heureRfc3339(debut);
+      }
+      if (f != null &&
+          (d.resume.fin == null || !f.isAtSameMomentAs(d.resume.fin!))) {
+        champs['fin'] = heureRfc3339(f);
+      }
+    }
+    if (champs.isEmpty) return;
+    await _faire(
+      () => depot.modifierNavigation(d.resume.id, champs),
+      ok: l.detailSaved,
+    );
+  }
+
+  Future<DateTime?> _choisirHeure(DateTime initiale) async {
+    final jour = await showDatePicker(
+      context: context,
+      initialDate: initiale,
+      firstDate: DateTime(2020),
+      lastDate: DateTime.now().add(const Duration(days: 1)),
+    );
+    if (jour == null || !mounted) return null;
+    final h = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(initiale),
+    );
+    if (h == null) return null;
+    return DateTime(jour.year, jour.month, jour.day, h.hour, h.minute);
+  }
+
+  Future<void> _evenement(EvenementSuivi e) async {
+    final l = AppLocalizations.of(context);
+    final choix = await showModalBottomSheet<String>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.edit),
+              title: Text(l.eventEdit),
+              onTap: () => Navigator.pop(ctx, 'modifier'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.delete_outline, color: NlColors.alert),
+              title: Text(l.eventDelete),
+              onTap: () => Navigator.pop(ctx, 'supprimer'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (choix == null || !mounted) return;
+    if (choix == 'modifier') {
+      final texte = await _saisir(l.eventEdit, e.texte ?? '');
+      if (texte == null) return;
+      await _faire(
+        () => depot.changerEvenementDe(d.resume.id, e.id, texte: texte),
+        ok: l.detailSaved,
+      );
+      return;
+    }
+    if (!await _confirmer(l.eventDeleteConfirm, l.eventDelete)) return;
+    await _faire(
+      () => depot.changerEvenementDe(d.resume.id, e.id, supprimer: true),
+    );
+  }
+
+  Future<String?> _saisir(String titre, String initial) {
+    final l = AppLocalizations.of(context);
+    final c = TextEditingController(text: initial);
+    return showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(titre),
+        content: TextField(
+          key: const Key('detail-event-text'),
+          controller: c,
+          maxLines: 4,
+          maxLength: 4000,
+          autofocus: true,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(l.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, c.text),
+            child: Text(l.save),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<bool> _confirmer(String question, String action) async {
+    final l = AppLocalizations.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        content: Text(question),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l.cancel),
+          ),
+          TextButton(
+            key: const Key('detail-confirm'),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(action),
+          ),
+        ],
+      ),
+    );
+    return ok == true;
+  }
+
+  Future<void> _prendrePhoto() async {
+    final medias = depot.medias;
+    if (medias == null) return;
+    final id = depot.file.nouvelId();
+    final f = await medias.photo(id);
+    if (f == null || !mounted) return;
+    setState(() {
+      photo = f;
+      photoId = id;
+    });
+  }
+
+  Future<void> _ajouter() async {
+    final l = AppLocalizations.of(context);
+    final texte = ajout.text.trim();
+    if (texte.isEmpty && photo == null) return;
+    final id = photoId ?? depot.file.nouvelId();
+    final ok = await _faire(
+      () => depot.ajouterAuJournal(
+        d.resume.id,
+        evenementId: id,
+        texte: texte,
+        photo: photo,
+      ),
+      ok: l.detailAdded,
+    );
+    if (ok && mounted) {
+      setState(() {
+        ajout.clear();
+        photo = null;
+        photoId = null;
+      });
+    }
+  }
+
+  Future<void> _supprimer() async {
+    final l = AppLocalizations.of(context);
+    if (!await _confirmer(l.detailDeleteConfirm, l.detailDelete)) return;
+    setState(() => occupe = true);
+    try {
+      await depot.supprimerNavigation(d.resume.id);
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l.detailDeleted)));
+      Navigator.of(context).pop(true);
+    } catch (err) {
+      if (!mounted) return;
+      setState(() => occupe = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            err is HorsConnexion ? l.eventChangeOffline : messageErreur(l, err),
+          ),
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final s = widget.suivi;
+    final bateaux = depot.bateaux;
+    return ListenableBuilder(
+      listenable: s,
+      builder: (context, _) => Scaffold(
+        appBar: AppBar(title: Text(l.detailEditTitle)),
+        body: AbsorbPointer(
+          absorbing: occupe,
+          child: ListView(
+            key: const Key('detail-edit-page'),
+            padding: const EdgeInsets.all(16),
+            children: [
+              TextField(
+                key: const Key('detail-name'),
+                controller: nom,
+                maxLength: 200,
+                decoration: InputDecoration(labelText: l.name),
+              ),
+              TextField(
+                key: const Key('detail-skipper'),
+                controller: chef,
+                maxLength: 200,
+                decoration: InputDecoration(
+                  labelText: l.recapSkipper,
+                  helperText: l.detailSkipperHint,
+                ),
+              ),
+              if (terminee) ...[
+                TextField(
+                  key: const Key('detail-destination'),
+                  controller: destination,
+                  maxLength: 200,
+                  decoration: InputDecoration(labelText: l.infoDestination),
+                ),
+                DropdownButtonFormField<String>(
+                  key: const Key('detail-boat'),
+                  initialValue: bateaux.any((b) => b.id == bateauId)
+                      ? bateauId
+                      : null,
+                  decoration: InputDecoration(labelText: l.boat),
+                  items: [
+                    for (final b in bateaux)
+                      DropdownMenuItem(value: b.id, child: Text(b.nom)),
+                  ],
+                  onChanged: (v) => setState(() => bateauId = v),
+                ),
+                const SizedBox(height: 8),
+                ListTile(
+                  key: const Key('detail-start'),
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(l.detailStart),
+                  subtitle: Text(fmtDate(l, debut)),
+                  trailing: const Icon(Icons.schedule),
+                  onTap: () async {
+                    final h = await _choisirHeure(debut);
+                    if (h != null) setState(() => debut = h);
+                  },
+                ),
+                if (fin != null)
+                  ListTile(
+                    key: const Key('detail-end'),
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(l.detailEnd),
+                    subtitle: Text(fmtDate(l, fin!)),
+                    trailing: const Icon(Icons.schedule),
+                    onTap: () async {
+                      final h = await _choisirHeure(fin!);
+                      if (h != null) setState(() => fin = h);
+                    },
+                  ),
+                Text(
+                  l.detailHoursHint,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ] else
+                Text(
+                  l.detailLaterFields,
+                  key: const Key('detail-later'),
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              const SizedBox(height: 12),
+              FilledButton(
+                key: const Key('detail-save'),
+                onPressed: _enregistrer,
+                child: Text(l.save),
+              ),
+              const SizedBox(height: 24),
+              Text(l.logbook, style: Theme.of(context).textTheme.titleMedium),
+              for (final e in s.journal.reversed)
+                if (const {
+                  'note',
+                  'photo',
+                  'note_vocale',
+                  'ajout',
+                  'incident',
+                }.contains(e.type))
+                  ListTile(
+                    key: Key('detail-event-${e.id}'),
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(fmtDate(l, e.heure)),
+                    subtitle: Text(e.texte ?? '—'),
+                    trailing: const Icon(Icons.more_vert),
+                    onTap: () => _evenement(e),
+                  ),
+              if (terminee) ...[
+                const SizedBox(height: 24),
+                Text(
+                  l.detailAddTitle,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                TextField(
+                  key: const Key('detail-add-text'),
+                  controller: ajout,
+                  maxLines: 3,
+                  maxLength: 4000,
+                  decoration: InputDecoration(labelText: l.detailAddText),
+                ),
+                if (depot.medias != null)
+                  OutlinedButton.icon(
+                    key: const Key('detail-add-photo'),
+                    icon: const Icon(Icons.photo_camera_outlined),
+                    label: Text(photo == null ? l.detailAddPhoto : l.photo),
+                    onPressed: _prendrePhoto,
+                  ),
+                Text(
+                  l.detailAddHint,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                const SizedBox(height: 8),
+                FilledButton(
+                  key: const Key('detail-add'),
+                  onPressed: _ajouter,
+                  child: Text(l.detailAdd),
+                ),
+                const SizedBox(height: 32),
+                OutlinedButton.icon(
+                  key: const Key('detail-delete'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: NlColors.alert,
+                  ),
+                  icon: const Icon(Icons.delete_outline),
+                  label: Text(l.detailDelete),
+                  onPressed: _supprimer,
+                ),
+              ],
+              const PiedDePage(),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

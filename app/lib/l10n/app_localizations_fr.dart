@@ -1622,4 +1622,65 @@ class AppLocalizationsFr extends AppLocalizations {
   String logTowards(String place) {
     return 'vers $place';
   }
+
+  @override
+  String get detailNumber => 'Numéro';
+
+  @override
+  String get detailEdit => 'Modification';
+
+  @override
+  String get detailEditTitle => 'Modification de la navigation';
+
+  @override
+  String get detailSkipperHint => 'Laissé vide : vous-même.';
+
+  @override
+  String get detailStart => 'Début';
+
+  @override
+  String get detailEnd => 'Fin';
+
+  @override
+  String get detailHoursHint =>
+      'Heures du téléphone. Changer les heures ne change pas votre quota ; les positions en dehors des nouvelles heures sont gardées mais n\'apparaissent plus sur le tracé.';
+
+  @override
+  String get detailLaterFields =>
+      'La destination, le bateau et les heures se modifient une fois la navigation terminée.';
+
+  @override
+  String get detailEndBeforeStart => 'La fin ne peut pas précéder le début.';
+
+  @override
+  String get detailSaved => 'Modifications enregistrées.';
+
+  @override
+  String get detailAddTitle => 'Ajouter au journal';
+
+  @override
+  String get detailAddText => 'Texte ou information';
+
+  @override
+  String get detailAddPhoto => 'Ajouter une photo';
+
+  @override
+  String get detailAddHint =>
+      'L\'ajout prend l\'heure à laquelle vous le faites et se place à la fin du journal.';
+
+  @override
+  String get detailAdd => 'Ajouter';
+
+  @override
+  String get detailAdded => 'Ajout enregistré dans le journal.';
+
+  @override
+  String get detailDelete => 'Supprimer la navigation';
+
+  @override
+  String get detailDeleteConfirm =>
+      'Supprimer cette navigation ? Elle passe dans la corbeille de l\'Application web, d\'où elle se restaure pendant 30 jours ; vos amis n\'y ont plus accès.';
+
+  @override
+  String get detailDeleted => 'Navigation mise dans la corbeille.';
 }
