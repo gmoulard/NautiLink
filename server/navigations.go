@@ -564,7 +564,7 @@ func (a *app) demarrer(ctx context.Context, utilisateur, id string, d demarrageJ
 		return 0, navigationJSON{}, err
 	}
 	if !slices.Contains(frequences, d.FrequenceMinutes) {
-		return 0, navigationJSON{}, errInvalide("Fréquence invalide : 15, 30, 60, 120, 180, 360, 720, 1440, 2880 ou 14400 minutes.")
+		return 0, navigationJSON{}, errInvalide("Fréquence invalide : 1, 15, 30, 60, 120, 180, 360, 720, 1440, 2880 ou 14400 minutes.")
 	}
 	if d.PersonnesABord < 1 {
 		return 0, navigationJSON{}, errInvalide("Indiquez le nombre de personnes à bord (au moins 1).")

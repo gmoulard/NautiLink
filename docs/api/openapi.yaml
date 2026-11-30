@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API NautiLink
-  version: 0.2.2
+  version: 0.2.3
   summary: 'API HTTPS entre les applications mobiles, l''Application web, l''espace administrateur et le serveur NautiLink.'
   description: |
     Description de l'API du serveur NautiLink (TODO-3.2). **Validée** : voir
@@ -1765,8 +1765,8 @@ components:
 
     FrequenceMinutes:
       type: integer
-      enum: [15, 30, 60, 120, 180, 360, 720, 1440, 2880, 14400]
-      description: 'RG-NAV-05.'
+      enum: [1, 15, 30, 60, 120, 180, 360, 720, 1440, 2880, 14400]
+      description: 'RG-NAV-05 ; 1 minute depuis l''API 0.2.3 (D-197).'
 
     Parametres:
       type: object

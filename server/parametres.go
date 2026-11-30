@@ -22,7 +22,7 @@ const parametresNouveauCompte = `INSERT INTO parametres (utilisateur_id, sms_act
 	sms_positions_manuelles, sms_notes, sms_photos, sms_notes_vocales, sms_fin, sms_incidents, photo_en_mms, frequence_par_defaut)
 	SELECT id, true, true, true, true, true, true, true, true, true, true, 60 FROM u`
 
-var frequences = []int{15, 30, 60, 120, 180, 360, 720, 1440, 2880, 14400} // RG-NAV-05
+var frequences = []int{1, 15, 30, 60, 120, 180, 360, 720, 1440, 2880, 14400} // RG-NAV-05, D-197 pour 1 minute
 
 type smsParTypeJSON struct {
 	Debut                 *bool `json:"debut"`
@@ -110,7 +110,7 @@ func (a *app) modifierParametres(ctx context.Context, utilisateur string, c cham
 			return p, err
 		}
 		if p.FrequenceParDefaut != nil && !slices.Contains(frequences, *p.FrequenceParDefaut) {
-			return p, errInvalide("Fréquence invalide : 15, 30, 60, 120, 180, 360, 720, 1440, 2880 ou 14400 minutes.")
+			return p, errInvalide("Fréquence invalide : 1, 15, 30, 60, 120, 180, 360, 720, 1440, 2880 ou 14400 minutes.")
 		}
 	}
 	t := &p.SmsParType

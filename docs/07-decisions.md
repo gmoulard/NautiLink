@@ -122,7 +122,7 @@ Les documents d'origine (deux cahiers des charges, règles métier, parcours uti
 
 | Id | Sujet | Question | Décision | Règles |
 |----|-------|----------|----------|--------|
-| <a id="d-63"></a>D-63 | Fréquences d'envoi | Demande de l'utilisateur : fréquences de 15 minutes à 10 jours. | 15 minutes, 30 minutes, 1 heure, 2 heures, 3 heures, 6 heures, 12 heures, 1 jour, 2 jours, 10 jours. Remplace les valeurs de D-05. | RG-NAV-05 |
+| <a id="d-63"></a>D-63 | Fréquences d'envoi | Demande de l'utilisateur : fréquences de 15 minutes à 10 jours. | 15 minutes, 30 minutes, 1 heure, 2 heures, 3 heures, 6 heures, 12 heures, 1 jour, 2 jours, 10 jours. Remplace les valeurs de D-05 (1 minute ajoutée par [D-197](#d-197)). | RG-NAV-05 |
 | <a id="d-64"></a>D-64 | Chronomètre du dernier envoi | Demande de l'utilisateur. | Tout envoi réussi (position, note, photo, note vocale) remet à zéro le chronomètre du dernier envoi. | RG-NAV-10 |
 | <a id="d-65"></a>D-65 | Affichage des envois | Demande de l'utilisateur. | Chaque résultat d'envoi s'affiche dans une fenêtre avec « OK », fermée seule au bout d'une minute. | RG-COM-03 |
 | <a id="d-66"></a>D-66 | Navigation immobile | Demande de l'utilisateur. | Moins de 20 mètres de déplacement en 2 heures : l'application propose de terminer la navigation. | RG-NAV-24 |

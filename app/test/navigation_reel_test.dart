@@ -43,10 +43,13 @@ void main() {
       if (op == 'evenement') c as Map,
   ];
 
-  Future<NavigationLocale> demarrer(DepotReel d, {String? destination}) async =>
-      d.demarrer(
+  Future<NavigationLocale> demarrer(
+    DepotReel d, {
+    String? destination,
+    int frequenceMinutes = 60,
+  }) async => d.demarrer(
         bateau: (await d.bateauxDuTelephone()).first,
-        frequenceMinutes: 60,
+        frequenceMinutes: frequenceMinutes,
         personnesABord: 3,
         personnesAlertees: ['c1'],
         destination: destination,
@@ -233,6 +236,29 @@ void main() {
       expect(c.propositionFin, isFalse);
       // Jamais de fin automatique.
       expect(c.enCours, isNotNull);
+    });
+
+    test('fréquence de 1 minute : une position par minute, pas plus, envoyées dans l\'ordre (RG-NAV-05, D-197)', () async {
+      final d = await connecte();
+      await demarrer(d, frequenceMinutes: 1);
+      expect(gps.frequenceSuivie, const Duration(minutes: 1));
+      final c = d.conduite;
+      // Vérifications toutes les 20 secondes pendant 5 minutes : 5 positions.
+      for (var i = 0; i < 15; i++) {
+        heure = heure.add(const Duration(seconds: 20));
+        gps.position = positionEssai(heure);
+        await c.verifierPositionAutomatique();
+      }
+      await d.file.attendrePasse();
+      final positions = [
+        for (final e in evenements())
+          if (e['type'] == 'position_automatique') e,
+      ];
+      expect(positions.length, 5);
+      expect(
+        [for (final e in positions) e['numeroOrdre']],
+        [2, 3, 4, 5, 6],
+      );
     });
 
     test('position enregistrée à la fréquence de la navigation et envoyée au serveur (RG-GPS-02, RG-GPS-03)', () async {

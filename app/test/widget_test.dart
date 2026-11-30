@@ -52,10 +52,10 @@ Future<void> startVoyage(WidgetTester tester) async {
 void main() {
   setUpAll(() => SeaMap.tilesEnabled = false); // pas de réseau pendant les tests
 
-  test('fréquences de 15 minutes à 10 jours (RG-NAV-05)', () {
+  test('fréquences de 1 minute à 10 jours (RG-NAV-05, D-197)', () {
     final l = lookupAppLocalizations(const Locale('fr'));
     expect(frequencies.map((f) => frequencyLabel(l, f)).toList(), [
-      '15 minutes', '30 minutes', '1 heure', '2 heures', '3 heures',
+      '1 minute', '15 minutes', '30 minutes', '1 heure', '2 heures', '3 heures',
       '6 heures', '12 heures', '1 jour', '2 jours', '10 jours',
     ]);
     expect(frequencies.contains(AppState().defaultFrequency), isTrue);

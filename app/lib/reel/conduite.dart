@@ -271,12 +271,19 @@ class ConduiteNavigation extends ChangeNotifier {
   final Duration? pasVerification;
 
   /// Avance tolérée sur l'heure d'une position automatique : le suivi du
-  /// téléphone remet ses positions à peu près à la fréquence demandée.
-  static const tolerance = Duration(minutes: 1);
+  /// téléphone remet ses positions à peu près à la fréquence demandée. Une
+  /// minute, et le quart de la fréquence pour une fréquence de 1 minute
+  /// (D-197) : sinon chaque vérification serait due, et les positions
+  /// partiraient plus d'une fois par minute.
+  static Duration tolerance(int frequenceMinutes) => frequenceMinutes >= 4
+      ? const Duration(minutes: 1)
+      : Duration(seconds: frequenceMinutes * 15);
 
   /// Âge maximal d'une position remise par le suivi pour servir de position
-  /// automatique ; plus ancienne, une nouvelle acquisition est faite.
-  static const fraicheur = Duration(minutes: 2);
+  /// automatique ; plus ancienne, une nouvelle acquisition est faite. Deux
+  /// minutes, une minute pour une fréquence de 1 minute.
+  static Duration fraicheur(int frequenceMinutes) =>
+      Duration(minutes: frequenceMinutes < 2 ? frequenceMinutes : 2);
 
   static const _cle = 'navigation_locale';
 
@@ -423,11 +430,15 @@ class ConduiteNavigation extends ChangeNotifier {
     final n = _nav;
     final due = prochaineAutomatique;
     if (n == null || due == null || n.refus != null || _acquisition) return;
-    if (maintenant.isBefore(due.subtract(tolerance))) return;
+    if (maintenant.isBefore(due.subtract(tolerance(n.frequenceMinutes)))) {
+      return;
+    }
     _acquisition = true;
     try {
       var p = _derniereRecue;
-      if (p == null || maintenant.difference(p.heureAcquisition) > fraicheur) {
+      if (p == null ||
+          maintenant.difference(p.heureAcquisition) >
+              fraicheur(n.frequenceMinutes)) {
         p = await positions.positionActuelle();
       }
       if (_nav?.id != n.id) return; // navigation terminée pendant l'acquisition
