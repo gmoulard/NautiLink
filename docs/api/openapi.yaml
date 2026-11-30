@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API NautiLink
-  version: 0.2.8
+  version: 0.2.9
   summary: 'API HTTPS entre les applications mobiles, l''Application web, l''espace administrateur et le serveur NautiLink.'
   description: |
     Description de l'API du serveur NautiLink (TODO-3.2). **Validée** : voir
@@ -751,6 +751,41 @@ paths:
         '204': {description: Ami retiré.}
 
   # ------------------------------------------------------------- Paramètres
+  /v1/fond-ecran:
+    get:
+      tags: [Paramètres]
+      summary: 'Fond d''écran personnel du compte.'
+      description: 'Image posée par l''utilisateur, à la place de l''image par défaut (RG-PRM-08) ; `ETag` et `If-None-Match` (304).'
+      x-regles: [RG-PRM-08]
+      responses:
+        '200':
+          description: Image.
+          content:
+            image/jpeg: {schema: {type: string, format: binary}}
+            image/png: {schema: {type: string, format: binary}}
+        '304': {description: Inchangée.}
+        '404': {$ref: '#/components/responses/Introuvable'}
+    put:
+      tags: [Paramètres]
+      summary: 'Pose ou remplace le fond d''écran.'
+      description: 'JPEG ou PNG, 5 Mo au plus, 600 pixels de large au moins (RG-PRM-08).'
+      x-regles: [RG-PRM-08]
+      requestBody:
+        required: true
+        content:
+          image/jpeg: {schema: {type: string, format: binary}}
+          image/png: {schema: {type: string, format: binary}}
+      responses:
+        '204': {description: Enregistrée.}
+        '413': {description: 'Plus de 5 Mo.'}
+        '415': {description: 'Ni JPEG ni PNG.'}
+        '422': {$ref: '#/components/responses/Invalide'}
+    delete:
+      tags: [Paramètres]
+      summary: 'Retire le fond d''écran : l''image par défaut revient.'
+      x-regles: [RG-PRM-08]
+      responses:
+        '204': {description: Retiré, ou aucun.}
   /v1/parametres:
     get:
       tags: [Paramètres]
@@ -1793,6 +1828,7 @@ components:
             - {$ref: '#/components/schemas/FrequenceMinutes'}
             - {type: 'null'}
         modifieLe: {type: string, format: date-time, readOnly: true}
+        fondEcranVersion: {type: string, readOnly: true, description: 'Change à chaque nouvelle image de fond d''écran du compte, absent sans image (RG-PRM-08) : l''application relit `GET /v1/fond-ecran` seulement quand elle change.'}
 
     Position:
       type: object

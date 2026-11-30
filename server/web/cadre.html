@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="{{.Base}}/static/logo-nautilink.png">
 <link rel="stylesheet" href="{{.Base}}/static/style.css">
 </head>
-<body>
+<body{{if .FondPerso}} class="fond-perso"{{end}}>
 <header>
   <div class="ligne">
     <a class="marque" href="{{.Base}}/"><img class="logo" src="{{.Base}}/static/logo-nautilink.png" alt="" width="36" height="36">NautiLink</a>

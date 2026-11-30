@@ -29,4 +29,24 @@
 </form>
 </div>
 {{end}}
+<section class="carte" id="fond-ecran" aria-labelledby="titre-fond">
+<h2 id="titre-fond">Fond d'écran</h2>
+<p>{{if .D.FondPerso}}Votre image est le fond de l'Application web et de l'application mobile, sur ce compte.{{else}}Image par défaut : le voilier sur la mer. Vous pouvez la remplacer par votre propre image, sur le Web et dans l'application mobile.{{end}}</p>
+<div class="aide">
+  <p>Format de l'image :</p>
+  <ul>
+    <li>photo JPEG ou PNG, de 5 Mo au plus ;</li>
+    <li>au moins 600 pixels de large, 1000 ou plus conseillés ;</li>
+    <li>de préférence en hauteur (portrait), comme l'image par défaut (1000 × 2787 pixels) : elle couvre alors les pages longues ;</li>
+    <li>elle est toujours affichée sur toute la largeur de l'écran, depuis son haut, et défile avec la page : le haut de l'image (le ciel, par exemple) se voit sous l'en-tête, gardez-y un motif calme ;</li>
+    <li>sous l'image, quand la page est plus longue qu'elle, le fond est bleu clair.</li>
+  </ul>
+</div>
+<form method="post" action="{{.Base}}/parametres/fond-ecran" enctype="multipart/form-data">
+  <label for="image-fond">{{if .D.FondPerso}}Remplacer l'image{{else}}Choisir une image{{end}}</label>
+  <input id="image-fond" name="image" type="file" accept="image/jpeg,image/png" required>
+  <button type="submit">Enregistrer le fond d'écran</button>
+</form>
+{{if .D.FondPerso}}<form method="post" action="{{.Base}}/parametres/fond-ecran/retrait"><button class="secondaire" type="submit">Revenir à l'image par défaut</button></form>{{end}}
+</section>
 {{template "bas" .}}

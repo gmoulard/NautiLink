@@ -42,6 +42,7 @@ type parametresJSON struct {
 	PhotoEnMms         *bool          `json:"photoEnMms"`
 	FrequenceParDefaut *int           `json:"frequenceParDefaut"`
 	ModifieLe          *time.Time     `json:"modifieLe,omitempty"`
+	FondEcranVersion   string         `json:"fondEcranVersion,omitempty"` // RG-PRM-08 : change avec l'image, absent sans image
 }
 
 func (p *parametresJSON) types() map[string]**bool {
@@ -60,8 +61,12 @@ func (a *app) parametres(ctx context.Context, utilisateur string) (parametresJSO
 		&t.PositionsAutomatiques, &t.PositionsManuelles, &t.Notes, &t.Photos, &t.NotesVocales, &t.Fin,
 		&p.PhotoEnMms, &p.FrequenceParDefaut, &p.ModifieLe, &t.Incidents)
 	if errors.Is(err, pgx.ErrNoRows) {
-		return parametresJSON{}, nil
+		err = nil
 	}
+	if err != nil {
+		return p, err
+	}
+	p.FondEcranVersion, err = a.versionFond(ctx, utilisateur)
 	return p, err
 }
 

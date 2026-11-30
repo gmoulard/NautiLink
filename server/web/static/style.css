@@ -290,6 +290,9 @@ dl.resume { grid-template-columns: max-content minmax(0, 1fr); }
    le ciel et le voilier font le bandeau sous l'en-tête, la mer le fond de
    page ; contenu sur un panneau blanc ; boutons bleus. */
 body { background: url("canette-mer.jpg") center top / 100% auto no-repeat, #2272B6; }
+/* Fond d'écran personnel du compte (RG-PRM-08) : à la largeur de la page,
+   sur un fond bleu clair. */
+body.fond-perso { background: url("../fond-ecran") center top / 100% auto no-repeat, #CFE8F8; }
 header { position: static; padding: 16px 16px 14px; border-bottom: 0; box-shadow: none;
   background: linear-gradient(180deg, rgba(255,255,255,.5) 0, rgba(255,255,255,0) 75%); }
 header .marque, header .signature { color: #0B2A55; text-shadow: 0 1px 2px rgba(255,255,255,.7); }

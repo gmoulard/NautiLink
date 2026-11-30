@@ -395,6 +395,13 @@ var migrations = []string{
 		memoire real,
 		disque real
 	);`,
+	// 21 : fond d'écran personnel du compte (TODO-4.21, RG-PRM-08).
+	`CREATE TABLE fonds_ecran (
+		utilisateur_id uuid PRIMARY KEY REFERENCES utilisateurs ON DELETE CASCADE,
+		contenu bytea NOT NULL,
+		type text NOT NULL,
+		modifie_le timestamptz NOT NULL DEFAULT now()
+	);`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de

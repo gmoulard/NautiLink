@@ -10,6 +10,7 @@ Ces termes ont le même sens dans tous les documents du dépôt. Un document qui
 | **Propriétaire** | Utilisateur qui a créé un bateau. Il est le seul à pouvoir naviguer avec ce bateau ([RG-CPT-05](02-regles-metier.md#rg-cpt-05)). |
 | **Bateau** | Navire décrit par une fiche bateau, rattaché à un seul propriétaire. |
 | **Fiche bateau** | Description du bateau : nom, type, longueur, immatriculation, port d'attache, photo, caractéristiques techniques ([RG-BAT-01](02-regles-metier.md#rg-bat-01)). |
+| **Fond d'écran** | Image derrière toutes les pages de l'Application web et les écrans de l'application mobile : `canette-mer.jpg` par défaut, ou l'image posée par l'utilisateur dans « Paramètres » ([RG-PRM-08](02-regles-metier.md#rg-prm-08)). |
 | **Application mobile** | L'application Android ou l'application iPhone. Elles ont les mêmes fonctions, sauf le circuit SMS qui n'existe que sur Android ([RG-IOS-02](02-regles-metier.md#rg-ios-02)). |
 | **Application web** | L'application NautiLink ouverte dans un navigateur Internet : tableau de bord, pages des navigations, gestion du compte et toutes les fonctions de l'application mobile, sans SMS ([RG-WEB-01](02-regles-metier.md#rg-web-01)). Anciennement « plateforme Web » ([D-147](07-decisions.md#d-147)). |
 | **Téléphone associé** | Téléphone Android ou iPhone enregistré pour un bateau. Un bateau a au plus un téléphone associé ; un téléphone peut être associé à plusieurs bateaux du même compte. |

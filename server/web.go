@@ -55,6 +55,7 @@ type donneesPage struct {
 	VersionAvertissement   string
 	Connecte, EmailVerifie bool
 	Admin                  bool // menu « Administration » (RG-WEB-03)
+	FondPerso              bool // fond d'écran personnel du compte (RG-PRM-08) : body.fond-perso
 	Nom                    string
 	Message, Erreur        string
 	Retour                 string
@@ -137,6 +138,9 @@ func (a *app) web(connecte bool, p pageWeb) http.HandlerFunc {
 				// Administrateur (RG-ADM-07) : lien vers l'espace administrateur,
 				// qui garde sa propre connexion (RG-WEB-03, RG-ADM-01).
 				d.Admin = p.EmailVerifie && a.estAdmin(p.Email)
+				if v, err := a.versionFond(r.Context(), s.utilisateur); err == nil {
+					d.FondPerso = v != versionFondNulle
+				}
 			}
 		}
 		if connecte && s == nil {

@@ -17,6 +17,7 @@ type choixFrequence struct {
 type donneesParametres struct {
 	P          parametresJSON
 	Frequences []choixFrequence
+	FondPerso  bool // fond d'écran personnel posé (RG-PRM-08)
 }
 
 // libelleFrequence : 15 → « 15 minutes », 120 → « 2 heures », 1440 → « 1 jour ».
@@ -36,21 +37,25 @@ func libelleFrequence(m int) string {
 	return pluriel(m, "minute", "minutes")
 }
 
-func (a *app) routesWebParametres(mux *http.ServeMux, c string) {
-	page := func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
-		p, err := a.parametres(r.Context(), s.utilisateur)
-		if err != nil {
-			return err
-		}
-		donnees := donneesParametres{P: p}
-		for _, m := range frequences {
-			donnees.Frequences = append(donnees.Frequences, choixFrequence{m, libelleFrequence(m),
-				p.FrequenceParDefaut != nil && *p.FrequenceParDefaut == m})
-		}
-		d.Titre, d.D = "Paramètres", donnees
-		a.rendre(w, "parametres.html", d)
-		return nil
+// pageParametres : page « Paramètres », aussi rendue après un fond d'écran
+// refusé.
+func (a *app) pageParametres(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
+	p, err := a.parametres(r.Context(), s.utilisateur)
+	if err != nil {
+		return err
 	}
+	donnees := donneesParametres{P: p, FondPerso: d.FondPerso}
+	for _, m := range frequences {
+		donnees.Frequences = append(donnees.Frequences, choixFrequence{m, libelleFrequence(m),
+			p.FrequenceParDefaut != nil && *p.FrequenceParDefaut == m})
+	}
+	d.Titre, d.D = "Paramètres", donnees
+	a.rendre(w, "parametres.html", d)
+	return nil
+}
+
+func (a *app) routesWebParametres(mux *http.ServeMux, c string) {
+	page := a.pageParametres
 	mux.HandleFunc("GET "+c+"/parametres", a.web(true, page))
 	mux.HandleFunc("POST "+c+"/parametres", a.web(true, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
 		f := formulaireEnChamps(r, map[string]string{"smsActifs": "case", "photoEnMms": "case"})
