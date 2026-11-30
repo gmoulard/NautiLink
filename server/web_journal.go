@@ -215,13 +215,14 @@ func (a *app) routesWebJournal(mux *http.ServeMux, c string) {
 		if err != nil {
 			return err
 		}
-		d.Titre, d.D = nav.N.Nom, nav
+		nav.Edition = true // ces formulaires sont sur la page « Modification » (RG-WEB-12)
+		d.Titre, d.D = "Modification — "+nav.N.Nom, nav
 		origineSeulement(w)
 		w.WriteHeader(statut)
 		a.rendre(w, "navigation.html", d)
 		return nil
 	}
-	page := func(id, ok string) string { return c + "/navigations/" + id + "?ok=" + ok }
+	page := func(id, ok string) string { return c + "/navigations/" + id + "/modification?ok=" + ok }
 
 	mux.HandleFunc("POST "+c+"/navigations/{id}/modification", a.web(true, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
 		id := r.PathValue("id")

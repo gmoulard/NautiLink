@@ -127,6 +127,7 @@ func TestRenduModifier(t *testing.T) {
 	nav := d.D.(donneesNavigation)
 	nav.Modifier = &modificationNav{Terminee: true, Nom: nav.N.Nom, BateauID: "b1", Bateaux: []bateauJSON{{ID: "b1", Nom: "Alizé"}, {ID: "b2", Nom: "Mistral"}},
 		Debut: "2026-11-20T09:00", Fin: "2026-11-20T11:05", Zone: "heure UTC", PhotosRestantes: 19}
+	nav.Edition = true // page « Modification » (RG-WEB-12)
 	d.D = nav
 	page := rendu(t, "navigation.html", d)
 	for _, attendu := range []string{"Modifier la navigation", `action="/nautilink/navigations/11111111-0000-4000-8000-000000000001/modification"`,
@@ -145,6 +146,24 @@ func TestRenduModifier(t *testing.T) {
 	}
 	if s := rendu(t, "navigation.html", donneesNavEssai(false, false)); strings.Contains(s, "Modifier") || strings.Contains(s, "Ajouter au journal") {
 		t.Error("ami : formulaires de modification affichés")
+	}
+	// Page en lecture seule (RG-WEB-12) : aucun formulaire de modification,
+	// le lien « Modification » en bas.
+	nav.Edition = false
+	d.D = nav
+	lecture := rendu(t, "navigation.html", d)
+	for _, interdit := range []string{"Modifier la navigation", "Ajouter au journal", "/evenements/e3\"", "Modifier ou supprimer",
+		"Retirer de cette navigation", "Je confirme la suppression"} {
+		if strings.Contains(lecture, interdit) {
+			t.Errorf("page en lecture seule : %q affiché", interdit)
+		}
+	}
+	if !strings.Contains(lecture, `href="/nautilink/navigations/11111111-0000-4000-8000-000000000001/modification">Modification</a>`) ||
+		!strings.Contains(lecture, `<dl class="resume infos">`) || !strings.Contains(lecture, "Exporter en PDF") {
+		t.Error("page en lecture seule : lien « Modification », informations en gras ou exports absents")
+	}
+	if strings.Contains(page, "Exporter en PDF") || !strings.Contains(page, "Modification de la navigation") || !strings.Contains(page, "Retour à la navigation") {
+		t.Error("page « Modification » : titre, retour ou exports")
 	}
 }
 

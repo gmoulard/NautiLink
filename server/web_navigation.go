@@ -10,9 +10,12 @@ import (
 // générales et fiche du bateau (RG-NAV-16, RG-NAV-27, RG-PAR-08), carte
 // (RG-NAV-29, RG-NAV-31), journal de bord chronologique avec photos et notes
 // vocales (RG-JRN-02, RG-JRN-03, RG-JRN-09, RG-JRN-10), alertes SOS
-// (RG-SOS-13), amis (RG-PAR-08, D-186) ; pour le navigateur :
-// retrait d'un ami de cette navigation (RG-PAR-06) et « Supprimer »
-// (RG-NAV-20). Lecture seule pour un ami (RG-PAR-07). Pendant une
+// (RG-SOS-13), amis (RG-PAR-08, D-186). Page en lecture seule (RG-WEB-12,
+// D-197) ; pour le navigateur, conduite d'une navigation en cours et, en
+// bas, le lien « Modification » vers la page où se modifient le nom, le chef
+// de bord et le journal, avec retrait d'un ami de cette navigation
+// (RG-PAR-06), ajouts et « Supprimer » (RG-NAV-20). Lecture seule pour un
+// ami (RG-PAR-07), sans le lien. Pendant une
 // navigation en cours, static/navigation.js relit toutes les 30 secondes la
 // partie « en direct » de la page avec le curseur « depuis » du journal
 // (08-architecture.md §4).
@@ -53,6 +56,7 @@ type donneesNavigation struct {
 	Suppression        string           // date de suppression définitive, dans la corbeille
 	Modifier           *modificationNav // formulaires du navigateur (TODO-6.3), hors corbeille
 	AvecTelephone      bool             // navigation rattachée à un téléphone, qui envoie ses positions (RG-WEB-06)
+	Edition            bool             // page « Modification » (RG-WEB-12) ; sinon page en lecture seule
 }
 
 // journalPresente : lignes du journal ; modifiables : notes, photos, notes
@@ -194,6 +198,22 @@ func (a *app) routesWebNavigations(mux *http.ServeMux, c string) {
 		a.rendre(w, "navigation.html", d)
 		return nil
 	}))
+	// Page « Modification » (RG-WEB-12) : son navigateur seulement, hors
+	// corbeille (RG-NAV-30).
+	mux.HandleFunc("GET "+c+"/navigations/{id}/modification", a.web(true, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
+		if _, err := a.navigationModifiable(r.Context(), s.utilisateur, r.PathValue("id")); err != nil {
+			return err
+		}
+		n, err := a.donneesDeLaNavigation(r.Context(), s.utilisateur, r.PathValue("id"))
+		if err != nil {
+			return err
+		}
+		n.Edition = true
+		d.Titre, d.D = "Modification — "+n.N.Nom, n
+		origineSeulement(w)
+		a.rendre(w, "navigation.html", d)
+		return nil
+	}))
 	// Partie « en direct » de la page, relue par static/navigation.js : 204
 	// tant que rien n'a changé depuis le curseur et la version reçus.
 	mux.HandleFunc("GET "+c+"/navigations/{id}/direct", a.web(true, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
@@ -230,7 +250,7 @@ func (a *app) routesWebNavigations(mux *http.ServeMux, c string) {
 		if err := a.retirerDeLaNavigation(r.Context(), s.utilisateur, r.PathValue("id"), r.PathValue("ami")); err != nil {
 			return err
 		}
-		http.Redirect(w, r, c+"/navigations/"+r.PathValue("id")+"?ok=retire", http.StatusSeeOther)
+		http.Redirect(w, r, c+"/navigations/"+r.PathValue("id")+"/modification?ok=retire", http.StatusSeeOther)
 		return nil
 	}))
 }

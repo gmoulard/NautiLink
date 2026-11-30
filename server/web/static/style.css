@@ -114,6 +114,8 @@ a.titre-log:hover { text-decoration: underline; }
 dl.resume { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 8px 0 0; }
 dl.resume dt { color: var(--texte2); }
 dl.resume dd { margin: 0; }
+/* Page d'une navigation en lecture : informations en gras (D-197, RG-WEB-12). */
+dl.resume.infos dd { font-weight: 700; }
 .bulle { display: none; position: absolute; z-index: 10; left: 16px; top: 100%; width: min(360px, calc(100vw - 48px)); white-space: normal;
   background: var(--surface); border: 1px solid var(--filet); border-radius: 12px; padding: 12px 14px; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
 .bulle p { margin: 0 0 4px; }

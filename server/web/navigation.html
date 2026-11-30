@@ -1,18 +1,20 @@
 {{template "haut" .}}
 {{with .D}}
-<h1>{{.N.Nom}}</h1>
+{{if .Edition}}<h1>Modification de la navigation « {{.N.Nom}} »</h1>
+<p><a class="lien" href="{{$.Base}}/navigations/{{.N.ID}}">Retour à la navigation</a></p>
+{{else}}<h1>{{.N.Nom}}</h1>{{end}}
 {{if not .Navigateur}}<p class="aide suivi">Navigation de {{.N.Navigateur.Nom}} : vous la suivez en lecture seule.</p>{{end}}
-<p class="exports"><a class="bouton" href="{{$.Base}}/navigations/{{.N.ID}}/pdf" download>Exporter en PDF</a> <a class="bouton" href="{{$.Base}}/navigations/{{.N.ID}}/csv" download>Exporter en CSV</a> <a class="bouton" href="{{$.Base}}/navigations/{{.N.ID}}/yaml" download>Exporter en YAML</a></p>
+{{if not .Edition}}<p class="exports"><a class="bouton" href="{{$.Base}}/navigations/{{.N.ID}}/pdf" download>Exporter en PDF</a> <a class="bouton" href="{{$.Base}}/navigations/{{.N.ID}}/csv" download>Exporter en CSV</a> <a class="bouton" href="{{$.Base}}/navigations/{{.N.ID}}/yaml" download>Exporter en YAML</a></p>{{end}}
 {{if .Corbeille}}
 <div class="carte"><p>Cette navigation est dans la corbeille : elle sera supprimée définitivement le {{.Suppression}}. Vos amis n'y ont plus accès. <a class="lien" href="{{$.Base}}/corbeille">Corbeille</a></p></div>
 {{end}}
 <div id="direct" data-adresse="{{$.Base}}/navigations/{{.N.ID}}/direct" data-curseur="{{.Curseur}}" data-version="{{.N.Version}}" data-etat="{{.N.Etat}}">
 {{template "navigation-direct" $}}
 </div>
-{{if .EnCours}}<p class="aide" id="maj" aria-live="polite">La page se met à jour toute seule pendant la navigation.</p>
-<noscript><p class="aide">Rechargez la page pour voir les dernières positions.</p></noscript>{{end}}
+{{if .EnCours}}{{if not .Edition}}<p class="aide" id="maj" aria-live="polite">La page se met à jour toute seule pendant la navigation.</p>
+<noscript><p class="aide">Rechargez la page pour voir les dernières positions.</p></noscript>{{end}}{{end}}
 
-{{if .Navigateur}}{{if .EnCours}}
+{{if .Navigateur}}{{if .EnCours}}{{if not .Edition}}
 <section class="carte" aria-labelledby="titre-conduite">
 <h2 id="titre-conduite">Pendant la navigation</h2>
 <p><a class="bouton sos" href="{{$.Base}}/sos?navigation={{.N.ID}}">Envoyer un SOS</a></p>
@@ -39,9 +41,9 @@
 </form>
 <dialog id="confirmer-fin" aria-labelledby="titre-confirmer-fin">{{template "confirmer-fin" $}}</dialog>
 </section>
-{{end}}{{end}}
+{{end}}{{end}}{{end}}
 
-{{with .Modifier}}
+{{if .Edition}}{{with .Modifier}}
 <section class="carte" aria-labelledby="titre-modifier">
 <h2 id="titre-modifier">Modifier la navigation</h2>
 <form method="post" action="{{$.Base}}/navigations/{{$.D.N.ID}}/modification">
@@ -84,7 +86,7 @@
 </form>
 </section>
 {{end}}
-{{end}}
+{{end}}{{end}}
 
 <section class="carte" aria-labelledby="titre-bateau">
 <h2 id="titre-bateau">Bateau</h2>
@@ -107,12 +109,12 @@
 <section class="carte" aria-labelledby="titre-personnes">
 <h2 id="titre-personnes">Amis</h2>
 {{if .N.Amis}}<ul class="personnes">
-{{range .N.Amis}}<li>{{.Nom}}{{if .Suit}}{{if $.D.Navigateur}}{{if not $.D.Corbeille}}
+{{range .N.Amis}}<li>{{.Nom}}{{if .Suit}}{{if $.D.Edition}}{{if not $.D.Corbeille}}
   <form class="enligne" method="post" action="{{$.Base}}/navigations/{{$.D.N.ID}}/amis/{{.ID}}/retrait"><button class="secondaire" type="submit">Retirer de cette navigation</button></form>{{end}}{{end}}{{end}}</li>
 {{end}}</ul>{{else}}<p class="aide">Aucun ami.</p>{{end}}
 </section>
 
-{{if .Navigateur}}{{if not .EnCours}}{{if not .Corbeille}}
+{{if .Edition}}{{if not .EnCours}}{{if not .Corbeille}}
 <section class="carte" aria-labelledby="titre-supprimer">
 <h2 id="titre-supprimer">Supprimer la navigation</h2>
 <form method="post" action="{{$.Base}}/navigations/{{.N.ID}}/suppression">
@@ -122,8 +124,10 @@
 </form>
 </section>
 {{end}}{{end}}{{end}}
+{{if .Edition}}<p><a class="lien" href="{{$.Base}}/navigations/{{.N.ID}}">Retour à la navigation</a></p>
+{{else}}{{if .Navigateur}}{{if not .Corbeille}}<p class="modification"><a class="lien" href="{{$.Base}}/navigations/{{.N.ID}}/modification">Modification</a> <span class="aide">(nom, chef de bord, journal de bord, amis{{if not .EnCours}}, ajout de notes et de photos, suppression de la navigation{{end}})</span></p>{{end}}{{end}}{{end}}
 <p><a class="lien" href="{{$.Base}}/">Retour au log de nav</a></p>
-{{if .EnCours}}<script src="{{$.Base}}/static/navigation.js"></script>{{if .Navigateur}}<script src="{{$.Base}}/static/conduite.js"></script>{{end}}{{end}}
+{{if .EnCours}}{{if not .Edition}}<script src="{{$.Base}}/static/navigation.js"></script>{{if .Navigateur}}<script src="{{$.Base}}/static/conduite.js"></script>{{end}}{{end}}{{end}}
 {{end}}
 {{template "bas" .}}
 
@@ -131,7 +135,7 @@
 <section class="carte" aria-labelledby="titre-infos">
 <h2 id="titre-infos">Informations</h2>
 <p class="etat {{.N.Etat}}">{{if .EnCours}}Navigation en cours{{else if .Corbeille}}Dans la corbeille{{else}}Navigation terminée{{end}}{{if .N.ClotureAutomatiqueLe}} — clôturée automatiquement, quota épuisé{{end}}</p>
-<dl class="resume">
+<dl class="resume infos">
   <dt>Navigateur</dt><dd>{{.N.Navigateur.Nom}}</dd>
   {{if .N.ChefDeBord}}<dt>Chef de bord</dt><dd>{{.N.ChefDeBord}}</dd>{{end}}
   <dt>Bateau</dt><dd>{{.N.Bateau.Nom}}</dd>
@@ -180,7 +184,7 @@
   {{if .Photo}}{{if .E.Fichier.Recu}}<p><a href="{{$.Base}}/api/v1/fichiers/{{.E.ID}}"><img class="photo" src="{{$.Base}}/api/v1/fichiers/{{.E.ID}}" alt="Photo du journal, {{.Heure}}" loading="lazy"></a></p>
   <p class="aide">Touchez la photo pour l'afficher en grand.</p>{{else}}<p class="aide">Photo en cours d'envoi depuis le téléphone.</p>{{end}}{{end}}
   {{if .Vocal}}{{if .E.Fichier.Recu}}<audio controls preload="none" src="{{$.Base}}/api/v1/fichiers/{{.E.ID}}">Votre navigateur ne lit pas les notes vocales.</audio>{{else}}<p class="aide">Note vocale en cours d'envoi depuis le téléphone.</p>{{end}}{{end}}
-  {{if .Modifiable}}<details class="modifier"><summary>Modifier ou supprimer</summary>
+  {{if and .Modifiable $.D.Edition}}<details class="modifier"><summary>Modifier ou supprimer</summary>
     <form method="post" action="{{$.Base}}/navigations/{{$.D.N.ID}}/evenements/{{.E.ID}}">
       <label for="texte-{{.E.ID}}">Texte</label>
       <textarea id="texte-{{.E.ID}}" name="texte" rows="3" maxlength="4000">{{if .E.Texte}}{{.E.Texte}}{{end}}</textarea>

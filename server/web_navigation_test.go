@@ -117,7 +117,7 @@ func TestRenduNavigation(t *testing.T) {
 		"Dauphins par le travers", `<a href="/nautilink/api/v1/fichiers/e4"><img class="photo" src="/nautilink/api/v1/fichiers/e4"`,
 		"Note vocale en cours d'envoi", "en dehors des heures affichées", `id="evenement-e3"`,
 		"Port d'attache</dt><dd>Lorient", "/nautilink/api/v1/bateaux/22222222-0000-4000-8000-000000000002/photo",
-		"Léa", "Retirer de cette navigation", "Secours", "Je confirme la suppression", `action="/nautilink/navigations/11111111-0000-4000-8000-000000000001/suppression"`,
+		"Léa", "Secours", `href="/nautilink/navigations/11111111-0000-4000-8000-000000000001/modification">Modification</a>`,
 		`data-curseur="42"`, `data-version="2"`, `data-etat="terminee"`} {
 		if !strings.Contains(page, attendu) {
 			t.Errorf("%q absent de la page du navigateur", attendu)
@@ -126,6 +126,21 @@ func TestRenduNavigation(t *testing.T) {
 	if strings.Contains(page, "navigation.js") {
 		t.Error("navigation terminée : pas de mise à jour en direct")
 	}
+	// Page « Modification » (RG-WEB-12) : retrait d'un ami, suppression.
+	d := donneesNavEssai(true, false)
+	nav := d.D.(donneesNavigation)
+	nav.Edition = true
+	d.D = nav
+	edition := rendu(t, "navigation.html", d)
+	for _, attendu := range []string{"Retirer de cette navigation", "Je confirme la suppression",
+		`action="/nautilink/navigations/11111111-0000-4000-8000-000000000001/suppression"`} {
+		if !strings.Contains(edition, attendu) {
+			t.Errorf("%q absent de la page « Modification »", attendu)
+		}
+	}
+	if strings.Contains(page, "Retirer de cette navigation") || strings.Contains(page, "Je confirme la suppression") {
+		t.Error("page en lecture seule : retrait ou suppression affichés")
+	}
 	// Ordre chronologique du journal (RG-JRN-03).
 	journal := page[strings.Index(page, "Journal de bord"):]
 	if strings.Index(journal, "Début de navigation") > strings.Index(journal, "Dauphins") || strings.Index(journal, "Dauphins") > strings.Index(journal, "Fin de navigation") {
@@ -133,8 +148,8 @@ func TestRenduNavigation(t *testing.T) {
 	}
 
 	ami := rendu(t, "navigation.html", donneesNavEssai(false, true))
-	if strings.Contains(ami, "/suppression") || strings.Contains(ami, "/retrait") {
-		t.Error("ami : formulaires du navigateur affichés")
+	if strings.Contains(ami, "/suppression") || strings.Contains(ami, "/retrait") || strings.Contains(ami, "/modification") {
+		t.Error("ami : formulaires du navigateur ou lien « Modification » affichés")
 	}
 	for _, attendu := range []string{"Navigation en cours", "/nautilink/static/navigation.js", `data-etat="en_cours"`,
 		`aria-live="polite"`, "Dernière position"} {
@@ -189,8 +204,16 @@ func TestPageNavigationWeb(t *testing.T) {
 	rec := web.envoyer("GET", "/nautilink/navigations/"+id, nil)
 	page := rec.Body.String()
 	if rec.Code != 200 || !strings.Contains(page, "Alizé — Glénan") || !strings.Contains(page, "/api/v1/fichiers/"+photo) ||
-		!strings.Contains(page, "navigation.js") || !strings.Contains(page, "Retirer de cette navigation") {
+		!strings.Contains(page, "navigation.js") || strings.Contains(page, "Retirer de cette navigation") ||
+		!strings.Contains(page, "Envoyer position") || !strings.Contains(page, "/navigations/"+id+"/modification") {
 		t.Fatalf("page du navigateur : %d %s", rec.Code, page)
+	}
+	// Page « Modification » (RG-WEB-12) : nom, chef de bord, journal, retrait
+	// d'un ami ; pas de conduite ni de mise à jour en direct.
+	rec = web.envoyer("GET", "/nautilink/navigations/"+id+"/modification", nil)
+	if m := rec.Body.String(); rec.Code != 200 || !strings.Contains(m, "Modifier la navigation") || !strings.Contains(m, "Retirer de cette navigation") ||
+		!strings.Contains(m, "Modifier ou supprimer") || strings.Contains(m, "Envoyer position") || strings.Contains(m, "navigation.js") {
+		t.Fatalf("page « Modification » : %d %s", rec.Code, m)
 	}
 	if rec.Header().Get("Referrer-Policy") != "strict-origin-when-cross-origin" {
 		t.Fatal("origine à transmettre aux serveurs de dalles")
@@ -218,12 +241,16 @@ func TestPageNavigationWeb(t *testing.T) {
 	if !strings.Contains(p, "Alizé — Glénan") || strings.Contains(p, "/retrait") || strings.Contains(p, "/suppression") {
 		t.Fatalf("page de l'ami : %s", p)
 	}
+	if rec := webLea.envoyer("GET", "/nautilink/navigations/"+id+"/modification", nil); rec.Code == 200 {
+		t.Fatalf("page « Modification » ouverte à un ami : %d", rec.Code)
+	}
 	if rec := webLea.envoyer("POST", "/nautilink/navigations/"+id+"/amis/"+e.id(lea)+"/retrait", map[string]string{}); rec.Code != 403 {
 		t.Fatalf("retrait par un ami : %d", rec.Code)
 	}
 	// Retrait de cette navigation (RG-PAR-06) : plus d'accès.
-	if rec := web.envoyer("POST", "/nautilink/navigations/"+id+"/amis/"+e.id(lea)+"/retrait", map[string]string{}); rec.Code != 303 {
-		t.Fatalf("retrait : %d", rec.Code)
+	if rec := web.envoyer("POST", "/nautilink/navigations/"+id+"/amis/"+e.id(lea)+"/retrait", map[string]string{}); rec.Code != 303 ||
+		rec.Header().Get("Location") != "/nautilink/navigations/"+id+"/modification?ok=retire" {
+		t.Fatalf("retrait : %d %q", rec.Code, rec.Header().Get("Location"))
 	}
 	if rec := webLea.envoyer("GET", "/nautilink/navigations/"+id, nil); rec.Code != 404 {
 		t.Fatalf("après le retrait : %d", rec.Code)

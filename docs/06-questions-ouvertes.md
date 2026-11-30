@@ -33,6 +33,16 @@ Tout ce qui n'est pas encore décidé est ici, et seulement ici. Chaque question
 - Proposition (non validée) : 1), qui garde des numéros uniques et stables.
 - Appliqué en attendant par le serveur (TODO-6.19).
 
+### <a id="q-96"></a>Q-96 — Page d'une navigation en lecture seule : conduite, application mobile, phrase inachevée
+
+- Priorité : avant la mise en service (TODO-6.20, TODO-5.18).
+- Cas : [D-197](07-decisions.md#d-197) (point 5) met la page de la navigation en lecture seule, avec un lien « Modification » vers une page où tout se modifie ([RG-WEB-12](02-regles-metier.md#rg-web-12)). Restent à décider :
+  1. pendant une navigation en cours, sur l'Application web, la conduite (« Envoyer un SOS », « Météo marine », « Envoyer position », note, photo, note vocale, « Terminer la navigation ») : sur la page en lecture, sur la page « Modification », ou sur les deux ;
+  2. dans l'application mobile, quel écran devient « l'écran de la navigation » en lecture seule : l'application n'a pas d'écran de détail d'une navigation (« Navigations enregistrées » ouvre la page de l'Application web) ; l'écran de conduite d'une navigation en cours ne peut pas être en lecture seule ; le récapitulatif après la fin ([RG-NAV-13](02-regles-metier.md#rg-nav-13)) l'est déjà ;
+  3. la fin de la demande, restée inachevée : « dans le detaile d'une nav, dans ».
+- Proposition (non validée) : 1) la conduite reste sur la page de la navigation (c'est la page gardée ouverte en mer), la page « Modification » ne sert qu'aux corrections ; 2) un nouvel écran de détail dans l'application mobile, ouvert depuis « Navigations enregistrées » à la place de la page Web (informations en gras, carte, journal, comme le récapitulatif), avec le lien « Modification » vers un écran de modification (nom, chef de bord, destination, bateau, heures, textes du journal, ajout de notes et de photos, suppression) ; l'écran de conduite ne change pas ; 3) à compléter par l'utilisateur.
+- Appliqué en attendant sur l'Application web (TODO-6.20) : point 1 de la proposition.
+
 ## 2. Études techniques
 
 ### <a id="q-09"></a>Q-09 — GPS en arrière-plan et batterie

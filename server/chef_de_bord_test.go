@@ -44,6 +44,7 @@ func TestChefDeBordRendu(t *testing.T) {
 	nav := d.D.(donneesNavigation)
 	nav.N.ChefDeBord = "Léa Marin"
 	nav.Modifier = &modificationNav{Nom: nav.N.Nom}
+	nav.Edition = true // formulaire de la page « Modification » (RG-WEB-12)
 	d.D = nav
 	page := rendu(t, "navigation.html", d)
 	for _, attendu := range []string{"Chef de bord</dt><dd>Léa Marin", `name="chefDeBord"`, `value="Léa Marin"`} {
