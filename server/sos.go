@@ -622,33 +622,10 @@ func copieSos(d donneesSos, dests []string, sujet, texte string) (string, string
 // <navigateur> de vous décocher » (D-182) ; sauf les personnes décochées au
 // démarrage (RG-NAV-25) ; copie au navigateur (RG-NOT-03).
 func (a *app) emailsDebut(ctx context.Context, n navLigne) error {
-	lignes, err := a.b.pool.Query(ctx, `SELECT u.email FROM acces ac JOIN utilisateurs u ON u.id = ac.ami_id
-		WHERE ac.navigateur_id = $1 AND u.id <> $1 AND u.emails_debut
-		AND (ac.perimetre = 'navigateur' OR ac.navigation_id = $2)
-		AND NOT EXISTS (SELECT 1 FROM retraits_navigation r WHERE r.navigation_id = $2 AND r.ami_id = u.id)
-		AND ($3::text[] IS NULL OR ac.contact_id IS NULL OR ac.contact_id::text = ANY($3::text[]))`, n.navigateur, n.id, n.alertees)
+	dests, sansCompte, err := a.destinatairesDebut(ctx, n)
 	if err != nil {
 		return err
 	}
-	dests, err := pgx.CollectRows(lignes, pgx.RowTo[string])
-	if err != nil {
-		return err
-	}
-	dests = sansDoublon(dests)
-	lignes, err = a.b.pool.Query(ctx, `SELECT c.email FROM contacts c WHERE c.navigateur_id = $1 AND c.supprime_le IS NULL
-		AND coalesce(c.email, '') <> ''
-		AND NOT EXISTS (SELECT 1 FROM invitations i WHERE i.contact_id = c.id AND i.etat = 'acceptee')
-		AND ($2::text[] IS NULL OR c.id::text = ANY($2::text[]))`, n.navigateur, n.alertees)
-	if err != nil {
-		return err
-	}
-	sansCompte, err := pgx.CollectRows(lignes, pgx.RowTo[string])
-	if err != nil {
-		return err
-	}
-	sansCompte = slices.DeleteFunc(sansDoublon(sansCompte), func(x string) bool {
-		return slices.ContainsFunc(dests, func(d string) bool { return strings.EqualFold(d, x) })
-	})
 	var nom, email, l, bateau string
 	if err := a.b.pool.QueryRow(ctx, "SELECT u.nom, u.email, u.langue, b.nom FROM utilisateurs u, bateaux b WHERE u.id = $1 AND b.id = $2",
 		n.navigateur, n.bateau).Scan(&nom, &email, &l, &bateau); err != nil {
@@ -661,10 +638,18 @@ func (a *app) emailsDebut(ctx context.Context, n navLigne) error {
 	if n.destination != nil && n.destination.Texte != "" {
 		s.WriteString(enLangue(l, "Destination : ", "Destination: ") + n.destination.Texte + "\n")
 	}
+	a.envoyerAuxAmisDuDebut(n, dests, sansCompte, nom, email, l, sujet, s.String(),
+		enLangue(l, "Copie de l'e-mail de début envoyé à : ", "Copy of the start e-mail sent to: "))
+	return nil
+}
+
+// envoyerAuxAmisDuDebut : e-mail aux amis de l'e-mail de début, avec le lien
+// vers la navigation et la façon de se désinscrire (RG-NOT-02, RG-NOT-05),
+// puis copie au navigateur avec la liste des adresses (RG-NOT-03).
+func (a *app) envoyerAuxAmisDuDebut(n navLigne, dests, sansCompte []string, nom, email, l, sujet, corps, copie string) {
 	if a.cfg.AdressePublique != "" {
-		s.WriteString("\n" + enLangue(l, "Suivre la navigation : ", "Follow the trip: ") + a.cfg.AdressePublique + "/navigations/" + n.id + "\n")
+		corps += "\n" + enLangue(l, "Suivre la navigation : ", "Follow the trip: ") + a.cfg.AdressePublique + "/navigations/" + n.id + "\n"
 	}
-	corps := s.String()
 	signature := "\nNautiLink — " + enLangue(l, "Version bêta", "Beta version") + "\n"
 	avecCompte := corps + enLangue(l, "\nPour ne plus recevoir ces e-mails, décochez « E-mail au début d'une navigation » dans votre compte NautiLink.\n",
 		"\nTo stop receiving these e-mails, untick “E-mail at the start of a trip” in your NautiLink account.\n") + signature
@@ -676,16 +661,92 @@ func (a *app) emailsDebut(ctx context.Context, n navLigne) error {
 	for _, x := range sansCompte {
 		a.courriel(x, sujet, sansCompteTexte)
 	}
-	dests = append(dests, sansCompte...)
+	tous := append(slices.Clone(dests), sansCompte...)
 	if email != "" {
-		liste := strings.Join(dests, ", ")
+		liste := strings.Join(tous, ", ")
 		if liste == "" {
 			liste = enLangue(l, "aucun ami", "no friend")
 		}
-		a.courriel(email, enLangue(l, "Copie — ", "Copy — ")+sujet,
-			enLangue(l, "Copie de l'e-mail de début envoyé à : ", "Copy of the start e-mail sent to: ")+liste+"\n\n"+avecCompte)
+		a.courriel(email, enLangue(l, "Copie — ", "Copy — ")+sujet, copie+liste+"\n\n"+avecCompte)
 	}
+}
+
+// emailMeteoDebut : e-mail de la météo du départ (RG-NOT-07), pour une
+// navigation démarrée sur un iPhone (RG-IOS-02) ou sur l'Application web
+// (sans téléphone) ; mêmes destinataires que l'e-mail de début ; rien pour
+// une navigation démarrée sur Android, où la météo part par SMS
+// (RG-SMS-10).
+func (a *app) emailMeteoDebut(ctx context.Context, id string, m meteoJSON) error {
+	n, err := a.navigation(ctx, a.b.pool, id)
+	if err != nil {
+		return err
+	}
+	if n.supprimee != nil {
+		return nil
+	}
+	if n.appareil != "" {
+		var plateforme string
+		err := a.b.pool.QueryRow(ctx, "SELECT plateforme FROM appareils WHERE id = $1", n.appareil).Scan(&plateforme)
+		if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+			return err
+		}
+		if plateforme != "ios" {
+			return nil
+		}
+	}
+	dests, sansCompte, err := a.destinatairesDebut(ctx, n)
+	if err != nil {
+		return err
+	}
+	var nom, email, l, bateau string
+	if err := a.b.pool.QueryRow(ctx, "SELECT u.nom, u.email, u.langue, b.nom FROM utilisateurs u, bateaux b WHERE u.id = $1 AND b.id = $2",
+		n.navigateur, n.bateau).Scan(&nom, &email, &l, &bateau); err != nil {
+		return err
+	}
+	ligne := texteMeteoDebut(l, bateau, m, n.decalage, true)
+	if ligne == "" {
+		return nil
+	}
+	sujet := enLangue(l, "NautiLink : météo au départ de la navigation de "+nom, "NautiLink: weather at the start of "+nom+"'s trip")
+	corps := enLangue(l, "Bonjour,\n\nMétéo au départ de la navigation « "+n.nom+" » de "+nom+" :\n\n",
+		"Hello,\n\nWeather at the start of "+nom+"'s trip “"+n.nom+"”:\n\n") + ligne + "\n"
+	a.envoyerAuxAmisDuDebut(n, dests, sansCompte, nom, email, l, sujet, corps,
+		enLangue(l, "Copie de l'e-mail météo du début envoyé à : ", "Copy of the start weather e-mail sent to: "))
 	return nil
+}
+
+// destinatairesDebut : adresses de l'e-mail de début (RG-NOT-02) : amis qui
+// suivent la navigation et ne s'en sont pas désinscrits, puis amis sans
+// compte à l'adresse de leur fiche.
+func (a *app) destinatairesDebut(ctx context.Context, n navLigne) (dests, sansCompte []string, err error) {
+	lignes, err := a.b.pool.Query(ctx, `SELECT u.email FROM acces ac JOIN utilisateurs u ON u.id = ac.ami_id
+		WHERE ac.navigateur_id = $1 AND u.id <> $1 AND u.emails_debut
+		AND (ac.perimetre = 'navigateur' OR ac.navigation_id = $2)
+		AND NOT EXISTS (SELECT 1 FROM retraits_navigation r WHERE r.navigation_id = $2 AND r.ami_id = u.id)
+		AND ($3::text[] IS NULL OR ac.contact_id IS NULL OR ac.contact_id::text = ANY($3::text[]))`, n.navigateur, n.id, n.alertees)
+	if err != nil {
+		return nil, nil, err
+	}
+	dests, err = pgx.CollectRows(lignes, pgx.RowTo[string])
+	if err != nil {
+		return nil, nil, err
+	}
+	dests = sansDoublon(dests)
+	lignes, err = a.b.pool.Query(ctx, `SELECT c.email FROM contacts c WHERE c.navigateur_id = $1 AND c.supprime_le IS NULL
+		AND coalesce(c.email, '') <> ''
+		AND NOT EXISTS (SELECT 1 FROM invitations i WHERE i.contact_id = c.id AND i.etat = 'acceptee')
+		AND ($2::text[] IS NULL OR c.id::text = ANY($2::text[]))`, n.navigateur, n.alertees)
+	if err != nil {
+		return nil, nil, err
+	}
+	sansCompte, err = pgx.CollectRows(lignes, pgx.RowTo[string])
+	if err != nil {
+		return nil, nil, err
+	}
+	sansCompte = slices.DeleteFunc(sansDoublon(sansCompte), func(x string) bool {
+		return slices.ContainsFunc(dests, func(d string) bool { return strings.EqualFold(d, x) })
+	})
+	return dests, sansCompte, nil
 }
 
 // ------------------------------------------------------------------ routes

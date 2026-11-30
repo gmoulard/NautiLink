@@ -55,6 +55,10 @@ type meteoJSON struct {
 	PressionHpa         *float64  `json:"pressionHpa,omitempty"`
 	HauteurVaguesMetres *float64  `json:"hauteurVaguesMetres,omitempty"`
 	EtatMer             string    `json:"etatMer,omitempty"`
+	// Modele : modèle du vent et de la pression (AROME, ARPEGE Europe,
+	// ARPEGE Globe), MFWAM si seul l'état de la mer est obtenu ; vide pour
+	// un relevé d'avant la règle RG-SMS-10.
+	Modele string `json:"modele,omitempty"`
 }
 
 // meteoFrance : client des API de Météo-France ; adresses remplacées dans
@@ -507,7 +511,12 @@ func (m *meteoFrance) relever(ctx context.Context, lat, lon float64, h time.Time
 		r.HauteurVaguesMetres = arrondiA(hv, 2)
 		r.EtatMer = etatMerDouglas(hv)
 	}
-	if r.VentVitesseNoeuds == nil && r.PressionHpa == nil && r.HauteurVaguesMetres == nil {
+	switch {
+	case r.VentVitesseNoeuds != nil || r.PressionHpa != nil:
+		r.Modele = mod.nom
+	case r.HauteurVaguesMetres != nil:
+		r.Modele = "MFWAM"
+	default:
 		r.Indisponible = true
 	}
 	return r, complet
@@ -584,11 +593,78 @@ func (a *app) relevesMeteo(ctx context.Context) error {
 		if err != nil {
 			return err
 		}
-		if _, err := a.b.pool.Exec(ctx, "UPDATE navigations SET "+r.colonne+" = $2 WHERE id = $1 AND "+r.colonne+" IS NULL", r.id, b); err != nil {
+		ct, err := a.b.pool.Exec(ctx, "UPDATE navigations SET "+r.colonne+" = $2 WHERE id = $1 AND "+r.colonne+" IS NULL", r.id, b)
+		if err != nil {
 			return err
+		}
+		// Météo du départ relevée : e-mail aux amis pour une navigation
+		// démarrée sur un iPhone ou sur l'Application web (RG-NOT-07) ;
+		// une seule fois (la colonne n'est écrite qu'une fois).
+		if r.colonne == "meteo_depart" && ct.RowsAffected() == 1 && avecMeteo(mj) {
+			if err := a.emailMeteoDebut(ctx, r.id, mj); err != nil {
+				log.Printf("navigation %s : e-mail météo du début : %v", r.id, err)
+			}
 		}
 	}
 	return nil
+}
+
+// avecMeteo : relevé qui donne au moins une donnée (jamais de SMS ni
+// d'e-mail sans météo, RG-SMS-10, RG-NOT-07).
+func avecMeteo(m meteoJSON) bool {
+	return !m.Indisponible && (m.VentVitesseNoeuds != nil || m.PressionHpa != nil || m.HauteurVaguesMetres != nil)
+}
+
+// etatMerAnglais : terme anglais de l'échelle de Douglas.
+func etatMerAnglais(fr string) string {
+	if en, ok := map[string]string{"calme": "calm (glassy)", "calme, ridée": "calm (rippled)", "belle": "smooth",
+		"peu agitée": "slight", "agitée": "moderate", "forte": "rough", "très forte": "very rough", "grosse": "high",
+		"très grosse": "very high", "énorme": "phenomenal"}[fr]; ok {
+		return en
+	}
+	return fr
+}
+
+// directionAnglaise : d'où vient le vent, en anglais (« from the north-east »).
+func directionAnglaise(deg int) string {
+	noms := []string{"north", "north-north-east", "north-east", "east-north-east", "east", "east-south-east", "south-east", "south-south-east",
+		"south", "south-south-west", "south-west", "west-south-west", "west", "west-north-west", "north-west", "north-north-west"}
+	return "from the " + noms[int(math.Round(float64(((deg%360)+360)%360)/22.5))%16]
+}
+
+// texteMeteoDebut : ligne de la météo du départ, celle du SMS météo
+// (RG-SMS-10) reprise dans l'e-mail (RG-NOT-07) : « NautiLink <bateau> —
+// météo au départ à <heure> : vent <direction> <force> nœuds, mer <état>,
+// pression <pression> hPa (Météo-France, modèle <modèle>). » ; heure du
+// relevé selon RG-PRM-07 ; une donnée non obtenue est omise ; vide sans
+// météo.
+func texteMeteoDebut(lng, bateau string, m meteoJSON, decalage *int, avecDate bool) string {
+	if !avecMeteo(m) {
+		return ""
+	}
+	var parties []string
+	if m.VentVitesseNoeuds != nil {
+		force := strconv.FormatFloat(math.Round(*m.VentVitesseNoeuds), 'f', 0, 64)
+		switch {
+		case m.VentDirectionDegres != nil:
+			parties = append(parties, enLangue(lng, "vent "+directionCardinale(*m.VentDirectionDegres)+" "+force+" nœuds",
+				"wind "+directionAnglaise(*m.VentDirectionDegres)+" "+force+" knots"))
+		default:
+			parties = append(parties, enLangue(lng, "vent "+force+" nœuds", "wind "+force+" knots"))
+		}
+	}
+	if m.HauteurVaguesMetres != nil && m.EtatMer != "" {
+		parties = append(parties, enLangue(lng, "mer "+m.EtatMer, "sea "+etatMerAnglais(m.EtatMer)))
+	}
+	if m.PressionHpa != nil {
+		parties = append(parties, enLangue(lng, "pression ", "pressure ")+strconv.FormatFloat(math.Round(*m.PressionHpa), 'f', 0, 64)+" hPa")
+	}
+	source := sourceMeteo
+	if m.Modele != "" {
+		source += enLangue(lng, ", modèle "+m.Modele, ", "+m.Modele+" model")
+	}
+	return "NautiLink " + bateau + enLangue(lng, " — météo au départ à ", " — weather at departure at ") +
+		heureEnvoyee(m.ReleveeLe, decalage, avecDate) + enLangue(lng, " : ", ": ") + strings.Join(parties, ", ") + " (" + source + ")."
 }
 
 // meteoTexte : présentation de la météo relevée sur la page de la

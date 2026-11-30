@@ -18,6 +18,7 @@ import 'lecture_fichier.dart';
 import 'medias.dart';
 import 'notifications.dart';
 import 'sms.dart';
+import 'sms_meteo.dart';
 import 'sms_navigation.dart';
 import 'stockage_session.dart';
 import 'telephone.dart';
@@ -70,6 +71,17 @@ class DepotReel extends Depot {
       langue: () => profil?.langue ?? 'fr',
       pageNavigation: pageNavigation,
       statutsSos: this.file.statutsSms,
+    );
+    // SMS météo du début (RG-SMS-10) : météo du départ lue sur le serveur.
+    smsMeteo = SmsMeteoDebut(
+      base: base,
+      sms: sms,
+      lire: (id) => api.appelObjet('GET', '/v1/navigations/$id'),
+      demarrageEnFile: (id) async {
+        final e = await this.file.etat('demarrage:$id');
+        return !e.recu && !e.refuse;
+      },
+      pas: pasVerification == null ? null : const Duration(minutes: 2),
     );
     // SMS de position automatique (RG-SMS-03) ; navigation en cours retenue
     // pour la notification après un redémarrage (RG-NAV-12).
@@ -162,6 +174,9 @@ class DepotReel extends Depot {
   final CanalSms canalSms;
   late final EnvoisSms envoisSms;
   late final SmsNavigation sms;
+
+  /// SMS météo du début attendus (RG-SMS-10).
+  late final SmsMeteoDebut smsMeteo;
 
   /// Notifications push de l'ami (RG-IOS-06, RG-AND-08) ; vides sans
   /// configuration Firebase.
@@ -390,6 +405,7 @@ class DepotReel extends Depot {
       }
       await base.ecrireCopie('actualise', null, maintenant);
       _horsConnexion = false;
+      unawaited(smsMeteo.verifier());
     } on HorsConnexion {
       _horsConnexion = true;
     } on ErreurApi catch (e) {
@@ -865,6 +881,7 @@ class DepotReel extends Depot {
       }
     }
     await base.effacerTout();
+    smsMeteo.fermer();
     await compte.charger();
     await _chargerCopies();
     await session.effacer();
@@ -877,6 +894,7 @@ class DepotReel extends Depot {
   @override
   void dispose() {
     _ferme = true;
+    smsMeteo.fermer();
     conduite.dispose();
     envoisSms.dispose();
     _fichiersDeposes?.cancel();

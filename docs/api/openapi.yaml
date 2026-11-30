@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API NautiLink
-  version: 0.2.5
+  version: 0.2.6
   summary: 'API HTTPS entre les applications mobiles, l''Application web, l''espace administrateur et le serveur NautiLink.'
   description: |
     Description de l'API du serveur NautiLink (TODO-3.2). **Validée** : voir
@@ -1822,6 +1822,7 @@ components:
         pressionHpa: {type: number, description: 'Pression au niveau de la mer, modèle AROME.'}
         hauteurVaguesMetres: {type: number, description: 'Hauteur significative des vagues, modèle MFWAM.'}
         etatMer: {type: string, description: 'Terme de l''échelle de Douglas pour cette hauteur (« peu agitée »…).'}
+        modele: {type: string, description: 'Modèle du vent et de la pression (AROME, ARPEGE Europe, ARPEGE Globe), MFWAM si seul l''état de la mer est obtenu ; absent pour un relevé fait avant le serveur 0.2.19. Cité dans le SMS météo du début (RG-SMS-10) et l''e-mail météo (RG-NOT-07), que l''application Android envoie dès que meteoDepart apparaît, sauf indisponible.'}
 
     DemarrageNavigation:
       type: object

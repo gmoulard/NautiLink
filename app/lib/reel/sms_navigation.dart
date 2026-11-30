@@ -90,6 +90,51 @@ String heureEnvoyee(
   );
 }
 
+/// Météo relevée qui donne au moins une donnée (schéma `Meteo`) : jamais de
+/// SMS sans météo (RG-SMS-10).
+bool avecMeteo(Map<String, Object?> m) =>
+    m['indisponible'] != true &&
+    (m['ventVitesseNoeuds'] != null ||
+        m['pressionHpa'] != null ||
+        m['hauteurVaguesMetres'] != null);
+
+/// D'où vient le vent, rose des vents à 16 directions (« du sud-ouest »,
+/// « d'est » ; en anglais « from the south-west »), comme le serveur.
+String directionVent(int degres, {bool anglais = false}) {
+  const fr = [
+    'nord', 'nord-nord-est', 'nord-est', 'est-nord-est', 'est', //
+    'est-sud-est', 'sud-est', 'sud-sud-est', 'sud', 'sud-sud-ouest',
+    'sud-ouest', 'ouest-sud-ouest', 'ouest', 'ouest-nord-ouest', 'nord-ouest',
+    'nord-nord-ouest',
+  ];
+  const en = [
+    'north', 'north-north-east', 'north-east', 'east-north-east', 'east', //
+    'east-south-east', 'south-east', 'south-south-east', 'south',
+    'south-south-west', 'south-west', 'west-south-west', 'west',
+    'west-north-west', 'north-west', 'north-north-west',
+  ];
+  final i = (((degres % 360) + 360) % 360 / 22.5).round() % 16;
+  if (anglais) return 'from the ${en[i]}';
+  final n = fr[i];
+  return n.startsWith('est') || n.startsWith('ouest') ? "d'$n" : 'du $n';
+}
+
+/// Terme anglais de l'échelle de Douglas donné par le serveur en français.
+String etatMerAnglais(String fr) =>
+    const {
+      'calme': 'calm (glassy)',
+      'calme, ridée': 'calm (rippled)',
+      'belle': 'smooth',
+      'peu agitée': 'slight',
+      'agitée': 'moderate',
+      'forte': 'rough',
+      'très forte': 'very rough',
+      'grosse': 'high',
+      'très grosse': 'very high',
+      'énorme': 'phenomenal',
+    }[fr] ??
+    fr;
+
 /// SMS d'une navigation, sur Android (RG-SMS-01 à RG-SMS-09, RG-SOS-05 à
 /// RG-SOS-08, RG-SOS-12, RG-SOS-16).
 ///
@@ -327,6 +372,66 @@ class SmsNavigation {
       debugPrint('SMS prérempli : $e');
       return (IssueSms.echec, 0);
     }
+  }
+
+  /// Texte du SMS météo du début (RG-SMS-10, D-198) : « NautiLink Alizé —
+  /// météo au départ à 14:32 (13:32 UTC) : vent du sud-ouest 12 nœuds, mer
+  /// peu agitée, pression 1015 hPa (Météo-France, modèle AROME). »,
+  /// heure du relevé (`releveeLe`) selon RG-PRM-07 ; une donnée absente est
+  /// omise ; `null` sans météo (« Météo indisponible », RG-NAV-38).
+  String? texteMeteo(
+    String bateauNom,
+    Map<String, Object?> m, {
+    Duration? decalage,
+  }) {
+    if (!avecMeteo(m)) return null;
+    final l = _l;
+    final en = l.localeName.startsWith('en');
+    final releve = DateTime.tryParse('${m['releveeLe']}');
+    final vent = m['ventVitesseNoeuds'] as num?;
+    final direction = m['ventDirectionDegres'] as num?;
+    final mer = m['etatMer'] as String?;
+    final pression = m['pressionHpa'] as num?;
+    final modele = m['modele'] as String?;
+    final parties = [
+      if (vent != null)
+        direction == null
+            ? l.smsWeatherWindNoDirection(vent.round().toString())
+            : l.smsWeatherWind(
+                directionVent(direction.round(), anglais: en),
+                vent.round().toString(),
+              ),
+      if (mer != null && mer.isNotEmpty)
+        l.smsWeatherSea(en ? etatMerAnglais(mer) : mer),
+      if (pression != null) l.smsWeatherPressure(pression.round().toString()),
+    ];
+    return l.smsWeatherStart(
+      bateauNom,
+      releve == null ? '—' : heureEnvoyee(l, releve, decalage: decalage),
+      parties.join(', '),
+      modele == null || modele.isEmpty
+          ? 'Météo-France'
+          : l.smsWeatherModel(modele),
+    );
+  }
+
+  /// SMS météo du début (RG-SMS-10) aux destinataires du SMS de début,
+  /// envoyé automatiquement avec la permission d'envoi de SMS (RG-SMS-03),
+  /// avec ses nouvelles tentatives (RG-SMS-07) ; sans la permission, rien,
+  /// comme les positions automatiques (D-91) ; sans météo, rien.
+  Future<IssueSms> meteoDebut(
+    String navigationId,
+    String bateauNom,
+    List<DestinataireSms> dests,
+    Map<String, Object?> meteo,
+  ) async {
+    if (!disponible) return IssueSms.aucun;
+    final t = texteMeteo(bateauNom, meteo);
+    if (t == null) return IssueSms.desactive;
+    if (dests.isEmpty) return IssueSms.sansDestinataire;
+    if (!await canal.autorise()) return IssueSms.sansPermission;
+    await envois.envoyer('meteo:$navigationId', dests, [t]);
+    return IssueSms.automatique;
   }
 
   /// Invitation par SMS (RG-PAR-11) : envoyée automatiquement à l'invité et

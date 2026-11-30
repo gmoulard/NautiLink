@@ -712,15 +712,24 @@ void main() {
     (tester) async {
       sms.autorisee = true;
       await naviguer(tester);
-      // SMS de début parti tout seul, sans application SMS.
+      // SMS de début parti tout seul, sans application SMS, puis le SMS
+      // météo dès la météo du départ lue sur le serveur (RG-SMS-10).
       expect(sms.preremplis, isEmpty);
-      expect(sms.envoyes.single.$3, contains('début de navigation'));
+      expect(sms.envoyes.length, 2);
+      expect(sms.envoyes.first.$3, contains('début de navigation'));
+      expect(
+        sms.envoyes[1].$3,
+        allOf(
+          startsWith('NautiLink Alizé — météo au départ à '),
+          contains("vent d'ouest 12 nœuds, mer peu agitée (Météo-France)"),
+        ),
+      );
       await toucher(tester, 'Envoyer position');
       expect(
         find.text('SMS : envoyé automatiquement à 1 destinataire'),
         findsOneWidget,
       );
-      expect(sms.envoyes.length, 2);
+      expect(sms.envoyes.length, 3);
       expect(sms.preremplis, isEmpty);
     },
   );
