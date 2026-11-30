@@ -28,6 +28,10 @@ type app struct {
 
 	verificateurs map[string]*verificateurIdentite
 
+	// Connexion par Google et par Apple depuis l'Application web (web_identites.go).
+	fournisseursWeb map[string]*fournisseurWeb
+	attentesOIDC    attentesOIDC
+
 	// maintenant : horloge du serveur (quota, clôture automatique, corbeille) ;
 	// remplacée dans les essais.
 	maintenant func() time.Time
@@ -52,6 +56,7 @@ func nouvelleApp(cfg config, b *base) *app {
 		limInscription:    nouveauLimiteur(10, time.Hour),
 		limEnvoi:          nouveauLimiteur(5, time.Hour),
 		verificateurs:     nouveauxVerificateurs(cfg),
+		fournisseursWeb:   fournisseursWebDe(cfg),
 		maintenant:        time.Now,
 	}
 	a.envoyer = func(dest, sujet, texte string) error { return envoyerMail(cfg, dest, sujet, texte) }

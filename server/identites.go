@@ -28,6 +28,7 @@ type identiteExterne struct {
 	Email        string
 	EmailVerifie bool
 	Nom          string
+	Nonce        string // connexion depuis le Web (web_identites.go)
 }
 
 type verificateurIdentite struct {
@@ -45,15 +46,19 @@ type verificateurIdentite struct {
 
 func nouveauxVerificateurs(cfg config) map[string]*verificateurIdentite {
 	v := map[string]*verificateurIdentite{}
-	if len(cfg.GoogleClients) > 0 {
+	// Identifiants clients des applications mobiles, plus celui de
+	// l'Application web (TODO-6.22).
+	google := append(slices.Clone(cfg.GoogleClients), liste(cfg.GoogleWebClient)...)
+	apple := append(slices.Clone(cfg.AppleClients), liste(cfg.AppleWebClient)...)
+	if len(google) > 0 {
 		v["google"] = &verificateurIdentite{nom: "google",
 			emetteurs:   []string{"https://accounts.google.com", "accounts.google.com"},
-			adresseCles: "https://www.googleapis.com/oauth2/v3/certs", clients: cfg.GoogleClients}
+			adresseCles: "https://www.googleapis.com/oauth2/v3/certs", clients: google}
 	}
-	if len(cfg.AppleClients) > 0 {
+	if len(apple) > 0 {
 		v["apple"] = &verificateurIdentite{nom: "apple",
 			emetteurs:   []string{"https://appleid.apple.com"},
-			adresseCles: "https://appleid.apple.com/auth/keys", clients: cfg.AppleClients}
+			adresseCles: "https://appleid.apple.com/auth/keys", clients: apple}
 	}
 	return v
 }
@@ -90,6 +95,7 @@ func (v *verificateurIdentite) verifier(ctx context.Context, jeton string) (iden
 		Email         string          `json:"email"`
 		EmailVerified any             `json:"email_verified"`
 		Name          string          `json:"name"`
+		Nonce         string          `json:"nonce"`
 	}
 	if err := decoderPartie(parties[1], &r); err != nil {
 		return id, errJetonIdentite
@@ -115,7 +121,7 @@ func (v *verificateurIdentite) verifier(ctx context.Context, jeton string) (iden
 	}
 	// Apple écrit email_verified en texte ("true"), Google en booléen.
 	verifie := r.EmailVerified == true || r.EmailVerified == "true"
-	return identiteExterne{Sujet: r.Sub, Email: strings.ToLower(r.Email), EmailVerifie: verifie, Nom: r.Name}, nil
+	return identiteExterne{Sujet: r.Sub, Email: strings.ToLower(r.Email), EmailVerifie: verifie, Nom: r.Name, Nonce: r.Nonce}, nil
 }
 
 func decoderPartie(p string, v any) error {

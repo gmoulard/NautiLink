@@ -23,6 +23,14 @@ type config struct {
 	// connexion par Google ou par Apple est désactivée.
 	GoogleClients []string
 	AppleClients  []string
+
+	// Connexion par Google et par Apple sur l'Application web (TODO-6.22) :
+	// identifiant client et secret OAuth « Application Web » de Google ;
+	// « Services ID » d'Apple, identifiant d'équipe, identifiant et fichier
+	// .p8 de la clé « Sign in with Apple ».
+	GoogleWebClient, GoogleWebSecret        string
+	AppleWebClient, AppleEquipe, AppleCleID string
+	AppleCle                                string
 	// Admins : NAUTILINK_ADMINS, adresses e-mail des administrateurs,
 	// séparées par des virgules (RG-ADM-07) ; vide : espace
 	// administrateur fermé.
@@ -72,6 +80,12 @@ func configDepuisEnv() config {
 		AdressePublique: strings.TrimRight(strings.TrimSpace(os.Getenv("NAUTILINK_ADRESSE_PUBLIQUE")), "/"),
 		GoogleClients:   liste(os.Getenv("NAUTILINK_GOOGLE_CLIENTS")),
 		AppleClients:    liste(os.Getenv("NAUTILINK_APPLE_CLIENTS")),
+		GoogleWebClient: strings.TrimSpace(os.Getenv("NAUTILINK_GOOGLE_WEB_CLIENT")),
+		GoogleWebSecret: strings.TrimSpace(os.Getenv("NAUTILINK_GOOGLE_WEB_SECRET")),
+		AppleWebClient:  strings.TrimSpace(os.Getenv("NAUTILINK_APPLE_WEB_CLIENT")),
+		AppleEquipe:     strings.TrimSpace(os.Getenv("NAUTILINK_APPLE_EQUIPE")),
+		AppleCleID:      strings.TrimSpace(os.Getenv("NAUTILINK_APPLE_CLE_ID")),
+		AppleCle:        strings.TrimSpace(os.Getenv("NAUTILINK_APPLE_CLE")),
 		Admins:          liste(strings.ToLower(os.Getenv("NAUTILINK_ADMINS"))),
 		Nominatim:       strings.TrimRight(strings.TrimSpace(os.Getenv("NAUTILINK_NOMINATIM")), "/"),
 		MeteoFrance:     strings.TrimSpace(os.Getenv("NAUTILINK_METEOFRANCE")),

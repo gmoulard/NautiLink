@@ -25,6 +25,16 @@
 <script src="{{.Base}}/static/acces.js"></script>
 {{end}}
 
+{{/* « Continuer avec Google » et « Continuer avec Apple » (RG-CPT-02,
+   TODO-6.22), affichés seulement quand le fournisseur est configuré. */}}
+{{define "fournisseurs"}}{{if or .ConnexionGoogle .ConnexionApple}}
+<div class="fournisseurs">
+{{if .ConnexionGoogle}}<a class="bouton fournisseur google" href="{{.Base}}/connexion/google{{if .Retour}}?retour={{.Retour}}{{end}}">Continuer avec Google</a>{{end}}
+{{if .ConnexionApple}}<a class="bouton fournisseur apple" href="{{.Base}}/connexion/apple{{if .Retour}}?retour={{.Retour}}{{end}}">Continuer avec Apple</a>{{end}}
+</div>
+<p class="separateur"><span>ou</span></p>
+{{end}}{{end}}
+
 {{define "champ-email"}}
 <label class="masque" for="email">Adresse e-mail</label>
 <div class="champ-icone">

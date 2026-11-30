@@ -218,6 +218,13 @@ button.oeil[hidden] { display: none; }
 button.oeil svg { width: 22px; height: 22px; fill: none; stroke: var(--texte2); stroke-width: 1.6; }
 button.oeil[aria-pressed=true] svg { stroke: var(--action); }
 button.pleine { display: block; width: 100%; min-height: 48px; font-size: 1.05rem; }
+/* « Continuer avec Google / Apple » (TODO-6.22) : boutons blancs bordés, puis « ou ». */
+.fournisseurs { display: grid; gap: 10px; }
+.fournisseurs a.bouton.fournisseur { display: flex; align-items: center; justify-content: center; min-height: 48px;
+  background: #fff; color: #1f1f1f; border: 1px solid #747775; }
+.fournisseurs a.bouton.apple { background: #000; color: #fff; border-color: #000; }
+.separateur { display: flex; align-items: center; gap: 10px; color: var(--texte2); margin: 14px 0; }
+.separateur::before, .separateur::after { content: ""; flex: 1; border-top: 1px solid var(--filet); }
 @media (prefers-color-scheme: dark) {
   .acces-decor .ciel-haut { stop-color: #1B3F63; }
   .acces-decor .ciel-bas { stop-color: #15314D; }

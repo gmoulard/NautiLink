@@ -2,6 +2,7 @@
 {{template "acces-haut" .}}
 <h1 id="titre-acces">Se connecter</h1>
 <p class="acces-sous-titre">Accédez à votre compte NautiLink</p>
+{{template "fournisseurs" .}}
 <form method="post" action="{{.Base}}/connexion">
   <input type="hidden" name="retour" value="{{.Retour}}">
   {{template "champ-email" .}}

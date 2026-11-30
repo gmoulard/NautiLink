@@ -42,6 +42,7 @@ func (a *app) routeur() http.Handler {
 
 	a.routesComptes(mux, c+"/api/v1")
 	a.routesWebComptes(mux, c)
+	a.routesWebIdentites(mux, c)
 	a.routesBateaux(mux, c+"/api/v1")
 	a.routesWebBateaux(mux, c)
 	a.routesContacts(mux, c+"/api/v1")

@@ -35,6 +35,17 @@ NAUTILINK_CHEMIN=/nautilink NAUTILINK_ADRESSE=:8081 \
 - Essais avec PostgreSQL : poser `NAUTILINK_BASE_TEST` sur une base **jetable** (elle est vidée à chaque essai), par exemple `NAUTILINK_BASE_TEST='postgres://nautilink:essai@127.0.0.1:5432/nautilink?sslmode=disable' go test ./...` avec l'environnement de test lancé. Sans cette variable, ils sont sautés. Le workflow « Serveur » les joue avec un service PostgreSQL.
 - `./essai-test.sh` : déploiement de test complet (ci-dessous).
 
+## Connexion par Google et par Apple sur l'Application web
+
+« Continuer avec Google » et « Continuer avec Apple » (RG-CPT-02, TODO-6.22) suivent OpenID Connect (code d'autorisation) : le navigateur Internet part chez le fournisseur, qui revient sur `<adresse publique>/connexion/google/retour` ou `<adresse publique>/connexion/apple/retour` ; le serveur échange le code contre le jeton d'identité et le vérifie comme celui de l'application mobile (RG-CPT-11). Un premier compte accepte l'avertissement bêta sur une page à part (RG-CPT-06). Les connexions en attente de cette acceptation sont gardées en mémoire 10 minutes : un redémarrage du serveur les perd (recommencer).
+
+À créer par le propriétaire des comptes (rien de cela n'entre dans le dépôt) :
+
+- **Google** : dans la console Google Cloud (« API et services », « Identifiants »), un « ID client OAuth » de type « Application Web », avec l'URI de redirection autorisée `https://nautilink.moulard.org/connexion/google/retour` (adresse publique du serveur suivie de `/connexion/google/retour`) ; écran de consentement OAuth avec les champs d'application `openid`, `email`, `profile`. Poser l'identifiant dans `NAUTILINK_GOOGLE_WEB_CLIENT` et le secret dans `NAUTILINK_GOOGLE_WEB_SECRET` (`.env`).
+- **Apple** : dans « Certificates, Identifiers & Profiles » du compte Apple Developer, un « Services ID » (par exemple `org.moulard.nautilink.web`) avec « Sign in with Apple » activé, rattaché à l'identifiant de l'application `org.moulard.nautilink`, domaine `nautilink.moulard.org` et adresse de retour `https://nautilink.moulard.org/connexion/apple/retour` ; une clé (« Keys ») avec « Sign in with Apple », dont le fichier `.p8` ne se télécharge qu'une fois. Poser le Services ID dans `NAUTILINK_APPLE_WEB_CLIENT`, le Team ID dans `NAUTILINK_APPLE_EQUIPE`, l'identifiant de la clé dans `NAUTILINK_APPLE_CLE_ID`, et le chemin du fichier `.p8` monté dans le conteneur (en lecture seule, hors du dépôt) dans `NAUTILINK_APPLE_CLE`. Apple n'accepte que des adresses `https` sur un vrai domaine.
+
+Le serveur accepte aussi ces identifiants clients Web dans les jetons d'identité (avec `NAUTILINK_GOOGLE_CLIENTS` et `NAUTILINK_APPLE_CLIENTS`).
+
 ## Environnement de test
 
 ```bash
@@ -58,6 +69,8 @@ GARDER=1 ./essai-test.sh # garde l'environnement lancé
 | `NAUTILINK_GOOGLE_CLIENTS` | Identifiants clients OAuth Google acceptés (Web, Android, iPhone), séparés par des virgules ; vide : connexion Google désactivée | vide |
 | `NAUTILINK_ADMINS` | Adresses e-mail des administrateurs, séparées par des virgules (RG-ADM-07) ; le compte doit exister et son adresse être confirmée ; vide : espace administrateur fermé | vide |
 | `NAUTILINK_APPLE_CLIENTS` | Identifiants clients Apple acceptés (identifiant de l'application, Services ID), séparés par des virgules ; vide : connexion Apple désactivée | vide |
+| `NAUTILINK_GOOGLE_WEB_CLIENT`, `NAUTILINK_GOOGLE_WEB_SECRET` | « Continuer avec Google » sur l'Application web (TODO-6.22) : identifiant client et secret d'un client OAuth « Application Web » de Google (voir « Connexion par Google et par Apple sur l'Application web ») ; le secret dans `.env` seulement, jamais dans le dépôt ; l'un des deux vide : bouton absent | vide |
+| `NAUTILINK_APPLE_WEB_CLIENT`, `NAUTILINK_APPLE_EQUIPE`, `NAUTILINK_APPLE_CLE_ID`, `NAUTILINK_APPLE_CLE` | « Continuer avec Apple » sur l'Application web (TODO-6.22) : « Services ID » d'Apple, identifiant de l'équipe (Team ID), identifiant de la clé « Sign in with Apple » et chemin de son fichier `.p8` dans le conteneur ; l'un des quatre vide : bouton absent | vide |
 | `NAUTILINK_NOMINATIM` | Service de géocodage inverse pour les noms de lieux (D-96), une requête par seconde au plus, avec cache. Sur le Pi : `https://nominatim.openstreetmap.org` ; vide : coordonnées à la place des noms | vide |
 | `NAUTILINK_METEOFRANCE` | Identifiant d'application OAuth2 de Météo-France, encodé pour l'en-tête `Authorization: Basic` tel que le portail le donne (RG-NAV-38, D-172) : météo du départ et de l'arrivée de chaque navigation (AROME, ARPEGE hors de sa zone, MFWAM ; souscriptions « Modèle AROME », « Modèle ARPEGE » et « Package Modèles de vague et surcote », D-181). Posé par la console de pi-appliance ou dans `.env`, jamais dans le dépôt ; vide : pas de météo relevée, sans erreur. Un code posé dans l'espace administrateur (« Réglages », RG-ADM-08, gardé dans la base) l'emporte sur cette variable. |
 | `NAUTILINK_PRODUIT` | Identifiant de l'achat unique de 10 ans, le même sur Google Play et l'App Store (RG-ECO-06) | `nautilink_abonnement_10_ans` |

@@ -58,6 +58,8 @@ type donneesPage struct {
 	Message, Erreur        string
 	Retour                 string
 	DemanderAvertissement  bool
+	ConnexionGoogle        bool              // « Continuer avec Google » sur les écrans d'accès (TODO-6.22)
+	ConnexionApple         bool              // « Continuer avec Apple »
 	Annonces               []annonceJSON     // bandeau du tableau de bord (RG-ADM-06)
 	Rubrique               string            // entrée du menu de la page ouverte, en bleu foncé (D-178)
 	F                      map[string]string // valeurs saisies, renvoyées après une erreur
@@ -102,6 +104,7 @@ func (a *app) web(connecte bool, p pageWeb) http.HandlerFunc {
 		d := &donneesPage{Base: a.cfg.Chemin, Version: constructionServeur(), Avertissement: adresseAvertissement,
 			VersionAvertissement: versionAvertissement, Message: messages[r.URL.Query().Get("ok")], F: map[string]string{},
 			Rubrique: rubriqueDe(strings.TrimPrefix(r.URL.Path, a.cfg.Chemin))}
+		d.ConnexionGoogle, d.ConnexionApple = a.fournisseursWeb["google"] != nil, a.fournisseursWeb["apple"] != nil
 		if !a.b.prete() && (connecte || r.Method != http.MethodGet) {
 			w.WriteHeader(http.StatusServiceUnavailable)
 			d.Titre = "Service momentanément indisponible"

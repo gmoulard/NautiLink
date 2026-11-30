@@ -41,6 +41,15 @@ services:
       NAUTILINK_EXPEDITEUR: "nautilink@moulard.org"
       NAUTILINK_GOOGLE_CLIENTS: "${NAUTILINK_GOOGLE_CLIENTS:-}"
       NAUTILINK_APPLE_CLIENTS: "${NAUTILINK_APPLE_CLIENTS:-}"
+      # « Continuer avec Google / Apple » sur l'Application web (TODO-6.22,
+      # server/README.md) : secret Google et chemin de la clé .p8 d'Apple dans
+      # .env seulement ; vides : boutons absents.
+      NAUTILINK_GOOGLE_WEB_CLIENT: "${NAUTILINK_GOOGLE_WEB_CLIENT:-}"
+      NAUTILINK_GOOGLE_WEB_SECRET: "${NAUTILINK_GOOGLE_WEB_SECRET:-}"
+      NAUTILINK_APPLE_WEB_CLIENT: "${NAUTILINK_APPLE_WEB_CLIENT:-}"
+      NAUTILINK_APPLE_EQUIPE: "${NAUTILINK_APPLE_EQUIPE:-}"
+      NAUTILINK_APPLE_CLE_ID: "${NAUTILINK_APPLE_CLE_ID:-}"
+      NAUTILINK_APPLE_CLE: "${NAUTILINK_APPLE_CLE:-}"
       # Noms des lieux (géocodage inverse, D-96) ; vide : coordonnées seules.
       NAUTILINK_NOMINATIM: "https://nominatim.openstreetmap.org"
       # Administrateur (RG-ADM-07) ; remplaçable par NAUTILINK_ADMINS dans .env.

@@ -2,6 +2,7 @@
 {{template "acces-haut" .}}
 <h1 id="titre-acces">Créer un compte</h1>
 <p class="acces-sous-titre">Créez votre compte NautiLink</p>
+{{template "fournisseurs" .}}
 <form method="post" action="{{.Base}}/inscription">
   <input type="hidden" name="retour" value="{{.Retour}}">
   <label class="masque" for="nom">Nom</label>

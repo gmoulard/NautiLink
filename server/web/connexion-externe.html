@@ -1,0 +1,18 @@
+{{template "haut" .}}
+{{template "acces-haut" .}}
+{{/* Suite de « Continuer avec Google » ou « Continuer avec Apple »
+   (web_identites.go, TODO-6.22) : acceptation de l'avertissement bêta pour
+   un premier compte (RG-CPT-06), ou message d'erreur. */}}
+<h1 id="titre-acces">Continuer avec {{index .D "libelle"}}</h1>
+{{if .DemanderAvertissement}}
+<p class="acces-sous-titre">Créez votre compte NautiLink</p>
+<form method="post" action="{{.Base}}/connexion/{{index .D "fournisseur"}}/suite">
+  <input type="hidden" name="cle" value="{{index .D "cle"}}">
+  <label class="case"><input type="checkbox" name="avertissement" value="{{.VersionAvertissement}}" required>
+    <span>J'ai lu et j'accepte l'<a class="lien" href="{{.Avertissement}}" target="_blank" rel="noopener">avertissement : version bêta et responsabilité</a>.</span></label>
+  <button class="pleine" type="submit">Créer mon compte</button>
+</form>
+{{end}}
+<p class="acces-pied"><a class="lien" href="{{.Base}}/connexion{{if .Retour}}?retour={{.Retour}}{{end}}">Retour à la connexion</a></p>
+{{template "acces-bas" .}}
+{{template "bas" .}}
