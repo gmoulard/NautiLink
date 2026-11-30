@@ -162,6 +162,7 @@ type ligneNav struct {
 // groupeBateau : « Log de nav de <bateau> » (D-156) : navigations en cours,
 // puis terminées, de la plus récente à la plus ancienne.
 type groupeBateau struct {
+	ID     string // exports du log de nav du bateau (RG-WEB-14)
 	Nom    string
 	Lignes []ligneNav
 }
@@ -178,7 +179,7 @@ func parBateau(listes ...[]ligneNav) []groupeBateau {
 			if !ok {
 				i = len(g)
 				index[cle] = i
-				g = append(g, groupeBateau{Nom: x.N.Bateau.Nom})
+				g = append(g, groupeBateau{ID: x.N.Bateau.ID, Nom: x.N.Bateau.Nom})
 			}
 			g[i].Lignes = append(g[i].Lignes, x)
 		}
