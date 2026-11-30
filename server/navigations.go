@@ -343,6 +343,7 @@ func (a *app) resumer(ctx context.Context, n navLigne, role string) (navigationJ
 	if role == "navigateur" {
 		r.AppareilID = n.appareil // RG-NAV-33, RG-NAV-39 : reprise par ce téléphone, ou rejoindre
 	}
+	r.Destination = n.destination // log de nav de l'application mobile (TODO-5.17)
 	if n.destination != nil {
 		r.destinationTexte = n.destination.Texte
 	}

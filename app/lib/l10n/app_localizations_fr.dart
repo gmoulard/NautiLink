@@ -1556,4 +1556,35 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get footerPrivacy => 'Confidentialité';
+
+  @override
+  String logOfBoat(String boat) {
+    return 'Log de nav de $boat';
+  }
+
+  @override
+  String logNumber(int number) {
+    return 'n° $number · ';
+  }
+
+  @override
+  String get logMonths => 'jan,fév,mar,avr,mai,jun,jul,aoû,sep,oct,nov,déc';
+
+  @override
+  String get logUnderWay => 'en cours';
+
+  @override
+  String logMile(String miles) {
+    return '$miles mille';
+  }
+
+  @override
+  String logMiles(String miles) {
+    return '$miles milles';
+  }
+
+  @override
+  String logTowards(String place) {
+    return 'vers $place';
+  }
 }

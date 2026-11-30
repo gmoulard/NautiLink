@@ -447,5 +447,12 @@
   "deleteAccountGoogle": "Confirm with Google",
   "deleteAccountApple": "Confirm with Apple",
   "deleteAccountDone": "Your account and all its data are deleted.",
-  "footerPrivacy": "Privacy"
+  "footerPrivacy": "Privacy",
+  "logOfBoat": "Log of {boat}",
+  "logNumber": "No. {number} · ",
+  "logMonths": "Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec",
+  "logUnderWay": "under way",
+  "logMile": "{miles} mile",
+  "logMiles": "{miles} miles",
+  "logTowards": "to {place}"
 }

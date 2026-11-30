@@ -76,7 +76,7 @@ Trois boutons, de la même couleur ([D-178](07-decisions.md#d-178)) :
 
 - **Démarrer navigation** ;
 - **Reprendre la dernière navigation** : ouvre l'écran de la navigation en cours (RG-NAV-12) ;
-- **Navigations enregistrées** : liste récupérée depuis le serveur ; la sélection ouvre la page de la navigation sur l'Application web.
+- **Navigations enregistrées** : liste récupérée depuis le serveur, au format du log de nav de l'Application web (§6.1, [D-156](07-decisions.md#d-156)) : « Log de nav de <bateau> », une ligne par navigation précédée de son numéro ([RG-NAV-40](02-regles-metier.md#rg-nav-40)), en cours d'abord ; la sélection ouvre la page de la navigation sur l'Application web.
 
 L'accueil affiche aussi le bouton rouge **Envoyer un SOS** (RG-SOS-15).
 

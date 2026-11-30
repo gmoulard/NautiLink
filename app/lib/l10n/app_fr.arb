@@ -505,5 +505,17 @@
   "deleteAccountGoogle": "Confirmer avec Google",
   "deleteAccountApple": "Confirmer avec Apple",
   "deleteAccountDone": "Votre compte et toutes ses données sont supprimés.",
-  "footerPrivacy": "Confidentialité"
+  "footerPrivacy": "Confidentialité",
+  "logOfBoat": "Log de nav de {boat}",
+  "@logOfBoat": {"placeholders": {"boat": {"type": "String"}}},
+  "logNumber": "n° {number} · ",
+  "@logNumber": {"placeholders": {"number": {"type": "int"}}},
+  "logMonths": "jan,fév,mar,avr,mai,jun,jul,aoû,sep,oct,nov,déc",
+  "logUnderWay": "en cours",
+  "logMile": "{miles} mille",
+  "@logMile": {"placeholders": {"miles": {"type": "String"}}},
+  "logMiles": "{miles} milles",
+  "@logMiles": {"placeholders": {"miles": {"type": "String"}}},
+  "logTowards": "vers {place}",
+  "@logTowards": {"placeholders": {"place": {"type": "String"}}}
 }

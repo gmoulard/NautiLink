@@ -58,6 +58,9 @@ func TestNumeroNavigation(t *testing.T) {
 	for _, x := range l["navigations"].([]any) {
 		m := x.(map[string]any)
 		numeros[m["id"].(string)] = m["numero"]
+		if d, _ := m["destination"].(map[string]any); d["texte"] != "Glénan" {
+			t.Fatalf("liste sans la destination (log de nav de l'application, TODO-5.17) : %v", m)
+		}
 	}
 	if numeros[n2] != 2.0 || numeros[n4] != 4.0 {
 		t.Fatalf("liste : %v", numeros)

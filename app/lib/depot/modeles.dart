@@ -64,6 +64,9 @@ class ResumeNavigation {
     this.commeAmi = false,
     this.dureeMinutes,
     this.distanceMetres,
+    this.numero,
+    this.destination,
+    this.lieuArrivee,
   });
   final String id;
   final String nom;
@@ -75,6 +78,16 @@ class ResumeNavigation {
   final bool commeAmi;
   final int? dureeMinutes;
   final double? distanceMetres;
+
+  /// Numéro de la navigation pour son bateau (RG-NAV-40).
+  final int? numero;
+
+  /// Destination saisie au démarrage, en texte.
+  final String? destination;
+
+  /// Lieu d'arrivée : nom du lieu le plus proche, sinon ses coordonnées
+  /// (RG-NAV-16, RG-JRN-10).
+  final String? lieuArrivee;
 
   static ResumeNavigation? depuisJson(Object? j) {
     if (j is! Map) return null;
@@ -92,7 +105,27 @@ class ResumeNavigation {
       commeAmi: j['role'] == 'ami',
       dureeMinutes: (j['dureeMinutes'] as num?)?.toInt(),
       distanceMetres: (j['distanceMetres'] as num?)?.toDouble(),
+      numero: (j['numero'] as num?)?.toInt(),
+      destination: switch (j['destination']) {
+        {'texte': final String t} when t.trim().isNotEmpty => t.trim(),
+        _ => null,
+      },
+      lieuArrivee: _lieuTexte(j['lieuArrivee']),
     );
+  }
+
+  /// Lieu (schéma `Lieu`) en texte : son nom, sinon « 47,3456 N, 3,1234 O »
+  /// comme sur l'Application web.
+  static String? _lieuTexte(Object? j) {
+    if (j is! Map) return null;
+    final nom = j['nom'];
+    if (nom is String && nom.trim().isNotEmpty) return nom.trim();
+    final p = PositionGps.depuisJson(j['position']);
+    if (p == null) return null;
+    String c(double v, int n) =>
+        v.abs().toStringAsFixed(n).replaceAll('.', ',');
+    return '${c(p.latitude, 4)} ${p.latitude < 0 ? 'S' : 'N'}, '
+        '${c(p.longitude, 4)} ${p.longitude < 0 ? 'O' : 'E'}';
   }
 
   Map<String, Object?> versJson() => {
@@ -105,6 +138,9 @@ class ResumeNavigation {
     'role': commeAmi ? 'ami' : 'navigateur',
     'dureeMinutes': dureeMinutes,
     'distanceMetres': distanceMetres,
+    'numero': numero,
+    if (destination != null) 'destination': {'texte': destination},
+    if (lieuArrivee != null) 'lieuArrivee': {'nom': lieuArrivee},
   };
 }
 
@@ -262,6 +298,7 @@ class InvitationNl {
   final String canal; // email ou telephone
   final String perimetre;
   final String lien;
+
   /// envoyee, acceptee, annulee, expiree (non acceptée au bout d'un mois,
   /// RG-PAR-05).
   final String etat;

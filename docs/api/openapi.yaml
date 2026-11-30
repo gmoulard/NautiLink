@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API NautiLink
-  version: 0.2.4
+  version: 0.2.5
   summary: 'API HTTPS entre les applications mobiles, l''Application web, l''espace administrateur et le serveur NautiLink.'
   description: |
     Description de l'API du serveur NautiLink (TODO-3.2). **Validée** : voir
@@ -1869,6 +1869,12 @@ components:
         id: {type: string, format: uuid}
         nom: {type: string}
         numero: {type: integer, minimum: 1, description: 'Numéro de la navigation pour son bateau : 1, 2, 3… dans l''ordre de démarrage, jamais réutilisé (RG-NAV-40).'}
+        destination:
+          type: [object, 'null']
+          description: 'Destination saisie au démarrage (aussi dans les listes, pour le log de nav de l''application mobile, TODO-5.17).'
+          properties:
+            texte: {type: string}
+            position: {$ref: '#/components/schemas/Position'}
         role: {type: string, enum: [navigateur, ami]}
         etat: {type: string, enum: [en_cours, terminee, corbeille]}
         appareilId: {type: string, format: uuid, description: 'Pour son navigateur : téléphone qui a démarré la navigation (absent : démarrée sur le Web, sans téléphone) ; un autre téléphone peut la rejoindre (RG-NAV-39).'}
@@ -1891,11 +1897,6 @@ components:
             version: {type: integer}
             navigateur: {$ref: '#/components/schemas/Personne'}
             chefDeBord: {type: string, description: 'Chef de bord saisi, sinon le nom du navigateur (RG-NAV-36).'}
-            destination:
-              type: [object, 'null']
-              properties:
-                texte: {type: string}
-                position: {$ref: '#/components/schemas/Position'}
             debutEnregistre: {type: string, format: date-time, description: 'Heure enregistrée par le téléphone, base du quota (RG-ECO-02).'}
             finEnregistree: {type: [string, 'null'], format: date-time}
             frequenceMinutes: {$ref: '#/components/schemas/FrequenceMinutes'}

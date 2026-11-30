@@ -2708,6 +2708,48 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Confidentialité'**
   String get footerPrivacy;
+
+  /// No description provided for @logOfBoat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Log de nav de {boat}'**
+  String logOfBoat(String boat);
+
+  /// No description provided for @logNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'n° {number} · '**
+  String logNumber(int number);
+
+  /// No description provided for @logMonths.
+  ///
+  /// In fr, this message translates to:
+  /// **'jan,fév,mar,avr,mai,jun,jul,aoû,sep,oct,nov,déc'**
+  String get logMonths;
+
+  /// No description provided for @logUnderWay.
+  ///
+  /// In fr, this message translates to:
+  /// **'en cours'**
+  String get logUnderWay;
+
+  /// No description provided for @logMile.
+  ///
+  /// In fr, this message translates to:
+  /// **'{miles} mille'**
+  String logMile(String miles);
+
+  /// No description provided for @logMiles.
+  ///
+  /// In fr, this message translates to:
+  /// **'{miles} milles'**
+  String logMiles(String miles);
+
+  /// No description provided for @logTowards.
+  ///
+  /// In fr, this message translates to:
+  /// **'vers {place}'**
+  String logTowards(String place);
 }
 
 class _AppLocalizationsDelegate

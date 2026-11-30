@@ -353,9 +353,62 @@ class _EmailNonVerifieState extends State<_EmailNonVerifie> {
   }
 }
 
+/// Titre d'une ligne du log de nav, comme sur l'Application web (D-156,
+/// TODO-5.17) : « n° 3 · 26-nov-26 14:00-18:00 7 milles vers Toulon » ;
+/// numéro de la navigation pour son bateau (RG-NAV-40), heures locales du
+/// téléphone, « en cours » sans fin, milles arrondis (« 0,4 mille » sous un
+/// mille), « vers » la destination, sinon le lieu d'arrivée, sinon rien.
+String titreLog(AppLocalizations l, ResumeNavigation n) {
+  String d2(int v) => v.toString().padLeft(2, '0');
+  final d = n.debut.toLocal();
+  final mois = l.logMonths.split(',');
+  final s = StringBuffer();
+  if (n.numero != null && n.numero! > 0) s.write(l.logNumber(n.numero!));
+  s.write('${d2(d.day)}-${mois[d.month - 1]}-${d2(d.year % 100)} ');
+  s.write('${fmtTime(d)}-');
+  s.write(n.fin == null ? l.logUnderWay : fmtTime(n.fin!.toLocal()));
+  final m = (n.distanceMetres ?? 0) / 1852;
+  String decimal(double v) {
+    final t = v.toStringAsFixed(1);
+    return l.localeName.startsWith('fr') ? t.replaceAll('.', ',') : t;
+  }
+
+  if (m < 1) {
+    s.write(' ${l.logMile(decimal(m))}');
+  } else if (m.round() == 1) {
+    s.write(' ${l.logMile('1')}');
+  } else {
+    s.write(' ${l.logMiles('${m.round()}')}');
+  }
+  final vers = n.destination ?? (n.fin != null ? n.lieuArrivee : null);
+  if (vers != null && vers.isNotEmpty) s.write(' ${l.logTowards(vers)}');
+  return s.toString();
+}
+
+/// Navigations rangées comme le log de nav de l'Application web (D-156) :
+/// en cours d'abord, puis de la plus récente à la plus ancienne, par bateau
+/// dans l'ordre de leur première apparition.
+List<(String, List<ResumeNavigation>)> logParBateau(
+  List<ResumeNavigation> navigations,
+) {
+  final triees = [...navigations]
+    ..sort((a, b) {
+      if (a.enCours != b.enCours) return a.enCours ? -1 : 1;
+      return b.debut.compareTo(a.debut);
+    });
+  final groupes = <String, (String, List<ResumeNavigation>)>{};
+  for (final n in triees) {
+    final cle = '${n.bateauId}|${n.bateauNom}';
+    groupes.putIfAbsent(cle, () => (n.bateauNom ?? '', [])).$2.add(n);
+  }
+  return groupes.values.toList();
+}
+
 /// « Navigations enregistrées » de la vraie application : liste reçue du
-/// serveur ; hors connexion, la dernière liste reçue, marquée « hors
-/// connexion », et la page Web ne s'ouvre pas (cahier des charges §5.2, RG-COM-06).
+/// serveur, au format du log de nav de l'Application web (« Log de nav de
+/// `<bateau>` », une ligne par navigation, TODO-5.17) ; hors connexion, la
+/// dernière liste reçue, marquée « hors connexion », et la page Web ne
+/// s'ouvre pas (cahier des charges §5.2, RG-COM-06).
 class SavedVoyagesScreen extends StatelessWidget {
   const SavedVoyagesScreen({super.key});
 
@@ -382,30 +435,37 @@ class SavedVoyagesScreen extends StatelessWidget {
                 ),
               ),
             if (mine.isEmpty) Text(l.noSavedVoyages),
-            for (final n in mine)
-              Card(
-                child: ListTile(
-                  title: Text(n.nom),
-                  subtitle: Text(
-                    [
-                      n.bateauNom,
-                      fmtDate(l, n.debut),
-                    ].whereType<String>().join(' · '),
-                  ),
-                  trailing: const Icon(Icons.open_in_new),
-                  onTap: () {
-                    if (depot.horsConnexion) {
-                      ScaffoldMessenger.of(context)
-                          .showSnackBar(SnackBar(content: Text(l.pageOffline)));
-                      return;
-                    }
-                    launchUrl(
-                      Uri.parse(voyagePageUrl(n.id)),
-                      mode: LaunchMode.externalApplication,
-                    );
-                  },
+            for (final (bateau, navigations) in logParBateau(mine)) ...[
+              Padding(
+                padding: const EdgeInsets.only(top: 8, bottom: 4),
+                child: Text(
+                  l.logOfBoat(bateau),
+                  style: Theme.of(context).textTheme.titleMedium,
                 ),
               ),
+              for (final n in navigations)
+                Card(
+                  child: ListTile(
+                    title: Text(titreLog(l, n)),
+                    subtitle: Text(n.nom),
+                    trailing: n.enCours
+                        ? Chip(label: Text(l.inProgress))
+                        : const Icon(Icons.open_in_new),
+                    onTap: () {
+                      if (depot.horsConnexion) {
+                        ScaffoldMessenger.of(
+                          context,
+                        ).showSnackBar(SnackBar(content: Text(l.pageOffline)));
+                        return;
+                      }
+                      launchUrl(
+                        Uri.parse(voyagePageUrl(n.id)),
+                        mode: LaunchMode.externalApplication,
+                      );
+                    },
+                  ),
+                ),
+            ],
             const PiedDePage(),
           ],
         ),
