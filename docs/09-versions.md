@@ -45,6 +45,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
+| 2026-11-30 | 0.2.27 | 0.2.7 (proposition) | 0.5.16 (vraie application, APK et IPA, iPhone seulement) ; démonstration 0.0.1 figée | 0.0.13 | Ligne « Navigateur » retirée des informations d'une navigation (page et PDF) quand le chef de bord est le navigateur (TODO-6.26, [D-202](07-decisions.md#d-202)) ; API, application et site inchangés, compatibles. |
 | 2026-11-30 | 0.2.26 | 0.2.7 (proposition) | 0.5.16 (vraie application, APK et IPA, iPhone seulement) ; démonstration 0.0.1 figée | 0.0.13 | Journal des actions de l'espace administrateur gardé une semaine au lieu de 3 ans, purgé chaque minute (TODO-7.3, [D-202](07-decisions.md#d-202)) ; API, application et site inchangés, compatibles. |
 | 2026-11-30 | 0.2.25 | 0.2.7 (proposition) | 0.5.16 (vraie application, APK et IPA, iPhone seulement) ; démonstration 0.0.1 figée | 0.0.13 | Logo NautiLink et bouton « Log de nav » dans l'en-tête de l'espace administrateur (TODO-7.5) ; API, application et site inchangés, compatibles. |
 | 2026-11-30 | 0.2.24 | 0.2.7 (proposition) | 0.5.16 (vraie application, APK et IPA, iPhone seulement) ; démonstration 0.0.1 figée | 0.0.13 | Logo NautiLink en icône de l'onglet du navigateur Internet, sur l'Application web et l'espace administrateur (TODO-6.27) ; API, application et site inchangés, compatibles. |

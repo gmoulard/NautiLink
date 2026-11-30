@@ -475,6 +475,14 @@ func (a *app) detailler(ctx context.Context, n navLigne, role string) (navigatio
 }
 
 // chefDeBord : chef de bord saisi, sinon le nom du navigateur (RG-NAV-36).
+// NavigateurAffiche : la ligne « Navigateur » des informations (page de la
+// navigation, PDF) n'est donnée que si le chef de bord est quelqu'un
+// d'autre : le navigateur chef de bord n'est nommé qu'une fois, comme chef de
+// bord (RG-WEB-12, D-202).
+func (n navigationJSON) NavigateurAffiche() bool {
+	return n.Navigateur != nil && !strings.EqualFold(strings.TrimSpace(n.ChefDeBord), strings.TrimSpace(n.Navigateur.Nom))
+}
+
 func chefDeBord(n navLigne, navigateur string) string {
 	if n.chef != nil {
 		return *n.chef

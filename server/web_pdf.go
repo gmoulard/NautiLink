@@ -96,7 +96,7 @@ func exportPDF(d donneesNavigation, evts []evenementJSON, photos map[string][]by
 		}
 	}
 	titre("Informations")
-	if n.Navigateur != nil {
+	if n.NavigateurAffiche() {
 		ligne("Navigateur", n.Navigateur.Nom)
 	}
 	ligne("Chef de bord", n.ChefDeBord)

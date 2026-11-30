@@ -35,7 +35,7 @@ Pas de publication sur Google Play ; l'application iPhone est en préparation po
 
 | Composant | Version | Modifications majeures |
 |-----------|---------|------------------------|
-| Serveur (API, Application web, espace administrateur) | 0.2.26 (API 0.2.7) | Journal des actions de l'administration gardé une semaine ; avant : logo et bouton « Log de nav » dans l'espace administrateur |
+| Serveur (API, Application web, espace administrateur) | 0.2.27 (API 0.2.7) | Navigateur nommé une seule fois quand il est chef de bord ; avant : journal des actions de l'administration gardé une semaine |
 | Application mobile (Android, iPhone) | 0.5.16 | Écran de détail d'une navigation en lecture seule et écran « Modification » (nom, chef de bord, destination, bateau, heures, texte et photo, suppression) |
 | Site de présentation | 0.0.13 | Fréquence d'envoi automatique de 1 minute |
 | Démonstration V0 | 0.0.1 (figée) | Première démonstration, figée au commit `8ac9c1a` |

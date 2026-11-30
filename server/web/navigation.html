@@ -137,7 +137,7 @@
 <h2 id="titre-infos">Informations</h2>
 <p class="etat {{.N.Etat}}">{{if .EnCours}}Navigation en cours{{else if .Corbeille}}Dans la corbeille{{else}}Navigation terminée{{end}}{{if .N.ClotureAutomatiqueLe}} — clôturée automatiquement, quota épuisé{{end}}</p>
 <dl class="resume infos">
-  <dt>Navigateur</dt><dd>{{.N.Navigateur.Nom}}</dd>
+  {{if .N.NavigateurAffiche}}<dt>Navigateur</dt><dd>{{.N.Navigateur.Nom}}</dd>{{end}}
   {{if .N.ChefDeBord}}<dt>Chef de bord</dt><dd>{{.N.ChefDeBord}}</dd>{{end}}
   <dt>Bateau</dt><dd>{{.N.Bateau.Nom}}</dd>
   {{if .N.Numero}}<dt>Numéro</dt><dd>{{.N.Numero}}</dd>{{end}}

@@ -269,3 +269,25 @@ func entre(s, debut, fin string) string {
 	s = s[i+len(debut):]
 	return s[:strings.Index(s, fin)]
 }
+
+// TestNavigateurChefDeBord : la ligne « Navigateur » n'est donnée que si le
+// chef de bord est quelqu'un d'autre (RG-WEB-12, D-202), sur la page et dans
+// le PDF.
+func TestNavigateurChefDeBord(t *testing.T) {
+	for _, c := range []struct {
+		chef    string
+		affiche bool
+	}{{"Paul", false}, {" paul ", false}, {"Marie", true}} {
+		d := donneesNavEssai(true, false)
+		nav := d.D.(donneesNavigation)
+		nav.N.ChefDeBord = c.chef
+		d.D = nav
+		page := rendu(t, "navigation.html", d)
+		if strings.Contains(page, "<dt>Navigateur</dt>") != c.affiche || !strings.Contains(page, "<dt>Chef de bord</dt><dd>"+c.chef) {
+			t.Errorf("chef de bord %q : ligne « Navigateur » affichée %v attendue", c.chef, c.affiche)
+		}
+		if nav.N.NavigateurAffiche() != c.affiche {
+			t.Errorf("chef de bord %q : NavigateurAffiche", c.chef)
+		}
+	}
+}
