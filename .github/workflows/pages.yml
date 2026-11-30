@@ -244,7 +244,9 @@ jobs:
     env:
       WEBSITE: ${{ needs.choix.outputs.website }}
       ANDROID: ${{ needs.choix.outputs.android }}
-      IPHONE: ${{ needs.choix.outputs.iphone }}
+      # IPA reprise du site publié si la construction iPhone n'a pas abouti
+      # (par exemple aucune machine macOS de GitHub disponible : job annulé).
+      IPHONE: ${{ needs.ios.result == 'success' && 'true' || 'false' }}
       COMMIT: ${{ github.sha }}
       BUILD: ${{ github.run_number }}
       APP_VERSION: ${{ needs.choix.outputs.app_version }}
@@ -313,8 +315,11 @@ jobs:
           (cd ../demo-v0/app && flutter pub get \
             && flutter build apk --release $DEFINES_DEMO --dart-define=NAUTILINK_VERSION=$DEMO_V0_VERSION --dart-define=NAUTILINK_COMMIT=$DEMO_V0_COMMIT --dart-define=NAUTILINK_MODE=demo \
             && cp build/app/outputs/flutter-apk/app-release.apk "../../app/$APK")
+      - name: Construction iPhone non aboutie
+        if: needs.choix.outputs.iphone == 'true' && needs.ios.result != 'success'
+        run: echo "::warning title=iPhone::Construction iPhone ${{ needs.ios.result }} (machine macOS indisponible ?) : l'IPA déjà publiée est reprise"
       - uses: actions/download-artifact@v4
-        if: needs.choix.outputs.iphone == 'true'
+        if: env.IPHONE == 'true'
         with:
           name: ipa
           path: ipa
