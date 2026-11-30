@@ -15,6 +15,8 @@
   --alert-line: #F6C6C6;
   --sky: #DDEFFB;
   --page: #F4FAFE;
+  /* Fond d'eau (docs/assets/fondEau.png, copie réduite assets/fond-eau.jpg, 2026-11-30) sous un voile pour la lisibilité. */
+  --voile: linear-gradient(rgba(244,250,254,.6), rgba(244,250,254,.6));
   --surface: #FFFFFF;
   --fg: #0B2A55;
   --muted: #4A6380;
@@ -36,7 +38,7 @@
   :root {
     --navy: #0E2A43; --teal: #2BC0C6; --action: #2BC0C6; --action-hover: #5ED3D8; --action-fg: #08172A;
     --link: #5AAEE6; --icon: #5AAEE6; --alert: #E35D5D; --alert-text: #FFB4AB; --alert-bg: #3A1518; --alert-line: #6B2A30;
-    --sky: #0F2438; --page: #08172A; --surface: #15314D; --fg: #E3EEF7; --muted: #9BB4C9; --line: #24476A;
+    --sky: #0F2438; --page: #08172A; --voile: linear-gradient(rgba(8,23,42,.82), rgba(8,23,42,.82)); --surface: #15314D; --fg: #E3EEF7; --muted: #9BB4C9; --line: #24476A;
     --sea-1: #1B5384; --sea-2: #123F68; --sea-3: #0A2A48;
     --wave-1: #1B4A73; --wave-2: #123F68; --footer: #0A2A48; --footer-fg: #E3EEF7;
     --shadow: 0 8px 24px rgba(0, 0, 0, .35);
@@ -45,7 +47,7 @@
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
-body { margin: 0; background: var(--page); color: var(--fg); font-family: var(--font); font-size: 17px; line-height: 1.6; }
+body { margin: 0; background: var(--voile), url(assets/fond-eau.jpg) center top / cover no-repeat fixed, var(--page); color: var(--fg); font-family: var(--font); font-size: 17px; line-height: 1.6; }
 img { max-width: 100%; height: auto; }
 svg { display: block; }
 a { color: var(--link); text-underline-offset: 2px; }
