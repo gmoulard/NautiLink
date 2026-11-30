@@ -45,6 +45,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
+| 2026-11-30 | 0.2.10 | 0.2.1 (proposition) | 0.5.11 (vraie application, APK et IPA, iPhone seulement) ; démonstration 0.0.1 figée | 0.0.12 | `canette-mer.jpg` recadrée par l'utilisateur (moins de ciel au-dessus du voilier) dans l'application mobile et l'Application web (copie recompressée, 445 Ko), panneau de l'Application web remonté sous le voilier ; site inchangé ; compatibilité inchangée. |
 | 2026-11-30 | 0.2.9 | 0.2.1 (proposition) | 0.5.10 (vraie application, APK et IPA, iPhone seulement) ; démonstration 0.0.1 figée | 0.0.12 | Une seule image pour le bandeau et le fond de page (`docs/assets/canetteMer.png`) dans l'Application web, le site vitrine et l'application mobile ; compatibilité inchangée. |
 | 2026-11-30 | 0.2.8 | 0.2.1 (proposition) | 0.5.9 (vraie application, APK et IPA, iPhone seulement) ; démonstration 0.0.1 figée | 0.0.11 | Nouveau fond d'eau choisi par l'utilisateur (`docs/etudes/fondEau.png`, mer bleu foncé) pour l'Application web, le site vitrine et l'application mobile ; compatibilité inchangée. |
 | 2026-11-30 | 0.2.7 | 0.2.1 (proposition) | 0.5.8 (vraie application, APK et IPA, iPhone seulement) ; démonstration 0.0.1 figée | 0.0.10 | Fond d'eau derrière tous les écrans de la vraie application (`app/assets/fond-eau.jpg`, `FondEau` de `app/lib/theme.dart`) ; compatibilité inchangée. |

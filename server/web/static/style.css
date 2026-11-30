@@ -269,16 +269,16 @@ header .marque, header .signature { color: #0B2A55; text-shadow: 0 1px 2px rgba(
 body:not(.admin) header nav { padding-top: 24px; }
 body:not(.admin) header nav a, button.menu { background: rgba(255,255,255,.88); color: #0B2A55; }
 body:not(.admin) header nav a[aria-current="page"] { background: #0D4F8C; color: #FFFFFF; }
-/* Bandeau : le voilier (vers 30 à 40 % de la largeur depuis le haut de la
-   photo) reste visible au-dessus du panneau. */
-main { margin-top: clamp(0px, calc(46vw - 180px), 480px); background: rgba(255,255,255,.95);
+/* Bandeau : le voilier (jusqu'à 15 % de la largeur depuis le haut de la
+   photo recadrée par l'utilisateur) reste visible au-dessus du panneau. */
+main { margin-top: clamp(0px, calc(16vw - 80px), 300px); background: rgba(255,255,255,.95);
   border-radius: var(--rayon); box-shadow: var(--ombre); }
 /* Écrans d'accès : le bandeau est celui de la page ; la carte du formulaire
    est posée dessous. */
 body:has(.acces) main { margin-top: 0; background: transparent; box-shadow: none; }
 .acces { background: transparent; box-shadow: none; overflow: visible; }
 .acces-decor, .acces-marque, .acces-vagues { display: none; } /* logo et nom : ceux de l'en-tête */
-.acces-ciel { min-height: clamp(40px, calc(46vw - 190px), 420px); }
+.acces-ciel { min-height: clamp(20px, calc(16vw - 120px), 300px); }
 .acces-corps { background: var(--surface); border-radius: 24px; box-shadow: var(--ombre); padding-bottom: 20px; }
 @media (prefers-color-scheme: dark) {
   main { background: rgba(8,23,42,.93); }
@@ -289,7 +289,8 @@ body:has(.acces) main { margin-top: 0; background: transparent; box-shadow: none
   .acces-corps, .acces-vagues { max-width: 440px; margin: 0 auto; }
   .acces-corps { position: relative; padding-top: 20px; }
 }
-@media (max-width: 720px) { body:not(.admin) header nav { padding-top: 0; } main { margin-top: clamp(0px, calc(46vw - 120px), 200px); } }
+@media (max-width: 720px) { body:not(.admin) header nav { padding-top: 0; } main { margin-top: 0; }
+  header { background: linear-gradient(180deg, rgba(255,255,255,.6) 0, rgba(255,255,255,.45) 100%); } }
 /* Log de nav : fenêtre d'aperçu à droite de la ligne, au-dessus si la place
    manque en bas de l'écran (static/log.js). */
 @media (min-width: 721px) { .bulle { left: auto; right: 16px; } }
