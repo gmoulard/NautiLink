@@ -167,6 +167,12 @@ func champsModifies(r *http.Request, n navLigne, chefAffiche string) (champs, er
 		c["chefDeBord"] = enJSON(chef)
 	}
 	if n.enCours() {
+		// Le bateau d'une navigation en cours ne se change pas : un bateau
+		// envoyé quand même est transmis pour que le serveur le refuse
+		// (navigation_en_cours, RG-NAV-22, D-199).
+		if b := r.FormValue("bateauId"); b != "" && b != n.bateau {
+			c["bateauId"] = enJSON(b)
+		}
 		return c, nil
 	}
 	avant := ""

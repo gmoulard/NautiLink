@@ -115,8 +115,13 @@ func TestChampsModifies(t *testing.T) {
 	}
 	enCours := n
 	enCours.fin, enCours.finEnr = nil, nil
-	if c, _ := champsModifies(formulaire(change), enCours, ""); len(c) != 1 || !c.a("nom") {
-		t.Fatalf("en cours, le nom seul : %v", c)
+	// En cours : destination et heures ignorées ; un autre bateau est
+	// transmis pour que le serveur le refuse (D-199).
+	if c, _ := champsModifies(formulaire(change), enCours, ""); len(c) != 2 || !c.a("nom") || string(c["bateauId"]) != `"b2"` {
+		t.Fatalf("en cours, le nom et le bateau refusé ensuite : %v", c)
+	}
+	if c, _ := champsModifies(formulaire(inchange), enCours, ""); len(c) != 0 {
+		t.Fatalf("en cours, même bateau : %v", c)
 	}
 }
 

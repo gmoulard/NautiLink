@@ -81,4 +81,29 @@ func TestNumeroNavigation(t *testing.T) {
 	if code, r := e.appel("PATCH", "/navigations/"+n2, nav, map[string]any{"nom": "Mistral — Groix"}); code != 200 || r["numero"] != 1.0 {
 		t.Fatalf("autre modification : %d %v", code, r["numero"])
 	}
+	// Navigation en cours : le bateau ne se change pas, ni par l'API ni par
+	// la page « Modification » de l'Application web (RG-NAV-22, D-199).
+	if code, r := e.appel("PATCH", "/navigations/"+n4, nav, map[string]any{"bateauId": b2["id"]}); code != 409 || r["code"] != "navigation_en_cours" {
+		t.Fatalf("bateau changé pendant la navigation : %d %v", code, r)
+	}
+	rec := web.envoyer("POST", "/nautilink/navigations/"+n4+"/modification", map[string]string{"nom": "Alizé — Glénan", "bateauId": b2["id"].(string)})
+	if rec.Code != 409 || !strings.Contains(rec.Body.String(), `role="alert">La destination, le bateau et les heures se modifient une fois la navigation terminée.`) {
+		t.Fatalf("bateau changé pendant la navigation depuis le Web : %d %s", rec.Code, rec.Body.String())
+	}
+	if _, r := e.appel("GET", "/navigations/"+n4, nav, nil); r["bateau"].(map[string]any)["id"] != bateau || r["numero"] != 4.0 {
+		t.Fatalf("navigation en cours modifiée : %v %v", r["bateau"], r["numero"])
+	}
+	// Une fois terminée, elle change de bateau et prend le numéro suivant du
+	// nouveau bateau ; revenue sur son premier bateau, elle n'y reprend pas
+	// son ancien numéro (D-199).
+	fin := map[string]any{"id": uuid(t), "type": "fin", "heureAcquisition": heure(t0.Add(7 * time.Hour)), "numeroOrdre": 2}
+	if code, r := e.appel("PUT", "/navigations/"+n4+"/fin", nav, fin); code != 200 {
+		t.Fatalf("fin : %d %v", code, r)
+	}
+	if code, r := e.appel("PATCH", "/navigations/"+n4, nav, map[string]any{"bateauId": b2["id"]}); code != 200 || r["numero"] != 2.0 {
+		t.Fatalf("navigation terminée changée de bateau : %d %v", code, r["numero"])
+	}
+	if code, r := e.appel("PATCH", "/navigations/"+n4, nav, map[string]any{"bateauId": bateau}); code != 200 || r["numero"] != 5.0 {
+		t.Fatalf("retour sur le premier bateau : %d %v", code, r["numero"])
+	}
 }

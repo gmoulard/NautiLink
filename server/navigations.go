@@ -988,7 +988,9 @@ func (a *app) navigations(ctx context.Context, utilisateur, role, etat, bateau s
 
 // modifierNavigation : PATCH (RG-NAV-17, RG-NAV-22) : nom à tout moment ;
 // destination, bateau (parmi les siens) et heures une fois la navigation
-// terminée. Le quota reste calculé sur les heures enregistrées (RG-ECO-02).
+// terminée : le bateau d'une navigation en cours est refusé
+// (navigation_en_cours, D-199). Le quota reste calculé sur les heures
+// enregistrées (RG-ECO-02).
 func (a *app) modifierNavigation(ctx context.Context, utilisateur, id string, c champs) (navigationJSON, error) {
 	n, err := a.navigationModifiable(ctx, utilisateur, id)
 	if err != nil {
