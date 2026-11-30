@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"errors"
+	"log"
 	"net/http"
 	"strconv"
 	"strings"
@@ -693,6 +694,48 @@ func (a *app) accepterInvitation(ctx context.Context, ami, jeton string) (accesJ
 				strings.Replace(portee, "ses", "vos", 1)+".\n\nNautiLink — Version bêta\n")
 	}
 	return ac, nil
+}
+
+// accepterInvitationsDeLAdresse : à la création d'un compte, dès que son
+// adresse est confirmée (lien de RG-CPT-09, ou compte Google ou Apple à
+// l'adresse vérifiée), les invitations en attente envoyées par e-mail à
+// cette adresse, ni expirées ni annulées, sont acceptées : le compte devient
+// ami des navigateurs qui l'ont invité, avec le périmètre de chaque
+// invitation, comme par le lien (e-mails « nouvel accès », RG-NOT-02). Les
+// amis enregistrés à cette adresse sont rattachés au compte (RG-CTC-06,
+// RG-PAR-12, D-197). Sans adresse confirmée, rien : une adresse saisie par
+// un autre ne donne aucun accès. Les erreurs sont notées au journal, sans
+// faire échouer la connexion.
+func (a *app) accepterInvitationsDeLAdresse(ctx context.Context, utilisateur string) {
+	var email string
+	err := a.b.pool.QueryRow(ctx, "SELECT email FROM utilisateurs WHERE id = $1 AND email_verifie_le IS NOT NULL",
+		utilisateur).Scan(&email)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return
+	}
+	if err == nil {
+		_, err = a.b.pool.Exec(ctx, `UPDATE contacts SET utilisateur_id = $1, version = version + 1,
+			modification = nextval('modifications'), modifie_le = now()
+			WHERE utilisateur_id IS NULL AND supprime_le IS NULL AND lower(email) = lower($2)`, utilisateur, email)
+	}
+	var jetons []string
+	if err == nil {
+		var lignes pgx.Rows
+		lignes, err = a.b.pool.Query(ctx, `SELECT jeton FROM invitations WHERE canal = 'email' AND lower(email) = lower($1)
+			AND etat = 'envoyee' AND expire_le > now() AND navigateur_id <> $2 ORDER BY creee_le`, email, utilisateur)
+		if err == nil {
+			jetons, err = pgx.CollectRows(lignes, pgx.RowTo[string])
+		}
+	}
+	if err != nil {
+		log.Printf("invitations en attente de %s : %v", utilisateur, err)
+		return
+	}
+	for _, j := range jetons {
+		if _, err := a.accepterInvitation(ctx, utilisateur, j); err != nil {
+			log.Printf("invitation en attente acceptée pour %s : %v", utilisateur, err)
+		}
+	}
 }
 
 // ------------------------------------------------------------------ accès

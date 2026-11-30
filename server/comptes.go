@@ -171,6 +171,9 @@ func (a *app) verifierEmail(ctx context.Context, jeton string) (string, error) {
 		return "", &erreurAPI{http.StatusNotFound, "introuvable",
 			"Ce lien n'est plus valable. Connectez-vous pour en recevoir un nouveau.", 0}
 	}
+	if err == nil {
+		a.accepterInvitationsDeLAdresse(ctx, id)
+	}
 	return id, err
 }
 
@@ -286,7 +289,11 @@ func (a *app) connexionExterne(ctx context.Context, r *http.Request, fournisseur
 		fournisseur, idt.Sujet, id); err != nil {
 		return "", err
 	}
-	return id, tx.Commit(ctx)
+	if err := tx.Commit(ctx); err != nil {
+		return "", err
+	}
+	a.accepterInvitationsDeLAdresse(ctx, id)
+	return id, nil
 }
 
 // rattacherIdentite : identité Google ou Apple rattachée au compte existant
@@ -312,7 +319,11 @@ func (a *app) rattacherIdentite(ctx context.Context, fournisseur string, idt ide
 	if _, err := tx.Exec(ctx, "UPDATE utilisateurs SET email_verifie_le = coalesce(email_verifie_le, now()) WHERE id = $1", id); err != nil {
 		return err
 	}
-	return tx.Commit(ctx)
+	if err := tx.Commit(ctx); err != nil {
+		return err
+	}
+	a.accepterInvitationsDeLAdresse(ctx, id)
+	return nil
 }
 
 // ------------------------------------------------------------------ profil
