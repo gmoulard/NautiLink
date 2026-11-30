@@ -13,7 +13,7 @@
 <body class="admin">
 <header>
   <div class="ligne">
-    <a class="marque" href="{{.Base}}/admin/">NautiLink · Administration</a>
+    <a class="marque" href="{{.Base}}/admin/"><img class="logo" src="{{.Base}}/static/logo-nautilink.png" alt="" width="36" height="36">NautiLink · Administration</a>
     {{if .Connecte}}<span class="signature">{{.Email}}</span>{{end}}
     <button class="menu-bouton secondaire" type="button" aria-expanded="false" aria-controls="menu" hidden>Menu</button>
     <nav id="menu" aria-label="Menu de l'administration">
@@ -24,6 +24,7 @@
       <a href="{{.Base}}/admin/annonces">Annonces</a>
       <a href="{{.Base}}/admin/journal">Journal</a>
       <a href="{{.Base}}/admin/reglages">Réglages</a>
+      <a class="vers-log" href="{{.Base}}/">Log de nav</a>
       <form class="enligne" method="post" action="{{.Base}}/admin/deconnexion"><button class="secondaire" type="submit">Se déconnecter</button></form>
     {{end}}
     </nav>

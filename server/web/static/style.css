@@ -94,6 +94,9 @@ textarea, input[type=date] { width: 100%; padding: 8px 12px; font: inherit; colo
 .admin header { background: var(--texte); }
 .admin header .marque, .admin header .signature { color: var(--fond); }
 .admin nav a { color: var(--fond); }
+/* Bouton « Log de nav » vers l'Application web (TODO-7.5) */
+.admin nav a.vers-log { background: #1565C0; color: #FFFFFF; border-radius: 999px; padding: 6px 16px; font-weight: 600; }
+.admin nav a.vers-log:hover { text-decoration: none; filter: brightness(1.1); }
 dl.chiffres { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0; }
 dl.chiffres dd { margin: 0; font-weight: 600; }
 

@@ -43,3 +43,25 @@ func TestMenuAdministrationWeb(t *testing.T) {
 		t.Fatalf("espace administrateur sans sa connexion : %d %q", rec.Code, rec.Header().Get("Location"))
 	}
 }
+
+// TestEnteteAdministration : logo NautiLink et bouton « Log de nav » vers
+// l'Application web dans l'en-tête de l'espace administrateur (TODO-7.5) ;
+// pas de bouton avant la connexion.
+func TestEnteteAdministration(t *testing.T) {
+	var b strings.Builder
+	if err := pages.ExecuteTemplate(&b, "admin-message.html", &donneesAdmin{Base: "/nautilink", Connecte: true}); err != nil {
+		t.Fatal(err)
+	}
+	s := b.String()
+	if !strings.Contains(s, `<a class="marque" href="/nautilink/admin/"><img class="logo" src="/nautilink/static/logo-nautilink.png"`) ||
+		!strings.Contains(s, `<a class="vers-log" href="/nautilink/">Log de nav</a>`) {
+		t.Fatalf("en-tête : %s", s)
+	}
+	b.Reset()
+	if err := pages.ExecuteTemplate(&b, "admin-message.html", &donneesAdmin{Base: "/nautilink"}); err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(b.String(), "vers-log") {
+		t.Fatal("bouton « Log de nav » avant la connexion")
+	}
+}
