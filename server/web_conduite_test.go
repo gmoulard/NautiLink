@@ -18,6 +18,18 @@ func TestRenduConduite(t *testing.T) {
 	if s := rendu(t, "navigation.html", donneesNavEssai(false, true)); strings.Contains(s, "Pendant la navigation") {
 		t.Error("ami : formulaires de conduite affichés")
 	}
+	// Conduite sur la page en lecture, pas sur la page « Modification »,
+	// qui ne propose ni le bateau ni les heures pendant la navigation
+	// (RG-WEB-12, D-200, D-199).
+	nav := enCours.D.(donneesNavigation)
+	nav.Edition, nav.Modifier = true, &modificationNav{Nom: nav.N.Nom}
+	copie := *enCours
+	copie.D = nav
+	modif := &copie
+	if s := rendu(t, "navigation.html", modif); strings.Contains(s, "Pendant la navigation") || strings.Contains(s, "/sos?navigation=") ||
+		strings.Contains(s, "Terminer la navigation") || strings.Contains(s, `name="bateauId"`) || !strings.Contains(s, "Modifier la navigation") {
+		t.Error("page « Modification » d'une navigation en cours : conduite ou bateau affichés")
+	}
 	if s := rendu(t, "navigation.html", donneesNavEssai(true, false)); strings.Contains(s, "Pendant la navigation") {
 		t.Error("navigation terminée : formulaires de conduite affichés")
 	}
