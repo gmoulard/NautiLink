@@ -45,6 +45,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
+| 2026-11-30 | 0.2.7 | 0.2.1 (proposition) | 0.5.8 (vraie application, APK et IPA, iPhone seulement) ; démonstration 0.0.1 figée | 0.0.10 | Fond d'eau derrière tous les écrans de la vraie application (`app/assets/fond-eau.jpg`, `FondEau` de `app/lib/theme.dart`) ; compatibilité inchangée. |
 | 2026-11-30 | 0.2.7 | 0.2.1 (proposition) | 0.5.7 (vraie application, APK et IPA, iPhone seulement) ; démonstration 0.0.1 figée | 0.0.10 | Fond d'eau du site vitrine (`docs/assets/fondEau.png`, copie réduite `site/assets/fond-eau.jpg`) sous un voile clair ou sombre ; compatibilité inchangée. |
 | 2026-11-30 | 0.2.7 | 0.2.1 (proposition) | 0.5.7 (vraie application, APK et IPA, iPhone seulement) ; démonstration 0.0.1 figée | 0.0.9 | TODO-6.21 : look de l'Application web (photo du voilier en en-tête, fond d'eau, boutons bleus, aperçu de la log de nav à droite) ; compatibilité inchangée. |
 | 2026-11-30 | 0.2.6 | 0.2.1 (proposition) | 0.5.7 (vraie application, APK et IPA, iPhone seulement ; `Info.plist` avec `NSLocationAlwaysAndWhenInUseUsageDescription`, TODO-10.11) ; démonstration 0.0.1 figée | 0.0.9 | TODO-3.24 : premier bouton de l'en-tête du site « Utiliser » au lieu de « Télécharger » ; compatibilité inchangée. |

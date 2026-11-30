@@ -92,7 +92,9 @@ ThemeData nlTheme(Brightness brightness, {bool reel = false}) {
   );
   const pilule = StadiumBorder();
   final theme = base.copyWith(
-    scaffoldBackgroundColor: bg,
+    // Vraie application : fond des pages translucide sur le fond d'eau
+    // ([FondEau], docs/assets/fondEau.png, 2026-11-30).
+    scaffoldBackgroundColor: reel ? bg.withValues(alpha: .82) : bg,
     textTheme: base.textTheme.copyWith(
       headlineSmall: displayStyle(24, color: fg),
       titleLarge: displayStyle(20, color: fg),
@@ -596,6 +598,28 @@ class DemoBanner extends StatelessWidget {
 /// l'écran (D-128) ; dans la vraie application, il est intégré à la fin de
 /// chaque page, après les boutons, avec le lien vers le mémo sécurité en mer
 /// (`PiedDePage`, Q-102).
+/// Fond d'eau derrière tous les écrans de la vraie application
+/// (`assets/fond-eau.jpg`, copie réduite de docs/assets/fondEau.png,
+/// choisi par l'utilisateur le 2026-11-30) ; les pages le laissent voir par
+/// leur fond translucide ([nlTheme]).
+class FondEau extends StatelessWidget {
+  const FondEau({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: const BoxDecoration(
+      color: NlColors.sky,
+      image: DecorationImage(
+        image: AssetImage('assets/fond-eau.jpg'),
+        fit: BoxFit.cover,
+      ),
+    ),
+    child: child,
+  );
+}
+
 class AppFrame extends StatelessWidget {
   const AppFrame({super.key, required this.child});
 
@@ -603,7 +627,7 @@ class AppFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (DepotScope.reel(context)) return child;
+    if (DepotScope.reel(context)) return FondEau(child: child);
     final theme = Theme.of(context);
     return Column(
       children: [
