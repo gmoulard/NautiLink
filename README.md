@@ -31,6 +31,17 @@ Le site tient sur une seule page à sections ([D-192](docs/07-decisions.md#d-192
 
 Pas de publication sur Google Play ; l'application iPhone est en préparation pour l'App Store ([D-194](docs/07-decisions.md#d-194), [guide](docs/etudes/app-store.md)) : le même workflow l'envoie à App Store Connect quand les secrets Apple sont posés. Le site est construit et publié par le workflow « Site GitHub Pages » à chaque modification de `site/` ou `app/` sur `main` ; il faut que GitHub Pages soit activé (Settings → Pages → Source : GitHub Actions).
 
+## Versions
+
+| Composant | Version | Modifications majeures |
+|-----------|---------|------------------------|
+| Serveur (API, Application web, espace administrateur) | 0.2.22 (API 0.2.7) | Suppression d'une navigation terminée acceptée depuis l'application mobile ; avant : prévision AROME, connexion Google et Apple sur l'Application web |
+| Application mobile (Android, iPhone) | 0.5.16 | Écran de détail d'une navigation en lecture seule et écran « Modification » (nom, chef de bord, destination, bateau, heures, texte et photo, suppression) |
+| Site de présentation | 0.0.13 | Fréquence d'envoi automatique de 1 minute |
+| Démonstration V0 | 0.0.1 (figée) | Première démonstration, figée au commit `8ac9c1a` |
+
+Compatibilité entre ces versions et historique : [docs/09-versions.md](docs/09-versions.md).
+
 ## Documents
 
 | Fichier | Contenu |

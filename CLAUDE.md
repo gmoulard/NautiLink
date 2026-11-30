@@ -72,7 +72,7 @@ Dans un même commit :
 
 ## Versions
 
-Serveur (`server/VERSION`), application (`version:` de `app/pubspec.yaml`) et site (`site/VERSION`) ont chacun leur version (D-128). Changer une version : dans le même commit, ajouter une ligne à la matrice de `docs/09-versions.md`. Le serveur est déployé par l'image `:latest` de `server/compose.yaml` (D-173) : aucune étiquette à changer.
+Serveur (`server/VERSION`), application (`version:` de `app/pubspec.yaml`) et site (`site/VERSION`) ont chacun leur version (D-128). Changer une version : dans le même commit, ajouter une ligne à la matrice de `docs/09-versions.md` et mettre à jour le tableau « Versions » du `README.md` (version et modifications majeures du composant). Le serveur est déployé par l'image `:latest` de `server/compose.yaml` (D-173) : aucune étiquette à changer.
 
 ## Vérifications avant commit
 
