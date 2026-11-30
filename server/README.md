@@ -122,6 +122,29 @@ Mots de passe hachés par argon2id ; jetons tirés au hasard, seule leur emprein
 - `nautilink-server mail-essai <adresse>` : envoie un e-mail d'essai par le relais (sur le Pi : `docker exec <conteneur> /nautilink-server mail-essai …`) ;
 - `nautilink-server version` : version, build et commit, par exemple `0.0.1 (build 12, commit 93b0f97)`.
 
+## E-mails qui ne partent pas
+
+Chaque e-mail est inscrit dans les journaux du serveur (TODO-4.22) : `e-mail « <sujet> » (@<domaine>) remis au relais`, ou `… non envoyé : <réponse du relais>`. L'e-mail n'est pas renvoyé ensuite, sauf l'alerte SOS (RG-SOS-18). Sur le Pi, dans le dossier du service :
+
+```bash
+docker compose logs --since 24h nautilink | grep -E "e-mail «"      # chaque envoi et son résultat
+docker compose exec nautilink /nautilink-server mail-essai <votre adresse>   # essai direct par le relais
+docker compose config | grep -E "NAUTILINK_SMTP|PI_SMTP|NAUTILINK_EXPEDITEUR|pi-appliance-mail"
+sudo journalctl -u pi-appliance --since today | grep "relais d'e-mails"   # côté console pi-appliance
+```
+
+| Message | Cause | Que faire |
+|---------|-------|-----------|
+| `relais d'e-mails non réglé (NAUTILINK_SMTP_HOTE)` | variable vide | relire `compose.yaml` et `.env` |
+| `dial tcp …: connect: connection refused` ou `i/o timeout` | relais injoignable : console arrêtée, `-mail-relay=false`, `extra_hosts` absent | case « Envoi d'e-mails » de la fiche du service, puis « Reconstruire » |
+| `554 relais refuse : ouvrez l'envoi d'e-mails…` | case « Envoi d'e-mails » non cochée, ou conteneur absent du réseau `pi-appliance` | cocher la case ; `docker network inspect pi-appliance` doit lister le conteneur `nautilink` |
+| `421 service temporairement indisponible` | la console ne lit pas le réseau `pi-appliance` | journal de la console |
+| `451 … l'envoi des e-mails n'est pas réglé sur ce Pi` | envoi des e-mails de la console pas réglé | régler et essayer l'envoi dans la console |
+| `451 … trop d'e-mails envoyés dans l'heure` | limite de 60 e-mails par heure pour tout le Pi, vite atteinte par la trace au navigateur (un e-mail par position, RG-NOT-06), surtout à la fréquence de 1 minute | attendre une heure ; [Q-104](../docs/06-questions-ouvertes.md#q-104) |
+| `451 … ` autre | le SMTP de la console refuse (mot de passe, fournisseur) | journal de la console |
+| `remis au relais` mais rien reçu | le relais l'a passé au SMTP de la console : courrier indésirable, ou refus du fournisseur | dossier « Indésirables » ; journal de la console |
+| aucune ligne pour l'invitation | l'invitation n'a pas été demandée par e-mail (ami sans adresse, adresse du navigateur non confirmée, invitation par téléphone) | fiche de l'ami dans « Contacts » |
+
 ## Image et déploiement
 
 L'image `ghcr.io/gmoulard/nautilink-serveur` (`arm64` et `amd64`) est construite par le workflow « Serveur » (`.github/workflows/serveur.yml`) à chaque push sur `main` qui touche `server/`. Sur le Pi, NautiLink s'installe par « Docker Compose libre » avec [`compose.yaml`](compose.yaml), dont l'en-tête dit quoi cocher dans le panneau « Hébergement » de la console pi-appliance (chemin `/nautilink/`, envoi d'e-mails, domaine `nautilink.moulard.org`) ; la base PostgreSQL est le service `base` du même fichier, données dans le volume `nautilink-base`, sur le réseau interne `base-interne` partagé avec le seul serveur, sans port publié, mot de passe « nautilink » par défaut remplaçable par `NAUTILINK_BASE_MOT_DE_PASSE` dans `.env` (D-130) ; administrateur : `gmoulard@gmail.com` par défaut, remplaçable par `NAUTILINK_ADMINS` dans `.env`. L'image porte la version de [`VERSION`](VERSION) (étiquettes `:<version>`, `:<version>-<build>`, `:<sha court>`, `:latest`, voir [docs/09-versions.md](../docs/09-versions.md)) ; `compose.yaml` pose l'étiquette `:<version>`, pas `:latest` qui resterait en cache sur le Pi. Pour passer à une nouvelle version : changer `VERSION`, l'étiquette de `compose.yaml` et la matrice de compatibilité, puis sur le Pi `docker compose pull && docker compose up -d` ; les migrations de la base se font au démarrage. Le pied de page de chaque page donne la licence, le dépôt, la version, le build et le commit.

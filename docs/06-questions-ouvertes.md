@@ -15,6 +15,13 @@ Tout ce qui n'est pas encore décidé est ici, et seulement ici. Chaque question
 - Proposition (non validée) : une première ligne « NautiLink <bateau> — <type d'envoi> à <heure>. », l'heure selon RG-PRM-07 (types : « début de navigation », « position », « note », « photo », « note vocale », « fin de navigation ») ; puis, selon le type : « Destination : <destination>. » au début ; « Position <latitude>, <longitude> : <lien Google Maps> » ou « GPS NON DISPONIBLE » pour le début, les positions et la fin ; « Note : <texte> » ; « Photo : <lien> » ou « Note vocale : <lien> » vers l'élément dans la page de la navigation ; « Suivre la navigation : <lien de la page> » au début. Dans la langue du navigateur (RG-PRM-04). Le second SMS SOS commence par « SOS <bateau> (suite). ».
 - Appliqué en attendant dans l'application (`app/lib/reel/sms_navigation.dart`, textes `sms…` de `app/lib/l10n/`).
 
+### <a id="q-104"></a>Q-104 — E-mails refusés par le relais d'e-mails du Pi
+
+- Priorité : bloquant pour TODO-4.22 (invitations par e-mail qui ne partent pas).
+- Cas : le serveur remet chaque e-mail au relais de pi-appliance une seule fois ; refusé, il est perdu (sauf l'alerte SOS, relancée chaque minute pendant 24 heures, RG-SOS-18), alors que la fiche de l'ami dit « Invitation envoyée ». Le relais limite tout le Pi à 60 e-mails par heure ; la trace au navigateur (RG-NOT-06, [D-159](07-decisions.md#d-159)) envoie un e-mail par position automatique, soit 60 par heure à la fréquence de 1 minute (RG-NAV-05) : une seule navigation suffit à faire refuser les invitations et les e-mails de début, et retarder les alertes SOS, pendant l'heure. La cause exacte du TODO-4.22 se lit dans les journaux du Pi (`server/README.md`, « E-mails qui ne partent pas »).
+- Options : A) relancer aussi les autres e-mails refusés (invitations, accès, début, vérification), chaque minute pendant 24 heures comme le SOS, et afficher « Invitation non envoyée » sur la fiche de l'ami tant qu'elle n'est pas partie ; B) réduire la trace au navigateur : plus d'e-mail par position automatique, seulement les positions envoyées, notes, photos, SOS et le récapitulatif de fin (modifie D-159) ; C) garder une part de la limite aux e-mails importants (SOS, invitations, vérification) : la trace s'arrête au-delà de 30 e-mails dans l'heure ; D) rien changer, l'utilisateur renvoie l'invitation.
+- Proposition (non validée) : A et B ensemble.
+
 ## 2. Études techniques
 
 ### <a id="q-09"></a>Q-09 — GPS en arrière-plan et batterie

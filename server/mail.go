@@ -30,3 +30,12 @@ func envoyerMail(cfg config, a, sujet, texte string) error {
 	return smtp.SendMail(net.JoinHostPort(cfg.SMTPHote, cfg.SMTPPort), nil,
 		cfg.Expediteur, []string{a}, []byte(msg))
 }
+
+// domaineEmail : partie après « @ », seule écrite dans les journaux
+// techniques (pas l'adresse entière).
+func domaineEmail(adresse string) string {
+	if i := strings.LastIndex(adresse, "@"); i >= 0 {
+		return adresse[i+1:]
+	}
+	return "?"
+}
