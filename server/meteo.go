@@ -670,6 +670,11 @@ func texteMeteoDebut(lng, bateau string, m meteoJSON, decalage *int, avecDate bo
 // meteoTexte : présentation de la météo relevée sur la page de la
 // navigation et dans le PDF (RG-NAV-28, RG-NAV-38) ; vide sans relevé.
 func meteoTexte(brut json.RawMessage, decalage *int) string {
+	return meteoTexteAvec(brut, decalage, heureWeb)
+}
+
+// meteoTexteAvec : comme meteoTexte, heure de la prévision présentée par [h].
+func meteoTexteAvec(brut json.RawMessage, decalage *int, h formatHeure) string {
 	if len(brut) == 0 {
 		return ""
 	}
@@ -694,7 +699,7 @@ func meteoTexte(brut json.RawMessage, decalage *int) string {
 	if m.PressionHpa != nil {
 		parties = append(parties, "pression "+strconv.FormatFloat(math.Round(*m.PressionHpa), 'f', 0, 64)+" hPa")
 	}
-	return strings.Join(parties, ", ") + " — prévision " + sourceMeteo + " pour " + heureWeb(m.HeurePrevision, decalage)
+	return strings.Join(parties, ", ") + " — prévision " + sourceMeteo + " pour " + h(m.HeurePrevision, decalage)
 }
 
 // directionCardinale : d'où vient le vent, rose des vents à 16 directions

@@ -267,7 +267,7 @@ func (a *app) photosDuJournal(ctx context.Context, navID string) (map[string][]b
 
 func (a *app) routesWebPDF(mux *http.ServeMux, c string) {
 	mux.HandleFunc("GET "+c+"/navigations/{id}/pdf", a.web(true, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
-		nav, err := a.donneesDeLaNavigation(r.Context(), s.utilisateur, r.PathValue("id"))
+		nav, err := a.donneesDeLaNavigationAvec(r.Context(), s.utilisateur, r.PathValue("id"), heurePDF)
 		if err != nil {
 			return err
 		}

@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 )
 
@@ -25,7 +26,23 @@ const (
 	// de Météo-France sur la commune la plus proche de la dernière position.
 	adresseMeteoMarine    = "https://meteofrance.com/meteo-marine"
 	adresseMeteoRecherche = "https://meteofrance.com/recherche/"
+	// Prévision du modèle AROME de Météo-France sur Windy (RG-NAV-37,
+	// D-201) : « ?arome,<latitude>,<longitude>,<zoom> » ; sans position, la
+	// France entière.
+	adresseWindyArome  = "https://www.windy.com/?arome,"
+	adresseAromeFrance = adresseWindyArome + "46.6,2.4,6"
 )
+
+// lienPrevisionArome : lien « Prévision AROME » de la page d'une navigation
+// en cours (RG-NAV-37, D-201) : Windy sur le modèle AROME, centré sur la
+// dernière position connue ; sans position, la France entière.
+func lienPrevisionArome(derniere *lieuJSON) string {
+	if derniere == nil || derniere.Position == nil {
+		return adresseAromeFrance
+	}
+	p := derniere.Position
+	return adresseWindyArome + strconv.FormatFloat(p.Latitude, 'f', 3, 64) + "," + strconv.FormatFloat(p.Longitude, 'f', 3, 64) + ",9"
+}
 
 // lienMeteoMarine : lien « Météo marine » (RG-NAV-37, TODO-4.11) : la
 // recherche de Météo-France sur le lieu de la dernière position connue,

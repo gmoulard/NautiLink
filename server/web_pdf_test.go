@@ -206,6 +206,13 @@ func TestPDFWeb(t *testing.T) {
 	if dossier := os.Getenv("NAUTILINK_PDF_ESSAI"); dossier != "" {
 		_ = os.WriteFile(dossier+"/navigation-web.pdf", e.webConnecte("nav@exemple.org").envoyer("GET", "/nautilink/navigations/"+id+"/pdf", nil).Body.Bytes(), 0o644)
 	}
+	// Heures : locale puis UTC dans le PDF, locale seule sur la page (D-201).
+	if !strings.Contains(textePDF(t, e.webConnecte("nav@exemple.org").envoyer("GET", "/nautilink/navigations/"+id+"/pdf", nil).Body.Bytes()), " UTC") {
+		t.Error("PDF sans l'heure UTC")
+	}
+	if page := e.webConnecte("nav@exemple.org").envoyer("GET", "/nautilink/navigations/"+id, nil).Body.String(); strings.Contains(page, " UTC") {
+		t.Errorf("page de la navigation avec l'heure UTC : %s", page)
+	}
 	e.compte("eve@exemple.org", "Ève")
 	if rec := e.webConnecte("eve@exemple.org").envoyer("GET", "/nautilink/navigations/"+id+"/pdf", nil); rec.Code != 404 {
 		t.Fatalf("PDF sans accès : %d", rec.Code)

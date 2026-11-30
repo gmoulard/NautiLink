@@ -63,9 +63,14 @@ type donneesNavigation struct {
 // vocales et ajouts, par le navigateur, hors corbeille (RG-JRN-06, RG-JRN-07,
 // RG-NAV-30).
 func journalPresente(evts []evenementJSON, decalage *int, modifiable bool) []ligneJournal {
+	return journalPresenteAvec(evts, decalage, modifiable, heureWeb)
+}
+
+// journalPresenteAvec : comme journalPresente, heures présentées par [h].
+func journalPresenteAvec(evts []evenementJSON, decalage *int, modifiable bool, h formatHeure) []ligneJournal {
 	l := []ligneJournal{}
 	for _, e := range evts {
-		j := ligneJournal{E: e, Libelle: libellesEvenement[e.Type], Heure: heureWeb(e.HeureAcquisition, decalage), Masque: e.Masque}
+		j := ligneJournal{E: e, Libelle: libellesEvenement[e.Type], Heure: h(e.HeureAcquisition, decalage), Masque: e.Masque}
 		if e.Position != nil {
 			j.Lieu = lieuTexte(&lieuJSON{Nom: e.Lieu, Position: e.Position})
 		}
@@ -124,8 +129,15 @@ func carteDe(evts []evenementJSON, enCours bool, decalage *int, largeur, hauteur
 	return cadrer(trace, append(points, marques...), largeur, hauteur, avecDalles)
 }
 
-// donneesDeLaNavigation : tout ce qu'affichent la page et le PDF.
+// donneesDeLaNavigation : tout ce qu'affichent la page et les exports CSV et
+// YAML, heures de l'Application web (heure locale seule, D-201).
 func (a *app) donneesDeLaNavigation(ctx context.Context, utilisateur, id string) (donneesNavigation, error) {
+	return a.donneesDeLaNavigationAvec(ctx, utilisateur, id, heureWeb)
+}
+
+// donneesDeLaNavigationAvec : comme donneesDeLaNavigation, heures présentées
+// par [h] (heurePDF pour le PDF : heure locale puis UTC, D-151).
+func (a *app) donneesDeLaNavigationAvec(ctx context.Context, utilisateur, id string, h formatHeure) (donneesNavigation, error) {
 	var d donneesNavigation
 	n, role, err := a.navigationVue(ctx, utilisateur, id)
 	if err != nil {
@@ -139,7 +151,7 @@ func (a *app) donneesDeLaNavigation(ctx context.Context, utilisateur, id string)
 	if d.Corbeille {
 		d.Suppression = dateFrancaise(*d.N.SupprimeeDefinitivementLe, n.decalage)
 	}
-	if d.L, err = a.ligneDe(ctx, d.N); err != nil {
+	if d.L, err = a.ligneDeAvec(ctx, d.N, h); err != nil {
 		return d, err
 	}
 	if n.destination != nil {
@@ -154,7 +166,7 @@ func (a *app) donneesDeLaNavigation(ctx context.Context, utilisateur, id string)
 		return d, err
 	}
 	d.Curseur = curseur
-	d.Journal = journalPresente(evts, n.decalage, d.Navigateur && !d.Corbeille)
+	d.Journal = journalPresenteAvec(evts, n.decalage, d.Navigateur && !d.Corbeille, h)
 	d.Carte = carteDe(evts, d.EnCours, n.decalage, 800, 500, true)
 	alertes, err := a.alertes(ctx, utilisateur, "", n.id)
 	if err != nil {
@@ -162,7 +174,7 @@ func (a *app) donneesDeLaNavigation(ctx context.Context, utilisateur, id string)
 	}
 	for i := len(alertes) - 1; i >= 0; i-- { // ordre chronologique
 		al := alertes[i]
-		la := ligneAlerte{A: al, Heure: heureWeb(al.HeureDeclenchement, n.decalage), HorsNavigation: n.masque(al.HeureDeclenchement)}
+		la := ligneAlerte{A: al, Heure: h(al.HeureDeclenchement, n.decalage), HorsNavigation: n.masque(al.HeureDeclenchement)}
 		if al.Position != nil {
 			la.Lieu = coordonnees(*al.Position)
 		}

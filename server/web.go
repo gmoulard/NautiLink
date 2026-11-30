@@ -32,6 +32,7 @@ var fonctionsPages = template.FuncMap{
 		}{base, l}
 	},
 	"meteoMarine":     func() string { return adresseMeteoMarine },
+	"previsionArome":  lienPrevisionArome,
 	"canalAbonnement": func(c *string) string { return libellesCanal[texteOuVide(c)] }, // web_admin_abonnements.go
 	"deref": func(s *string) string {
 		if s == nil {

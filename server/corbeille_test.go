@@ -196,7 +196,7 @@ func TestCorbeilleWeb(t *testing.T) {
 		t.Fatalf("suppression : %d %s", rec.Code, rec.Header().Get("Location"))
 	}
 	page := web.envoyer("GET", "/nautilink/corbeille?ok=corbeille", nil).Body.String()
-	for _, attendu := range []string{"Alizé — Glénan", "2026-11-16 08:00 (08:00 UTC)", "le 16 décembre 2026", "Restaurer", "restaurer pendant 30 jours"} {
+	for _, attendu := range []string{"Alizé — Glénan", "2026-11-16 08:00<", "le 16 décembre 2026", "Restaurer", "restaurer pendant 30 jours"} {
 		if !strings.Contains(page, attendu) {
 			t.Fatalf("page de la corbeille sans %q : %s", attendu, page)
 		}

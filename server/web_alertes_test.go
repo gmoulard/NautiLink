@@ -12,14 +12,14 @@ func TestRenduAlertesAssistance(t *testing.T) {
 	nav, probleme, personnes := "11111111-0000-4000-8000-000000000001", "Voie d'eau", 3
 	l := []ligneHistoriqueSos{
 		{A: alerteSosJSON{NavigationID: &nav, ProblemeRencontre: &probleme, PersonnesABord: &personnes, EmailsEnvoyesA: []string{"lea@exemple.org"}},
-			Heure: "2026-11-20 10:15 (09:15 UTC)", Bateau: "Alizé", Mienne: true, Nature: "position actuelle",
-			Position: "47,7123 N, 3,3679 O, 2026-11-20 10:15 (09:15 UTC)",
+			Heure: "2026-11-20 10:15", Bateau: "Alizé", Mienne: true, Nature: "position actuelle",
+			Position: "47,7123 N, 3,3679 O, 2026-11-20 10:15",
 			Sms:      []ligneSms{{Telephone: "+33612345678", Statut: "livraison confirmée"}, {Telephone: "+33612345678", Statut: "échec", Second: true}}},
 		{A: alerteSosJSON{EmailsEnvoyesA: []string{}}, Heure: "2026-11-21 08:00 UTC", Bateau: "Mistral", Navigateur: "Paul",
 			Nature: "GPS indisponible, aucune position connue"},
 	}
 	page := rendu(t, "alertes.html", &donneesPage{Base: "/nautilink", Connecte: true, D: l})
-	for _, attendu := range []string{"2026-11-20 10:15 (09:15 UTC) · Alizé", `href="/nautilink/navigations/` + nav + `"`, "Voie d&#39;eau",
+	for _, attendu := range []string{"2026-11-20 10:15 · Alizé", `href="/nautilink/navigations/` + nav + `"`, "Voie d&#39;eau",
 		"33612345678 : livraison confirmée", "(second SMS) : échec", "lea@exemple.org", "alerte de Paul", "hors navigation",
 		"GPS indisponible, aucune position connue", `href="/nautilink/alertes-sos">Alertes SOS</a>`, `href="/nautilink/assistance">Assistance</a>`} {
 		if !strings.Contains(page, attendu) {
@@ -55,7 +55,7 @@ func TestPagesAlertesAssistance(t *testing.T) {
 	e.compte("autre@exemple.org", "Autre")
 
 	page := e.webConnecte("nav@exemple.org").envoyer("GET", "/nautilink/alertes-sos", nil).Body.String()
-	for _, attendu := range []string{"2026-11-20 10:15 (09:15 UTC) · Alizé", "Voie d&#39;eau", "hors navigation", "position actuelle"} {
+	for _, attendu := range []string{"2026-11-20 10:15 · Alizé", "Voie d&#39;eau", "hors navigation", "position actuelle"} {
 		if !strings.Contains(page, attendu) {
 			t.Fatalf("historique du navigateur sans %q : %s", attendu, page)
 		}

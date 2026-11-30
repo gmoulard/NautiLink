@@ -143,6 +143,8 @@ Page d'accueil après connexion, appelée « Log de nav » ([D-23](07-decisions.
 - carte : dernière position, positions successives, tracé, dates et heures, événements ;
 - journal de bord chronologique avec photos et notes vocales lisibles (RG-JRN-02, RG-JRN-03) ;
 - alertes SOS de la navigation ;
+- pendant une navigation en cours, boutons « Météo marine » et « Prévision AROME » (modèle AROME de Météo-France, sur Windy, RG-NAV-37) ;
+- heures en heure locale seule, en UTC avec la mention « UTC » quand le fuseau est inconnu ; le PDF donne l'heure locale puis UTC (RG-PRM-07) ;
 - page en lecture seule, informations en gras ([RG-WEB-12](02-regles-metier.md#rg-web-12)) ; pour le navigateur seulement, un lien « Modification » en bas ouvre la page où il peut renommer et modifier destination, bateau et heures (RG-NAV-17, RG-NAV-22), ajouter et modifier des éléments du journal (RG-JRN-05, RG-JRN-06), supprimer (RG-NAV-20), gérer les accès des amis à la navigation.
 
 Pendant une navigation en cours, la page se met à jour à mesure que les positions arrivent sur le serveur.

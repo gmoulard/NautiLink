@@ -21,9 +21,24 @@ import (
 // de départ, lieux de départ et d'arrivée, durée, distance (RG-NAV-16) ;
 // aperçu au survol sur ordinateur, au toucher sur mobile (CSS seul).
 
-// heureWeb : heure affichée sur l'Application web et dans le PDF : heure
-// locale du téléphone du navigateur, puis UTC (RG-PRM-07, D-151).
+// formatHeure : présentation d'une heure selon son fuseau connu ([decalage]
+// en minutes, nul s'il est inconnu).
+type formatHeure func(t time.Time, decalage *int) string
+
+// heureWeb : heure affichée sur l'Application web : heure locale du
+// téléphone du navigateur seule, date en tête, sans mention du fuseau
+// (« 2026-11-26 14:32 ») ; sans fuseau connu, en UTC avec la mention
+// (« 2026-11-26 13:32 UTC ») (RG-PRM-07, D-201).
 func heureWeb(t time.Time, decalage *int) string {
+	if decalage == nil {
+		return t.UTC().Format("2006-01-02 15:04") + " UTC"
+	}
+	return t.In(time.FixedZone("", *decalage*60)).Format("2006-01-02 15:04")
+}
+
+// heurePDF : heure affichée dans l'export PDF : heure locale, puis UTC
+// (« 2026-11-26 14:32 (13:32 UTC) », RG-PRM-07, D-151).
+func heurePDF(t time.Time, decalage *int) string {
 	return heureEnvoyee(t, decalage, true)
 }
 
@@ -207,16 +222,22 @@ func (a *app) traceDe(ctx context.Context, n navigationJSON) ([]pointCarte, erro
 }
 
 // ligneDe : présentation d'une navigation, avec l'aperçu sur le fond
-// OpenStreetMap et OpenSeaMap (D-180).
+// OpenStreetMap et OpenSeaMap (D-180), heures de l'Application web.
 func (a *app) ligneDe(ctx context.Context, n navigationJSON) (ligneNav, error) {
-	l := ligneNav{Titre: titreLog(n), N: n, Depart: heureWeb(n.Debut, n.decalage), LieuDepart: lieuTexte(n.LieuDepart),
+	return a.ligneDeAvec(ctx, n, heureWeb)
+}
+
+// ligneDeAvec : comme ligneDe, heures présentées par [h] (heurePDF pour le
+// PDF).
+func (a *app) ligneDeAvec(ctx context.Context, n navigationJSON, h formatHeure) (ligneNav, error) {
+	l := ligneNav{Titre: titreLog(n), N: n, Depart: h(n.Debut, n.decalage), LieuDepart: lieuTexte(n.LieuDepart),
 		LieuArrivee: lieuTexte(n.LieuArrivee), Duree: dureeTexte(n.DureeMinutes), Distance: distanceTexte(n.DistanceMetres)}
 	if n.Fin != nil {
-		l.Fin = heureWeb(*n.Fin, n.decalage)
+		l.Fin = h(*n.Fin, n.decalage)
 	}
-	l.MeteoDepart, l.MeteoArrivee = meteoTexte(n.MeteoDepart, n.decalage), meteoTexte(n.MeteoArrivee, n.decalage)
+	l.MeteoDepart, l.MeteoArrivee = meteoTexteAvec(n.MeteoDepart, n.decalage, h), meteoTexteAvec(n.MeteoArrivee, n.decalage, h)
 	if d := n.DernierePosition; d != nil && d.Position != nil {
-		l.Derniere, l.HeureD = lieuTexte(d), heureWeb(d.Position.HeureAcquisition, n.decalage)
+		l.Derniere, l.HeureD = lieuTexte(d), h(d.Position.HeureAcquisition, n.decalage)
 	}
 	trace, err := a.traceDe(ctx, n)
 	if err != nil {

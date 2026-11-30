@@ -235,6 +235,29 @@ func TestLiensRelectureWeb(t *testing.T) {
 	}
 }
 
+// TestPrevisionArome : RG-NAV-37, D-201 : Windy sur le modèle AROME, centré
+// sur la dernière position, la France entière sans position ; bouton sur la
+// page d'une navigation en cours seulement.
+func TestPrevisionArome(t *testing.T) {
+	p := &lieuJSON{Position: &positionJSON{Latitude: 47.70123, Longitude: -3.36}}
+	if got := lienPrevisionArome(p); got != "https://www.windy.com/?arome,47.701,-3.360,9" {
+		t.Errorf("avec position : %q", got)
+	}
+	if lienPrevisionArome(nil) != "https://www.windy.com/?arome,46.6,2.4,6" || lienPrevisionArome(&lieuJSON{Nom: ptr("Lorient")}) != "https://www.windy.com/?arome,46.6,2.4,6" {
+		t.Error("sans position : la France entière")
+	}
+	d := donneesNavEssai(true, true)
+	nd := d.D.(donneesNavigation)
+	nd.N.DernierePosition = p
+	d.D = nd
+	if page := rendu(t, "navigation.html", d); !strings.Contains(page, `href="https://www.windy.com/?arome,47.701,-3.360,9">Prévision AROME</a> <span class="aide">(modèle AROME de Météo-France, sur Windy)</span>`) {
+		t.Errorf("bouton « Prévision AROME » absent : %s", page)
+	}
+	if strings.Contains(rendu(t, "navigation.html", donneesNavEssai(true, false)), "Prévision AROME") {
+		t.Error("navigation terminée : « Prévision AROME » affiché")
+	}
+}
+
 // TestLienMeteoMarine : RG-NAV-37, D-169 : recherche de Météo-France sur le
 // lieu de la dernière position, encodé dans l'adresse ; sinon page générale.
 func TestLienMeteoMarine(t *testing.T) {

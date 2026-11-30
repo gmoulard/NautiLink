@@ -81,8 +81,17 @@ func TestTextesWeb(t *testing.T) {
 		t.Error("lieuTexte")
 	}
 	dec := 60
-	if got := heureWeb(time.Date(2026, 11, 26, 13, 32, 0, 0, time.UTC), &dec); got != "2026-11-26 14:32 (13:32 UTC)" {
+	// Application web : heure locale seule ; sans fuseau connu, UTC avec la
+	// mention ; PDF : heure locale puis UTC (RG-PRM-07, D-201, D-151).
+	h := time.Date(2026, 11, 26, 13, 32, 0, 0, time.UTC)
+	if got := heureWeb(h, &dec); got != "2026-11-26 14:32" {
 		t.Errorf("heureWeb : %q", got)
+	}
+	if got := heureWeb(h, nil); got != "2026-11-26 13:32 UTC" {
+		t.Errorf("heureWeb sans fuseau : %q", got)
+	}
+	if got := heurePDF(h, &dec); got != "2026-11-26 14:32 (13:32 UTC)" {
+		t.Errorf("heurePDF : %q", got)
 	}
 }
 
