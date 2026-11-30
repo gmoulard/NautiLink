@@ -43,6 +43,14 @@ Tout ce qui n'est pas encore décidé est ici, et seulement ici. Chaque question
 - Proposition (non validée) : 1) la conduite reste sur la page de la navigation (c'est la page gardée ouverte en mer), la page « Modification » ne sert qu'aux corrections ; 2) un nouvel écran de détail dans l'application mobile, ouvert depuis « Navigations enregistrées » à la place de la page Web (informations en gras, carte, journal, comme le récapitulatif), avec le lien « Modification » vers un écran de modification (nom, chef de bord, destination, bateau, heures, textes du journal, ajout de notes et de photos, suppression) ; l'écran de conduite ne change pas ; 3) à compléter par l'utilisateur.
 - Appliqué en attendant sur l'Application web (TODO-6.20) : point 1 de la proposition.
 
+### <a id="q-97"></a>Q-97 — Lien vers AROME et heures sans UTC sur l'Application web
+
+- Priorité : avant la mise en service (TODO-6.23).
+- Cas : demande du 2026-11-30 sur la page d'une navigation en cours : « Ajouter les liens vers meteo france et vers Arome » ; « afficher les heures uniquement en local sans le préciser ». Le lien « Météo marine » vers Météo-France existe déjà ([RG-NAV-37](02-regles-metier.md#rg-nav-37)). Restent à décider :
+  1. l'adresse du lien « AROME » : Météo-France ne publie pas de carte du modèle AROME en libre consultation repérée sur meteofrance.com (page « Météo marine » relue le 2026-11-30, sans lien vers AROME) ; des sites tiers en publient, par exemple Windy (<https://www.windy.com/?arome,<latitude>,<longitude>,9>, centré sur la dernière position, page ouverte le 2026-11-30) ou Meteociel (<https://www.meteociel.fr/modeles/arome.php>, page non relue : accès refusé lors de la vérification) ; le libellé du lien ;
+  2. la portée de « heures en local sans le préciser » : [RG-PRM-07](02-regles-metier.md#rg-prm-07) et [D-151](07-decisions.md#d-151) donnent sur toute l'Application web et dans le PDF l'heure locale puis UTC (« 2026-11-26 14:32 (13:32 UTC) ») ; la demande vise-t-elle seulement la page d'une navigation en cours, toute l'Application web (log de nav, page, journal, alertes SOS, corbeille), le PDF aussi ? Et sans fuseau connu (navigation enregistrée avant RG-PRM-07, JavaScript désactivé), l'heure reste-t-elle en UTC avec la mention « UTC » ?
+- Proposition (non validée) : 1) Windy sur le modèle AROME, centré sur la dernière position (sans position : la France entière), libellé « Prévision AROME », bouton à côté de « Météo marine », avec la mention « (modèle AROME de Météo-France, sur Windy) » ; 2) toute l'Application web et le PDF en heure locale seule (« 2026-11-26 14:32 »), la mention « UTC » gardée seulement quand le fuseau est inconnu ; les SMS, e-mails et notifications gardent l'heure locale puis UTC (RG-PRM-07, demande « envoyer en SMS les heures local + TU », déjà ainsi).
+
 ## 2. Études techniques
 
 ### <a id="q-09"></a>Q-09 — GPS en arrière-plan et batterie
