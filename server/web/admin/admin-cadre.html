@@ -103,5 +103,29 @@
 </dl>
 <p class="aide">Erreurs, incidents et synchronisations : pas encore disponibles.</p>
 </div>
+<section class="carte systeme" aria-labelledby="titre-systeme">
+<h2 id="titre-systeme">Consommation du système sur 30 jours</h2>
+<p class="aide">Moyenne de chaque heure, relevée toutes les 5 minutes sur tout le Pi ; heures de Paris. Survolez une courbe pour lire l'heure et la valeur.</p>
+{{if .Systeme.Vide}}<p>Aucune mesure pour l'instant : la première arrive dans les 5 minutes qui suivent le démarrage du serveur.</p>{{else}}
+{{range .Systeme.Graphiques}}
+<figure class="graphique-systeme">
+  <figcaption><span class="nom">{{.Titre}}</span> <span class="actuel">dernière mesure : <b>{{.Actuel}}</b></span></figcaption>
+  <svg viewBox="0 0 720 160" role="img" aria-label="{{.Titre}} sur 30 jours, de 0 à 100 %">
+    {{range .Graduations}}<line class="grille" x1="44" x2="696" y1="{{printf "%.1f" .Pos}}" y2="{{printf "%.1f" .Pos}}"/><text class="axe" x="38" y="{{printf "%.1f" .Pos}}" text-anchor="end" dominant-baseline="middle">{{.Texte}}</text>{{end}}
+    {{range .Dates}}<text class="axe" x="{{printf "%.1f" .Pos}}" y="156" text-anchor="middle">{{.Texte}}</text>{{end}}
+    {{if .Trace}}<polyline class="courbe" points="{{.Trace}}"/>{{end}}
+    {{range .Zones}}<rect class="zone" x="{{printf "%.1f" .X}}" y="8" width="{{printf "%.2f" .Largeur}}" height="130"><title>{{.Bulle}}</title></rect>{{end}}
+  </svg>
+</figure>
+{{end}}
+<details>
+<summary>Tableau par jour</summary>
+<table>
+<thead><tr><th>Jour</th><th>Processeur (moyenne)</th><th>Processeur (maximum)</th><th>Mémoire (moyenne)</th><th>Mémoire (maximum)</th><th>Disque (moyenne)</th><th>Disque (maximum)</th></tr></thead>
+<tbody>{{range .Systeme.Jours}}<tr><td data-label="Jour">{{.Jour}}</td><td data-label="Processeur (moyenne)">{{.Processeur}}</td><td data-label="Processeur (maximum)">{{.ProcesseurMax}}</td><td data-label="Mémoire (moyenne)">{{.Memoire}}</td><td data-label="Mémoire (maximum)">{{.MemoireMax}}</td><td data-label="Disque (moyenne)">{{.Disque}}</td><td data-label="Disque (maximum)">{{.DisqueMax}}</td></tr>{{end}}</tbody>
+</table>
+</details>
+{{end}}
+</section>
 {{end}}
 {{template "admin-bas" .}}{{end}}

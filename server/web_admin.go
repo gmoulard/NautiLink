@@ -94,6 +94,7 @@ func (a *app) erreurAdmin(w http.ResponseWriter, d *donneesAdmin, err error) {
 type donneesAdminAccueil struct {
 	Stats       statistiquesJSON
 	Supervision supervisionJSON
+	Systeme     historiqueSysteme // consommation du système sur 30 jours (RG-ADM-10)
 }
 
 type donneesAdminUtilisateur struct {
@@ -179,7 +180,11 @@ func (a *app) routesWebAdmin(mux *http.ServeMux, c string) {
 		if err := tracer(r, s, "consultation", "statistiques", "", nil); err != nil {
 			return err
 		}
-		d.Titre, d.D = "Tableau de bord", donneesAdminAccueil{st, sv}
+		sys, err := a.historique(r.Context())
+		if err != nil {
+			return err
+		}
+		d.Titre, d.D = "Tableau de bord", donneesAdminAccueil{st, sv, sys}
 		a.rendreAdmin(w, "admin-accueil.html", d)
 		return nil
 	}))

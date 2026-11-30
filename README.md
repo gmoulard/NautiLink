@@ -35,7 +35,7 @@ Pas de publication sur Google Play ; l'application iPhone est en préparation po
 
 | Composant | Version | Modifications majeures |
 |-----------|---------|------------------------|
-| Serveur (API, Application web, espace administrateur) | 0.2.29 (API 0.2.8) | Exports CSV et YAML du log de nav de chaque bateau ; avant : flèches vers la navigation précédente et suivante |
+| Serveur (API, Application web, espace administrateur) | 0.2.30 (API 0.2.8) | Consommation du système sur 30 jours dans l'espace administrateur ; avant : exports CSV et YAML du log de nav de chaque bateau |
 | Application mobile (Android, iPhone) | 0.5.17 | Flèches vers la navigation suivante et précédente sur l'écran de détail ; avant : écran de détail en lecture seule et écran « Modification » |
 | Site de présentation | 0.0.13 | Fréquence d'envoi automatique de 1 minute |
 | Démonstration V0 | 0.0.1 (figée) | Première démonstration, figée au commit `8ac9c1a` |

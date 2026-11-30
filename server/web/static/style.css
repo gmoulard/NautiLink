@@ -96,10 +96,22 @@ textarea, input[type=date] { width: 100%; padding: 8px 12px; font: inherit; colo
 .admin nav a { color: var(--fond); }
 /* Navigations suivante (flèche gauche) et précédente (flèche droite) du même bateau (RG-WEB-13) */
 nav.voisines { display: flex; gap: 8px; margin: 0 0 16px; }
+/* Consommation du système dans l'espace administrateur (RG-ADM-10) : une
+   courbe par mesure, de 0 à 100 %, trait de 2 px, grille discrète. */
+.graphique-systeme { margin: 0 0 20px; }
+.graphique-systeme figcaption { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-weight: 600; }
+.graphique-systeme figcaption .actuel { font-weight: 400; color: var(--texte2); }
+.graphique-systeme svg { width: 100%; height: auto; display: block; }
+.graphique-systeme .grille { stroke: var(--filet); stroke-width: 1; }
+.graphique-systeme .axe { fill: var(--texte2); font-size: 11px; }
+.graphique-systeme .courbe { fill: none; stroke: var(--action); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.graphique-systeme .zone { fill: transparent; }
+.graphique-systeme .zone:hover { fill: var(--filet); fill-opacity: .5; }
 nav.voisines a.precedente { margin-left: auto; }
 /* Bouton « Log de nav » vers l'Application web (TODO-7.5) */
 .admin nav a.vers-log { background: #1565C0; color: #FFFFFF; border-radius: 999px; padding: 6px 16px; font-weight: 600; }
 .admin nav a.vers-log:hover { text-decoration: none; filter: brightness(1.1); }
+@media (max-width: 720px) { .admin header .marque { font-size: 1.05rem; min-width: 0; overflow-wrap: anywhere; } .admin header .marque img.logo { width: 36px; height: 36px; } }
 dl.chiffres { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0; }
 dl.chiffres dd { margin: 0; font-weight: 600; }
 

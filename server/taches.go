@@ -16,7 +16,8 @@ import (
 // docs/api/openapi.yaml), chaque minute : clôture automatique (TODO-4.6),
 // relance des e-mails SOS en échec (TODO-4.7, RG-SOS-18), purge de la
 // corbeille (TODO-4.8), météo du départ et de l'arrivée (TODO-4.10), purge
-// du journal des actions de l'espace administrateur (TODO-7.3) ; et
+// du journal des actions de l'espace administrateur (TODO-7.3), consommation
+// du système (TODO-7.4) ; et
 // noms des lieux par Nominatim.
 func (a *app) tachesDeFond(ctx context.Context) {
 	if a.cfg.Nominatim != "" {
@@ -43,7 +44,7 @@ func (a *app) tachesDeFond(ctx context.Context) {
 
 // tachesMinute : tâches jouées chaque minute, dans cet ordre.
 func (a *app) tachesMinute() []func(context.Context) error {
-	return []func(context.Context) error{a.cloturesAutomatiques, a.purgerLaCorbeille, a.relancerEmailsSos, a.positionsEnRetard, a.relevesMeteo, a.purgerJournalAdmin}
+	return []func(context.Context) error{a.cloturesAutomatiques, a.purgerLaCorbeille, a.relancerEmailsSos, a.positionsEnRetard, a.relevesMeteo, a.purgerJournalAdmin, a.mesurerSysteme}
 }
 
 // ------------------------------------------------------------------ lieux

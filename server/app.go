@@ -43,6 +43,9 @@ type app struct {
 	push   *envoiPush
 	meteo  *meteoFrance       // météo des navigations (meteo.go)
 	dalles *fournisseurDalles // fond de carte du PDF (dalles.go)
+
+	// Consommation du système (systeme.go) : sources remplacées dans les essais.
+	systeme *mesureurSysteme
 }
 
 func nouvelleApp(cfg config, b *base) *app {
@@ -58,6 +61,7 @@ func nouvelleApp(cfg config, b *base) *app {
 		verificateurs:     nouveauxVerificateurs(cfg),
 		fournisseursWeb:   fournisseursWebDe(cfg),
 		maintenant:        time.Now,
+		systeme:           nouveauMesureur(),
 	}
 	a.envoyer = func(dest, sujet, texte string) error { return envoyerMail(cfg, dest, sujet, texte) }
 	a.achats = nouveauxAchats(cfg)

@@ -386,6 +386,15 @@ var migrations = []string{
 	ALTER TABLE navigations ALTER COLUMN numero SET NOT NULL;
 	ALTER TABLE bateaux ADD COLUMN navigations_numerotees integer NOT NULL DEFAULT 0;
 	UPDATE bateaux b SET navigations_numerotees = coalesce((SELECT max(numero) FROM navigations WHERE bateau_id = b.id), 0);`,
+	// 20 : consommation du système relevée toutes les 5 minutes et gardée
+	// 30 jours, pour l'espace administrateur (TODO-7.4, RG-ADM-10) ; en %,
+	// processeur absent au premier relevé après un démarrage.
+	`CREATE TABLE mesures_systeme (
+		le timestamptz PRIMARY KEY DEFAULT now(),
+		processeur real,
+		memoire real,
+		disque real
+	);`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de
