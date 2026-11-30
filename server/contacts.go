@@ -74,6 +74,15 @@ const colonnesContact = `c.id, c.navigateur_id, c.nom, c.telephone, c.email, c.i
 		ELSE 'aucune' END,
 	coalesce((SELECT u.telephone IS NULL OR u.recevoir_sms FROM utilisateurs u WHERE u.id = c.utilisateur_id), true)`
 
+// compteDeLAdresse : une adresse e-mail désigne une seule personne : un ami
+// ajouté avec l'adresse d'un compte existant est rattaché à ce compte
+// (RG-CTC-06, D-197) ; nul sans adresse ou sans compte. Le rattachement ne
+// donne aucun accès : l'ami suit les navigations quand il a accepté une
+// invitation (RG-CTC-04).
+func compteDeLAdresse(parametre string) string {
+	return "(SELECT u.id FROM utilisateurs u WHERE lower(u.email) = lower(" + parametre + "::text))"
+}
+
 func lireContact(l pgx.Row) (contactJSON, error) {
 	var c contactJSON
 	err := l.Scan(&c.ID, &c.navigateur, &c.Nom, &c.Telephone, &c.Email, &c.Invite, &c.Perimetre,
@@ -244,9 +253,9 @@ func (a *app) creerContact(ctx context.Context, r *http.Request, navigateur stri
 	defer tx.Rollback(ctx)
 	var id string
 	// avec_telephone : colonne qui ne sert plus (D-186), remplie pour sa
-	// contrainte NOT NULL.
-	err = tx.QueryRow(ctx, `INSERT INTO contacts (id, navigateur_id, nom, telephone, email, invite, avec_telephone, perimetre, navigation_id)
-		VALUES (coalesce(nullif($1, '')::uuid, gen_random_uuid()), $2, $3, $4, $5, $6, $4::text IS NOT NULL, $7, $8) RETURNING id`,
+	// contrainte NOT NULL. Ami rattaché au compte de son adresse (RG-CTC-06).
+	err = tx.QueryRow(ctx, `INSERT INTO contacts (id, navigateur_id, nom, telephone, email, invite, avec_telephone, perimetre, navigation_id, utilisateur_id)
+		VALUES (coalesce(nullif($1, '')::uuid, gen_random_uuid()), $2, $3, $4, $5, $6, $4::text IS NOT NULL, $7, $8, `+compteDeLAdresse("$5")+`) RETURNING id`,
 		k.ID, navigateur, k.Nom, k.Telephone, k.Email, k.Invite, k.Perimetre, texteOuNul(k.NavigationID)).Scan(&id)
 	if estDoublon(err) {
 		return k, false, &erreurAPI{http.StatusConflict, "invalide", "Cet identifiant de contact est déjà pris.", 0}
@@ -293,7 +302,7 @@ func (a *app) modifierContact(ctx context.Context, r *http.Request, navigateur, 
 		return k, err
 	}
 	if _, err := tx.Exec(ctx, `UPDATE contacts SET nom = $3, telephone = $4, email = $5, avec_telephone = $4::text IS NOT NULL,
-		perimetre = $6, navigation_id = $7, version = version + 1, modification = nextval('modifications'), modifie_le = now()
+		perimetre = $6, navigation_id = $7, utilisateur_id = coalesce(utilisateur_id, `+compteDeLAdresse("$5")+`), version = version + 1, modification = nextval('modifications'), modifie_le = now()
 		WHERE id = $1 AND navigateur_id = $2`, id, navigateur, k.Nom, k.Telephone, k.Email,
 		k.Perimetre, texteOuNul(k.NavigationID)); err != nil {
 		return k, err
@@ -479,10 +488,10 @@ func (a *app) nouvelleInvitation(ctx context.Context, r *http.Request, navigateu
 	if err := a.perimetreValide(ctx, navigateur, k.Perimetre, k.NavigationID); err != nil {
 		return invitationJSON{}, err
 	}
-	if err := tx.QueryRow(ctx, `INSERT INTO contacts (id, navigateur_id, nom, telephone, email, invite, avec_telephone, perimetre, navigation_id)
-		VALUES (coalesce(nullif($1, '')::uuid, gen_random_uuid()), $2, $3, $4, $5, true, $4::text IS NOT NULL, $6, $7)
+	if err := tx.QueryRow(ctx, `INSERT INTO contacts (id, navigateur_id, nom, telephone, email, invite, avec_telephone, perimetre, navigation_id, utilisateur_id)
+		VALUES (coalesce(nullif($1, '')::uuid, gen_random_uuid()), $2, $3, $4, $5, true, $4::text IS NOT NULL, $6, $7, `+compteDeLAdresse("$5")+`)
 		ON CONFLICT (id) DO UPDATE SET telephone = EXCLUDED.telephone, email = EXCLUDED.email, avec_telephone = EXCLUDED.avec_telephone,
-			invite = true, perimetre = EXCLUDED.perimetre, navigation_id = EXCLUDED.navigation_id, version = contacts.version + 1,
+			utilisateur_id = coalesce(contacts.utilisateur_id, EXCLUDED.utilisateur_id), invite = true, perimetre = EXCLUDED.perimetre, navigation_id = EXCLUDED.navigation_id, version = contacts.version + 1,
 			modification = nextval('modifications'), modifie_le = now()
 		RETURNING id`, k.ID, navigateur, k.Nom, k.Telephone, k.Email, k.Perimetre, texteOuNul(k.NavigationID)).Scan(&k.ID); err != nil {
 		return invitationJSON{}, err

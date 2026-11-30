@@ -1676,7 +1676,7 @@ components:
         - type: object
           properties:
             version: {type: integer}
-            utilisateurId: {type: [string, 'null'], format: uuid, description: 'Compte de l''ami, une fois l''invitation acceptée.'}
+            utilisateurId: {type: [string, 'null'], format: uuid, description: 'Compte de l''ami : celui de son adresse e-mail dès l''ajout s''il existe (RG-CTC-06), sinon celui qui a accepté l''invitation. Ne donne aucun accès avant l''acceptation.'}
             etatInvitation: {type: string, enum: [aucune, envoyee, acceptee, annulee], description: 'État de la dernière invitation ; « aucune » sans invitation active (ami ajouté sans invitation ou accès retirés, D-186).'}
             modifieLe: {type: string, format: date-time}
             recevoirSms: {type: boolean, description: 'Faux quand l''ami a refusé les SMS dans son profil (« Recevoir les SMS », RG-SMS-01) ; vrai sans compte rattaché.'}

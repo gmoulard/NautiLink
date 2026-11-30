@@ -366,6 +366,10 @@ var migrations = []string{
 	ALTER INDEX acces_suiveur RENAME TO acces_ami;
 	ALTER TABLE retraits_navigation RENAME COLUMN suiveur_id TO ami_id;
 	ALTER TABLE retraits_navigation RENAME CONSTRAINT retraits_navigation_suiveur_id_fkey TO retraits_navigation_ami_id_fkey;`,
+	// 17 — RG-CTC-06, D-197 : une adresse e-mail désigne une seule personne,
+	// sans tenir compte des majuscules (les adresses sont déjà enregistrées
+	// en minuscules, normaliserEmail).
+	`CREATE UNIQUE INDEX utilisateurs_email_minuscules ON utilisateurs (lower(email));`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de

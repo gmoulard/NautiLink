@@ -617,7 +617,8 @@ func copieSos(d donneesSos, dests []string, sujet, texte string) (string, string
 
 // emailsDebut : e-mail de début de navigation aux amis qui suivent la
 // navigation et ne s'en sont pas désinscrits (RG-NOT-02, RG-NOT-04), et aux
-// amis sans compte, à l'adresse de leur fiche, avec « demandez à
+// amis sans compte (ou rattachés à un compte, RG-CTC-06, sans avoir encore
+// accepté d'invitation), à l'adresse de leur fiche, avec « demandez à
 // <navigateur> de vous décocher » (D-182) ; sauf les personnes décochées au
 // démarrage (RG-NAV-25) ; copie au navigateur (RG-NOT-03).
 func (a *app) emailsDebut(ctx context.Context, n navLigne) error {
@@ -635,7 +636,8 @@ func (a *app) emailsDebut(ctx context.Context, n navLigne) error {
 	}
 	dests = sansDoublon(dests)
 	lignes, err = a.b.pool.Query(ctx, `SELECT c.email FROM contacts c WHERE c.navigateur_id = $1 AND c.supprime_le IS NULL
-		AND c.utilisateur_id IS NULL AND coalesce(c.email, '') <> ''
+		AND coalesce(c.email, '') <> ''
+		AND NOT EXISTS (SELECT 1 FROM invitations i WHERE i.contact_id = c.id AND i.etat = 'acceptee')
 		AND ($2::text[] IS NULL OR c.id::text = ANY($2::text[]))`, n.navigateur, n.alertees)
 	if err != nil {
 		return err
