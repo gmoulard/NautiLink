@@ -15,16 +15,6 @@ Tout ce qui n'est pas encore décidé est ici, et seulement ici. Chaque question
 - Proposition (non validée) : une première ligne « NautiLink <bateau> — <type d'envoi> à <heure>. », l'heure selon RG-PRM-07 (types : « début de navigation », « position », « note », « photo », « note vocale », « fin de navigation ») ; puis, selon le type : « Destination : <destination>. » au début ; « Position <latitude>, <longitude> : <lien Google Maps> » ou « GPS NON DISPONIBLE » pour le début, les positions et la fin ; « Note : <texte> » ; « Photo : <lien> » ou « Note vocale : <lien> » vers l'élément dans la page de la navigation ; « Suivre la navigation : <lien de la page> » au début. Dans la langue du navigateur (RG-PRM-04). Le second SMS SOS commence par « SOS <bateau> (suite). ».
 - Appliqué en attendant dans l'application (`app/lib/reel/sms_navigation.dart`, textes `sms…` de `app/lib/l10n/`).
 
-### <a id="q-96"></a>Q-96 — Page d'une navigation en lecture seule : conduite, application mobile, phrase inachevée
-
-- Priorité : avant la mise en service (TODO-6.20, TODO-5.18).
-- Cas : [D-197](07-decisions.md#d-197) (point 5) met la page de la navigation en lecture seule, avec un lien « Modification » vers une page où tout se modifie ([RG-WEB-12](02-regles-metier.md#rg-web-12)). Restent à décider :
-  1. pendant une navigation en cours, sur l'Application web, la conduite (« Envoyer un SOS », « Météo marine », « Envoyer position », note, photo, note vocale, « Terminer la navigation ») : sur la page en lecture, sur la page « Modification », ou sur les deux ;
-  2. dans l'application mobile, quel écran devient « l'écran de la navigation » en lecture seule : l'application n'a pas d'écran de détail d'une navigation (« Navigations enregistrées » ouvre la page de l'Application web) ; l'écran de conduite d'une navigation en cours ne peut pas être en lecture seule ; le récapitulatif après la fin ([RG-NAV-13](02-regles-metier.md#rg-nav-13)) l'est déjà ;
-  3. la fin de la demande, restée inachevée : « dans le detaile d'une nav, dans ».
-- Proposition (non validée) : 1) la conduite reste sur la page de la navigation (c'est la page gardée ouverte en mer), la page « Modification » ne sert qu'aux corrections ; 2) un nouvel écran de détail dans l'application mobile, ouvert depuis « Navigations enregistrées » à la place de la page Web (informations en gras, carte, journal, comme le récapitulatif), avec le lien « Modification » vers un écran de modification (nom, chef de bord, destination, bateau, heures, textes du journal, ajout de notes et de photos, suppression) ; l'écran de conduite ne change pas ; 3) à compléter par l'utilisateur.
-- Appliqué en attendant sur l'Application web (TODO-6.20) : point 1 de la proposition.
-
 ### <a id="q-97"></a>Q-97 — Lien vers AROME et heures sans UTC sur l'Application web
 
 - Priorité : avant la mise en service (TODO-6.23).

@@ -78,7 +78,7 @@ Accueil → « Reprendre la dernière navigation » → écran de la navigation 
 
 ### 3.7 Consulter ses navigations
 
-Accueil → « Navigations enregistrées » → liste du serveur → sélection → ouverture de la page de la navigation sur l'Application web.
+Accueil → « Navigations enregistrées » → liste du serveur → sélection → écran de détail de la navigation, en lecture seule, dans l'application → « Modification » → écran « Modification » ([RG-NAV-41](02-regles-metier.md#rg-nav-41)).
 
 ### 3.8 Sur iPhone
 
