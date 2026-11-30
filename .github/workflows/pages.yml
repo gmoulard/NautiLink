@@ -317,7 +317,10 @@ jobs:
             && cp build/app/outputs/flutter-apk/app-release.apk "../../app/$APK")
       - name: Construction iPhone non aboutie
         if: needs.choix.outputs.iphone == 'true' && needs.ios.result != 'success'
-        run: echo "::warning title=iPhone::Construction iPhone ${{ needs.ios.result }} (machine macOS indisponible ?) : l'IPA déjà publiée est reprise"
+        env:
+          IOS_RESULT: ${{ needs.ios.result }}
+        run: |
+          echo "::warning title=iPhone::Construction iPhone non aboutie ($IOS_RESULT, machine macOS indisponible ?), IPA déjà publiée reprise"
       - uses: actions/download-artifact@v4
         if: env.IPHONE == 'true'
         with:
