@@ -140,7 +140,7 @@ Tout est réalisé : voir [Actions réalisées](Todo-done.md).
   - Fait : 168 scénarios `TS-…`, les 150 règles citées (dont la section Android RG-AND, ajoutée le 2026-11-25, et les règles des décisions D-99 à D-109), domaines SOS, ECO et PAR en tête. Reste : validation par l'utilisateur.
 - [~] **TODO-3.24**: Demande du 2026-11-30 (boîte de réception) : dans le site vitrine (`site/index.html`), le premier bouton « Télécharger » devient « Utiliser ». Dépend de : aucune.
   - Critères d'acceptation : libellé changé, lien inchangé ; rendu regardé dans un navigateur Internet ; site en nouvelle version avec sa ligne dans `docs/09-versions.md`.
-  - Fait (2026-11-30) : libellé changé par l'utilisateur (commit `ae54750` du 2026-11-29, bouton de l'en-tête vers `#installer`) ; site 0.0.9 avec sa ligne dans `docs/09-versions.md`. Reste : rendu regardé après publication.
+  - Fait (2026-11-30) : libellé changé par l'utilisateur (commit `ae54750` du 2026-11-29, bouton de l'en-tête vers `#installer`) ; site 0.0.9 avec sa ligne dans `docs/09-versions.md`. Vérifié le 2026-11-30 sur le site publié (<https://nautilink.moulard.org/>, site 0.0.12, build 90) : bouton « Utiliser » dans l'en-tête, lien vers `#installer`. Reste : rendu regardé par l'utilisateur dans un navigateur Internet.
 
 ## 4. Étape 1 — Serveur
 
