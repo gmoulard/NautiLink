@@ -36,7 +36,7 @@ Pas de publication sur Google Play ; l'application iPhone est en préparation po
 | Composant | Version | Modifications majeures |
 |-----------|---------|------------------------|
 | Serveur (API, Application web, espace administrateur) | 0.2.28 (API 0.2.8) | Flèches vers la navigation précédente et suivante ; avant : navigateur nommé une seule fois quand il est chef de bord |
-| Application mobile (Android, iPhone) | 0.5.16 | Écran de détail d'une navigation en lecture seule et écran « Modification » (nom, chef de bord, destination, bateau, heures, texte et photo, suppression) |
+| Application mobile (Android, iPhone) | 0.5.17 | Flèches vers la navigation suivante et précédente sur l'écran de détail ; avant : écran de détail en lecture seule et écran « Modification » |
 | Site de présentation | 0.0.13 | Fréquence d'envoi automatique de 1 minute |
 | Démonstration V0 | 0.0.1 (figée) | Première démonstration, figée au commit `8ac9c1a` |
 

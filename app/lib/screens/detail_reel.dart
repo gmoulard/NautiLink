@@ -67,6 +67,46 @@ class _DetailNavigationScreenState extends State<DetailNavigationScreen> {
     await s.recharger();
   }
 
+  /// Navigations suivante (flèche gauche) et précédente (flèche droite) du
+  /// même bateau, données par le serveur (RG-WEB-13, D-202) : l'écran est
+  /// remplacé par celui de la voisine.
+  Widget _voisines(AppLocalizations l, Map<String, Object?> brut) {
+    final suivante = brut['suivanteId'];
+    final precedente = brut['precedenteId'];
+    if (suivante is! String && precedente is! String) {
+      return const SizedBox.shrink();
+    }
+    void ouvrir(String id) => Navigator.of(context).pushReplacement(
+      MaterialPageRoute(
+        builder: (_) =>
+            DetailNavigationScreen(navigationId: id, pas: widget.pas),
+      ),
+    );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        children: [
+          if (suivante is String)
+            TextButton.icon(
+              key: const Key('detail-next'),
+              onPressed: () => ouvrir(suivante),
+              icon: const Icon(Icons.arrow_back),
+              label: Text(l.detailNext),
+            ),
+          const Spacer(),
+          if (precedente is String)
+            TextButton.icon(
+              key: const Key('detail-previous'),
+              onPressed: () => ouvrir(precedente),
+              icon: const Icon(Icons.arrow_forward),
+              label: Text(l.detailPrevious),
+              iconAlignment: IconAlignment.end,
+            ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -104,6 +144,7 @@ class _DetailNavigationScreenState extends State<DetailNavigationScreen> {
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.all(16),
               children: [
+                _voisines(l, d.brut),
                 if (r.enCours)
                   Text(
                     l.live,
@@ -112,8 +153,7 @@ class _DetailNavigationScreenState extends State<DetailNavigationScreen> {
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                if (r.numero != null)
-                  InfoGras(l.detailNumber, '${r.numero}'),
+                if (r.numero != null) InfoGras(l.detailNumber, '${r.numero}'),
                 InfoGras(l.boat, r.bateauNom),
                 if (d.personnesABord != null)
                   InfoGras(l.personsOnBoard, '${d.personnesABord}'),
@@ -300,9 +340,8 @@ class _ModificationNavigationScreenState
       }
       final f = fin;
       if (f != null && f.isBefore(debut)) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(l.detailEndBeforeStart)));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(l.detailEndBeforeStart)));
         return;
       }
       if (!debut.isAtSameMomentAs(d.resume.debut)) {
@@ -466,9 +505,8 @@ class _ModificationNavigationScreenState
     try {
       await depot.supprimerNavigation(d.resume.id);
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(l.detailDeleted)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l.detailDeleted)));
       Navigator.of(context).pop(true);
     } catch (err) {
       if (!mounted) return;

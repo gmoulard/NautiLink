@@ -93,10 +93,9 @@ void main() {
       );
       await tester.tap(find.text('Enregistrer').last);
       await tester.pumpAndSettle();
-      expect(
-        serveur.corps['PATCH /v1/navigations/n0/evenements/note0'],
-        {'texte': 'Dauphins et fous de Bassan'},
-      );
+      expect(serveur.corps['PATCH /v1/navigations/n0/evenements/note0'], {
+        'texte': 'Dauphins et fous de Bassan',
+      });
 
       // Ajout au journal d'une navigation terminée (RG-JRN-05).
       await reveal(tester, find.byKey(const Key('detail-add-text')));
@@ -143,4 +142,25 @@ void main() {
       }
     },
   );
+
+  testWidgets('flèches : suivante à gauche, précédente à droite (RG-WEB-13)', (
+    tester,
+  ) async {
+    serveur.n0['suivanteId'] = 'n1';
+    await ouvrirListe(tester);
+    await tapText(tester, 'Alizé — Belle-Île');
+    expect(find.byKey(const Key('detail-previous')), findsNothing);
+    final gauche = tester.getCenter(find.byKey(const Key('detail-next')));
+    expect(gauche.dx, lessThan(200));
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('detail-next')),
+        matching: find.byIcon(Icons.arrow_back),
+      ),
+      findsOneWidget,
+    );
+    await toucher(tester, const Key('detail-next'));
+    expect(find.text('Alizé — Houat'), findsWidgets);
+    expect(find.text('Alizé — Belle-Île'), findsNothing);
+  });
 }

@@ -462,6 +462,8 @@
   "logMiles": "{miles} miles",
   "logTowards": "to {place}",
   "detailNumber": "Number",
+  "detailNext": "Next",
+  "detailPrevious": "Previous",
   "detailEdit": "Edit",
   "detailEditTitle": "Edit the trip",
   "detailSkipperHint": "Left empty: yourself.",

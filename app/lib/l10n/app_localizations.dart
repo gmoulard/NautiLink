@@ -2798,6 +2798,18 @@ abstract class AppLocalizations {
   /// **'Numéro'**
   String get detailNumber;
 
+  /// Bouton flèche gauche de l'écran de détail : navigation suivante du même bateau (RG-WEB-13).
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivante'**
+  String get detailNext;
+
+  /// Bouton flèche droite de l'écran de détail : navigation précédente du même bateau (RG-WEB-13).
+  ///
+  /// In fr, this message translates to:
+  /// **'Précédente'**
+  String get detailPrevious;
+
   /// No description provided for @detailEdit.
   ///
   /// In fr, this message translates to:

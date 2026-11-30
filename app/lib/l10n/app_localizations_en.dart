@@ -1616,6 +1616,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get detailNumber => 'Number';
 
   @override
+  String get detailNext => 'Next';
+
+  @override
+  String get detailPrevious => 'Previous';
+
+  @override
   String get detailEdit => 'Edit';
 
   @override
