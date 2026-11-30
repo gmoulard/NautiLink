@@ -30,6 +30,7 @@
 {{else}}<p class="aide">Aucune navigation.</p>{{end}}
 {{if .Suivant}}<p><a class="lien" href="{{$.Base}}/?curseur={{.Suivant}}{{if .Role}}&amp;role={{.Role}}{{end}}">Navigations plus anciennes</a></p>{{end}}
 {{end}}
+<script src="{{.Base}}/static/log.js"></script>
 {{template "bas" .}}
 
 {{define "ligne-navigation"}}{{with .L}}

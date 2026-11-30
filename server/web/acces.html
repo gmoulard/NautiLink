@@ -1,29 +1,12 @@
 {{/* Écrans d'accès (connexion, création du compte, mot de passe oublié) :
    apparence de l'écran de connexion de l'étude Nautilinkimages261126 (D-157,
-   docs/05-identite-marque.md §15) : ciel et mer avec voilier, logo, nom et
-   signature, vague ; décor en SVG dans la page, sans image d'Internet. */}}
+   docs/05-identite-marque.md §15) : photo du voilier (copie de
+   site/assets/mer-voilier.jpg, TODO-6.21), logo, nom et signature ; sur
+   ordinateur, photo à la largeur de la page. */}}
 {{define "acces-haut"}}
 <section class="acces" aria-labelledby="titre-acces">
 <div class="acces-ciel">
-  <svg class="acces-decor" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
-    <defs>
-      <linearGradient id="acces-ciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="ciel-haut"/><stop offset="1" class="ciel-bas"/></linearGradient>
-      <linearGradient id="acces-mer" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="mer-haut"/><stop offset="1" class="mer-bas"/></linearGradient>
-    </defs>
-    <rect width="400" height="200" fill="url(#acces-ciel)"/>
-    <path class="nuage" d="M40 52 q14 -14 30 -4 q10 -12 26 -2 q16 0 14 12 h-74 q-6 -4 4 -6z"/>
-    <path class="ile" d="M250 128 C275 112 318 110 352 120 C372 124 390 126 400 128 V136 H250Z"/>
-    <rect y="132" width="400" height="68" fill="url(#acces-mer)"/>
-    <path class="reflet" d="M20 150 h60 M150 160 h90 M300 152 h70 M60 176 h80 M250 182 h100"/>
-    <g class="voilier">
-      <path class="coque" d="M268 140 h70 l-10 12 h-52z"/>
-      <path class="mat" d="M300 84 V140"/>
-      <path class="voile" d="M302 88 L330 134 H302Z"/>
-      <path class="voile foc" d="M298 96 L276 134 H298Z"/>
-    </g>
-    <path class="vague-1" d="M0 178 C70 160 140 196 210 178 S340 160 400 176 V200 H0Z"/>
-    <path class="vague-2" d="M0 188 C90 172 170 204 260 186 S360 176 400 186 V200 H0Z"/>
-  </svg>
+  <img class="acces-decor" src="{{.Base}}/static/mer-voilier.jpg" alt="" width="2000" height="905">
   <div class="acces-marque">
     <img src="{{.Base}}/static/logo-nautilink.png" alt="" width="72" height="72">
     <div><p class="acces-nom">NautiLink</p><p class="acces-signature">Your sea, your safety, your story.</p></div>

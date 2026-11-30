@@ -3,8 +3,8 @@
    boutons turquoise, titres bleu marine ; thème sombre (D-97) selon le
    réglage de l'appareil. */
 :root {
-  --fond: #F4FAFE; --bandeau: rgba(255,255,255,.82); --surface: #FFFFFF; --texte: #0B2A55; --texte2: #4A6380;
-  --filet: #D6E6F2; --action: #1565C0; --bouton: #0B7F86; --sur-action: #FFFFFF; --sos: #D94343; --beta: #FDE8E8;
+  --fond: #FFFFFF; --bandeau: rgba(255,255,255,.82); --surface: #FFFFFF; --texte: #0B2A55; --texte2: #4A6380;
+  --filet: #D6E6F2; --action: #1565C0; --bouton: #1565C0; --sur-action: #FFFFFF; --sos: #D94343; --beta: #FDE8E8;
   --sur-beta: #B3261E; --ok: #0B7F86; --ciel: #DDEFFB; --ombre: 0 6px 20px rgba(11,42,85,.08);
   /* Menu (D-178) et pied de page du site vitrine (site/style.css, D-161). */
   --menu: #DDEFFB; --sur-menu: #0B2A55; --menu-actif: #0D4F8C; --sur-menu-actif: #FFFFFF;
@@ -13,7 +13,7 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --fond: #08172A; --bandeau: rgba(15,36,56,.9); --surface: #15314D; --texte: #E3EEF7; --texte2: #9BB4C9;
-    --filet: #24476A; --action: #5AAEE6; --bouton: #2BC0C6; --sur-action: #08172A; --sos: #E35D5D;
+    --filet: #24476A; --action: #5AAEE6; --bouton: #5AAEE6; --sur-action: #08172A; --sos: #E35D5D;
     --beta: #3A1518; --sur-beta: #FFB4AB; --ciel: #0F2438; --ombre: 0 6px 20px rgba(0,0,0,.35);
     --menu: #1B4A73; --sur-menu: #E3EEF7; --menu-actif: #5AAEE6; --sur-menu-actif: #08172A;
     --pied: #0A2A48; --sur-pied: #E3EEF7;
@@ -58,7 +58,7 @@ input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible
 button, .bouton {
   display: inline-block; min-height: 44px; padding: 10px 18px; margin-top: 16px; font-size: 1rem; font-weight: 600;
   color: var(--sur-action); background: var(--bouton); border: 0; border-radius: 999px; cursor: pointer; text-decoration: none;
-  box-shadow: 0 4px 12px rgba(23,162,176,.28);
+  box-shadow: 0 4px 12px rgba(21,101,192,.28);
 }
 button:hover, .bouton:hover { filter: brightness(1.06); }
 button.secondaire { background: var(--surface); color: var(--action); border: 1px solid var(--filet); box-shadow: none; }
@@ -181,7 +181,7 @@ dialog::backdrop { background: rgba(11,42,85,.45); }
    largeur d'un téléphone d'abord, carte centrée sur un grand écran. */
 .acces { max-width: 440px; margin: 0 auto 8px; background: var(--surface); border-radius: 24px; box-shadow: var(--ombre); overflow: hidden; }
 .acces-ciel { position: relative; min-height: 210px; }
-.acces-decor { display: block; width: 100%; height: 210px; }
+.acces-decor { display: block; width: 100%; height: 210px; object-fit: cover; object-position: 70% 60%; }
 .acces-decor .ciel-haut { stop-color: #CFE8FA; }
 .acces-decor .ciel-bas { stop-color: #F4FAFE; }
 .acces-decor .mer-haut { stop-color: #2F7FC8; }
@@ -257,4 +257,38 @@ dl.resume { grid-template-columns: max-content minmax(0, 1fr); }
   .bulle { left: 0; width: calc(100vw - 40px); }
   .annonce { flex-wrap: wrap; }
 }
+/* Look du 2026-11-30 (TODO-6.21) : en-tête à la largeur de la page sur la
+   photo du voilier (copie de site/assets/mer-voilier.jpg), fond d'eau (copie
+   réduite de docs/assets/fondEau.png) sous un panneau blanc, boutons bleus ; écrans d'accès : photo à la largeur de la
+   page sur ordinateur, sous un en-tête blanc. */
+body { background: url("fond-eau.jpg") center top / cover no-repeat fixed, #7FCCE0; }
+main { background: rgba(255,255,255,.94); border-radius: 0 0 var(--rayon) var(--rayon); box-shadow: var(--ombre); }
+body:has(.acces) main { background: transparent; box-shadow: none; }
+header { position: static; padding: 16px 16px 14px; border-bottom: 0;
+  background: linear-gradient(180deg, rgba(255,255,255,.55) 0, rgba(255,255,255,0) 70%), url("mer-voilier.jpg") 70% 62% / cover no-repeat, var(--surface); }
+header .marque, header .signature { color: #0B2A55; text-shadow: 0 1px 2px rgba(255,255,255,.7); }
+body:not(.admin) header nav { padding-top: 72px; }
+body:not(.admin) header nav a, button.menu { background: rgba(255,255,255,.88); color: #0B2A55; }
+body:not(.admin) header nav a[aria-current="page"] { background: #0D4F8C; color: #FFFFFF; }
+body:has(.acces) header { background: var(--surface); box-shadow: var(--ombre); }
+body:has(.acces) header nav { padding-top: 0; }
+@media (prefers-color-scheme: dark) {
+  main { background: rgba(8,23,42,.92); }
+  header .marque, header .signature { color: #0B2A55; }
+  body:has(.acces) header .marque, body:has(.acces) header .signature { color: var(--texte); text-shadow: none; }
+}
+@media (min-width: 721px) {
+  .acces { max-width: none; background: transparent; box-shadow: none; border-radius: 0; overflow: visible; margin-top: -24px; }
+  .acces-ciel { width: 100vw; margin-left: calc(50% - 50vw); min-height: 300px; }
+  .acces-decor { height: 300px; }
+  .acces-marque { left: max(18px, calc(50vw - 600px)); }
+  .acces-corps, .acces-vagues { max-width: 440px; margin: 0 auto; }
+  .acces-corps { background: var(--surface); border-radius: 24px 24px 0 0; box-shadow: var(--ombre); margin-top: -40px; position: relative; padding-top: 20px; }
+}
+@media (max-width: 720px) { body:not(.admin) header nav { padding-top: 0; } header { padding-bottom: 96px; } header.ouvert, body:has(.acces) header { padding-bottom: 14px; } }
+/* Log de nav : fenêtre d'aperçu à droite de la ligne, au-dessus si la place
+   manque en bas de l'écran (static/log.js). */
+@media (min-width: 721px) { .bulle { left: auto; right: 16px; } }
+ul.log li.navigation.au-dessus .bulle { top: auto; bottom: 100%; }
+
 [hidden] { display: none !important; }
