@@ -15,16 +15,6 @@ Tout ce qui n'est pas encore décidé est ici, et seulement ici. Chaque question
 - Proposition (non validée) : une première ligne « NautiLink <bateau> — <type d'envoi> à <heure>. », l'heure selon RG-PRM-07 (types : « début de navigation », « position », « note », « photo », « note vocale », « fin de navigation ») ; puis, selon le type : « Destination : <destination>. » au début ; « Position <latitude>, <longitude> : <lien Google Maps> » ou « GPS NON DISPONIBLE » pour le début, les positions et la fin ; « Note : <texte> » ; « Photo : <lien> » ou « Note vocale : <lien> » vers l'élément dans la page de la navigation ; « Suivre la navigation : <lien de la page> » au début. Dans la langue du navigateur (RG-PRM-04). Le second SMS SOS commence par « SOS <bateau> (suite). ».
 - Appliqué en attendant dans l'application (`app/lib/reel/sms_navigation.dart`, textes `sms…` de `app/lib/l10n/`).
 
-### <a id="q-94"></a>Q-94 — SMS météo du début de navigation
-
-- Priorité : bloquant pour TODO-4.20.
-- Cas : [D-197](07-decisions.md#d-197) (point 7) décide qu'au démarrage, dès que le téléphone reçoit la météo relevée par le serveur ([RG-NAV-28](02-regles-metier.md#rg-nav-28)), il envoie aux amis du SMS de début un deuxième SMS avec la météo. Restent à décider :
-  1. le réglage : un type de SMS propre « Météo du début » dans les paramètres généraux ([RG-SMS-02](02-regles-metier.md#rg-sms-02)), ou rattaché au type « Début » (il part quand le SMS de début part) ;
-  2. le texte du SMS ;
-  3. le délai au-delà duquel il ne part plus : le relevé est retenté pendant 1 heure, puis « Météo indisponible » ([RG-NAV-38](02-regles-metier.md#rg-nav-38)) ; le téléphone peut aussi être hors réseau au démarrage et ne recevoir la météo que bien plus tard ;
-  4. sur iPhone (aucun SMS, [RG-IOS-02](02-regles-metier.md#rg-ios-02)) et pour une navigation démarrée sur l'Application web : rien, ou la météo ajoutée à l'e-mail de début.
-- Proposition (non validée) : 1) rattaché au type « Début », sans nouvelle case ; 2) « NautiLink <bateau> — météo au départ à <heure> : vent <direction> <force> nœuds, mer <état>, pression <pression> hPa (Météo-France, modèle <modèle>). », l'heure du relevé selon [RG-PRM-07](02-regles-metier.md#rg-prm-07) ; 3) pas d'envoi si la météo arrive plus d'une heure après le début, ni avec « Météo indisponible » (pas de SMS sans météo) ; 4) rien sur iPhone ni sur l'Application web.
-
 ### <a id="q-95"></a>Q-95 — Numéro d'une navigation changée de bateau
 
 - Priorité : avant la mise en service (TODO-6.19).
