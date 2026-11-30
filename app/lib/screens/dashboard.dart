@@ -44,9 +44,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       ..sort((a, b) => b.start.compareTo(a.start));
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          widget.onlyMine ? l.savedVoyages : l.dashboard,
-        ),
+        title: Text(widget.onlyMine ? l.savedVoyages : l.dashboard),
       ),
       body: Column(
         children: [
@@ -127,10 +125,7 @@ class _VoyageCard extends StatelessWidget {
           '${v.asFollower ? l.voyageCardFollowed(v.navigator ?? '') : ''}',
         ),
         trailing: v.inProgress
-            ? Chip(
-                label: Text(l.live),
-                backgroundColor: NlColors.aqua,
-              )
+            ? Chip(label: Text(l.live), backgroundColor: NlColors.aqua)
             : const Icon(Icons.chevron_right),
         onTap: () => Navigator.of(context)
             .push(MaterialPageRoute(builder: (_) => VoyageScreen(voyage: v))),
@@ -153,12 +148,15 @@ class VoyageScreen extends StatelessWidget {
       (l.boat, '${v.boat.name} · ${v.boat.type} · ${v.boat.length}'),
       (l.personsOnBoard, '${v.personsOnBoard}'),
       (l.infoDeparture, fmtDate(l, v.start)),
-      if (v.track.isNotEmpty) (l.infoDeparturePlace, placeName(l, v.track.first)),
+      if (v.track.isNotEmpty)
+        (l.infoDeparturePlace, placeName(l, v.track.first)),
       if (v.weatherStart != null) (l.infoWeatherStart, v.weatherStart!),
       if (v.end != null) (l.infoArrival, fmtDate(l, v.end!)),
-      if (v.end != null && v.track.isNotEmpty) (l.infoArrivalPlace, placeName(l, v.track.last)),
+      if (v.end != null && v.track.isNotEmpty)
+        (l.infoArrivalPlace, placeName(l, v.track.last)),
       if (v.weatherEnd != null) (l.infoWeatherEnd, v.weatherEnd!),
-      if (v.destination?.isNotEmpty == true) (l.infoDestination, v.destination!),
+      if (v.destination?.isNotEmpty == true)
+        (l.infoDestination, v.destination!),
       (l.infoDuration, fmtDuration(l, v.duration)),
       (l.infoDistance, l.distanceNm(v.distanceNm.toStringAsFixed(1))),
       (l.infoNavigator, v.navigator ?? l.me),
@@ -198,9 +196,9 @@ class VoyageScreen extends StatelessWidget {
           IconButton(
             tooltip: l.exportPdf,
             icon: const Icon(Icons.picture_as_pdf_outlined),
-            onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(l.exportPdfSoon)),
-            ),
+            onPressed: () =>
+                ScaffoldMessenger.of(context)
+                    .showSnackBar(SnackBar(content: Text(l.exportPdfSoon))),
           ),
         ],
       ),
@@ -232,10 +230,7 @@ class VoyageScreen extends StatelessWidget {
                   ),
                 ),
               const SizedBox(height: 16),
-              Text(
-                l.logbook,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
+              Text(l.logbook, style: Theme.of(context).textTheme.titleMedium),
               for (final e in v.log) LogTile(event: e),
             ],
           );
@@ -360,12 +355,18 @@ class SeaMap extends StatelessWidget {
   Widget build(BuildContext context) {
     final pts = [for (final p in voyage.track) LatLng(p.lat, p.lon)];
     if (pts.isEmpty) return TrackMap(voyage: voyage);
-    final bounds = LatLngBounds.fromPoints(pts.length == 1 ? [pts.first, pts.first] : pts);
+    final bounds = LatLngBounds.fromPoints(
+      pts.length == 1 ? [pts.first, pts.first] : pts,
+    );
     return ClipRRect(
       borderRadius: BorderRadius.circular(14),
       child: FlutterMap(
         options: MapOptions(
-          initialCameraFit: CameraFit.bounds(bounds: bounds, padding: const EdgeInsets.all(36), maxZoom: 14),
+          initialCameraFit: CameraFit.bounds(
+            bounds: bounds,
+            padding: const EdgeInsets.all(36),
+            maxZoom: 14,
+          ),
           backgroundColor: const Color(0xFFDCEFF8),
         ),
         children: [
@@ -375,19 +376,32 @@ class SeaMap extends StatelessWidget {
               userAgentPackageName: 'fr.nautilink.nautilink',
             ),
             TileLayer(
-              urlTemplate: 'https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png',
+              urlTemplate:
+                  'https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png',
               userAgentPackageName: 'fr.nautilink.nautilink',
             ),
           ],
-          PolylineLayer(polylines: [Polyline(points: pts, strokeWidth: 3.5, color: NlColors.ink)]),
+          PolylineLayer(
+            polylines: [
+              Polyline(points: pts, strokeWidth: 3.5, color: NlColors.ink),
+            ],
+          ),
           MarkerLayer(
             markers: [
-              Marker(point: pts.first, width: 16, height: 16, child: const _Dot(color: NlColors.ink)),
+              Marker(
+                point: pts.first,
+                width: 16,
+                height: 16,
+                child: const _Dot(color: NlColors.ink),
+              ),
               Marker(
                 point: pts.last,
                 width: 22,
                 height: 22,
-                child: _Dot(color: voyage.inProgress ? NlColors.alert : NlColors.accent, ring: true),
+                child: _Dot(
+                  color: voyage.inProgress ? NlColors.alert : NlColors.accent,
+                  ring: true,
+                ),
               ),
             ],
           ),
@@ -396,10 +410,16 @@ class SeaMap extends StatelessWidget {
             child: Padding(
               padding: EdgeInsets.all(6),
               child: DecoratedBox(
-                decoration: BoxDecoration(color: Color(0xCCFFFFFF), borderRadius: BorderRadius.all(Radius.circular(6))),
+                decoration: BoxDecoration(
+                  color: Color(0xCCFFFFFF),
+                  borderRadius: BorderRadius.all(Radius.circular(6)),
+                ),
                 child: Padding(
                   padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                  child: Text('© OpenStreetMap · © OpenSeaMap', style: TextStyle(fontSize: 10, color: NlColors.ink)),
+                  child: Text(
+                    '© OpenStreetMap · © OpenSeaMap',
+                    style: TextStyle(fontSize: 10, color: NlColors.ink),
+                  ),
                 ),
               ),
             ),
@@ -417,11 +437,10 @@ class _Dot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
-        decoration: BoxDecoration(
-          color: color,
-          shape: BoxShape.circle,
-          border: ring ? Border.all(color: NlColors.white, width: 4) : null,
-        ),
-      );
+    decoration: BoxDecoration(
+      color: color,
+      shape: BoxShape.circle,
+      border: ring ? Border.all(color: NlColors.white, width: 4) : null,
+    ),
+  );
 }
-

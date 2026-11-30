@@ -37,7 +37,9 @@ class _StartScreenState extends State<StartScreen> {
     frequency ??= state.defaultFrequency;
     persons ??= state.lastPersonsOnBoard;
     alerted ??= state.alertable.map((c) => c.name).toSet();
-    final sosChecked = state.contacts.any((c) => c.sos && alerted!.contains(c.name));
+    final sosChecked = state.contacts.any(
+      (c) => c.sos && alerted!.contains(c.name),
+    );
     return Scaffold(
       appBar: AppBar(title: Text(l.startVoyage)),
       body: ListView(
@@ -47,10 +49,18 @@ class _StartScreenState extends State<StartScreen> {
             DropdownButtonFormField<int>(
               isExpanded: true,
               initialValue: boat,
-              decoration: InputDecoration(labelText: l.boat, border: const OutlineInputBorder()),
+              decoration: InputDecoration(
+                labelText: l.boat,
+                border: const OutlineInputBorder(),
+              ),
               items: [
                 for (var i = 0; i < state.boats.length; i++)
-                  DropdownMenuItem(value: i, child: Text('${state.boats[i].name} · ${state.boats[i].type}')),
+                  DropdownMenuItem(
+                    value: i,
+                    child: Text(
+                      '${state.boats[i].name} · ${state.boats[i].type}',
+                    ),
+                  ),
               ],
               onChanged: (v) => setState(() => boat = v ?? 0),
             ),
@@ -67,20 +77,29 @@ class _StartScreenState extends State<StartScreen> {
           const SizedBox(height: 16),
           // RG-NAV-27 : nombre de personnes à bord, repris dans le SOS.
           InputDecorator(
-            decoration: InputDecoration(labelText: l.personsOnBoard, border: const OutlineInputBorder()),
+            decoration: InputDecoration(
+              labelText: l.personsOnBoard,
+              border: const OutlineInputBorder(),
+            ),
             child: Row(
               children: [
                 IconButton(
                   tooltip: l.onePersonLess,
                   icon: const Icon(Icons.remove_circle_outline),
-                  onPressed: persons! > 1 ? () => setState(() => persons = persons! - 1) : null,
+                  onPressed: persons! > 1
+                      ? () => setState(() => persons = persons! - 1)
+                      : null,
                 ),
                 Expanded(
                   child: Text(
                     '${persons!}',
                     key: const Key('persons'),
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontFamily: kMonoFont, fontSize: 22, fontWeight: FontWeight.w600),
+                    style: const TextStyle(
+                      fontFamily: kMonoFont,
+                      fontSize: 22,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
                 IconButton(
@@ -95,21 +114,35 @@ class _StartScreenState extends State<StartScreen> {
           DropdownButtonFormField<int>(
             isExpanded: true,
             initialValue: frequency,
-            decoration: InputDecoration(labelText: l.autoFrequency, border: const OutlineInputBorder()),
-            items: [for (final f in frequencies) DropdownMenuItem(value: f, child: Text(frequencyLabel(l, f)))],
+            decoration: InputDecoration(
+              labelText: l.autoFrequency,
+              border: const OutlineInputBorder(),
+            ),
+            items: [
+              for (final f in frequencies)
+                DropdownMenuItem(value: f, child: Text(frequencyLabel(l, f))),
+            ],
             onChanged: (v) => setState(() => frequency = v),
           ),
           const SizedBox(height: 20),
           // RG-NAV-25 et RG-NAV-26 : personnes alertées, ajout d'un contact.
-          Text(l.alertedPersons, style: Theme.of(context).textTheme.titleMedium),
+          Text(
+            l.alertedPersons,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
           for (final c in state.alertable)
             CheckboxListTile(
               contentPadding: EdgeInsets.zero,
               controlAffinity: ListTileControlAffinity.leading,
               value: alerted!.contains(c.name),
-              onChanged: (v) => setState(() => v == true ? alerted!.add(c.name) : alerted!.remove(c.name)),
+              onChanged: (v) => setState(
+                () =>
+                    v == true ? alerted!.add(c.name) : alerted!.remove(c.name),
+              ),
               title: Text(c.name),
-              subtitle: Text([c.phone, c.email].whereType<String>().join(' · ')),
+              subtitle: Text(
+                [c.phone, c.email].whereType<String>().join(' · '),
+              ),
             ),
           Align(
             alignment: Alignment.centerLeft,
@@ -134,7 +167,11 @@ class _StartScreenState extends State<StartScreen> {
               onPressed: () => showModalBottomSheet(
                 context: context,
                 isScrollControlled: true,
-                builder: (_) => SafeArea(child: SingleChildScrollView(child: SmsSettings(state: state))),
+                builder: (_) => SafeArea(
+                  child: SingleChildScrollView(
+                    child: SmsSettings(state: state),
+                  ),
+                ),
               ),
             ),
           ),
@@ -156,7 +193,9 @@ class _StartScreenState extends State<StartScreen> {
                 persons: persons!,
                 alerted: {...alerted!},
               );
-              Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const NavigationScreen()));
+              Navigator.of(context).pushReplacement(
+                MaterialPageRoute(builder: (_) => const NavigationScreen()),
+              );
             },
             child: Text(l.sendStart),
           ),
@@ -190,7 +229,9 @@ class _AddPersonScreenState extends State<AddPersonScreen> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final ok = name.text.trim().isNotEmpty && (phone.text.trim().isNotEmpty || email.text.trim().isNotEmpty);
+    final ok =
+        name.text.trim().isNotEmpty &&
+        (phone.text.trim().isNotEmpty || email.text.trim().isNotEmpty);
     return Scaffold(
       appBar: AppBar(title: Text(l.addPerson)),
       body: ListView(
@@ -202,7 +243,10 @@ class _AddPersonScreenState extends State<AddPersonScreen> {
             key: const Key('add-name'),
             controller: name,
             onChanged: (_) => setState(() {}),
-            decoration: InputDecoration(labelText: l.name, border: const OutlineInputBorder()),
+            decoration: InputDecoration(
+              labelText: l.name,
+              border: const OutlineInputBorder(),
+            ),
           ),
           const SizedBox(height: 12),
           TextField(
@@ -210,14 +254,20 @@ class _AddPersonScreenState extends State<AddPersonScreen> {
             controller: phone,
             onChanged: (_) => setState(() {}),
             keyboardType: TextInputType.phone,
-            decoration: InputDecoration(labelText: l.phone, border: const OutlineInputBorder()),
+            decoration: InputDecoration(
+              labelText: l.phone,
+              border: const OutlineInputBorder(),
+            ),
           ),
           const SizedBox(height: 12),
           TextField(
             controller: email,
             onChanged: (_) => setState(() {}),
             keyboardType: TextInputType.emailAddress,
-            decoration: InputDecoration(labelText: l.email, border: const OutlineInputBorder()),
+            decoration: InputDecoration(
+              labelText: l.email,
+              border: const OutlineInputBorder(),
+            ),
           ),
           const SizedBox(height: 8),
           Text(l.phoneNeededForSos),
@@ -225,12 +275,16 @@ class _AddPersonScreenState extends State<AddPersonScreen> {
           FilledButton(
             onPressed: ok
                 ? () => Navigator.of(context).pop(
-                      Contact(
-                        name: name.text.trim(),
-                        phone: phone.text.trim().isEmpty ? null : phone.text.trim(),
-                        email: email.text.trim().isEmpty ? null : email.text.trim(),
-                      ),
-                    )
+                    Contact(
+                      name: name.text.trim(),
+                      phone: phone.text.trim().isEmpty
+                          ? null
+                          : phone.text.trim(),
+                      email: email.text.trim().isEmpty
+                          ? null
+                          : email.text.trim(),
+                    ),
+                  )
                 : null,
             child: Text(l.add),
           ),
@@ -246,7 +300,9 @@ void endAndOpenDetail(BuildContext context) {
   final v = state.current;
   if (v == null) return;
   state.endVoyage();
-  Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => VoyageScreen(voyage: v)));
+  Navigator.of(
+    context,
+  ).pushReplacement(MaterialPageRoute(builder: (_) => VoyageScreen(voyage: v)));
 }
 
 /// Écran de navigation en cours (cahier des charges §5.4). Aucune carte (RG-NAV-09).
@@ -280,7 +336,11 @@ class _NavigationScreenState extends State<NavigationScreen> {
     final state = AppScope.of(context);
     final l = AppLocalizations.of(context);
     final sms = state.smsEnabled ? l.smsPrefilled : l.smsDisabled;
-    await showSendResult(context, what, [l.serverSent, sms, l.nothingReallySent]);
+    await showSendResult(context, what, [
+      l.serverSent,
+      sms,
+      l.nothingReallySent,
+    ]);
     if (mounted) await proposeEndIfStationary();
   }
 
@@ -295,8 +355,14 @@ class _NavigationScreenState extends State<NavigationScreen> {
         title: Text(l.voyageEnded),
         content: Text(l.stationaryText),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l.continueLabel)),
-          TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l.endVoyage)),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l.continueLabel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l.endVoyage),
+          ),
         ],
       ),
     );
@@ -311,10 +377,21 @@ class _NavigationScreenState extends State<NavigationScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(title),
-        content: TextField(controller: c, autofocus: true, maxLines: 3, decoration: InputDecoration(hintText: hint)),
+        content: TextField(
+          controller: c,
+          autofocus: true,
+          maxLines: 3,
+          decoration: InputDecoration(hintText: hint),
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l.cancel)),
-          TextButton(onPressed: () => Navigator.pop(ctx, c.text.trim()), child: Text(l.validateSend)),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(l.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, c.text.trim()),
+            child: Text(l.validateSend),
+          ),
         ],
       ),
     );
@@ -326,7 +403,10 @@ class _NavigationScreenState extends State<NavigationScreen> {
     final l = AppLocalizations.of(context);
     final v = state.current;
     if (v == null) {
-      return Scaffold(appBar: AppBar(), body: Center(child: Text(l.noVoyageInProgress)));
+      return Scaffold(
+        appBar: AppBar(),
+        body: Center(child: Text(l.noVoyageInProgress)),
+      );
     }
     return Scaffold(
       appBar: AppBar(
@@ -338,7 +418,9 @@ class _NavigationScreenState extends State<NavigationScreen> {
               state.simulateStationary();
               await proposeEndIfStationary();
             },
-            itemBuilder: (_) => [PopupMenuItem(value: 'immobile', child: Text(l.demoStationary))],
+            itemBuilder: (_) => [
+              PopupMenuItem(value: 'immobile', child: Text(l.demoStationary)),
+            ],
           ),
         ],
       ),
@@ -352,10 +434,18 @@ class _NavigationScreenState extends State<NavigationScreen> {
                 children: [
                   Row(
                     children: [
-                      Expanded(child: Chrono(label: l.sinceStart, value: fmtClock(v.duration))),
+                      Expanded(
+                        child: Chrono(
+                          label: l.sinceStart,
+                          value: fmtClock(v.duration),
+                        ),
+                      ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: Chrono(label: l.sinceLastSend, value: fmtClock(DateTime.now().difference(lastSend))),
+                        child: Chrono(
+                          label: l.sinceLastSend,
+                          value: fmtClock(DateTime.now().difference(lastSend)),
+                        ),
                       ),
                     ],
                   ),
@@ -389,7 +479,10 @@ class _NavigationScreenState extends State<NavigationScreen> {
                           icon: const Icon(Icons.photo_camera_outlined),
                           label: Text(l.photoButton),
                           onPressed: () {
-                            state.addEvent(EventKind.photo, text: 'Photo d\'exemple');
+                            state.addEvent(
+                              EventKind.photo,
+                              text: 'Photo d\'exemple',
+                            );
                             sent(l.photoSent);
                           },
                         ),
@@ -402,7 +495,10 @@ class _NavigationScreenState extends State<NavigationScreen> {
                           onPressed: () async {
                             final seconds = await recordVoice(context);
                             if (seconds == null) return;
-                            state.addEvent(EventKind.voice, text: 'Enregistrement · ${fmtSeconds(seconds)}');
+                            state.addEvent(
+                              EventKind.voice,
+                              text: 'Enregistrement · ${fmtSeconds(seconds)}',
+                            );
                             sent(l.voiceSent);
                           },
                         ),
@@ -419,8 +515,14 @@ class _NavigationScreenState extends State<NavigationScreen> {
                         builder: (ctx) => AlertDialog(
                           title: Text(l.endVoyageQuestion),
                           actions: [
-                            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l.cancel)),
-                            TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l.end)),
+                            TextButton(
+                              onPressed: () => Navigator.pop(ctx, false),
+                              child: Text(l.cancel),
+                            ),
+                            TextButton(
+                              onPressed: () => Navigator.pop(ctx, true),
+                              child: Text(l.end),
+                            ),
                           ],
                         ),
                       );
@@ -430,7 +532,10 @@ class _NavigationScreenState extends State<NavigationScreen> {
                     child: Text(l.endVoyage),
                   ),
                   const SizedBox(height: 20),
-                  Text(l.logbook, style: Theme.of(context).textTheme.titleMedium),
+                  Text(
+                    l.logbook,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
                   for (final e in v.log.reversed) LogTile(event: e),
                 ],
               ),
@@ -447,10 +552,10 @@ String fmtSeconds(int s) => '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
 /// Note vocale : enregistrement de la voix, 1 minute au plus, sans transcription (RG-JRN-04).
 /// Démonstration : l'enregistrement est simulé. Renvoie la durée en secondes, ou null si annulé.
 Future<int?> recordVoice(BuildContext context) => showDialog<int>(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => const _RecordDialog(),
-    );
+  context: context,
+  barrierDismissible: false,
+  builder: (_) => const _RecordDialog(),
+);
 
 class _RecordDialog extends StatefulWidget {
   const _RecordDialog();
@@ -492,7 +597,14 @@ class _RecordDialogState extends State<_RecordDialog> {
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(fmtSeconds(seconds), style: const TextStyle(fontFamily: kMonoFont, fontSize: 32, fontWeight: FontWeight.w600)),
+          Text(
+            fmtSeconds(seconds),
+            style: const TextStyle(
+              fontFamily: kMonoFont,
+              fontSize: 32,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
           const SizedBox(height: 6),
           Text(l.recordingHint),
         ],
@@ -549,14 +661,14 @@ class LogTile extends StatelessWidget {
   final LogEvent event;
 
   IconData get icon => switch (event.kind) {
-        EventKind.start => Icons.flag_outlined,
-        EventKind.autoPosition || EventKind.manualPosition => Icons.place_outlined,
-        EventKind.note => Icons.edit_note,
-        EventKind.photo => Icons.photo_outlined,
-        EventKind.voice => Icons.mic_none,
-        EventKind.sos => Icons.sos,
-        EventKind.end => Icons.sports_score,
-      };
+    EventKind.start => Icons.flag_outlined,
+    EventKind.autoPosition || EventKind.manualPosition => Icons.place_outlined,
+    EventKind.note => Icons.edit_note,
+    EventKind.photo => Icons.photo_outlined,
+    EventKind.voice => Icons.mic_none,
+    EventKind.sos => Icons.sos,
+    EventKind.end => Icons.sports_score,
+  };
 
   void _open(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -572,12 +684,19 @@ class LogTile extends StatelessWidget {
                 height: 260,
                 width: double.infinity,
                 color: const Color(0xFFDCEFF8),
-                child: const Icon(Icons.sailing, size: 120, color: NlColors.accent),
+                child: const Icon(
+                  Icons.sailing,
+                  size: 120,
+                  color: NlColors.accent,
+                ),
               ),
               ListTile(
                 title: Text(event.text ?? l.photo),
                 subtitle: Text(l.samplePhoto(fmtTime(event.time))),
-                trailing: TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l.close)),
+                trailing: TextButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  child: Text(l.close),
+                ),
               ),
             ],
           ),
@@ -587,10 +706,19 @@ class LogTile extends StatelessWidget {
       showDialog<void>(
         context: context,
         builder: (ctx) => AlertDialog(
-          icon: const Icon(Icons.play_circle_outline, color: NlColors.accent, size: 44),
+          icon: const Icon(
+            Icons.play_circle_outline,
+            color: NlColors.accent,
+            size: 44,
+          ),
           title: Text(l.listenVoice),
           content: Text(l.noSoundRecorded(event.text ?? l.recordingDefault)),
-          actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l.close))],
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(l.close),
+            ),
+          ],
         ),
       );
     }
@@ -601,18 +729,30 @@ class LogTile extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final sos = event.kind == EventKind.sos;
     final pos = event.position;
-    final details = [event.details(l), if (pos != null) placeName(l, pos)].whereType<String>().join('\n');
-    final openable = event.kind == EventKind.photo || event.kind == EventKind.voice;
+    final details = [
+      event.details(l),
+      if (pos != null) placeName(l, pos),
+    ].whereType<String>().join('\n');
+    final openable =
+        event.kind == EventKind.photo || event.kind == EventKind.voice;
     return ListTile(
       contentPadding: EdgeInsets.zero,
       leading: Icon(icon, color: sos ? NlColors.alert : NlColors.teal),
       title: Text(
         '${fmtTime(event.time)} · ${event.label(l)}',
-        style: TextStyle(fontWeight: FontWeight.w600, color: sos ? NlColors.alert : null),
+        style: TextStyle(
+          fontWeight: FontWeight.w600,
+          color: sos ? NlColors.alert : null,
+        ),
       ),
       subtitle: details.isEmpty ? null : Text(details),
       trailing: openable
-          ? Icon(event.kind == EventKind.photo ? Icons.open_in_full : Icons.play_arrow, color: NlColors.accent)
+          ? Icon(
+              event.kind == EventKind.photo
+                  ? Icons.open_in_full
+                  : Icons.play_arrow,
+              color: NlColors.accent,
+            )
           : null,
       onTap: openable ? () => _open(context) : null,
     );
@@ -620,7 +760,11 @@ class LogTile extends StatelessWidget {
 }
 
 /// Fenêtre de résultat d'un envoi, avec « OK », fermée seule au bout d'une minute (RG-COM-03).
-Future<void> showSendResult(BuildContext context, String title, List<String> lines) {
+Future<void> showSendResult(
+  BuildContext context,
+  String title,
+  List<String> lines,
+) {
   return showDialog<void>(
     context: context,
     builder: (_) => _SendResultDialog(title: title, lines: lines),
@@ -656,14 +800,23 @@ class _SendResultDialogState extends State<_SendResultDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      icon: const Icon(Icons.check_circle_outline, color: NlColors.teal, size: 36),
+      icon: const Icon(
+        Icons.check_circle_outline,
+        color: NlColors.teal,
+        size: 36,
+      ),
       title: Text(widget.title),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [for (final l in widget.lines) Text(l)],
       ),
-      actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(AppLocalizations.of(context).ok))],
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(AppLocalizations.of(context).ok),
+        ),
+      ],
     );
   }
 }
@@ -671,12 +824,23 @@ class _SendResultDialogState extends State<_SendResultDialog> {
 /// SOS : confirmation avec « Problème rencontré » facultatif, puis résultat simulé
 /// (RG-SOS-02, RG-SOS-04, RG-SOS-07).
 Future<void> confirmSos(BuildContext context) async {
-  final problem = await showDialog<String>(context: context, builder: (_) => const SosDialog());
+  final problem = await showDialog<String>(
+    context: context,
+    builder: (_) => const SosDialog(),
+  );
   if (problem == null || !context.mounted) return; // annulé
-  ScaffoldMessenger.of(context).clearSnackBars(); // rien ne doit masquer l'écran SOS
+  ScaffoldMessenger.of(context)
+      .clearSnackBars(); // rien ne doit masquer l'écran SOS
   final state = AppScope.of(context);
-  state.addEvent(EventKind.sos, text: problem.isEmpty ? null : AppLocalizations.of(context).sosSmsProblem(problem));
-  Navigator.of(context).push(MaterialPageRoute(builder: (_) => SosResultScreen(problem: problem)));
+  state.addEvent(
+    EventKind.sos,
+    text: problem.isEmpty
+        ? null
+        : AppLocalizations.of(context).sosSmsProblem(problem),
+  );
+  Navigator.of(
+    context,
+  ).push(MaterialPageRoute(builder: (_) => SosResultScreen(problem: problem)));
 }
 
 /// Renvoie le problème saisi (chaîne vide si aucun) à la confirmation, null si annulé.
@@ -723,9 +887,15 @@ class _SosDialogState extends State<SosDialog> {
         ],
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: Text(l.cancel)),
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l.cancel),
+        ),
         FilledButton(
-          style: FilledButton.styleFrom(backgroundColor: NlColors.alert, minimumSize: const Size(140, 44)),
+          style: FilledButton.styleFrom(
+            backgroundColor: NlColors.alert,
+            minimumSize: const Size(140, 44),
+          ),
           onPressed: () => Navigator.pop(context, problem.text.trim()),
           child: Text(l.sosConfirm),
         ),
@@ -771,7 +941,11 @@ class SosResultScreen extends StatelessWidget {
           Card(
             child: Padding(
               padding: const EdgeInsets.all(14),
-              child: Text(sms, key: const Key('sos-sms'), style: const TextStyle(fontFamily: kMonoFont)),
+              child: Text(
+                sms,
+                key: const Key('sos-sms'),
+                style: const TextStyle(fontFamily: kMonoFont),
+              ),
             ),
           ),
           const SizedBox(height: 12),
@@ -787,12 +961,18 @@ class SosResultScreen extends StatelessWidget {
             subtitle: Text(l.sosCopyNavigatorDetail),
           ),
           ListTile(
-            leading: const Icon(Icons.cloud_done_outlined, color: NlColors.teal),
+            leading: const Icon(
+              Icons.cloud_done_outlined,
+              color: NlColors.teal,
+            ),
             title: Text(l.sosServer),
             subtitle: Text(l.sosServerDetail),
           ),
           const SizedBox(height: 12),
-          FilledButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.back)),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(l.back),
+          ),
         ],
       ),
     );

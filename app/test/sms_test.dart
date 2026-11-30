@@ -84,11 +84,7 @@ void main() {
       envois: envois,
       profil: () => null,
       contacts: () => const [
-        ContactNl(
-          id: 'c1',
-          nom: 'Jo',
-          telephone: '+33633333333',
-        ),
+        ContactNl(id: 'c1', nom: 'Jo', telephone: '+33633333333'),
       ],
       bateaux: () => const [],
       langue: () => 'fr',

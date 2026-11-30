@@ -609,7 +609,9 @@ void main() {
         await ouvrir(tester, plateforme: 'ios');
         await menu(tester, 'Contacts');
         expect(
-          find.text('Invitation expirée : valable un mois, elle n\'a pas été acceptée'),
+          find.text(
+            'Invitation expirée : valable un mois, elle n\'a pas été acceptée',
+          ),
           findsOneWidget,
         );
         // Claire a un compte : pas de renvoi.
@@ -625,7 +627,10 @@ void main() {
         expect(serveur.invitations.last['canal'], 'email');
         expect(serveur.invitations.last['etat'], 'envoyee');
         expect(find.byKey(const Key('invitation-resend-c2')), findsOneWidget);
-        expect(find.text('Invitation envoyée, pas encore acceptée'), findsWidgets);
+        expect(
+          find.text('Invitation envoyée, pas encore acceptée'),
+          findsWidgets,
+        );
 
         // Par téléphone sur iPhone : lien à copier, sans SMS (RG-IOS-02).
         await tapKey(tester, 'invitation-resend-c3');

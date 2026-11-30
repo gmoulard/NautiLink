@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../data.dart';
 import '../depot/depot.dart';
 import '../l10n/app_localizations.dart';
+import '../reel/api.dart' show ErreurApi, HorsConnexion;
 import '../reel/depot_reel.dart';
 import '../reel/identites.dart';
 import '../reel/sms_navigation.dart';
@@ -922,7 +923,102 @@ class SettingsScreen extends StatelessWidget {
               ),
             Text(l.pushSosAlways),
           ],
+          if (depot is DepotReel) ...[
+            const Divider(height: 32),
+            FondEcranReglage(depot: depot),
+          ],
           const PiedDePage(),
+        ],
+      ),
+    );
+  }
+}
+
+/// « Fond d'écran » des paramètres (RG-PRM-08) : explication du format,
+/// « Choisir une image » dans la galerie, « Revenir à l'image par défaut ».
+class FondEcranReglage extends StatefulWidget {
+  const FondEcranReglage({super.key, required this.depot});
+  final DepotReel depot;
+
+  @override
+  State<FondEcranReglage> createState() => _FondEcranReglageState();
+}
+
+class _FondEcranReglageState extends State<FondEcranReglage> {
+  bool _occupe = false;
+  String? _erreur;
+
+  Future<void> _faire(Future<void> Function() action) async {
+    setState(() {
+      _occupe = true;
+      _erreur = null;
+    });
+    final l = AppLocalizations.of(context);
+    try {
+      await action();
+    } on ErreurApi catch (e) {
+      _erreur = e.message;
+    } on HorsConnexion {
+      _erreur = l.backgroundOffline;
+    }
+    if (mounted) setState(() => _occupe = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return ValueListenableBuilder(
+      valueListenable: widget.depot.fondEcran,
+      builder: (context, perso, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l.backgroundTitle,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: 4),
+          Text(perso == null ? l.backgroundDefault : l.backgroundCustom),
+          const SizedBox(height: 8),
+          Text(
+            l.backgroundFormat,
+            key: const Key('fond-format'),
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          if (_erreur != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                _erreur!,
+                key: const Key('fond-erreur'),
+                style: const TextStyle(color: NlColors.alert),
+              ),
+            ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              FilledButton(
+                key: const Key('fond-choisir'),
+                onPressed: _occupe
+                    ? null
+                    : () => _faire(() async {
+                        await widget.depot.poserFondEcran();
+                      }),
+                child: Text(
+                  perso == null ? l.backgroundChoose : l.backgroundReplace,
+                ),
+              ),
+              if (perso != null)
+                OutlinedButton(
+                  key: const Key('fond-retirer'),
+                  onPressed: _occupe
+                      ? null
+                      : () => _faire(widget.depot.retirerFondEcran),
+                  child: Text(l.backgroundReset),
+                ),
+            ],
+          ),
         ],
       ),
     );

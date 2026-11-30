@@ -45,6 +45,7 @@ class DepotReel extends Depot {
     this.notifications,
     this.pageNavigation = _pageParDefaut,
     Stream<bool>? reseau,
+    this.choisirImage = choisirImageDansGalerie,
   }) : positions = positions ?? const PositionsIndisponibles(),
        canalSms = canalSms ?? const SmsIndisponible() {
     this.file =
@@ -169,6 +170,13 @@ class DepotReel extends Depot {
 
   /// Appareil photo et micro (TODO-5.4) ; vide sur le Web.
   final Medias? medias;
+
+  /// Image choisie pour le fond d'écran (RG-PRM-08) : octets et type
+  /// (`image/jpeg` ou `image/png`) ; vide si l'utilisateur annule.
+  final Future<(Uint8List, String)?> Function() choisirImage;
+
+  /// Version du fond d'écran reçue (`fondEcranVersion` des paramètres).
+  String? _versionFond;
 
   /// SMS par la carte SIM (Android) ; indisponibles sur iPhone (RG-IOS-02).
   final CanalSms canalSms;
@@ -377,11 +385,9 @@ class DepotReel extends Depot {
       await base.ecrireCopie('bateaux', bateaux, maintenant);
 
       await _actualiserContacts(maintenant);
-      await base.ecrireCopie(
-        'parametres',
-        await api.appel('GET', '/v1/parametres'),
-        maintenant,
-      );
+      final parametres = await api.appel('GET', '/v1/parametres');
+      await base.ecrireCopie('parametres', parametres, maintenant);
+      await _actualiserFond(parametres);
 
       // Historique des alertes SOS de chaque bateau (RG-SOS-13).
       final alertes = <Object?>[];
@@ -919,6 +925,57 @@ class DepotReel extends Depot {
     }
   }
 
+  // ------------------------------------------------------------ fond d'écran
+  /// Fond d'écran du compte (RG-PRM-08) : relu seulement quand sa version
+  /// change ; gardé en mémoire (image par défaut au lancement hors
+  /// connexion).
+  Future<void> _actualiserFond(Object? parametres) async {
+    final v = parametres is Map ? parametres['fondEcranVersion'] : null;
+    final version = v is String && v.isNotEmpty ? v : null;
+    if (version == _versionFond) return;
+    if (version == null) {
+      fondEcran.value = null;
+      _versionFond = null;
+      return;
+    }
+    final r = await api.requete('GET', '/v1/fond-ecran');
+    if (r.statut == 200 && r.octets.isNotEmpty) {
+      fondEcran.value = Uint8List.fromList(r.octets);
+      _versionFond = version;
+    } else if (r.statut == 404) {
+      fondEcran.value = null;
+      _versionFond = null;
+    }
+  }
+
+  /// « Choisir une image » de « Paramètres » : l'image choisie est envoyée
+  /// au serveur, puis montrée ; faux si l'utilisateur annule. Lève
+  /// [ErreurApi] (format refusé) ou [HorsConnexion].
+  Future<bool> poserFondEcran() async {
+    final choix = await choisirImage();
+    if (choix == null) return false;
+    final (octets, type) = choix;
+    final r = await api.requete(
+      'PUT',
+      '/v1/fond-ecran',
+      octets: octets,
+      typeContenu: type,
+    );
+    if (!r.reussie) throw ErreurApi.depuis(r);
+    fondEcran.value = octets;
+    final p = await api.appelObjet('GET', '/v1/parametres');
+    final v = p['fondEcranVersion'];
+    _versionFond = v is String ? v : null;
+    return true;
+  }
+
+  /// « Revenir à l'image par défaut ».
+  Future<void> retirerFondEcran() async {
+    await api.appel('DELETE', '/v1/fond-ecran');
+    fondEcran.value = null;
+    _versionFond = null;
+  }
+
   @override
   Future<void> deconnecter() async {
     try {
@@ -927,6 +984,8 @@ class DepotReel extends Depot {
       // Hors connexion : la session est oubliée sur le téléphone quand même.
     }
     await session.effacer(); // la file d'attente reste (RG-CPT-08)
+    fondEcran.value = null;
+    _versionFond = null;
     sessionExpiree = false;
     _etat = EtatSession.deconnecte;
     _notifier();

@@ -1627,6 +1627,34 @@ class AppLocalizationsFr extends AppLocalizations {
   String get detailNumber => 'Numéro';
 
   @override
+  String get backgroundTitle => 'Fond d\'écran';
+
+  @override
+  String get backgroundDefault =>
+      'Image par défaut : le voilier sur la mer. Vous pouvez la remplacer par votre propre image, dans l\'application et sur le Web.';
+
+  @override
+  String get backgroundCustom =>
+      'Votre image est le fond de l\'application et de l\'Application web, sur ce compte.';
+
+  @override
+  String get backgroundFormat =>
+      'Format : photo JPEG ou PNG, 5 Mo au plus, au moins 600 pixels de large (1000 ou plus conseillés), de préférence en hauteur comme l\'image par défaut (1000 × 2787 pixels). Elle est toujours affichée sur toute la largeur de l\'écran, depuis son haut : le haut de l\'image se voit derrière le bandeau. Sous l\'image, quand l\'écran est plus long qu\'elle, le fond est bleu clair.';
+
+  @override
+  String get backgroundChoose => 'Choisir une image';
+
+  @override
+  String get backgroundReplace => 'Remplacer l\'image';
+
+  @override
+  String get backgroundReset => 'Revenir à l\'image par défaut';
+
+  @override
+  String get backgroundOffline =>
+      'Pas de connexion : le fond d\'écran se change quand Internet est disponible.';
+
+  @override
   String get detailNext => 'Suivante';
 
   @override

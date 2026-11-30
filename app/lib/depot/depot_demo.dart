@@ -79,12 +79,7 @@ class DepotDemo extends Depot {
   @override
   List<ContactNl> get contacts => [
     for (final c in state.contacts)
-      ContactNl(
-        id: c.name,
-        nom: c.name,
-        telephone: c.phone,
-        email: c.email,
-      ),
+      ContactNl(id: c.name, nom: c.name, telephone: c.phone, email: c.email),
   ];
 
   static const _typesSms = {

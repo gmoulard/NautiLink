@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import 'modeles.dart';
@@ -99,6 +100,10 @@ abstract class SourcePosition {
 /// d'attente (`lib/reel/`).
 abstract class Depot extends ChangeNotifier {
   bool get demonstration;
+
+  /// Fond d'écran personnel du compte (RG-PRM-08) ; vide : image par défaut
+  /// (`assets/canette-mer.jpg`). Toujours vide dans la démonstration.
+  final ValueNotifier<Uint8List?> fondEcran = ValueNotifier(null);
 
   EtatSession get etatSession;
 

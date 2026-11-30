@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -17,6 +18,8 @@ class NlColors {
   static const turquoise = Color(0xFF17A2B0); // traits, décors
   static const button = Color(0xFF0B7F86); // boutons : contraste AA (D-161)
   static const line = Color(0xFFD6E6F2);
+  // Bleu clair sous un fond d'écran personnel (RG-PRM-08).
+  static const fondPerso = Color(0xFFCFE8F8);
   // Thème sombre (D-97).
   static const skyDark = Color(0xFF08172A);
   static const skyTopDark = Color(0xFF0F2438);
@@ -310,8 +313,15 @@ class BandeauPhoto extends StatelessWidget {
         fit: StackFit.expand,
         clipBehavior: Clip.none,
         children: [
-          Image.asset(
-            'assets/canette-mer.jpg',
+          Image(
+            // Haut du fond d'écran du compte, s'il en a un (RG-PRM-08).
+            image: imageDeFond(
+              context
+                  .getInheritedWidgetOfExactType<DepotScope>()
+                  ?.notifier
+                  ?.fondEcran
+                  .value,
+            ),
             fit: BoxFit.cover,
             // Haut de l'image de fond ([FondEau]) : ciel et voilier, sans
             // raccord visible avec le fond.
@@ -609,20 +619,38 @@ class FondEau extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: const BoxDecoration(
-      color: Color(0xFF2272B6),
-      // À la largeur de l'écran, depuis le haut : le ciel et le voilier
-      // derrière le bandeau, la mer derrière les pages.
-      image: DecorationImage(
-        image: AssetImage('assets/canette-mer.jpg'),
-        fit: BoxFit.fitWidth,
-        alignment: Alignment.topCenter,
+  Widget build(BuildContext context) {
+    final fond = context
+        .getInheritedWidgetOfExactType<DepotScope>()
+        ?.notifier
+        ?.fondEcran;
+    Widget cadre(Uint8List? perso) => DecoratedBox(
+      key: Key(perso == null ? 'fond-defaut' : 'fond-perso'),
+      decoration: BoxDecoration(
+        // Fond d'écran personnel (RG-PRM-08) : bleu clair sous l'image.
+        color: perso == null ? const Color(0xFF2272B6) : NlColors.fondPerso,
+        // À la largeur de l'écran, depuis le haut : le ciel et le voilier
+        // derrière le bandeau, la mer derrière les pages.
+        image: DecorationImage(
+          image: imageDeFond(perso),
+          fit: BoxFit.fitWidth,
+          alignment: Alignment.topCenter,
+        ),
       ),
-    ),
-    child: child,
-  );
+      child: child,
+    );
+    if (fond == null) return cadre(null);
+    return ValueListenableBuilder<Uint8List?>(
+      valueListenable: fond,
+      builder: (_, perso, _) => cadre(perso),
+    );
+  }
 }
+
+/// Image de fond : celle du compte (RG-PRM-08), sinon l'image par défaut.
+ImageProvider imageDeFond(Uint8List? perso) => perso == null
+    ? const AssetImage('assets/canette-mer.jpg')
+    : MemoryImage(perso);
 
 class AppFrame extends StatelessWidget {
   const AppFrame({super.key, required this.child});

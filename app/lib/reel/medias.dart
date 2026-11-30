@@ -4,6 +4,20 @@ import 'package:record/record.dart';
 
 import 'lecture_fichier.dart' as fichiers;
 
+/// Image de fond d'écran choisie dans la galerie du téléphone (RG-PRM-08),
+/// réduite à 2000 pixels de large.
+Future<(Uint8List, String)?> choisirImageDansGalerie() async {
+  final x = await ImagePicker().pickImage(
+    source: ImageSource.gallery,
+    maxWidth: 2000,
+    imageQuality: 85,
+  );
+  if (x == null) return null;
+  final png =
+      x.mimeType == 'image/png' || x.name.toLowerCase().endsWith('.png');
+  return (await x.readAsBytes(), png ? 'image/png' : 'image/jpeg');
+}
+
 /// Fichier d'une photo ou d'une note vocale, gardé sur le téléphone jusqu'à
 /// son dépôt sur le serveur (`PUT /v1/fichiers/{id}`).
 class FichierMedia {

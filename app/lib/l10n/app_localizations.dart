@@ -2798,6 +2798,54 @@ abstract class AppLocalizations {
   /// **'Numéro'**
   String get detailNumber;
 
+  /// No description provided for @backgroundTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fond d\'écran'**
+  String get backgroundTitle;
+
+  /// No description provided for @backgroundDefault.
+  ///
+  /// In fr, this message translates to:
+  /// **'Image par défaut : le voilier sur la mer. Vous pouvez la remplacer par votre propre image, dans l\'application et sur le Web.'**
+  String get backgroundDefault;
+
+  /// No description provided for @backgroundCustom.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre image est le fond de l\'application et de l\'Application web, sur ce compte.'**
+  String get backgroundCustom;
+
+  /// No description provided for @backgroundFormat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Format : photo JPEG ou PNG, 5 Mo au plus, au moins 600 pixels de large (1000 ou plus conseillés), de préférence en hauteur comme l\'image par défaut (1000 × 2787 pixels). Elle est toujours affichée sur toute la largeur de l\'écran, depuis son haut : le haut de l\'image se voit derrière le bandeau. Sous l\'image, quand l\'écran est plus long qu\'elle, le fond est bleu clair.'**
+  String get backgroundFormat;
+
+  /// No description provided for @backgroundChoose.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir une image'**
+  String get backgroundChoose;
+
+  /// No description provided for @backgroundReplace.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remplacer l\'image'**
+  String get backgroundReplace;
+
+  /// No description provided for @backgroundReset.
+  ///
+  /// In fr, this message translates to:
+  /// **'Revenir à l\'image par défaut'**
+  String get backgroundReset;
+
+  /// No description provided for @backgroundOffline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de connexion : le fond d\'écran se change quand Internet est disponible.'**
+  String get backgroundOffline;
+
   /// Bouton flèche gauche de l'écran de détail : navigation suivante du même bateau (RG-WEB-13).
   ///
   /// In fr, this message translates to:

@@ -16,7 +16,6 @@ class WarningScreen extends StatefulWidget {
 class _WarningScreenState extends State<WarningScreen> {
   bool checked = false;
 
-
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
@@ -96,7 +95,10 @@ class WarningText extends StatelessWidget {
         Text(l.warningHeading, style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 12),
         for (final (title, body) in warningSections(l)) ...[
-          Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+          Text(
+            title,
+            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+          ),
           const SizedBox(height: 6),
           Text(body),
           const SizedBox(height: 16),

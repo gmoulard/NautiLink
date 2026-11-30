@@ -1616,6 +1616,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String get detailNumber => 'Number';
 
   @override
+  String get backgroundTitle => 'Background';
+
+  @override
+  String get backgroundDefault =>
+      'Default image: the sailboat at sea. You can replace it with your own image, in the app and on the Web.';
+
+  @override
+  String get backgroundCustom =>
+      'Your image is the background of the app and of the Web app, for this account.';
+
+  @override
+  String get backgroundFormat =>
+      'Format: JPEG or PNG photo, 5 MB at most, at least 600 pixels wide (1000 or more recommended), preferably portrait like the default image (1000 × 2787 pixels). It is always shown across the full width of the screen, from its top: the top of the image shows behind the banner. Below the image, when the screen is longer than it, the background is light blue.';
+
+  @override
+  String get backgroundChoose => 'Choose an image';
+
+  @override
+  String get backgroundReplace => 'Replace the image';
+
+  @override
+  String get backgroundReset => 'Back to the default image';
+
+  @override
+  String get backgroundOffline =>
+      'No connection: the background can be changed when the Internet is available.';
+
+  @override
   String get detailNext => 'Next';
 
   @override

@@ -48,13 +48,13 @@ void main() {
     String? destination,
     int frequenceMinutes = 60,
   }) async => d.demarrer(
-        bateau: (await d.bateauxDuTelephone()).first,
-        frequenceMinutes: frequenceMinutes,
-        personnesABord: 3,
-        personnesAlertees: ['c1'],
-        destination: destination,
-        parametres: d.parametres,
-      );
+    bateau: (await d.bateauxDuTelephone()).first,
+    frequenceMinutes: frequenceMinutes,
+    personnesABord: 3,
+    personnesAlertees: ['c1'],
+    destination: destination,
+    parametres: d.parametres,
+  );
 
   group('démarrage (TODO-5.2)', () {
     test('démarrage envoyé au serveur avec bateau, destination, fréquence, personnes et position (RG-NAV-08)', () async {
@@ -255,10 +255,7 @@ void main() {
           if (e['type'] == 'position_automatique') e,
       ];
       expect(positions.length, 5);
-      expect(
-        [for (final e in positions) e['numeroOrdre']],
-        [2, 3, 4, 5, 6],
-      );
+      expect([for (final e in positions) e['numeroOrdre']], [2, 3, 4, 5, 6]);
     });
 
     test('position enregistrée à la fréquence de la navigation et envoyée au serveur (RG-GPS-02, RG-GPS-03)', () async {

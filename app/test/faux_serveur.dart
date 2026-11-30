@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'dart:async';
 import 'dart:convert';
 
@@ -131,6 +132,11 @@ class FauxServeurNautiLink {
       },
     },
   ];
+
+  /// Fond d'écran du compte (RG-PRM-08) et sa version.
+  List<int>? fond;
+  int versionFond = 0;
+
   Map<String, Object?> n0 = {
     'id': 'n0',
     'nom': 'Alizé — Belle-Île',
@@ -353,19 +359,23 @@ class FauxServeurNautiLink {
         'curseur': '${journalN0.length}',
       });
     }
-    if (r.method == 'PUT' && chemin.startsWith('/v1/navigations/n0/evenements/')) {
+    if (r.method == 'PUT' &&
+        chemin.startsWith('/v1/navigations/n0/evenements/')) {
       ajoutsN0.add(c as Map);
       journalN0.insert(journalN0.length, {...c});
       return reponse(201, c);
     }
-    if (r.method == 'DELETE' && chemin.startsWith('/v1/navigations/n0/evenements/')) {
+    if (r.method == 'DELETE' &&
+        chemin.startsWith('/v1/navigations/n0/evenements/')) {
       journalN0.removeWhere((e) => e['id'] == chemin.split('/').last);
       return reponse(204);
     }
     if (chemin == '/v1/navigations/n0') {
       switch (r.method) {
         case 'GET':
-          return n0Supprimee ? erreur(404, 'introuvable', 'Introuvable.') : reponse(200, n0);
+          return n0Supprimee
+              ? erreur(404, 'introuvable', 'Introuvable.')
+              : reponse(200, n0);
         case 'PATCH':
           final m = c as Map;
           modificationsN0.add(m);
@@ -590,8 +600,23 @@ class FauxServeurNautiLink {
           'supprimes': [],
           'curseur': 'k1',
         });
+      case ('GET', '/v1/fond-ecran'):
+        return fond == null
+            ? erreur(404, 'introuvable', 'Introuvable.')
+            : http.Response.bytes(fond!, 200);
+      case ('PUT', '/v1/fond-ecran'):
+        if (r.bodyBytes.length < 10) {
+          return erreur(422, 'invalide', 'Image trop petite.');
+        }
+        fond = r.bodyBytes;
+        versionFond++;
+        return reponse(204);
+      case ('DELETE', '/v1/fond-ecran'):
+        fond = null;
+        return reponse(204);
       case ('GET', '/v1/parametres'):
         return reponse(200, {
+          if (fond != null) 'fondEcranVersion': '$versionFond',
           'smsActifs': true,
           'smsParType': {'debut': true},
           'photoEnMms': false,
@@ -648,6 +673,7 @@ class FauxServeurNautiLink {
     String plateforme = 'android',
     Stream<bool>? reseau,
     AchatsAbonnement? achats,
+    Future<(Uint8List, String)?> Function()? choisirImage,
   }) {
     final api = ClientApi(
       base: 'https://essai.example/nautilink/api',
@@ -667,6 +693,7 @@ class FauxServeurNautiLink {
       canalSms: sms,
       reseau: reseau,
       achats: achats,
+      choisirImage: choisirImage ?? () async => null,
       file: FileAttente(
         base: base,
         api: api,
