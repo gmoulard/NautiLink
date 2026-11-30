@@ -15,14 +15,6 @@ Tout ce qui n'est pas encore décidé est ici, et seulement ici. Chaque question
 - Proposition (non validée) : une première ligne « NautiLink <bateau> — <type d'envoi> à <heure>. », l'heure selon RG-PRM-07 (types : « début de navigation », « position », « note », « photo », « note vocale », « fin de navigation ») ; puis, selon le type : « Destination : <destination>. » au début ; « Position <latitude>, <longitude> : <lien Google Maps> » ou « GPS NON DISPONIBLE » pour le début, les positions et la fin ; « Note : <texte> » ; « Photo : <lien> » ou « Note vocale : <lien> » vers l'élément dans la page de la navigation ; « Suivre la navigation : <lien de la page> » au début. Dans la langue du navigateur (RG-PRM-04). Le second SMS SOS commence par « SOS <bateau> (suite). ».
 - Appliqué en attendant dans l'application (`app/lib/reel/sms_navigation.dart`, textes `sms…` de `app/lib/l10n/`).
 
-### <a id="q-95"></a>Q-95 — Numéro d'une navigation changée de bateau
-
-- Priorité : avant la mise en service (TODO-6.19).
-- Cas : [RG-NAV-40](02-regles-metier.md#rg-nav-40) numérote les navigations de chaque bateau (1, 2, 3… dans l'ordre de démarrage, [D-197](07-decisions.md#d-197), point 6) ; une navigation terminée peut être rattachée à un autre bateau du navigateur ([RG-NAV-22](02-regles-metier.md#rg-nav-22)). Son ancien numéro peut déjà exister sur le nouveau bateau.
-- Options : 1) elle prend le numéro suivant du nouveau bateau (son ancien numéro reste libre sur l'ancien bateau) ; 2) elle garde son numéro, au risque de deux navigations du même numéro sur un bateau ; 3) les navigations du nouveau bateau sont renumérotées dans l'ordre de leur début (les numéros déjà affichés changent).
-- Proposition (non validée) : 1), qui garde des numéros uniques et stables.
-- Appliqué en attendant par le serveur (TODO-6.19).
-
 ### <a id="q-96"></a>Q-96 — Page d'une navigation en lecture seule : conduite, application mobile, phrase inachevée
 
 - Priorité : avant la mise en service (TODO-6.20, TODO-5.18).
