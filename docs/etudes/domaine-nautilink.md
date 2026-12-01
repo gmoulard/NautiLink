@@ -20,7 +20,7 @@ flowchart LR
   M[Application mobile] -->|API| S
 ```
 
-`app.nautilink.org` n'est pas un « domaine renvoyé » de pi-appliance, qui ferait une redirection 301 vers `vdl.moulard.org` (l'adresse affichée changerait) : il est servi directement par des labels Traefik de `server/compose.yaml` (D-204). Le chemin `/nautilink/` reste visible dans l'adresse. L'API de l'application mobile reste sur `vdl.moulard.org`.
+`app.nautilink.org` n'est pas un « domaine renvoyé » de pi-appliance, qui ferait une redirection 301 vers `vdl.moulard.org` (l'adresse affichée changerait) : il est servi directement par des labels Traefik de `server/compose.yaml` (D-204). Le chemin `/nautilink/` reste visible dans l'adresse. L'API de l'application mobile reste sur `vdl.moulard.org/nautilink/`, publié lui aussi par ces labels : la case « Ce service marche sous le chemin /nautilink/ » de la console n'est plus nécessaire.
 
 ## 2. Les enregistrements DNS
 
