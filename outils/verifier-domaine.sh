@@ -139,6 +139,16 @@ for chemin in "api/sante" "connexion"; do
   esac
 done
 
+# 8. Version annoncée par le serveur, comparée à server/VERSION du dépôt.
+sante=$(curl -sS -L --max-time 20 "https://app.${DOMAINE}/api/sante" 2>/dev/null | tr -d '\n' | head -c 300)
+vu=$(echo "$sante" | sed -nE 's/.*"version":"([^"]*)".*"build":"([^"]*)".*/\1 (build \2)/p')
+attendue=$(cat "$(dirname "$0")/../server/VERSION" 2>/dev/null)
+if [ -n "$attendue" ] && [ "${vu%% *}" = "$attendue" ] && echo "$sante" | grep -q '"base":"ok"'; then
+  note OK "Version du serveur (dépôt : ${attendue}), base jointe" "$vu" ""
+else
+  note ATTENTION "Version du serveur (dépôt : ${attendue:-?}), base jointe" "${sante:-pas de réponse}" "Redémarrer NautiLink dans la console pi-appliance pour prendre la dernière image ; une construction peut encore être en cours (workflow « Serveur »)."
+fi
+
 echo
 if [ "$erreurs" -eq 0 ]; then
   bilan="Tout est en ordre pour ${DOMAINE}."
