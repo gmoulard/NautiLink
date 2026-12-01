@@ -125,28 +125,25 @@ case "$vu" in
   *) note ERREUR "https://www.${DOMAINE}/ (renvoi vers le site)" "$vu" "Vérifier le CNAME de www ; GitHub en fait le renvoi une fois le domaine personnalisé validé." ;;
 esac
 
+APP="https://app.${DOMAINE}/nautilink/"
 vu=$(entete "https://app.${DOMAINE}/")
 case "$vu" in
-  "301 ${APP_CIBLE}"*|"308 ${APP_CIBLE}"*) note OK "https://app.${DOMAINE}/ (renvoi vers le Pi)" "$vu" "" ;;
-  *) note ERREUR "https://app.${DOMAINE}/ (renvoi vers le Pi)" "$vu" "Console pi-appliance → NautiLink → Hébergement : ajouter app.${DOMAINE} dans « Domaines renvoyés vers le service » (certificat obtenu dès que le DNS mène au Pi)." ;;
+  "30"[1278]" ${APP}"*) note OK "https://app.${DOMAINE}/ (renvoi vers ${APP}, même domaine)" "$vu" "" ;;
+  "30"[1278]" ${APP_CIBLE}"*) note ERREUR "https://app.${DOMAINE}/ (renvoi vers ${APP}, même domaine)" "$vu" "Le domaine part encore vers ${PI} : console pi-appliance → NautiLink → Hébergement, vider « Domaines renvoyés vers le service », et installer le compose.yaml du dépôt (labels Traefik de app.${DOMAINE}, D-204)." ;;
+  *) note ERREUR "https://app.${DOMAINE}/ (renvoi vers ${APP}, même domaine)" "$vu" "Installer le compose.yaml du dépôt dans la console pi-appliance (labels Traefik de app.${DOMAINE}, D-204) ; certificat obtenu dès que le DNS mène au Pi." ;;
 esac
 
-# 7. Application web au bout du renvoi : la page de NautiLink doit répondre.
-vu=$(curl -sS -L -o /dev/null --max-time 20 -w '%{http_code} %{url_effective}' "https://app.${DOMAINE}/" 2>&1 | tr '\n' ' ' | sed 's/ *$//' | head -c 300)
-case "$vu" in
-  "200 ${APP_CIBLE}"*) note OK "Application web au bout de https://app.${DOMAINE}/" "$vu" "" ;;
-  *) note ERREUR "Application web au bout de https://app.${DOMAINE}/" "$vu" "Le renvoi marche mais la page n'arrive pas : service NautiLink arrêté ou en cours de redémarrage sur le Pi (console pi-appliance), ou publication sous le chemin /nautilink/ décochée." ;;
-esac
-for chemin in "api/sante" "connexion"; do
+# 7. Application web servie sous app.<domaine>, sans en sortir.
+for chemin in "" "api/sante" "connexion"; do
   vu=$(curl -sS -L -o /dev/null --max-time 20 -w '%{http_code} %{url_effective}' "https://app.${DOMAINE}/${chemin}" 2>&1 | tr '\n' ' ' | sed 's/ *$//' | head -c 300)
   case "$vu" in
-    "200 "*) note OK "https://app.${DOMAINE}/${chemin}" "$vu" "" ;;
-    *) note ERREUR "https://app.${DOMAINE}/${chemin}" "$vu" "Le serveur NautiLink ne répond pas sur ce chemin : voir ses journaux dans la console pi-appliance." ;;
+    "200 ${APP}${chemin}") note OK "https://app.${DOMAINE}/${chemin} (servi sous app.${DOMAINE})" "$vu" "" ;;
+    *) note ERREUR "https://app.${DOMAINE}/${chemin} (servi sous app.${DOMAINE})" "$vu" "La page doit arriver sur ${APP}${chemin} : compose.yaml du dépôt installé ? service NautiLink démarré (console pi-appliance) ?" ;;
   esac
 done
 
 # 8. Version annoncée par le serveur, comparée à server/VERSION du dépôt.
-sante=$(curl -sS -L --max-time 20 "https://app.${DOMAINE}/api/sante" 2>/dev/null | tr -d '\n' | head -c 300)
+sante=$(curl -sS -L --max-time 20 "https://app.${DOMAINE}/nautilink/api/sante" 2>/dev/null | tr -d '\n' | head -c 300)
 champ() { echo "$sante" | sed -nE "s/.*\"$1\":\"([^\"]*)\".*/\\1/p"; }
 vu="$(champ version) (build $(champ build))"
 attendue=$(cat "$(dirname "$0")/../server/VERSION" 2>/dev/null)

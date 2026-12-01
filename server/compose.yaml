@@ -9,7 +9,10 @@
 #     (pi-appliance-mail, l'adresse du Pi vue des conteneurs) et PI_SMTP_PORT
 #     (2525) ; 60 e-mails par heure au plus pour tout le Pi ; sans elles, ce
 #     fichier prend pi-appliance-mail:2525 ;
-#   - « Domaines renvoyés vers le service » : app.nautilink.org (D-203).
+#   - « Domaines renvoyés vers le service » : laisser VIDE. app.nautilink.org
+#     est servi directement par les labels Traefik ci-dessous (D-204) : un
+#     domaine renvoyé ferait une redirection 301 vers vdl.moulard.org, et
+#     l'adresse affichée changerait.
 # Base : joignable par le seul serveur, sur le réseau interne « base-interne »
 # (sans accès à internet, aucun port publié). Mot de passe « nautilink » par
 # défaut, remplaçable par NAUTILINK_BASE_MOT_DE_PASSE dans .env (lettres et
@@ -31,8 +34,9 @@ services:
       NAUTILINK_ADRESSE: ":8080"
       # Chemin sous lequel pi-appliance publie le service (Traefik le garde).
       NAUTILINK_CHEMIN: "/nautilink"
-      # Adresse des liens envoyés par e-mail (vérification, invitations).
-      NAUTILINK_ADRESSE_PUBLIQUE: "https://vdl.moulard.org/nautilink"
+      # Adresse des liens envoyés par e-mail (vérification, invitations), des
+      # retours de Google, d'Apple et du paiement (D-204).
+      NAUTILINK_ADRESSE_PUBLIQUE: "https://app.nautilink.org/nautilink"
       NAUTILINK_BASE: "postgres://nautilink:${NAUTILINK_BASE_MOT_DE_PASSE:-nautilink}@base:5432/nautilink?sslmode=disable"
       # Relais d'e-mails de pi-appliance, même si « Envoi d'e-mails » n'a pas posé
       # PI_SMTP_HOST (pi-appliance-mail : voir extra_hosts).
@@ -61,6 +65,28 @@ services:
       # Météo des navigations (RG-NAV-38, D-172) : identifiant d'application
       # OAuth2 de Météo-France, dans .env seulement ; vide : pas de météo.
       NAUTILINK_METEOFRANCE: "${NAUTILINK_METEOFRANCE:-}"
+    # app.nautilink.org servi directement, sans quitter le domaine (D-204).
+    # pi-appliance ajoute ses propres labels (service Traefik « pi-nautilink »,
+    # réseau, adresse vdl.moulard.org/nautilink/) ; ceux-ci s'y ajoutent.
+    # Routeur 1 : app.nautilink.org/nautilink/… vers le serveur.
+    # Routeur 2 : toute autre adresse de app.nautilink.org (dont la racine)
+    # renvoyée vers app.nautilink.org/nautilink/…, sur le même domaine.
+    # Priorités au-dessus de celle d'un « domaine renvoyé » de pi-appliance (20).
+    labels:
+      traefik.http.routers.nautilink-app.rule: "Host(`app.nautilink.org`) && (Path(`/nautilink`) || PathPrefix(`/nautilink/`))"
+      traefik.http.routers.nautilink-app.entrypoints: "websecure"
+      traefik.http.routers.nautilink-app.tls.certresolver: "letsencrypt"
+      traefik.http.routers.nautilink-app.priority: "40"
+      traefik.http.routers.nautilink-app.service: "pi-nautilink"
+      traefik.http.routers.nautilink-app-racine.rule: "Host(`app.nautilink.org`)"
+      traefik.http.routers.nautilink-app-racine.entrypoints: "websecure"
+      traefik.http.routers.nautilink-app-racine.tls.certresolver: "letsencrypt"
+      traefik.http.routers.nautilink-app-racine.priority: "30"
+      traefik.http.routers.nautilink-app-racine.middlewares: "nautilink-app-chemin"
+      traefik.http.routers.nautilink-app-racine.service: "noop@internal"
+      # Deux dollars : un seul pour Traefik (sinon Docker Compose le remplace).
+      traefik.http.middlewares.nautilink-app-chemin.redirectregex.regex: "^https?://[^/]+/(.*)$$"
+      traefik.http.middlewares.nautilink-app-chemin.redirectregex.replacement: "https://app.nautilink.org/nautilink/$${1}"
     # Le serveur réessaie toutes les 5 secondes tant que la base n'est pas prête
     # (premier démarrage plus long sur le Pi) : pas d'attente de « healthy ».
     depends_on:

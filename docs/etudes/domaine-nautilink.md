@@ -1,6 +1,6 @@
 # Guide : régler et vérifier le domaine nautilink.org
 
-**Statut : domaine acheté le 2026-12-01 ; découpage validé ([D-203](../07-decisions.md#d-203)) ; réglages à faire par l'utilisateur ([TODO-8.7](../TODO.md)).**
+**Statut : domaine acheté le 2026-12-01 ; découpage validé ([D-203](../07-decisions.md#d-203)), `app.nautilink.org` servi sans quitter le domaine ([D-204](../07-decisions.md#d-204)) ; réglages à faire par l'utilisateur ([TODO-8.7](../TODO.md)).**
 
 ## 1. Ce que fait chaque adresse
 
@@ -8,19 +8,19 @@
 |---------|--------|------------|
 | `https://nautilink.org` | Site de présentation | GitHub Pages |
 | `https://www.nautilink.org` | Même site (renvoi vers `nautilink.org`) | GitHub Pages |
-| `https://app.nautilink.org` | Application web, par un renvoi 301 vers `https://vdl.moulard.org/nautilink/` | Traefik, sur le Raspberry Pi (pi-appliance) |
-| `https://vdl.moulard.org/nautilink/api` | API de l'application mobile, liens des e-mails | Serveur NautiLink sur le Pi (inchangé) |
+| `https://app.nautilink.org` | Application web, à `https://app.nautilink.org/nautilink/` (même domaine) ; liens des e-mails | Traefik, sur le Raspberry Pi (pi-appliance), par les labels de `server/compose.yaml` |
+| `https://vdl.moulard.org/nautilink/` | Même Application web ; API de l'application mobile (`…/api`) | Serveur NautiLink sur le Pi (inchangé) |
 
 ```mermaid
 flowchart LR
   U[Navigateur Internet] -->|nautilink.org| GH[GitHub Pages<br/>site de présentation]
   U -->|www.nautilink.org| GH
   U -->|app.nautilink.org| T[Traefik du Pi]
-  T -->|301| S[vdl.moulard.org/nautilink/<br/>Application web]
+  T --> S[Serveur NautiLink<br/>Application web, API]
   M[Application mobile] -->|API| S
 ```
 
-L'API reste sur `vdl.moulard.org` : le renvoi 301 de pi-appliance ne garde pas les envois de données (`POST`) de l'application ni le retour de « Continuer avec Apple » (D-203).
+`app.nautilink.org` n'est pas un « domaine renvoyé » de pi-appliance, qui ferait une redirection 301 vers `vdl.moulard.org` (l'adresse affichée changerait) : il est servi directement par des labels Traefik de `server/compose.yaml` (D-204). Le chemin `/nautilink/` reste visible dans l'adresse. L'API de l'application mobile reste sur `vdl.moulard.org`.
 
 ## 2. Les enregistrements DNS
 
@@ -57,8 +57,9 @@ Quand NautiLink enverra ses e-mails depuis `@nautilink.org`, les enregistrements
 
 1. **GitHub** : dépôt NautiLink → Settings → Pages → « Custom domain » : `nautilink.org` → « Save ». Attendre « DNS check successful », puis cocher « Enforce HTTPS » (case grisée jusqu'à une heure, le temps du certificat).
 2. **GitHub, conseillé** : réglages du compte → Pages → « Add a domain » : `nautilink.org` ; GitHub donne un enregistrement TXT `_github-pages-challenge-gmoulard` à ajouter au DNS, qui empêche un autre compte de prendre le domaine sur GitHub Pages.
-3. **pi-appliance** : console → NautiLink → « Hébergement » → « Domaines renvoyés vers le service » : `app.nautilink.org`.
-4. **GitHub, description du dépôt** : roue dentée à côté de « About » → « Website » : `https://nautilink.org`.
+3. **pi-appliance** : console → NautiLink → « Hébergement » → « Domaines renvoyés vers le service » : **vide** ; puis remplacer le fichier Docker Compose du service par `server/compose.yaml` du dépôt (labels Traefik de `app.nautilink.org`) et redémarrer le service.
+4. **Google et Apple** (si « Continuer avec Google » ou « Continuer avec Apple » sont réglés sur l'Application web) : ajouter les adresses de retour en `https://app.nautilink.org/nautilink/connexion/…/retour` ([server/README.md](../../server/README.md)).
+5. **GitHub, description du dépôt** : roue dentée à côté de « About » → « Website » : `https://nautilink.org`.
 
 ## 4. Vérifier
 
@@ -91,7 +92,7 @@ Le script interroge le résolveur public de Google (`8.8.8.8` ; `RESOLVEUR=1.1.1
 | Depuis plusieurs pays | <https://dnschecker.org> (type A, puis CNAME) | les mêmes réponses partout, coches vertes |
 | Site en HTTPS | ouvrir `https://nautilink.org` | le site, cadenas fermé |
 | `www` | ouvrir `https://www.nautilink.org` | l'adresse devient `https://nautilink.org` |
-| Application web | ouvrir `https://app.nautilink.org` | l'adresse devient `https://vdl.moulard.org/nautilink/`, page de connexion |
+| Application web | ouvrir `https://app.nautilink.org` | l'adresse devient `https://app.nautilink.org/nautilink/`, page d'accueil de l'Application web |
 | GitHub | Settings → Pages | « DNS check successful », « Enforce HTTPS » cochée |
 
 `nslookup` existe aussi sous Windows (invite de commandes).
@@ -106,7 +107,8 @@ Le script interroge le résolveur public de Google (`8.8.8.8` ; `RESOLVEUR=1.1.1
 | GitHub : « DNS check unsuccessful » | A, AAAA ou `www` faux ou pas encore propagés | corriger, puis « Save » de nouveau dans Settings → Pages |
 | « Enforce HTTPS » grisée | certificat pas encore émis | attendre jusqu'à une heure ; vérifier le CAA (n° 13) |
 | `https://nautilink.org` : erreur 404 de GitHub | domaine personnalisé pas saisi dans Settings → Pages | le saisir (§ 3, étape 1) |
-| `https://app.nautilink.org` : erreur de certificat ou 404 | `app.nautilink.org` absent de « Domaines renvoyés vers le service », ou DNS pas encore propagé | l'ajouter dans la console pi-appliance ; Traefik demande le certificat quand le DNS mène au Pi |
+| `https://app.nautilink.org` : erreur de certificat ou 404 | ancien fichier Docker Compose sur le Pi (sans les labels de `app.nautilink.org`), ou DNS pas encore propagé | installer `server/compose.yaml` du dépôt dans la console pi-appliance ; Traefik demande le certificat quand le DNS mène au Pi |
+| `https://app.nautilink.org` devient `vdl.moulard.org` | `app.nautilink.org` encore dans « Domaines renvoyés vers le service », ou ancien fichier Docker Compose | vider ce champ ; installer `server/compose.yaml` du dépôt |
 
 ## 6. Après la vérification
 
