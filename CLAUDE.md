@@ -31,6 +31,7 @@ Dépôt de spécification fonctionnelle de NautiLink (Android + iPhone + Web + s
 | Notes vocales : format audio, transcription | `docs/etudes/notes-vocales.md` |
 | Compte et codes d'accès de l'API Météo-France (météo des navigations) | `docs/etudes/meteofrance-connexion.md` |
 | Disponibilité du nom NautiLink : marques, domaines, réseaux sociaux | `docs/etudes/nom-nautilink.md` |
+| Domaine `nautilink.org` : enregistrements DNS, réglages, vérification | `docs/etudes/domaine-nautilink.md`, `outils/verifier-domaine.sh`, workflow `.github/workflows/domaine.yml` |
 | Cartes et données du SHOM sur la carte du Web : licences, WMTS | `docs/etudes/shom-cartes.md` |
 | Plusieurs versions de l'Application web : déploiement, compatibilité | `docs/etudes/versions-web.md` |
 | Publier l'application sur l'App Store (iPhone : identifiant, secrets du workflow, fiche, relecture) et sur Google Play (Android : compte, clé, AAB, déclarations, achat, essais) | `docs/etudes/app-store.md` |
