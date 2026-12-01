@@ -113,6 +113,12 @@ else
   note ERREUR "Site https://${DOMAINE}/" "$vu" "GitHub → dépôt NautiLink → Settings → Pages : Custom domain ${DOMAINE}, attendre « DNS check successful », puis cocher « Enforce HTTPS » (certificat : jusqu'à une heure)."
 fi
 
+vu=$(curl -sS -o /dev/null --max-time 15 -w '%{http_code} %{redirect_url}' "http://${DOMAINE}/" 2>&1 | tr '\n' ' ' | sed 's/ *$//' | head -c 300)
+case "$vu" in
+  "301 https://${DOMAINE}/"*) note OK "http://${DOMAINE}/ renvoyé vers HTTPS" "$vu" "" ;;
+  *) note ERREUR "http://${DOMAINE}/ renvoyé vers HTTPS" "$vu" "GitHub → dépôt NautiLink → Settings → Pages : cocher « Enforce HTTPS »." ;;
+esac
+
 vu=$(entete "https://www.${DOMAINE}/")
 case "$vu" in
   "301 https://${DOMAINE}/"*|"200 "*) note OK "https://www.${DOMAINE}/ (renvoi vers le site)" "$vu" "" ;;
