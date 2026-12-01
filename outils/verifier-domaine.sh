@@ -141,7 +141,8 @@ done
 
 # 8. Version annoncée par le serveur, comparée à server/VERSION du dépôt.
 sante=$(curl -sS -L --max-time 20 "https://app.${DOMAINE}/api/sante" 2>/dev/null | tr -d '\n' | head -c 300)
-vu=$(echo "$sante" | sed -nE 's/.*"version":"([^"]*)".*"build":"([^"]*)".*/\1 (build \2)/p')
+champ() { echo "$sante" | sed -nE "s/.*\"$1\":\"([^\"]*)\".*/\\1/p"; }
+vu="$(champ version) (build $(champ build))"
 attendue=$(cat "$(dirname "$0")/../server/VERSION" 2>/dev/null)
 if [ -n "$attendue" ] && [ "${vu%% *}" = "$attendue" ] && echo "$sante" | grep -q '"base":"ok"'; then
   note OK "Version du serveur (dépôt : ${attendue}), base jointe" "$vu" ""
