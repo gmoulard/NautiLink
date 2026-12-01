@@ -125,6 +125,20 @@ case "$vu" in
   *) note ERREUR "https://app.${DOMAINE}/ (renvoi vers le Pi)" "$vu" "Console pi-appliance → NautiLink → Hébergement : ajouter app.${DOMAINE} dans « Domaines renvoyés vers le service » (certificat obtenu dès que le DNS mène au Pi)." ;;
 esac
 
+# 7. Application web au bout du renvoi : la page de NautiLink doit répondre.
+vu=$(curl -sS -L -o /dev/null --max-time 20 -w '%{http_code} %{url_effective}' "https://app.${DOMAINE}/" 2>&1 | tr '\n' ' ' | sed 's/ *$//' | head -c 300)
+case "$vu" in
+  "200 ${APP_CIBLE}"*) note OK "Application web au bout de https://app.${DOMAINE}/" "$vu" "" ;;
+  *) note ERREUR "Application web au bout de https://app.${DOMAINE}/" "$vu" "Le renvoi marche mais la page n'arrive pas : service NautiLink arrêté ou en cours de redémarrage sur le Pi (console pi-appliance), ou publication sous le chemin /nautilink/ décochée." ;;
+esac
+for chemin in "api/sante" "connexion"; do
+  vu=$(curl -sS -L -o /dev/null --max-time 20 -w '%{http_code} %{url_effective}' "https://app.${DOMAINE}/${chemin}" 2>&1 | tr '\n' ' ' | sed 's/ *$//' | head -c 300)
+  case "$vu" in
+    "200 "*) note OK "https://app.${DOMAINE}/${chemin}" "$vu" "" ;;
+    *) note ERREUR "https://app.${DOMAINE}/${chemin}" "$vu" "Le serveur NautiLink ne répond pas sur ce chemin : voir ses journaux dans la console pi-appliance." ;;
+  esac
+done
+
 echo
 if [ "$erreurs" -eq 0 ]; then
   bilan="Tout est en ordre pour ${DOMAINE}."
