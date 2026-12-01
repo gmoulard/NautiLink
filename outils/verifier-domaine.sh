@@ -142,6 +142,17 @@ for chemin in "" "api/sante" "connexion"; do
   esac
 done
 
+# 7 bis. Adresse du Pi, utilisée par l'application mobile (API) : publication
+# sous le chemin /nautilink/ (case de la console pi-appliance).
+for chemin in "" "api/sante"; do
+  vu=$(curl -sS -o /dev/null --max-time 20 -w '%{http_code}' "${APP_CIBLE}${chemin}" 2>&1 | tr '\n' ' ' | sed 's/ *$//' | head -c 300)
+  if [ "$vu" = 200 ]; then
+    note OK "${APP_CIBLE}${chemin} (application mobile)" "$vu" ""
+  else
+    note ERREUR "${APP_CIBLE}${chemin} (application mobile)" "$vu" "Console pi-appliance → NautiLink → Hébergement : cocher « Ce service marche sous le chemin /nautilink/ » (l'application mobile passe par cette adresse)."
+  fi
+done
+
 # 8. Version annoncée par le serveur, comparée à server/VERSION du dépôt.
 sante=$(curl -sS -L --max-time 20 "https://app.${DOMAINE}/nautilink/api/sante" 2>/dev/null | tr -d '\n' | head -c 300)
 champ() { echo "$sante" | sed -nE "s/.*\"$1\":\"([^\"]*)\".*/\\1/p"; }
