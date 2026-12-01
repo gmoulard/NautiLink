@@ -20,7 +20,7 @@ Dépôt de spécification fonctionnelle de NautiLink (Android + iPhone + Web + s
 | Scénarios de tests fonctionnels | `docs/tests/scenarios-fonctionnels.md` (`TS-<DOMAINE>-<nn>`) |
 | Ce qu'il reste à faire, dans quel ordre | `docs/TODO.md` (`TODO-x.y`), `docs/Todo-done.md` |
 | Demandes en vrac de l'utilisateur | `docs/Todo-ithem-for-todo.md` |
-| Textes affichés aux utilisateurs (avertissement bêta) | `docs/textes/` |
+| Textes affichés aux utilisateurs (avertissement bêta) et messages d'annonce (offre bêta) | `docs/textes/` |
 | Application mobile (Flutter : Android, iPhone ; vraie application avec `--dart-define=NAUTILINK_MODE=reel`) | `app/` (`lib/`, `test/`), voir `app/README.md` ; Flutter 3.47.9 |
 | Serveur central (Go, hébergé sur pi-appliance, D-62) | `server/`, voir `server/README.md` ; image publiée par `.github/workflows/serveur.yml` |
 | Site de présentation (GitHub Pages) | `site/index.html`, page unique à sections (`#installer`, `#tarifs`, `#securite`, `#faq`, `#a-propos`, `#avertissement`, D-192), `style.css`, `memo.css` (styles du mémo sécurité) ; `memo.html`, page du mémo pour les applications, fabriquée par `app/outils/copier-memo.sh` avec la copie hors ligne de l'application (D-193) ; anciennes pages (`telecharger.html`, `abonnement.html`, `securite.html`, `faq.html`, `a-propos.html`, `avertissement.html`) en renvois vers leur section (`securite.html` vers `memo.html`) ; `app-store.txt`, adresse de l'application sur l'App Store, sans adresse tant qu'elle n'est pas acceptée (D-194) ; publié par `.github/workflows/pages.yml` |

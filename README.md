@@ -37,7 +37,7 @@ Pas de publication sur Google Play ; l'application iPhone est en préparation po
 |-----------|---------|------------------------|
 | Serveur (API, Application web, espace administrateur) | 0.2.33 (API 0.2.9) | Envoi des e-mails par une boîte OVH, réglé dans l'espace administrateur ; avant : liens vers le site à `nautilink.org` |
 | Application mobile (Android, iPhone) | 0.5.19 | Liens vers le site à `nautilink.org` ; avant : fond d'écran personnel |
-| Site de présentation | 0.0.14 | Domaine `nautilink.org`, Application web à `app.nautilink.org` ; avant : fréquence d'envoi automatique de 1 minute |
+| Site de présentation | 0.0.15 | Offre bêta : 20 abonnements de 10 ans offerts ; avant : domaine `nautilink.org` |
 | Démonstration V0 | 0.0.1 (figée) | Première démonstration, figée au commit `8ac9c1a` |
 
 Compatibilité entre ces versions et historique : [docs/09-versions.md](docs/09-versions.md).
@@ -73,6 +73,7 @@ Compatibilité entre ces versions et historique : [docs/09-versions.md](docs/09-
 | [`docs/etudes/versions-web.md`](docs/etudes/versions-web.md) | Étude : plusieurs versions de l'Application web, déploiement et compatibilité. |
 | [`docs/etudes/app-store.md`](docs/etudes/app-store.md) | Mode d'emploi, avec sommaire : publier l'application iPhone sur l'App Store (identifiant, App Store Connect, clé d'API, secrets du workflow, fiche, relecture, lien du site) et l'application Android sur Google Play (compte, clé de signature, AAB, déclarations, achat intégré, essais, production). |
 | [`docs/textes/avertissement-beta.md`](docs/textes/avertissement-beta.md) | Texte de l'avertissement : version bêta et responsabilité. |
+| [`docs/textes/offre-beta.md`](docs/textes/offre-beta.md) | Offre bêta (20 abonnements de 10 ans offerts) : messages d'annonce, réponses types, traitement des demandes. |
 | [`docs/assets/`](docs/assets/) | Logo et images ; fichiers du logo (vectoriels, déclinaisons, icônes) dans [`docs/assets/logo/`](docs/assets/logo/). |
 | [`app/`](app/) | Application mobile Flutter (Android, iPhone), voir son [README](app/README.md). |
 | [`server/`](server/) | Serveur central en Go (squelette, TODO-3.7), image Docker et `compose.yaml` pour pi-appliance, voir son [README](server/README.md). |
