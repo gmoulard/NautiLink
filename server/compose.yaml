@@ -44,6 +44,10 @@ services:
       # PI_SMTP_HOST (pi-appliance-mail : voir extra_hosts).
       NAUTILINK_SMTP_HOTE: "${PI_SMTP_HOST:-pi-appliance-mail}"
       NAUTILINK_SMTP_PORT: "${PI_SMTP_PORT:-2525}"
+      # Boîte e-mail (D-205) : plutôt réglée dans l'espace administrateur
+      # (« Réglages », gardée après une réinstallation) ; sinon dans .env.
+      NAUTILINK_SMTP_UTILISATEUR: "${NAUTILINK_SMTP_UTILISATEUR:-}"
+      NAUTILINK_SMTP_MOT_DE_PASSE: "${NAUTILINK_SMTP_MOT_DE_PASSE:-}"
       NAUTILINK_EXPEDITEUR: "nautilink@moulard.org"
       NAUTILINK_GOOGLE_CLIENTS: "${NAUTILINK_GOOGLE_CLIENTS:-}"
       NAUTILINK_APPLE_CLIENTS: "${NAUTILINK_APPLE_CLIENTS:-}"

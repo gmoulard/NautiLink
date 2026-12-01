@@ -38,7 +38,7 @@ Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo-lot` (un
 | LOT-26 | Demandes du 2026-11-30 : amis, invitations, fréquence de 1 minute, météo du début | TODO-4.16, TODO-4.17, TODO-4.18, TODO-4.19, TODO-4.20 | aucun | [~] |
 | LOT-27 | Demandes du 2026-11-30 : log de nav, détail des navigations, look et connexion de l'Application web, site vitrine | TODO-3.24, TODO-5.17, TODO-5.18, TODO-6.19, TODO-6.20, TODO-6.21, TODO-6.22, TODO-6.23 | aucun | [~] |
 | LOT-28 | Retours d'Apple sur la version 0.5.7 | TODO-10.11 | aucun | [~] |
-| LOT-29 | Demandes du 2026-11-30 (2) : exports du log de nav, fond d'écran personnel, navigation précédente et suivante, icône de l'onglet, invitations par e-mail, administration | TODO-6.24, TODO-4.21, TODO-6.25, TODO-5.19, TODO-6.26, TODO-6.27, TODO-4.22, TODO-7.3, TODO-7.4, TODO-7.5 | aucun | [~] |
+| LOT-29 | Demandes du 2026-11-30 (2) : exports du log de nav, fond d'écran personnel, navigation précédente et suivante, icône de l'onglet, invitations par e-mail, administration | TODO-6.24, TODO-4.21, TODO-6.25, TODO-5.19, TODO-6.26, TODO-6.27, TODO-4.22, TODO-7.3, TODO-7.4, TODO-7.5, TODO-7.6 | aucun | [~] |
 
 ## 0. Ménage du dépôt
 
@@ -403,6 +403,9 @@ Tout est réalisé : voir [Actions réalisées](Todo-done.md).
 - [~] **TODO-7.5**: Demande du 2026-11-30 (boîte de réception) : logo NautiLink dans l'en-tête de l'espace administrateur et bouton vers le log de nav de l'Application web. Dépend de : aucune.
   - Critères d'acceptation : en-tête de toutes les pages de l'espace administrateur ; essai Go.
   - Fait (2026-11-30, serveur 0.2.25) : en-tête de toutes les pages de l'espace administrateur (`server/web/admin/admin-cadre.html`) : logo NautiLink devant « NautiLink · Administration », comme l'Application web ; une fois connecté, bouton bleu « Log de nav » dans le menu, vers le log de nav de l'Application web (`<chemin>/`, `a.vers-log` de `server/web/static/style.css`) ; essai Go `TestEnteteAdministration`. Reste : en-tête regardé dans un navigateur Internet après déploiement.
+- [~] **TODO-7.6**: Demande du 2026-12-01 : envoyer les e-mails par une boîte OVH de `nautilink.org`, réglée dans l'espace administrateur comme le code Météo-France ([D-205](07-decisions.md#d-205), [RG-ADM-11](02-regles-metier.md#rg-adm-11)). Dépend de : TODO-8.7.
+  - Critères d'acceptation : carte « Envoi des e-mails » de l'écran « Réglages » ; serveur vérifié avant l'enregistrement ; mot de passe jamais réaffiché ni tracé ; e-mail d'essai reçu depuis `nautilink@nautilink.org`, hors des indésirables ; essais Go.
+  - Fait (2026-12-01, serveur 0.2.33) : envoi en TLS (465) ou STARTTLS avec identification (`server/mail.go`), réglage dans la table `reglages` qui l'emporte sur les variables (`server/web_reglages_mail.go`), carte de l'écran « Réglages », variables `NAUTILINK_SMTP_UTILISATEUR` et `NAUTILINK_SMTP_MOT_DE_PASSE`, scénario TS-ADM-10, essais Go (avec PostgreSQL). Reste (utilisateur) : boîte `nautilink@nautilink.org` et DKIM chez OVH, réglage dans l'espace administrateur, e-mail d'essai reçu ([domaine-nautilink.md](etudes/domaine-nautilink.md) § 6).
 
 ## 8. Lancement
 

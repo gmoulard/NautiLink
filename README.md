@@ -35,7 +35,7 @@ Pas de publication sur Google Play ; l'application iPhone est en préparation po
 
 | Composant | Version | Modifications majeures |
 |-----------|---------|------------------------|
-| Serveur (API, Application web, espace administrateur) | 0.2.32 (API 0.2.9) | Liens vers le site à `nautilink.org` ; avant : fond d'écran personnel (API et Application web) |
+| Serveur (API, Application web, espace administrateur) | 0.2.33 (API 0.2.9) | Envoi des e-mails par une boîte OVH, réglé dans l'espace administrateur ; avant : liens vers le site à `nautilink.org` |
 | Application mobile (Android, iPhone) | 0.5.19 | Liens vers le site à `nautilink.org` ; avant : fond d'écran personnel |
 | Site de présentation | 0.0.14 | Domaine `nautilink.org`, Application web à `app.nautilink.org` ; avant : fréquence d'envoi automatique de 1 minute |
 | Démonstration V0 | 0.0.1 (figée) | Première démonstration, figée au commit `8ac9c1a` |

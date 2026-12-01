@@ -31,6 +31,10 @@ var messagesAdmin = map[string]string{
 	"meteo-non-verifie": "Code enregistré, mais Météo-France n'a pas répondu pour le vérifier : la météo sera relevée dès qu'il répondra.",
 	"meteo-retire":      "Code de cet écran retiré.",
 	"meteo-verifie":     "Météo-France accepte le code en service.",
+	// Envoi des e-mails (web_reglages_mail.go, RG-ADM-11).
+	"email-accepte": "Serveur d'envoi enregistré : la connexion et le mot de passe ont été acceptés. Les e-mails partent désormais par ce serveur.",
+	"email-retire":  "Serveur d'envoi de cet écran retiré : les e-mails partent par celui des variables du serveur.",
+	"email-essai":   "E-mail d'essai envoyé à votre adresse : vérifiez qu'il est arrivé (et pas dans les indésirables).",
 }
 
 type pageAdmin func(w http.ResponseWriter, r *http.Request, s *sessionAdmin, d *donneesAdmin) error

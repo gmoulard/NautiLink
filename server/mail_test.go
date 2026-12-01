@@ -3,11 +3,16 @@ package main
 import (
 	"bufio"
 	"bytes"
+	"encoding/base64"
+	"errors"
 	"io"
 	"log"
 	"mime"
 	"net"
+	"net/http"
+	"net/http/httptest"
 	"net/mail"
+	"net/url"
 	"os"
 	"strings"
 	"testing"
@@ -21,6 +26,10 @@ type relaisFactice struct {
 	refus  string
 	recus  chan string
 	rcptTo chan string
+	// auth : identification demandée (AUTH PLAIN annoncée) ; motDePasse :
+	// celui accepté, utilisateur « boite@exemple.org ».
+	auth       bool
+	motDePasse string
 }
 
 func nouveauRelais(t *testing.T, refus string) *relaisFactice {
@@ -55,7 +64,19 @@ func (r *relaisFactice) servir(c net.Conn) {
 		verbe := strings.ToUpper(strings.Fields(ligne + " x")[0])
 		switch verbe {
 		case "EHLO", "HELO":
-			io.WriteString(c, "250 pi-appliance\r\n")
+			if r.auth {
+				io.WriteString(c, "250-pi-appliance\r\n250 AUTH PLAIN\r\n")
+			} else {
+				io.WriteString(c, "250 pi-appliance\r\n")
+			}
+		case "AUTH":
+			champs := strings.Fields(ligne)
+			d, _ := base64.StdEncoding.DecodeString(champs[len(champs)-1])
+			if r.auth && string(d) == "\x00boite@exemple.org\x00"+r.motDePasse {
+				io.WriteString(c, "235 identifié\r\n")
+			} else {
+				io.WriteString(c, "535 5.7.8 identification refusée\r\n")
+			}
 		case "MAIL", "RSET", "NOOP":
 			io.WriteString(c, "250 ok\r\n")
 		case "RCPT":
@@ -153,7 +174,73 @@ func TestCourrielJournalise(t *testing.T) {
 	a.envoyer = func(dest, sujet, texte string) error { return envoyerMail(config{}, dest, sujet, texte) }
 	journal.Reset()
 	a.courriel("lea@exemple.org", "Essai", "Bonjour\n")
-	if !strings.Contains(journal.String(), "relais d'e-mails non réglé (NAUTILINK_SMTP_HOTE)") {
+	if !strings.Contains(journal.String(), "non réglé (NAUTILINK_SMTP_HOTE") {
 		t.Fatalf("sans relais : %s", journal.String())
+	}
+}
+
+// TestEnvoiSMTPIdentifie : serveur d'une messagerie avec utilisateur et mot
+// de passe (D-205, RG-ADM-11) : AUTH PLAIN, Message-ID au domaine de
+// l'expéditeur ; mot de passe faux : errIdentificationSMTP.
+func TestEnvoiSMTPIdentifie(t *testing.T) {
+	r := nouveauRelais(t, "")
+	r.auth, r.motDePasse = true, "secret"
+	cfg := r.config()
+	reg := reglageSMTP{Hote: cfg.SMTPHote, Port: cfg.SMTPPort, Utilisateur: "boite@exemple.org", MotDePasse: "secret", Expediteur: "nautilink@nautilink.org"}
+	if err := verifierSMTP(reg); err != nil {
+		t.Fatalf("vérification : %v", err)
+	}
+	if err := envoyerSMTP(reg, "lea@exemple.org", "Essai", "Bonjour\n"); err != nil {
+		t.Fatalf("envoi : %v", err)
+	}
+	<-r.rcptTo
+	m, err := mail.ReadMessage(strings.NewReader(<-r.recus))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if m.Header.Get("From") != "NautiLink <nautilink@nautilink.org>" || !strings.HasSuffix(m.Header.Get("Message-ID"), "@nautilink.org>") {
+		t.Fatalf("en-têtes : %v", m.Header)
+	}
+	reg.MotDePasse = "faux"
+	var id errIdentificationSMTP
+	if err := verifierSMTP(reg); !errors.As(err, &id) || !strings.Contains(messageEchecSMTP(err), "refuse l'utilisateur ou le mot de passe") {
+		t.Fatalf("mot de passe faux : %v", err)
+	}
+	// serveur injoignable
+	if err := verifierSMTP(reglageSMTP{Hote: "127.0.0.1", Port: "1", Expediteur: "a@b.c"}); err == nil || !strings.Contains(err.Error(), "injoignable") {
+		t.Fatalf("injoignable : %v", err)
+	}
+}
+
+// TestLireReglageSMTP : champs du formulaire de l'écran « Réglages ».
+func TestLireReglageSMTP(t *testing.T) {
+	req := func(v map[string]string) *http.Request {
+		f := url.Values{}
+		for k, x := range v {
+			f.Set(k, x)
+		}
+		r := httptest.NewRequest("POST", "/", strings.NewReader(f.Encode()))
+		r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		return r
+	}
+	n, err := lireReglageSMTP(req(map[string]string{"hote": " SSL0.ovh.net ", "port": "465", "utilisateur": "nautilink@nautilink.org", "motdepasse": "x"}), reglageSMTP{}, false)
+	if err != nil || n.Hote != "ssl0.ovh.net" || n.Expediteur != "nautilink@nautilink.org" {
+		t.Fatalf("OVH : %+v %v", n, err)
+	}
+	// mot de passe vide : celui déjà enregistré, pour le même utilisateur
+	avant := reglageSMTP{Utilisateur: "nautilink@nautilink.org", MotDePasse: "ancien"}
+	if n, err := lireReglageSMTP(req(map[string]string{"hote": "ssl0.ovh.net", "port": "587", "utilisateur": "nautilink@nautilink.org"}), avant, true); err != nil || n.MotDePasse != "ancien" {
+		t.Fatalf("mot de passe gardé : %+v %v", n, err)
+	}
+	for _, v := range []map[string]string{
+		{"hote": "ssl0.ovh.net", "port": "465", "utilisateur": "autre@nautilink.org"}, // mot de passe absent
+		{"hote": "https://ssl0.ovh.net", "port": "465", "expediteur": "a@b.c"},
+		{"hote": "ssl0.ovh.net", "port": "0", "expediteur": "a@b.c"},
+		{"hote": "ssl0.ovh.net", "port": "465", "expediteur": "pas une adresse"},
+		{"hote": "ssl0.ovh.net", "port": "465", "utilisateur": "a@b.c", "motdepasse": "x\r\nRCPT"},
+	} {
+		if _, err := lireReglageSMTP(req(v), avant, true); err == nil {
+			t.Errorf("%v accepté", v)
+		}
 	}
 }

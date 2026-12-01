@@ -103,9 +103,10 @@ type donneesAdminReglages struct {
 	Ecran    bool // code posé sur cet écran
 	Le       time.Time
 	Par      string
-	Variable bool      // NAUTILINK_METEOFRANCE posée
-	Cle      bool      // code en service : clé d'API (sinon identifiant d'application)
-	FinCle   time.Time // date de fin de la clé d'API ; zéro sans date
+	Variable bool        // NAUTILINK_METEOFRANCE posée
+	Cle      bool        // code en service : clé d'API (sinon identifiant d'application)
+	FinCle   time.Time   // date de fin de la clé d'API ; zéro sans date
+	SMTP     donneesSMTP // serveur d'envoi des e-mails (RG-ADM-11)
 }
 
 // FinProche : clé d'API qui expire dans moins de 30 jours.
@@ -140,6 +141,9 @@ func (a *app) routesReglagesAdmin(mux *http.ServeMux, ca string,
 		if err != nil {
 			return err
 		}
+		if reg.SMTP, err = a.donneesReglageSMTP(r.Context()); err != nil {
+			return err
+		}
 		d.Titre, d.D = "Réglages", reg
 		a.rendreAdmin(w, "admin-reglages.html", d)
 		return nil
@@ -151,6 +155,7 @@ func (a *app) routesReglagesAdmin(mux *http.ServeMux, ca string,
 		w.WriteHeader(http.StatusUnprocessableEntity)
 		return page(w, r, d)
 	}
+	a.routesReglagesMail(mux, ca, tracer, vers, refus)
 	mux.HandleFunc("GET "+ca+"/reglages", a.webAdmin(true, func(w http.ResponseWriter, r *http.Request, s *sessionAdmin, d *donneesAdmin) error {
 		if err := tracer(r, s, "consultation", "reglages", "", nil); err != nil {
 			return err

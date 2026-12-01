@@ -25,5 +25,39 @@
   <button type="submit">Enregistrer</button>
 </form>
 </div>
+{{with .SMTP}}
+<div class="carte">
+<h2>Envoi des e-mails</h2>
+<p class="aide">Serveur par lequel partent les e-mails (vérification des adresses, invitations, alertes SOS, débuts de navigation). Le mot de passe n'est jamais réaffiché.</p>
+<dl>
+  <dt>Serveur en service</dt>
+  <dd>{{if .Ecran}}Posé sur cet écran le {{.Le.UTC.Format "02/01/2006 à 15:04"}} UTC par {{.Par}} ; il remplace celui des variables du serveur.
+      {{else if .Hote}}Celui des variables du serveur (NAUTILINK_SMTP_HOTE…){{if not .Utilisateur}} : relais d'e-mails de pi-appliance, qui ne marche que si « Envoi d'e-mails » est coché dans la console pi-appliance{{end}}.
+      {{else}}Aucun : aucun e-mail ne part.{{end}}</dd>
+  {{if .Hote}}<dt>Serveur</dt><dd>{{.Hote}}, port {{.Port}}</dd>
+  <dt>Identification</dt><dd>{{if .Utilisateur}}{{.Utilisateur}}, mot de passe {{if .MotDePasse}}enregistré{{else}}absent{{end}}{{else}}aucune (relais sans mot de passe){{end}}</dd>
+  <dt>Expéditeur</dt><dd>{{.Expediteur}}</dd>{{end}}
+</dl>
+{{if .Hote}}<form class="enligne" method="post" action="{{$.Base}}/admin/reglages/email/essai"><button class="secondaire" type="submit">M'envoyer un e-mail d'essai</button></form>{{end}}
+{{if .Ecran}}<form class="enligne" method="post" action="{{$.Base}}/admin/reglages/email/suppression"><button class="danger" type="submit">Revenir au serveur des variables{{if .VariableHote}} ({{.VariableHote}}){{end}}</button></form>{{end}}
+</div>
+<div class="carte">
+<h2>{{if .Ecran}}Changer le serveur d'envoi{{else}}Poser un serveur d'envoi{{end}}</h2>
+<p class="aide">Pour une boîte e-mail OVH (par exemple nautilink@nautilink.org) : serveur « ssl0.ovh.net », port 465, utilisateur = adresse complète de la boîte, mot de passe de la boîte. La connexion et le mot de passe sont vérifiés avant l'enregistrement ; refusés, rien n'est enregistré. Mot de passe vide : celui déjà enregistré est gardé. Expéditeur vide : l'adresse de l'utilisateur.</p>
+<form method="post" action="{{$.Base}}/admin/reglages/email" autocomplete="off">
+  <label for="hote">Serveur d'envoi (SMTP)</label>
+  <input id="hote" name="hote" required maxlength="253" spellcheck="false" value="{{if $.F}}{{index $.F "hote"}}{{else if .Ecran}}{{.Hote}}{{else}}ssl0.ovh.net{{end}}">
+  <label for="port">Port</label>
+  <input id="port" name="port" required inputmode="numeric" maxlength="5" value="{{if $.F}}{{index $.F "port"}}{{else if .Ecran}}{{.Port}}{{else}}465{{end}}">
+  <label for="utilisateur">Utilisateur (adresse de la boîte e-mail)</label>
+  <input id="utilisateur" name="utilisateur" maxlength="254" spellcheck="false" autocomplete="off" value="{{if $.F}}{{index $.F "utilisateur"}}{{else if .Ecran}}{{.Utilisateur}}{{end}}">
+  <label for="motdepasse">Mot de passe</label>
+  <input id="motdepasse" name="motdepasse" type="password" maxlength="200" autocomplete="new-password">
+  <label for="expediteur">Adresse de l'expéditeur</label>
+  <input id="expediteur" name="expediteur" type="email" maxlength="254" spellcheck="false" value="{{if $.F}}{{index $.F "expediteur"}}{{else if .Ecran}}{{.Expediteur}}{{end}}">
+  <button type="submit">Vérifier et enregistrer</button>
+</form>
+</div>
+{{end}}
 {{end}}
 {{template "admin-bas" .}}{{end}}

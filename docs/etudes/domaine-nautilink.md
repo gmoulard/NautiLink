@@ -110,6 +110,17 @@ Le script interroge le résolveur public de Google (`8.8.8.8` ; `RESOLVEUR=1.1.1
 | `https://app.nautilink.org` : erreur de certificat ou 404 | ancien fichier Docker Compose sur le Pi (sans les labels de `app.nautilink.org`), ou DNS pas encore propagé | installer `server/compose.yaml` du dépôt dans la console pi-appliance ; Traefik demande le certificat quand le DNS mène au Pi |
 | `https://app.nautilink.org` devient `vdl.moulard.org` | `app.nautilink.org` encore dans « Domaines renvoyés vers le service », ou ancien fichier Docker Compose | vider ce champ ; installer `server/compose.yaml` du dépôt |
 
-## 6. Après la vérification
+## 6. Envoyer les e-mails depuis `nautilink@nautilink.org`
+
+Les e-mails de NautiLink (invitations, vérification des adresses, alertes SOS) partent d'une boîte e-mail OVH au lieu du relais de pi-appliance ([D-205](../07-decisions.md#d-205)) : plus besoin de la case « Envoi d'e-mails » de la console, plus de limite de 60 e-mails par heure.
+
+1. **OVH** : Web Cloud → E-mails → `nautilink.org` → créer la boîte `nautilink@nautilink.org` (offre gratuite du domaine, ou payante), avec un mot de passe long, gardé dans un gestionnaire de mots de passe.
+2. **OVH, DKIM** : même page → onglet « DKIM » (ou « Sécurité ») → activer. OVH ajoute lui-même les enregistrements à la zone DNS. Le SPF (`include:mx.ovh.com`) et le DMARC sont déjà posés.
+3. **NautiLink** : Application web → « Administration » → « Réglages » → « Envoi des e-mails » : serveur `ssl0.ovh.net`, port `465`, utilisateur `nautilink@nautilink.org`, mot de passe de la boîte, expéditeur vide (= l'utilisateur) → « Vérifier et enregistrer ». Le mot de passe est vérifié avant l'enregistrement.
+4. « M'envoyer un e-mail d'essai » : l'e-mail doit arriver dans la boîte de l'administrateur, pas dans les indésirables.
+
+Le réglage est gardé dans la base de NautiLink : il reste après une réinstallation qui garde les données.
+
+## 7. Après la vérification
 
 Quand tout est ✅ : mettre la branche de travail sur `main`, ce qui publie le site, le serveur et l'application avec les liens vers `nautilink.org` (TODO-8.7). L'ancienne adresse `nautilink.moulard.org` ne sert plus le site dès que le domaine de GitHub Pages a changé.

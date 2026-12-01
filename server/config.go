@@ -13,7 +13,13 @@ type config struct {
 	BaseDeDonnees string // NAUTILINK_BASE, URL PostgreSQL (vide : pas de base)
 	SMTPHote      string // NAUTILINK_SMTP_HOTE, relais d'e-mails de pi-appliance
 	SMTPPort      string // NAUTILINK_SMTP_PORT, 25 par défaut
-	Expediteur    string // NAUTILINK_EXPEDITEUR, adresse de l'expéditeur
+	// SMTPUtilisateur, SMTPMotDePasse : NAUTILINK_SMTP_UTILISATEUR et
+	// NAUTILINK_SMTP_MOT_DE_PASSE, serveur d'une messagerie (D-205) ; vides :
+	// relais sans mot de passe. Le réglage de l'espace administrateur
+	// (RG-ADM-11) l'emporte sur ces variables.
+	SMTPUtilisateur string
+	SMTPMotDePasse  string
+	Expediteur      string // NAUTILINK_EXPEDITEUR, adresse de l'expéditeur
 	// AdressePublique : NAUTILINK_ADRESSE_PUBLIQUE, adresse vue des
 	// utilisateurs, chemin compris (ex. https://vdl.moulard.org/nautilink),
 	// pour les liens des e-mails ; vide : déduite de la requête.
@@ -70,12 +76,14 @@ type config struct {
 
 func configDepuisEnv() config {
 	return config{
-		Adresse:       env("NAUTILINK_ADRESSE", ":8080"),
-		Chemin:        normaliserChemin(os.Getenv("NAUTILINK_CHEMIN")),
-		BaseDeDonnees: os.Getenv("NAUTILINK_BASE"),
-		SMTPHote:      os.Getenv("NAUTILINK_SMTP_HOTE"),
-		SMTPPort:      env("NAUTILINK_SMTP_PORT", "25"),
-		Expediteur:    env("NAUTILINK_EXPEDITEUR", "nautilink@moulard.org"),
+		Adresse:         env("NAUTILINK_ADRESSE", ":8080"),
+		Chemin:          normaliserChemin(os.Getenv("NAUTILINK_CHEMIN")),
+		BaseDeDonnees:   os.Getenv("NAUTILINK_BASE"),
+		SMTPHote:        os.Getenv("NAUTILINK_SMTP_HOTE"),
+		SMTPPort:        env("NAUTILINK_SMTP_PORT", "25"),
+		SMTPUtilisateur: os.Getenv("NAUTILINK_SMTP_UTILISATEUR"),
+		SMTPMotDePasse:  os.Getenv("NAUTILINK_SMTP_MOT_DE_PASSE"),
+		Expediteur:      env("NAUTILINK_EXPEDITEUR", "nautilink@moulard.org"),
 
 		AdressePublique: strings.TrimRight(strings.TrimSpace(os.Getenv("NAUTILINK_ADRESSE_PUBLIQUE")), "/"),
 		GoogleClients:   liste(os.Getenv("NAUTILINK_GOOGLE_CLIENTS")),

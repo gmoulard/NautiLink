@@ -64,7 +64,8 @@ GARDER=1 ./essai-test.sh # garde l'environnement lancé
 | `NAUTILINK_CHEMIN` | Chemin sous lequel tout est servi (`/nautilink` sur pi-appliance) | racine |
 | `NAUTILINK_ADRESSE_PUBLIQUE` | Adresse vue des utilisateurs, chemin compris, pour les liens des e-mails et les retours de Google, d'Apple et du paiement (`https://app.nautilink.org/nautilink`, D-204) | déduite de la requête |
 | `NAUTILINK_BASE` | URL PostgreSQL (`postgres://…`) ; vide : pas de base. Sur le Pi : service `base` de `compose.yaml` (D-130) | vide |
-| `NAUTILINK_SMTP_HOTE`, `NAUTILINK_SMTP_PORT` | Relais d'e-mails, sans mot de passe. Sur le Pi : `${PI_SMTP_HOST}`, `${PI_SMTP_PORT}`, par défaut `pi-appliance-mail` et 2525 | vide, `25` |
+| `NAUTILINK_SMTP_HOTE`, `NAUTILINK_SMTP_PORT` | Serveur d'envoi des e-mails. Sur le Pi : `${PI_SMTP_HOST}`, `${PI_SMTP_PORT}`, par défaut le relais de pi-appliance (`pi-appliance-mail`, 2525, sans mot de passe). Le serveur d'envoi réglé dans l'espace administrateur (« Réglages », RG-ADM-11, D-205) l'emporte sur ces variables | vide, `25` |
+| `NAUTILINK_SMTP_UTILISATEUR`, `NAUTILINK_SMTP_MOT_DE_PASSE` | Boîte e-mail du serveur d'envoi (par exemple OVH : `ssl0.ovh.net`, port 465) ; port 465 : TLS, autre port : STARTTLS ; mot de passe jamais envoyé en clair. Plutôt à régler dans l'espace administrateur, gardé après une réinstallation | vides (relais sans mot de passe) |
 | `NAUTILINK_EXPEDITEUR` | Adresse de l'expéditeur | `nautilink@moulard.org` |
 | `NAUTILINK_GOOGLE_CLIENTS` | Identifiants clients OAuth Google acceptés (Web, Android, iPhone), séparés par des virgules ; vide : connexion Google désactivée | vide |
 | `NAUTILINK_ADMINS` | Adresses e-mail des administrateurs, séparées par des virgules (RG-ADM-07) ; le compte doit exister et son adresse être confirmée ; vide : espace administrateur fermé | vide |
@@ -135,7 +136,8 @@ sudo journalctl -u pi-appliance --since today | grep "relais d'e-mails"   # côt
 
 | Message | Cause | Que faire |
 |---------|-------|-----------|
-| `relais d'e-mails non réglé (NAUTILINK_SMTP_HOTE)` | variable vide | relire `compose.yaml` et `.env` |
+| `serveur d'envoi des e-mails non réglé (NAUTILINK_SMTP_HOTE ou espace administrateur)` | variable vide et rien dans « Réglages » | régler le serveur d'envoi dans l'espace administrateur, ou relire `compose.yaml` et `.env` |
+| `identification refusée : 535 …` | utilisateur ou mot de passe de la boîte e-mail faux | « Réglages » de l'espace administrateur : reposer le mot de passe |
 | `dial tcp …: connect: connection refused` ou `i/o timeout` | relais injoignable : console arrêtée, `-mail-relay=false`, `extra_hosts` absent | case « Envoi d'e-mails » de la fiche du service, puis « Reconstruire » |
 | `554 relais refuse : ouvrez l'envoi d'e-mails…` | case « Envoi d'e-mails » non cochée, ou conteneur absent du réseau `pi-appliance` | cocher la case ; `docker network inspect pi-appliance` doit lister le conteneur `nautilink` |
 | `421 service temporairement indisponible` | la console ne lit pas le réseau `pi-appliance` | journal de la console |

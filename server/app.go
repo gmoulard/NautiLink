@@ -20,6 +20,9 @@ type app struct {
 	b             *base
 	envoyer       func(a, sujet, texte string) error
 	mailSynchrone bool // tests : e-mails envoyés avant la réponse
+	// verifSMTP : vérification d'un serveur d'envoi (RG-ADM-11) ; remplacée
+	// par les essais.
+	verifSMTP func(reglageSMTP) error
 
 	limConnexionEmail *limiteur
 	limConnexionIP    *limiteur
@@ -63,7 +66,11 @@ func nouvelleApp(cfg config, b *base) *app {
 		maintenant:        time.Now,
 		systeme:           nouveauMesureur(),
 	}
-	a.envoyer = func(dest, sujet, texte string) error { return envoyerMail(cfg, dest, sujet, texte) }
+	// Serveur d'envoi de l'espace administrateur, sinon les variables (D-205).
+	a.envoyer = func(dest, sujet, texte string) error {
+		return envoyerSMTP(a.reglageSMTPEnService(), dest, sujet, texte)
+	}
+	a.verifSMTP = verifierSMTP
 	a.achats = nouveauxAchats(cfg)
 	a.stripe = nouveauStripe(cfg)
 	a.push = nouvelEnvoiPush(cfg)
@@ -82,7 +89,7 @@ func (a *app) courriel(dest, sujet, texte string) {
 			log.Printf("e-mail « %s » (@%s) non envoyé : %v", sujet, domaineEmail(dest), err)
 			return
 		}
-		log.Printf("e-mail « %s » (@%s) remis au relais", sujet, domaineEmail(dest))
+		log.Printf("e-mail « %s » (@%s) remis au relais", sujet, domaineEmail(dest)) // serveur d'envoi en service
 	}
 	if a.mailSynchrone {
 		envoi()
