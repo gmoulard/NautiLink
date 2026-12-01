@@ -151,7 +151,7 @@ App Store Connect, NautiLink, onglet « Distribution », version « 1.0 Prepare 
 - **Texte promotionnel** (facultatif, 170 caractères) : proposition « Partagez votre position en mer avec vos proches, tenez votre journal de bord et déclenchez une alerte SOS. »
 - **Description** (4 000 caractères au plus), proposition tirée du site : « NautiLink, le compagnon connecté du navigateur. Avant de partir, indiquez votre destination et les personnes à bord ; pendant la navigation, votre position est envoyée automatiquement à vos amis, même écran éteint ; ajoutez notes, photos et notes vocales au journal de bord ; en cas de problème, une alerte SOS prévient vos amis par e-mail et notification. Sur iPhone, tout passe par Internet : sans réseau, les envois sont gardés et partent au retour de la connexion. NautiLink ne remplace pas les moyens officiels de secours en mer (VHF canal 16, 196, balise de détresse). » La dernière phrase compte pour la relecture (§ 9).
 - **Mots-clés** (100 caractères au plus, séparés par des virgules, sans espace) : proposition `voile,bateau,plaisance,navigation,sécurité,mer,SOS,position,suivi,journal de bord,marin` (87).
-- **URL d'assistance** (obligatoire) : `https://nautilink.moulard.org/` (le site, section FAQ).
+- **URL d'assistance** (obligatoire) : `https://nautilink.org/` (le site, section FAQ).
 - **URL marketing** (facultative) : la même.
 - **Copyright** : par exemple `2026 Guillaume Moulard`.
 
@@ -168,7 +168,7 @@ L'application ne vise que l'iPhone ([D-195](../07-decisions.md#d-195)) : `TARGET
 
 ### 6.3 Confidentialité (« Confidentialité de l'app »)
 
-- **URL de la politique de confidentialité** : obligatoire : `https://nautilink.moulard.org/index.html#confidentialite` (section « Politique de confidentialité » du site, [D-195](../07-decisions.md#d-195) ; liens « Confidentialité » en pied de page de l'application et de l'Application web). Texte rédigé d'après la spécification, encore à faire relire par un juriste (RG-DON-03, TODO-8.3).
+- **URL de la politique de confidentialité** : obligatoire : `https://nautilink.org/index.html#confidentialite` (section « Politique de confidentialité » du site, [D-195](../07-decisions.md#d-195) ; liens « Confidentialité » en pied de page de l'application et de l'Application web). Texte rédigé d'après la spécification, encore à faire relire par un juriste (RG-DON-03, TODO-8.3).
 - **Données collectées** (« Commencer » puis cocher), proposition d'après [`02-regles-metier.md`](../02-regles-metier.md) et [`08-architecture.md`](../08-architecture.md). Pour toutes : « liées à l'identité de l'utilisateur » : oui ; « utilisées pour le suivi » (pistage publicitaire) : **non** ; finalité : « Fonctionnalités de l'app » seulement (pas de publicité, pas de statistiques d'usage, pas d'outil d'analyse ni de rapport de plantage).
 
 | Catégorie Apple | Type | Pourquoi dans NautiLink |
@@ -218,7 +218,7 @@ Un compte dédié, créé par vous sur le serveur de production ([D-195](../07-d
 **Créer le compte**
 
 1. Choisir une **adresse e-mail dédiée** que vous lisez (un alias de votre messagerie suffit), réservée à ce compte.
-2. Sur l'Application web (`https://nautilink.moulard.org/`, « Créer un compte ») : nom, par exemple « Relecture Apple », cette adresse, un mot de passe long et unique, acceptation de l'avertissement bêta.
+2. Sur l'Application web (`https://app.nautilink.org/`, « Créer un compte ») : nom, par exemple « Relecture Apple », cette adresse, un mot de passe long et unique, acceptation de l'avertissement bêta.
 3. Ouvrir le lien reçu par e-mail pour **confirmer l'adresse** : sans confirmation, le compte ne peut ni démarrer une navigation ni inviter un ami (RG-CPT-09), et Apple ne pourrait pas essayer l'essentiel.
 4. Garder le mot de passe **hors du dépôt et de toute conversation** : dans votre gestionnaire de mots de passe, puis seulement dans App Store Connect (ci-dessous).
 
@@ -378,7 +378,7 @@ Play Console, NautiLink, « Règles et programmes », « Contenu de l'applicatio
 
 | Déclaration | Réponse proposée |
 |-------------|------------------|
-| **Règles de confidentialité** | `https://nautilink.moulard.org/index.html#confidentialite` (comme le § 6.3 ; relecture par un juriste : TODO-8.3) |
+| **Règles de confidentialité** | `https://nautilink.org/index.html#confidentialite` (comme le § 6.3 ; relecture par un juriste : TODO-8.3) |
 | **Accès aux applications** | « Toutes les fonctionnalités ou certaines sont limitées » : connexion obligatoire. Donner un compte de relecture créé comme au § 6.8, **distinct de celui d'Apple** (proposition : un bateau n'a qu'un téléphone, RG-BAT-04 ; deux relectures en même temps sur le même compte se le prendraient), avec des instructions en anglais reprises du § 6.8 |
 | **Annonces** | Non, l'application ne contient pas d'annonces |
 | **Identifiant publicitaire** | Non utilisé (vérifier qu'aucune bibliothèque n'ajoute `com.google.android.gms.permission.AD_ID` au manifeste fusionné : `app/build/app/intermediates/merged_manifests/`) |
@@ -394,7 +394,7 @@ Play Console, NautiLink, « Règles et programmes », « Contenu de l'applicatio
 « Commencer », puis :
 
 - **Collecte ou partage de données** : oui ; **chiffrées en transit** : oui (HTTPS) ;
-- **Suppression des données** : l'utilisateur peut demander la suppression : dans l'application (« Assistance », « Supprimer mon compte ») et sur le Web. Google demande une **adresse Web** où demander la suppression sans installer l'application : `https://vdl.moulard.org/nautilink/` (connexion, page « Compte », « Supprimer mon compte »), ou une page du site qui l'explique (à décider, proposition non validée) ;
+- **Suppression des données** : l'utilisateur peut demander la suppression : dans l'application (« Assistance », « Supprimer mon compte ») et sur le Web. Google demande une **adresse Web** où demander la suppression sans installer l'application : `https://app.nautilink.org/` (connexion, page « Compte », « Supprimer mon compte »), ou une page du site qui l'explique (à décider, proposition non validée) ;
 - **Données collectées**, toutes « collectées », non « partagées » (les envois aux amis sont faits à la demande du navigateur, les prestataires du serveur ne comptent pas comme partage), obligatoires sauf mention, finalité « Fonctionnalités de l'application » et « Gestion du compte » :
 
 | Catégorie Google | Type | Pourquoi dans NautiLink |
@@ -431,7 +431,7 @@ Un refus bloque **toute la version** tant que `SEND_SMS` reste dans le manifeste
 - **Image de présentation** : 1024 × 500 pixels, JPEG ou PNG 24 bits sans transparence.
 - **Captures d'écran du téléphone** : 2 à 8, JPEG ou PNG 24 bits sans transparence, côté le plus court d'au moins 320 pixels, le plus long de 3 840 pixels au plus, rapport de 2:1 au plus ; Google recommande au moins 4 captures de 1080 pixels de large. Prises sur un vrai téléphone ou un émulateur Android. Pas de captures de tablette (l'application vise le téléphone, comme sur iPhone, D-195).
 - **Catégorie** : proposition « Cartes et navigation » ; **tags** au choix de la Play Console (voile, sécurité).
-- **Coordonnées** : e-mail (obligatoire), site `https://nautilink.moulard.org/`.
+- **Coordonnées** : e-mail (obligatoire), site `https://nautilink.org/`.
 
 ## 17. Achat intégré et compte de service du serveur
 

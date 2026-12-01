@@ -20,7 +20,7 @@ import (
 
 const (
 	adresseEquipe = "https://github.com/gmoulard/NautiLink/issues" // RG-COM-09, D-138
-	adresseMemo   = "https://nautilink.moulard.org/memo.html"      // page du mémo pour les applications (D-193)
+	adresseMemo   = "https://nautilink.org/memo.html"              // page du mémo pour les applications (D-193)
 	// Prévision marine de Météo-France (RG-NAV-37, D-166, D-169), adresses
 	// vérifiées le 2026-11-26 et le 2026-11-27 : page générale, et recherche
 	// de Météo-France sur la commune la plus proche de la dernière position.

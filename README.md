@@ -2,7 +2,7 @@
 
 *Your sea, your safety, your story.*
 
-**Site : <https://nautilink.moulard.org/>**
+**Site : <https://nautilink.org/>**
 
 NautiLink est une solution connectée pour les plaisanciers : une application Android pour le navigateur à bord (positions, journal de bord, SOS par SMS), une application iPhone équivalente sans SMS, et une Application web pour suivre, consulter et gérer les navigations avec ses proches.
 
@@ -14,18 +14,18 @@ Ce dépôt contient la **spécification fonctionnelle**, le **site de présentat
 
 | | Adresse |
 |---|---|
-| **Site de présentation** | **<https://nautilink.moulard.org/index.html>** |
-| Installer l'application (Android, iPhone) | <https://nautilink.moulard.org/index.html#installer> |
-| Version gratuite et abonnement | <https://nautilink.moulard.org/index.html#tarifs> |
-| Propositions de design (11 maquettes) | <https://nautilink.moulard.org/designs/> |
-| Maquettes de l'application Android et Web (design « Radar de pluie ») | <https://nautilink.moulard.org/designs/app.html> |
-| Variantes du design « Météo marine » (10 maquettes) | <https://nautilink.moulard.org/designs/meteo.html> |
-| Mémo sécurité en mer | <https://nautilink.moulard.org/index.html#securite> |
-| Mémo sécurité en mer, page à part des applications ([D-193](docs/07-decisions.md#d-193)) | <https://nautilink.moulard.org/memo.html> |
-| Questions fréquentes | <https://nautilink.moulard.org/index.html#faq> |
-| À propos | <https://nautilink.moulard.org/index.html#a-propos> |
-| Avertissement bêta | <https://nautilink.moulard.org/index.html#avertissement> |
-| Politique de confidentialité | <https://nautilink.moulard.org/index.html#confidentialite> |
+| **Site de présentation** | **<https://nautilink.org/index.html>** |
+| Installer l'application (Android, iPhone) | <https://nautilink.org/index.html#installer> |
+| Version gratuite et abonnement | <https://nautilink.org/index.html#tarifs> |
+| Propositions de design (11 maquettes) | <https://nautilink.org/designs/> |
+| Maquettes de l'application Android et Web (design « Radar de pluie ») | <https://nautilink.org/designs/app.html> |
+| Variantes du design « Météo marine » (10 maquettes) | <https://nautilink.org/designs/meteo.html> |
+| Mémo sécurité en mer | <https://nautilink.org/index.html#securite> |
+| Mémo sécurité en mer, page à part des applications ([D-193](docs/07-decisions.md#d-193)) | <https://nautilink.org/memo.html> |
+| Questions fréquentes | <https://nautilink.org/index.html#faq> |
+| À propos | <https://nautilink.org/index.html#a-propos> |
+| Avertissement bêta | <https://nautilink.org/index.html#avertissement> |
+| Politique de confidentialité | <https://nautilink.org/index.html#confidentialite> |
 
 Le site tient sur une seule page à sections ([D-192](docs/07-decisions.md#d-192)) ; les anciennes adresses (`telecharger.html`, `abonnement.html`, `securite.html`, `faq.html`, `a-propos.html`, `avertissement.html`) restent valables et renvoient à leur section (`securite.html` à `memo.html`).
 
@@ -35,9 +35,9 @@ Pas de publication sur Google Play ; l'application iPhone est en préparation po
 
 | Composant | Version | Modifications majeures |
 |-----------|---------|------------------------|
-| Serveur (API, Application web, espace administrateur) | 0.2.31 (API 0.2.9) | Fond d'écran personnel (API et Application web) ; avant : consommation du système sur 30 jours dans l'espace administrateur |
-| Application mobile (Android, iPhone) | 0.5.18 | Fond d'écran personnel ; avant : flèches vers la navigation suivante et précédente |
-| Site de présentation | 0.0.13 | Fréquence d'envoi automatique de 1 minute |
+| Serveur (API, Application web, espace administrateur) | 0.2.32 (API 0.2.9) | Liens vers le site à `nautilink.org` ; avant : fond d'écran personnel (API et Application web) |
+| Application mobile (Android, iPhone) | 0.5.19 | Liens vers le site à `nautilink.org` ; avant : fond d'écran personnel |
+| Site de présentation | 0.0.14 | Domaine `nautilink.org`, Application web à `app.nautilink.org` ; avant : fréquence d'envoi automatique de 1 minute |
 | Démonstration V0 | 0.0.1 (figée) | Première démonstration, figée au commit `8ac9c1a` |
 
 Compatibilité entre ces versions et historique : [docs/09-versions.md](docs/09-versions.md).

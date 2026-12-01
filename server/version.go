@@ -45,12 +45,12 @@ func (construction) Depot() string { return depot }
 // Site : site de présentation, lien « NautiLink » du pied de page de
 // l'Application web et du PDF : le site vitrine (D-149, D-178) ; l'espace
 // administrateur garde le dépôt (D-128).
-func (construction) Site() string { return "https://nautilink.moulard.org/index.html" }
+func (construction) Site() string { return "https://nautilink.org/index.html" }
 
 // Confidentialite : politique de confidentialité, section du site (D-195),
 // lien du pied de page de chaque page de l'Application web.
 func (construction) Confidentialite() string {
-	return "https://nautilink.moulard.org/index.html#confidentialite"
+	return "https://nautilink.org/index.html#confidentialite"
 }
 
 // Memo : mémo sécurité en mer du site, lien du pied de page de chaque page

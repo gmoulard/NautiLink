@@ -190,7 +190,7 @@ void main() {
     await openHome(tester);
     await reveal(tester, find.text('Mémo sécurité en mer'));
     expect(find.text('Mémo sécurité en mer'), findsOneWidget);
-    expect(securityMemoUrl, 'https://nautilink.moulard.org/memo.html');
+    expect(securityMemoUrl, 'https://nautilink.org/memo.html');
   });
 
   testWidgets(
@@ -200,7 +200,7 @@ void main() {
       await openHome(tester);
       await reveal(tester, find.text('Site de NautiLink'));
       expect(find.text('Site de NautiLink'), findsOneWidget);
-      expect(siteUrl, 'https://nautilink.moulard.org/index.html');
+      expect(siteUrl, 'https://nautilink.org/index.html');
     },
   );
 
