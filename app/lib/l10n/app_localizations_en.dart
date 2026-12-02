@@ -1468,6 +1468,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get alertOnly => 'Alerts only';
+
+  @override
   String get alertByEmail => 'E-mail';
 
   @override

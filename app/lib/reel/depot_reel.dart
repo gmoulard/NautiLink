@@ -487,6 +487,7 @@ class DepotReel extends Depot {
     // Rejoindre, par la file d'attente : avant les événements de ce téléphone.
     if (!automatiques) await file.rejoindre(r.id);
     final dest = detail['destination'];
+    final cases = lireCasesAmis(detail['casesAmis']);
     await conduite.adopter(
       NavigationLocale(
         id: r.id,
@@ -502,8 +503,11 @@ class DepotReel extends Depot {
             (detail['personnesABord'] as num?)?.toInt() ??
             session.dernierNombrePersonnes,
         destination: dest is Map ? dest['texte'] as String? : null,
-        // Personnes alertées : tous les amis (RG-NAV-33, D-176).
-        personnesAlertees: [for (final c in _contacts) c.id],
+        // Cases relues du serveur (RG-NAV-25) ; sans elles, tous les amis
+        // (RG-NAV-33, D-176).
+        personnesAlertees: cases?.email ?? [for (final c in _contacts) c.id],
+        personnesSms: cases?.sms,
+        alerteSeulement: cases?.seulement,
         derniereAutomatique: conduite.maintenant,
         rejointe: !automatiques,
       ),
@@ -699,6 +703,8 @@ class DepotReel extends Depot {
     required int personnesABord,
     required List<String> personnesAlertees,
     List<String>? personnesSms,
+    List<String>? alerteSeulement,
+    List<Map<String, Object?>>? casesAmis,
     String? destination,
     PositionGps? destinationPosition,
     ParametresGeneraux? parametres,
@@ -723,6 +729,8 @@ class DepotReel extends Depot {
       personnesABord: personnesABord,
       personnesAlertees: personnesAlertees,
       personnesSms: personnesSms,
+      alerteSeulement: alerteSeulement,
+      casesAmis: casesAmis,
       destination: destination,
       destinationPosition: destinationPosition,
       parametres: parametres,

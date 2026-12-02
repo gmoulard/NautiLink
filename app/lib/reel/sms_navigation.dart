@@ -203,12 +203,17 @@ class SmsNavigation {
 
   /// Amis avec un numéro, qui reçoivent les SMS de la navigation
   /// (RG-SMS-01, D-176), sans ceux dont « SMS » est décoché au démarrage
-  /// (RG-NAV-25, Q-102).
-  List<DestinataireSms> amisSms(NavigationLocale n) => [
+  /// (RG-NAV-25, Q-102) ; pour une position automatique ([automatique]),
+  /// sans ceux cochés « Alerte seulement » (RG-NAV-25, D-210).
+  List<DestinataireSms> amisSms(
+    NavigationLocale n, {
+    bool automatique = false,
+  }) => [
     for (final c in contacts())
       if (c.recevoirSms &&
           (c.telephone?.trim().isNotEmpty ?? false) &&
-          n.recoitSms(c.id))
+          n.recoitSms(c.id) &&
+          !(automatique && n.alerteSeule(c.id)))
         DestinataireSms(c.telephone!.trim(), contactId: c.id),
   ];
 
@@ -220,7 +225,11 @@ class SmsNavigation {
     NavigationLocale n,
     String type,
     ParametresGeneraux? defaut,
-  ) => [if (prevu(n, type, defaut)) ...amisSms(n), ?_copie];
+  ) => [
+    if (prevu(n, type, defaut))
+      ...amisSms(n, automatique: type == 'position_automatique'),
+    ?_copie,
+  ];
 
   /// Amis prévenus par SMS SOS : ceux cochés « SMS » au démarrage
   /// (RG-NAV-25, Q-102), tous hors navigation ; seulement avec un numéro

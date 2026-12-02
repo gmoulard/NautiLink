@@ -197,6 +197,10 @@ class _StartReelScreenState extends State<StartReelScreen> {
   /// (RG-NAV-25, Q-102).
   Set<String>? alertees;
   Set<String>? alerteesSms;
+
+  /// Personnes cochées « Alerte seulement », toutes au départ : pas de
+  /// positions automatiques (RG-NAV-25, D-210).
+  Set<String>? seulement;
   Map<String, bool>? smsParType;
   bool? smsActifs;
   bool envoi = false;
@@ -362,6 +366,7 @@ class _StartReelScreenState extends State<StartReelScreen> {
     final id = _depot(context).file.nouvelId();
     setState(() {
       nouvelles.add((id: id, c: c, perimetre: perimetre));
+      seulement!.add(id);
       if (c.email?.trim().isNotEmpty ?? false) alertees!.add(id);
       if (c.phone?.trim().isNotEmpty ?? false) alerteesSms!.add(id);
     });
@@ -408,6 +413,16 @@ class _StartReelScreenState extends State<StartReelScreen> {
         personnesABord: personnes!,
         personnesAlertees: alertees!.toList(),
         personnesSms: depot.canalSms.disponible ? alerteesSms!.toList() : null,
+        alerteSeulement: seulement!.toList(),
+        casesAmis: NavigationLocale.cases(
+          [
+            for (final c in _alertables(depot)) c.id,
+            for (final x in nouvelles) x.id,
+          ],
+          email: alertees!,
+          sms: depot.canalSms.disponible ? alerteesSms! : null,
+          seulement: seulement!,
+        ),
         destination: destination.text,
         destinationPosition: destinationPoint,
         parametres: _parametres(depot),
@@ -503,6 +518,7 @@ class _StartReelScreenState extends State<StartReelScreen> {
       for (final c in alertables)
         if (_smsPossible(c)) c.id,
     };
+    seulement ??= {for (final c in alertables) c.id};
     // RG-SOS-14, D-176 : aucun ami, ou aucun ami coché.
     final aucunSos = alertables.isEmpty && nouvelles.isEmpty;
     final sosCoche =
@@ -511,8 +527,9 @@ class _StartReelScreenState extends State<StartReelScreen> {
               alertees!.contains(id) ||
               (smsCircuit && alerteesSms!.contains(id)),
         );
-    // TODO-5.14 : personnes dans un tableau sans bordure, colonnes nom,
-    // « E-mail » et « SMS » (SMS sur Android seulement, RG-IOS-02).
+    // TODO-5.14, TODO-5.22 : personnes dans un tableau sans bordure, colonnes
+    // nom, « Alerte seulement », « E-mail » et « SMS » (SMS sur Android
+    // seulement, RG-IOS-02).
     final petit = Theme.of(context).textTheme.bodySmall;
     TableRow choix(
       String id,
@@ -533,6 +550,15 @@ class _StartReelScreenState extends State<StartReelScreen> {
                     Text(note, style: petit),
                   ],
                 ),
+        ),
+        Center(
+          child: Checkbox(
+            key: Key('alert-only-$id'),
+            value: seulement!.contains(id),
+            onChanged: (v) => setState(
+              () => v == true ? seulement!.add(id) : seulement!.remove(id),
+            ),
+          ),
         ),
         Center(
           child: Checkbox(
@@ -730,19 +756,28 @@ class _StartReelScreenState extends State<StartReelScreen> {
                 if (alertables.isEmpty && nouvelles.isEmpty)
                   Text(l.noAlertablePerson)
                 else
-                  // Q-102 : une case « E-mail » et une « SMS » par personne.
+                  // RG-NAV-25 : cases « Alerte seulement », « E-mail » et
+                  // « SMS » par personne.
                   Table(
                     key: const Key('alerted-table'),
                     columnWidths: const {
                       0: FlexColumnWidth(),
-                      1: FixedColumnWidth(64),
-                      2: FixedColumnWidth(64),
+                      1: FixedColumnWidth(76),
+                      2: FixedColumnWidth(60),
+                      3: FixedColumnWidth(60),
                     },
                     defaultVerticalAlignment: TableCellVerticalAlignment.middle,
                     children: [
                       TableRow(
                         children: [
                           const SizedBox.shrink(),
+                          Center(
+                            child: Text(
+                              l.alertOnly,
+                              style: petit,
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
                           Center(child: Text(l.alertByEmail, style: petit)),
                           if (smsCircuit)
                             Center(child: Text(l.alertBySms, style: petit)),

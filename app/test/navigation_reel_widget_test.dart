@@ -125,6 +125,12 @@ void main() {
       final c = serveur.elements.single.$3 as Map;
       expect(c['personnesABord'], 2);
       expect(c['destination'], {'texte': 'Houat'});
+      // RG-NAV-25 : cases de chaque ami envoyées avec le démarrage,
+      // « Alerte seulement » cochée par défaut.
+      final cases = (c['casesAmis'] as List).cast<Map>();
+      expect(cases.first['contactId'], 'c1');
+      expect(cases.first['alerteSeulement'], isTrue);
+      expect(cases.first['sms'], isTrue);
     },
   );
 
@@ -151,6 +157,13 @@ void main() {
       );
       expect(email.value, isFalse);
       expect(email.onChanged, isNull);
+      // RG-NAV-25 : « Alerte seulement » cochée par défaut, modifiable.
+      final seule = tester.widget<Checkbox>(
+        find.byKey(const Key('alert-only-c1')),
+      );
+      expect(seule.value, isTrue);
+      expect(seule.onChanged, isNotNull);
+      expect(find.text('Alerte seulement'), findsOneWidget);
       expect(smsChoix.value, isTrue);
       // « Début de navigation », puis « Paramètres de cette navigation »,
       // au-dessus de la liste.

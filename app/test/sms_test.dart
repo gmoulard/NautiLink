@@ -17,8 +17,10 @@ void main() {
   var n = 0;
   String id() => 'id${n++}';
 
-  NavigationLocale navigation({ParametresGeneraux? parametres}) =>
-      NavigationLocale(
+  NavigationLocale navigation({
+    ParametresGeneraux? parametres,
+    List<String>? alerteSeulement = const [],
+  }) => NavigationLocale(
         id: 'nav1',
         nom: 'Alizé — Houat',
         bateauId: 'b1',
@@ -28,6 +30,7 @@ void main() {
         personnesABord: 2,
         destination: 'Houat',
         personnesAlertees: const ['c1', 'c2', 'c3'],
+        alerteSeulement: alerteSeulement,
         parametres: parametres,
       );
 
@@ -259,6 +262,65 @@ void main() {
     );
     expect(canal.envoyes.map((s) => s.$2), ['+33611111111', '+33600000000']);
     expect(canal.envoyes.first.$3, contains('GPS NON DISPONIBLE'));
+  });
+
+  test('« Alerte seulement » : pas de SMS de position automatique, les autres SMS inchangés (RG-NAV-25, D-210)', () async {
+    canal.autorisee = true;
+    final e = EvenementLocal(
+      id: 'e2',
+      type: 'position_automatique',
+      heure: DateTime(2026, 11, 26, 10),
+    );
+    final seule = navigation(alerteSeulement: const ['c1']);
+    expect(await sms.positionAutomatique(seule, e), IssueSms.automatique);
+    // Copie au navigateur seule (RG-SMS-08).
+    expect(canal.envoyes.map((s) => s.$2), ['+33600000000']);
+    // Note, SOS : Claire les reçoit.
+    expect(sms.destinataires(seule, 'note', null).length, 2);
+    expect(sms.amisSos(seule).map((d) => d.contactId), contains('c1'));
+    // Navigation sans cases : toutes réputées cochées (schéma CaseAmi).
+    expect(
+      sms
+          .destinataires(
+            navigation(alerteSeulement: null),
+            'position_automatique',
+            null,
+          )
+          .map((d) => d.contactId),
+      [null],
+    );
+  });
+
+  test('cases envoyées au serveur et relues (RG-NAV-25, casesAmis)', () {
+    final cases = NavigationLocale.cases(
+      ['c1', 'c4'],
+      email: {'c1'},
+      sms: {'c4'},
+      seulement: {'c1', 'c4'},
+    );
+    expect(cases.first, {
+      'contactId': 'c1',
+      'alerteSeulement': true,
+      'email': true,
+      'sms': false,
+    });
+    expect(
+      NavigationLocale.cases(
+        ['c1'],
+        email: {},
+        sms: null,
+        seulement: {},
+      ).single['sms'],
+      isNull,
+    );
+    final lu = lireCasesAmis([
+      ...cases,
+      {'contactId': 'c5', 'alerteSeulement': false, 'email': null, 'sms': null},
+    ])!;
+    expect(lu.email, ['c1', 'c5']);
+    expect(lu.sms, ['c4', 'c5']);
+    expect(lu.seulement, ['c1', 'c4']);
+    expect(lireCasesAmis(null), isNull);
   });
 
   test('SMS de position automatique en échec : 3 essais, puis « Réessayer » (RG-SMS-07)', () {

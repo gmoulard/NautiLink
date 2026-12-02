@@ -54,6 +54,23 @@ class EvenementLocal {
   }
 }
 
+/// Cases `casesAmis` lues du serveur (RG-NAV-25, schéma `CaseAmi`) :
+/// personnes cochées « E-mail », « SMS » (nulle : cochée) et « Alerte
+/// seulement » (absente : cochée) ; `null` sans cases.
+({List<String> email, List<String> sms, List<String> seulement})?
+lireCasesAmis(Object? j) {
+  if (j is! List) return null;
+  final email = <String>[], sms = <String>[], seulement = <String>[];
+  for (final c in j) {
+    if (c is! Map || c['contactId'] is! String) continue;
+    final id = c['contactId'] as String;
+    if (c['email'] != false) email.add(id);
+    if (c['sms'] != false) sms.add(id);
+    if (c['alerteSeulement'] != false) seulement.add(id);
+  }
+  return (email: email, sms: sms, seulement: seulement);
+}
+
 /// Navigation en cours sur ce téléphone, gardée dans la base locale : elle
 /// survit à une fermeture forcée ou à un redémarrage (RG-NAV-12).
 class NavigationLocale {
@@ -68,6 +85,7 @@ class NavigationLocale {
     this.destination,
     this.personnesAlertees = const [],
     this.personnesSms,
+    this.alerteSeulement,
     this.parametres,
     List<EvenementLocal>? journal,
     this.derniereAutomatique,
@@ -100,6 +118,31 @@ class NavigationLocale {
   /// La personne [id] reçoit les SMS de cette navigation (RG-NAV-25, Q-102).
   bool recoitSms(String id) => (personnesSms ?? personnesAlertees).contains(id);
 
+  /// Personnes cochées « Alerte seulement » au démarrage (RG-NAV-25, D-210) :
+  /// ni e-mail ni SMS des positions automatiques ; `null` pour une
+  /// navigation sans cases : toutes réputées cochées (schéma `CaseAmi`).
+  final List<String>? alerteSeulement;
+
+  /// La personne [id] est cochée « Alerte seulement » (RG-NAV-25).
+  bool alerteSeule(String id) => alerteSeulement?.contains(id) ?? true;
+
+  /// Cases de chaque personne [ids] pour le serveur (`casesAmis`,
+  /// RG-NAV-25) ; « SMS » nulle sans circuit SMS ([sms] faux : iPhone).
+  static List<Map<String, Object?>> cases(
+    Iterable<String> ids, {
+    required Set<String> email,
+    required Set<String>? sms,
+    required Set<String> seulement,
+  }) => [
+    for (final id in ids)
+      {
+        'contactId': id,
+        'alerteSeulement': seulement.contains(id),
+        'email': email.contains(id),
+        'sms': sms?.contains(id),
+      },
+  ];
+
   /// Paramètres de cette navigation (RG-NAV-06) : réglages des SMS.
   final ParametresGeneraux? parametres;
   final List<EvenementLocal> journal;
@@ -129,6 +172,7 @@ class NavigationLocale {
     'destination': destination,
     'personnesAlertees': personnesAlertees,
     'personnesSms': ?personnesSms,
+    'alerteSeulement': ?alerteSeulement,
     'parametres': ?parametres?.versJson(),
     'journal': [for (final e in journal) e.versJson()],
     'derniereAutomatique': derniereAutomatique == null
@@ -163,6 +207,12 @@ class NavigationLocale {
       personnesSms: j['personnesSms'] is List
           ? [
               for (final p in j['personnesSms'] as List)
+                if (p is String) p,
+            ]
+          : null,
+      alerteSeulement: j['alerteSeulement'] is List
+          ? [
+              for (final p in j['alerteSeulement'] as List)
                 if (p is String) p,
             ]
           : null,
@@ -515,6 +565,8 @@ class ConduiteNavigation extends ChangeNotifier {
     required int personnesABord,
     required List<String> personnesAlertees,
     List<String>? personnesSms,
+    List<String>? alerteSeulement,
+    List<Map<String, Object?>>? casesAmis,
     String? destination,
     PositionGps? destinationPosition,
     ParametresGeneraux? parametres,
@@ -543,6 +595,7 @@ class ConduiteNavigation extends ChangeNotifier {
       'parametres': ?parametres?.versJson(),
       'personnesABord': personnesABord,
       'personnesAlertees': personnesAlertees,
+      'casesAmis': ?casesAmis,
       'debut': {
         'type': 'debut',
         'heureAcquisition': heureRfc3339(debut),
@@ -578,6 +631,7 @@ class ConduiteNavigation extends ChangeNotifier {
       destination: dest,
       personnesAlertees: personnesAlertees,
       personnesSms: personnesSms,
+      alerteSeulement: alerteSeulement,
       parametres: parametres,
       journal: [
         EvenementLocal(

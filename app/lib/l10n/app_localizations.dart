@@ -2552,6 +2552,12 @@ abstract class AppLocalizations {
   /// **'{local} ({utc} UTC)'**
   String timeWithUtc(String local, String utc);
 
+  /// No description provided for @alertOnly.
+  ///
+  /// In fr, this message translates to:
+  /// **'Alerte seulement'**
+  String get alertOnly;
+
   /// No description provided for @alertByEmail.
   ///
   /// In fr, this message translates to:
