@@ -576,8 +576,7 @@ class ProfilNl {
   /// Identifiant du compte (« Mes amis en mer », RG-AND-09).
   final String? id;
 
-  /// Notifications push voulues, par type (RG-IOS-06) : debut, fin, photo,
-  /// positionEnRetard.
+  /// Notifications push voulues, par type (RG-IOS-06) : debut, fin, photo.
   final Map<String, bool> push;
 
   /// Le compte a un mot de passe ; faux pour un compte créé par Google ou

@@ -1497,9 +1497,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pushPhoto => 'Nouvelle photo';
 
   @override
-  String get pushLate => 'Position en retard';
-
-  @override
   String get pushSosAlways => 'Les alertes SOS sont toujours notifiées.';
 
   @override

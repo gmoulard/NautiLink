@@ -923,7 +923,8 @@ class SettingsScreen extends StatelessWidget {
               ('debut', l.pushStart),
               ('fin', l.pushEnd),
               ('photo', l.pushPhoto),
-              ('positionEnRetard', l.pushLate),
+              // Plus de réglage « Position en retard » : l'alerte de retard
+              // du serveur la remplace (RG-NOT-09, D-217, D-219).
             ])
               SwitchListTile(
                 key: Key('push-$cle'),

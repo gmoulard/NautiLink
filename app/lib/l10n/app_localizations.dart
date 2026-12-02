@@ -2576,12 +2576,6 @@ abstract class AppLocalizations {
   /// **'Nouvelle photo'**
   String get pushPhoto;
 
-  /// No description provided for @pushLate.
-  ///
-  /// In fr, this message translates to:
-  /// **'Position en retard'**
-  String get pushLate;
-
   /// No description provided for @pushSosAlways.
   ///
   /// In fr, this message translates to:

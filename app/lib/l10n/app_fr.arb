@@ -489,7 +489,6 @@
   "pushStart": "Début de navigation",
   "pushEnd": "Fin de navigation",
   "pushPhoto": "Nouvelle photo",
-  "pushLate": "Position en retard",
   "pushSosAlways": "Les alertes SOS sont toujours notifiées.",
   "inviteSmsSent": "Invitation envoyée par SMS, avec la copie à votre numéro.",
   "timeWithUtc": "{local} ({utc} UTC)",

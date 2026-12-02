@@ -9,11 +9,13 @@ import 'package:nautilink/main.dart';
 import 'package:nautilink/reel/api.dart';
 import 'package:nautilink/reel/base_locale.dart';
 import 'package:nautilink/reel/depot_reel.dart';
+import 'package:nautilink/reel/notifications.dart';
 import 'package:nautilink/reel/file_attente.dart';
 import 'package:nautilink/reel/stockage_session.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'faux_serveur.dart';
+import 'reel_widget_test.dart' show reveal;
 
 /// Faux serveur avec les contacts, les invitations, les accès, les
 /// paramètres et l'historique des alertes SOS tenus en mémoire (TODO-5.7).
@@ -233,6 +235,7 @@ class FauxServeurCompte extends FauxServeurNautiLink {
     StockageSession session,
     BaseLocale base, {
     String plateforme = 'android',
+    NotificationsPush? notifications,
   }) {
     final api = ClientApi(
       base: 'https://essai.example/nautilink/api',
@@ -244,6 +247,7 @@ class FauxServeurCompte extends FauxServeurNautiLink {
       session: session,
       base: base,
       plateforme: plateforme,
+      notifications: notifications,
       file: FileAttente(
         base: base,
         api: api,
@@ -499,9 +503,15 @@ void main() {
     Future<DepotReel> ouvrir(
       WidgetTester tester, {
       String plateforme = 'android',
+      NotificationsPush? notifications,
     }) async {
       setPhone(tester);
-      final d = serveur.depotSur(session, base, plateforme: plateforme);
+      final d = serveur.depotSur(
+        session,
+        base,
+        plateforme: plateforme,
+        notifications: notifications,
+      );
       await tester.runAsync(
         () => d.connexion('marin@example.org', 'secret123'),
       );
@@ -696,6 +706,20 @@ void main() {
     );
 
     testWidgets(
+      'notifications push : début, fin, photo ; plus de « Position en retard » (RG-NOT-09, D-219)',
+      (tester) async {
+        await ouvrir(tester, notifications: _FauxPush());
+        await menu(tester, 'Paramètres');
+        await reveal(tester, find.byKey(const Key('push-photo')));
+        for (final k in ['debut', 'fin', 'photo']) {
+          expect(find.byKey(Key('push-$k')), findsOneWidget);
+        }
+        expect(find.byKey(const Key('push-positionEnRetard')), findsNothing);
+        expect(find.text('Position en retard'), findsNothing);
+      },
+    );
+
+    testWidgets(
       'paramètres : interrupteur et types envoyés au serveur ; iPhone : SMS sans effet (RG-IOS-02)',
       (tester) async {
         await ouvrir(tester, plateforme: 'ios');
@@ -818,4 +842,18 @@ void main() {
       },
     );
   });
+}
+
+/// Notifications push sans Firebase (section des paramètres).
+class _FauxPush implements NotificationsPush {
+  @override
+  Future<String?> jeton() async => null;
+  @override
+  Future<bool> demander() async => false;
+  @override
+  Stream<String> get jetonsRenouveles => const Stream.empty();
+  @override
+  Stream<String> get navigationsTouchees => const Stream.empty();
+  @override
+  Future<String?> navigationInitiale() async => null;
 }

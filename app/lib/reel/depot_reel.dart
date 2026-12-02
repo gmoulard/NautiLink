@@ -722,7 +722,7 @@ class DepotReel extends Depot {
   }
 
   /// Préférences des notifications push par type, sauf le SOS (RG-IOS-06) :
-  /// `debut`, `fin`, `photo`, `positionEnRetard`.
+  /// `debut`, `fin`, `photo` (plus de « Position en retard », D-219).
   Future<void> modifierPush(Map<String, bool> champs) async {
     await api.appel('PATCH', '/v1/compte', json: {'push': champs});
     await actualiser();
