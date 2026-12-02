@@ -35,7 +35,7 @@ Pas de publication sur Google Play ; l'application iPhone est en préparation po
 
 | Composant | Version | Modifications majeures |
 |-----------|---------|------------------------|
-| Serveur (API, Application web, espace administrateur) | 0.2.35 (API 0.2.11) | Case « Alerte seulement » de chaque ami au démarrage, gardée par le serveur ; avant : e-mails refusés réessayés chaque minute pendant 24 heures, « Invitation non envoyée » |
+| Serveur (API, Application web, espace administrateur) | 0.2.36 (API 0.2.11) | Procédure à suivre en tête de l'e-mail SOS ; avant : case « Alerte seulement » de chaque ami au démarrage, gardée par le serveur |
 | Application mobile (Android, iPhone) | 0.5.19 | Liens vers le site à `nautilink.org` ; avant : fond d'écran personnel |
 | Site de présentation | 0.0.15 | Offre bêta : 20 abonnements de 10 ans offerts ; avant : domaine `nautilink.org` |
 | Démonstration V0 | 0.0.1 (figée) | Première démonstration, figée au commit `8ac9c1a` |

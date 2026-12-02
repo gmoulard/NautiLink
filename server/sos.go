@@ -368,6 +368,7 @@ func (a *app) lancerEmailsSos(adresse, id string) {
 type donneesSos struct {
 	al                        alerteSosJSON
 	navigateur, emailNav, lng string
+	telNav                    string // téléphone du profil du navigateur, pour la procédure (RG-SOS-07)
 	decalage                  *int
 	bateau                    bateauJSON
 	nomNavigation             string
@@ -427,8 +428,8 @@ func (a *app) emailsSos(ctx context.Context, adresse, id string) error {
 	}
 	d := donneesSos{al: al}
 	var navigateur string
-	if err := a.b.pool.QueryRow(ctx, "SELECT navigateur_id, u.nom, u.email, u.langue, alertes_sos.decalage_minutes FROM alertes_sos JOIN utilisateurs u ON u.id = navigateur_id WHERE alertes_sos.id = $1",
-		id).Scan(&navigateur, &d.navigateur, &d.emailNav, &d.lng, &d.decalage); err != nil {
+	if err := a.b.pool.QueryRow(ctx, "SELECT navigateur_id, u.nom, u.email, u.langue, coalesce(u.telephone, ''), alertes_sos.decalage_minutes FROM alertes_sos JOIN utilisateurs u ON u.id = navigateur_id WHERE alertes_sos.id = $1",
+		id).Scan(&navigateur, &d.navigateur, &d.emailNav, &d.lng, &d.telNav, &d.decalage); err != nil {
 		return err
 	}
 	if d.bateau, err = lireBateau(a.b.pool.QueryRow(ctx, "SELECT "+colonnesBateau+" FROM bateaux WHERE id = $1", al.BateauID)); err != nil {
@@ -555,6 +556,7 @@ func texteSos(d donneesSos, adresse string) (string, string) {
 	l, al, b := d.lng, d.al, d.bateau
 	sujet := enLangue(l, "SOS — "+b.Nom+" : alerte de "+d.navigateur, "SOS — "+b.Nom+": distress alert from "+d.navigateur)
 	var s strings.Builder
+	s.WriteString(procedureSos(l, d.navigateur, d.telNav) + "\n\n") // en tête (RG-SOS-17, D-210)
 	s.WriteString(enLangue(l, "ALERTE SOS envoyée par ", "SOS ALERT sent by ") + d.navigateur +
 		enLangue(l, " depuis le bateau ", " from the boat ") + b.Nom + enLangue(l, ", le ", ", on ") + heureEnvoyee(al.HeureDeclenchement, d.decalage, true) + ".\n\n")
 	ligne := func(fr, en, v string) {
@@ -599,6 +601,19 @@ func texteSos(d donneesSos, adresse string) (string, string) {
 	}
 	s.WriteString("\nNautiLink — " + enLangue(l, "Version bêta", "Beta version") + "\n")
 	return sujet, s.String()
+}
+
+// procedureSos : procédure à suivre en tête de l'e-mail SOS et de l'alerte
+// de retard (RG-SOS-07, RG-SOS-17, RG-NOT-09, D-210, D-217) ; sans numéro
+// connu, la phrase sans numéro.
+func procedureSos(l, navigateur, telephone string) string {
+	telephone = strings.TrimSpace(telephone)
+	if telephone == "" {
+		return enLangue(l, "Appelez d'abord "+navigateur+", puis, sans réponse, prévenez les secours : canal 16 de la VHF ou 196 (CROSS).",
+			"First call "+navigateur+", then, if there is no answer, alert the rescue services: VHF channel 16 or 196 (CROSS).")
+	}
+	return enLangue(l, "Appelez d'abord "+navigateur+" au "+telephone+", puis, sans réponse, prévenez les secours : canal 16 de la VHF ou 196 (CROSS).",
+		"First call "+navigateur+" on "+telephone+", then, if there is no answer, alert the rescue services: VHF channel 16 or 196 (CROSS).")
 }
 
 // copieSos : copie au navigateur (RG-NOT-03), avec la liste des adresses
