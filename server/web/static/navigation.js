@@ -5,6 +5,7 @@
 (function () {
   "use strict";
   var zone = document.getElementById("direct");
+  var journal = document.getElementById("direct-journal");
   var annonce = document.getElementById("maj");
   if (!zone || !window.fetch || zone.getAttribute("data-etat") !== "en_cours") {
     return;
@@ -33,7 +34,7 @@
 
   function relire() {
     var actif = document.activeElement;
-    if (actif && zone.contains(actif) && /^(INPUT|TEXTAREA|SELECT)$/.test(actif.tagName)) {
+    if (actif && (zone.contains(actif) || journal && journal.contains(actif)) && /^(INPUT|TEXTAREA|SELECT)$/.test(actif.tagName)) {
       plusTard();
       return;
     }
@@ -48,7 +49,14 @@
         return null;
       }
       return reponse.text().then(function (html) {
-        zone.innerHTML = html;
+        // Deux parties (RG-WEB-12) : le haut de la page et le journal de
+        // bord, placé après les amis.
+        var recu = document.createElement("div");
+        recu.innerHTML = html;
+        Array.prototype.forEach.call(recu.querySelectorAll("[data-partie]"), function (p) {
+          var cible = document.getElementById(p.getAttribute("data-partie"));
+          if (cible) { cible.innerHTML = p.innerHTML; }
+        });
         noter(reponse);
         if (annonce) {
           annonce.textContent = zone.getAttribute("data-etat") === "en_cours"

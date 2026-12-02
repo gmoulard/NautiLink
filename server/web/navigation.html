@@ -13,7 +13,7 @@
 <div class="carte"><p>Cette navigation est dans la corbeille : elle sera supprimée définitivement le {{.Suppression}}. Vos amis n'y ont plus accès. <a class="lien" href="{{$.Base}}/corbeille">Corbeille</a></p></div>
 {{end}}
 <div id="direct" data-adresse="{{$.Base}}/navigations/{{.N.ID}}/direct" data-curseur="{{.Curseur}}" data-version="{{.N.Version}}" data-etat="{{.N.Etat}}">
-{{template "navigation-direct" $}}
+{{template "navigation-haut" $}}
 </div>
 {{if .EnCours}}{{if not .Edition}}<p class="aide" id="maj" aria-live="polite">La page se met à jour toute seule pendant la navigation.</p>
 <noscript><p class="aide">Rechargez la page pour voir les dernières positions.</p></noscript>{{end}}{{end}}
@@ -130,6 +130,10 @@
 {{end}}</ul>{{else}}<p class="aide">Aucun ami.</p>{{end}}
 </section>
 
+<div id="direct-journal">
+{{template "navigation-journal" $}}
+</div>
+
 {{if .Edition}}{{if not .EnCours}}{{if not .Corbeille}}
 <section class="carte" aria-labelledby="titre-supprimer">
 <h2 id="titre-supprimer">Supprimer la navigation</h2>
@@ -141,13 +145,19 @@
 </section>
 {{end}}{{end}}{{end}}
 {{if .Edition}}<p><a class="lien" href="{{$.Base}}/navigations/{{.N.ID}}">Retour à la navigation</a></p>
-{{else}}{{if .Navigateur}}{{if not .Corbeille}}<p class="modification"><a class="lien" href="{{$.Base}}/navigations/{{.N.ID}}/modification">Modification</a> <span class="aide">(nom, chef de bord, journal de bord, amis{{if not .EnCours}}, ajout de notes et de photos, suppression de la navigation{{end}})</span></p>{{end}}{{end}}{{end}}
-<p><a class="lien" href="{{$.Base}}/">Retour au log de nav</a></p>
+{{else}}{{if .Navigateur}}{{if not .Corbeille}}<p class="modification"><a class="bouton" href="{{$.Base}}/navigations/{{.N.ID}}/modification">Modification</a> <span class="aide">(nom, chef de bord, journal de bord, amis{{if not .EnCours}}, ajout de notes et de photos, suppression de la navigation{{end}})</span></p>{{end}}{{end}}{{end}}
+<p><a class="bouton secondaire" href="{{$.Base}}/">Retour au log de nav</a></p>
 {{if .EnCours}}{{if not .Edition}}<script src="{{$.Base}}/static/navigation.js"></script>{{if .Navigateur}}<script src="{{$.Base}}/static/conduite.js"></script>{{end}}{{end}}{{end}}
 {{end}}
 {{template "bas" .}}
 
-{{define "navigation-direct"}}{{with .D}}
+{{/* Partie « en direct » relue par static/navigation.js : le haut de la
+   page (informations, carte, alertes SOS) et le journal de bord, qui vient
+   en dernier, après les amis (RG-WEB-12, D-215). */}}
+{{define "navigation-direct"}}<div data-partie="direct">{{template "navigation-haut" .}}</div>
+<div data-partie="direct-journal">{{template "navigation-journal" .}}</div>{{end}}
+
+{{define "navigation-haut"}}{{with .D}}
 <section class="carte" aria-labelledby="titre-infos">
 <h2 id="titre-infos">Informations</h2>
 <p class="etat {{.N.Etat}}">{{if .EnCours}}Navigation en cours{{else if .Corbeille}}Dans la corbeille{{else}}Navigation terminée{{end}}{{if .N.ClotureAutomatiqueLe}} — clôturée automatiquement, quota épuisé{{end}}</p>
@@ -189,6 +199,9 @@
 </section>
 {{end}}
 
+{{end}}{{end}}
+
+{{define "navigation-journal"}}{{with .D}}
 <section class="carte" aria-labelledby="titre-journal">
 <h2 id="titre-journal">Journal de bord</h2>
 {{if .Journal}}

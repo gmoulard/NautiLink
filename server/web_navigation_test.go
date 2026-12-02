@@ -291,3 +291,24 @@ func TestNavigateurChefDeBord(t *testing.T) {
 		}
 	}
 }
+
+// TestOrdreSectionsNavigation : TS-WEB-12 : journal de bord en dernier,
+// après « Amis », puis les boutons « Modification » (navigateur seulement)
+// et « Retour au log de nav » (RG-WEB-12, D-215).
+func TestOrdreSectionsNavigation(t *testing.T) {
+	for _, cas := range []struct{ navigateur, enCours bool }{{true, true}, {true, false}, {false, true}, {false, false}} {
+		s := rendu(t, "navigation.html", donneesNavEssai(cas.navigateur, cas.enCours))
+		amis, journal := strings.Index(s, `id="titre-personnes"`), strings.Index(s, `id="titre-journal"`)
+		retour := strings.Index(s, `<a class="bouton secondaire" href="/nautilink/">Retour au log de nav</a>`)
+		modif := strings.Index(s, `/modification">Modification</a>`)
+		if amis < 0 || journal < amis || retour < journal || strings.Count(s, `id="titre-journal"`) != 1 {
+			t.Errorf("%+v : ordre amis %d, journal %d, retour %d", cas, amis, journal, retour)
+		}
+		if cas.navigateur && (modif < journal || modif > retour) || !cas.navigateur && strings.Contains(s, "/modification") {
+			t.Errorf("%+v : bouton « Modification » à %d", cas, modif)
+		}
+		if cas.enCours && !strings.Contains(s, `<div id="direct-journal">`) {
+			t.Errorf("%+v : journal hors de la partie en direct", cas)
+		}
+	}
+}
