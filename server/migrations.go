@@ -432,6 +432,10 @@ var migrations = []string{
 	// « SMS » de chaque ami au démarrage ; nulles pour les navigations
 	// d'avant : « Alerte seulement » réputée cochée.
 	`ALTER TABLE navigations ADD COLUMN cases_amis jsonb;`,
+	// 25 — RG-NAV-03, RG-NAV-42, D-217 : un bateau peut avoir deux
+	// navigations en cours quand l'une y est rattachée par « Paramètres
+	// navigation » ; le démarrage le vérifie lui-même.
+	`DROP INDEX navigations_bateau_en_cours;`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de

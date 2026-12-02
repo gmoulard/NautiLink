@@ -637,9 +637,25 @@ func copieSos(d donneesSos, dests []string, sujet, texte string) (string, string
 // <navigateur> de vous décocher » (D-182) ; sauf les personnes décochées au
 // démarrage (RG-NAV-25) ; copie au navigateur (RG-NOT-03).
 func (a *app) emailsDebut(ctx context.Context, n navLigne) error {
+	return a.emailsDebutA(ctx, n, nil, nil)
+}
+
+// emailsDebutA : e-mail de début aux seules adresses absentes de « deja »
+// (ami ajouté aux personnes alertées en cours de navigation, RG-NAV-42),
+// avec la position actuelle si elle est donnée.
+func (a *app) emailsDebutA(ctx context.Context, n navLigne, deja []string, actuelle *derniereConnue) error {
 	dests, sansCompte, err := a.destinatairesDebut(ctx, n)
 	if err != nil {
 		return err
+	}
+	if deja != nil {
+		dejaLa := func(x string) bool {
+			return slices.ContainsFunc(deja, func(d string) bool { return strings.EqualFold(d, x) })
+		}
+		dests, sansCompte = slices.DeleteFunc(dests, dejaLa), slices.DeleteFunc(sansCompte, dejaLa)
+		if len(dests)+len(sansCompte) == 0 {
+			return nil
+		}
 	}
 	var nom, email, l, bateau string
 	if err := a.b.pool.QueryRow(ctx, "SELECT u.nom, u.email, u.langue, b.nom FROM utilisateurs u, bateaux b WHERE u.id = $1 AND b.id = $2",
@@ -652,6 +668,11 @@ func (a *app) emailsDebut(ctx context.Context, n navLigne) error {
 		"Hello,\n\n"+nom+" has started the trip “"+n.nom+"” on the boat "+bateau+", on ") + heureEnvoyee(n.debutEnr, n.decalage, true) + ".\n")
 	if n.destination != nil && n.destination.Texte != "" {
 		s.WriteString(enLangue(l, "Destination : ", "Destination: ") + n.destination.Texte + "\n")
+	}
+	if p := actuelle; p != nil {
+		s.WriteString(enLangue(l, "Position actuelle : ", "Current position: ") + fmt.Sprintf("%.5f, %.5f", p.lat, p.lon) +
+			enLangue(l, " (acquise le ", " (acquired on ") + heureEnvoyee(p.heure, n.decalage, true) + ")\n" +
+			fmt.Sprintf("https://www.google.com/maps?q=%.5f,%.5f", p.lat, p.lon) + "\n")
 	}
 	a.envoyerAuxAmisDuDebut(n, dests, sansCompte, nom, email, l, sujet, s.String(),
 		enLangue(l, "Copie de l'e-mail de début envoyé à : ", "Copy of the start e-mail sent to: "))

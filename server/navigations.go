@@ -612,8 +612,8 @@ func (a *app) demarrer(ctx context.Context, utilisateur, id string, d demarrageJ
 	if !slices.Contains(frequences, d.FrequenceMinutes) {
 		return 0, navigationJSON{}, errInvalide("Fréquence invalide : 1, 15, 30, 60, 120, 180, 360, 720, 1440, 2880 ou 14400 minutes.")
 	}
-	if d.PersonnesABord < 1 {
-		return 0, navigationJSON{}, errInvalide("Indiquez le nombre de personnes à bord (au moins 1).")
+	if d.PersonnesABord < 1 || d.PersonnesABord > personnesABordMax { // RG-NAV-27
+		return 0, navigationJSON{}, errPersonnesABord()
 	}
 	if d.PersonnesAlertees != nil {
 		for _, c := range *d.PersonnesAlertees {
@@ -704,6 +704,17 @@ func (a *app) demarrer(ctx context.Context, utilisateur, id string, d demarrageJ
 		RETURNING navigations_numerotees`, d.BateauID).Scan(&numero); err != nil {
 		return 0, navigationJSON{}, err
 	}
+	// Une navigation en cours par bateau au démarrage (RG-NAV-03) ; une
+	// navigation rattachée par « Paramètres navigation » peut s'y ajouter
+	// (RG-NAV-42) : vérifié ici, la ligne du bateau étant verrouillée.
+	var occupe bool
+	if err := tx.QueryRow(ctx, "SELECT EXISTS (SELECT 1 FROM navigations WHERE bateau_id = $1 AND fin_enregistree IS NULL)",
+		d.BateauID).Scan(&occupe); err != nil {
+		return 0, navigationJSON{}, err
+	} else if occupe {
+		return 0, navigationJSON{}, &erreurAPI{http.StatusConflict, "navigation_en_cours",
+			"Une navigation est déjà en cours sur ce bateau ou sur ce téléphone.", 0}
+	}
 	_, err = tx.Exec(ctx, `INSERT INTO navigations (id, navigateur_id, bateau_id, appareil_id, nom, destination, frequence_minutes,
 		parametres, personnes_a_bord, personnes_alertees, debut_enregistre, debut, empreinte, decalage_minutes, chef_de_bord, numero, cases_amis)
 		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $11, $12, $13, $14, $15, $16)`,
@@ -717,6 +728,9 @@ func (a *app) demarrer(ctx context.Context, utilisateur, id string, d demarrageJ
 		return 0, navigationJSON{}, err
 	}
 	if err := insererEvenement(ctx, tx, id, d.Debut); err != nil {
+		return 0, navigationJSON{}, err
+	}
+	if err := a.insererParametresInitiaux(ctx, tx, id, utilisateur, nomBateau, d); err != nil { // RG-NAV-42
 		return 0, navigationJSON{}, err
 	}
 	if err := tx.Commit(ctx); err != nil {
@@ -968,7 +982,7 @@ func (a *app) evenementModifiable(ctx context.Context, utilisateur, navID, id st
 		id, navID).Scan(&typ); err != nil {
 		return n, "", err
 	}
-	if !slices.Contains([]string{"note", "photo", "note_vocale", "ajout", "incident"}, typ) {
+	if !slices.Contains([]string{"note", "photo", "note_vocale", "ajout", "incident", "parametres"}, typ) { // RG-JRN-06
 		return n, "", errInterdit("evenement_non_modifiable", "Le début, la fin, les positions et les alertes SOS ne se modifient pas.")
 	}
 	return n, typ, nil
@@ -1322,6 +1336,19 @@ func (a *app) routesNavigations(mux *http.ServeMux, v string) {
 			return err
 		}
 		d, err := a.modifierNavigation(r.Context(), s.utilisateur, r.PathValue("navigationId"), c)
+		if err != nil {
+			return err
+		}
+		ecrireJSON(w, http.StatusOK, d)
+		return nil
+	}))
+
+	mux.HandleFunc("PATCH "+v+"/navigations/{navigationId}/parametres", a.api(true, func(w http.ResponseWriter, r *http.Request, s *session) error {
+		var c champs
+		if err := lireJSON(r, &c); err != nil {
+			return err
+		}
+		d, err := a.changerParametres(r.Context(), s.utilisateur, r.PathValue("navigationId"), c)
 		if err != nil {
 			return err
 		}

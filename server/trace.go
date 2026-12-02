@@ -33,6 +33,8 @@ func nomTypeTrace(l, typ string) string {
 		return "SOS"
 	case "fin":
 		return enLangue(l, "Fin de navigation", "Trip end")
+	case "parametres":
+		return enLangue(l, "Paramètres navigation", "Trip settings")
 	}
 	return typ
 }

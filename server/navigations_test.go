@@ -169,7 +169,7 @@ func TestNavigationComplete(t *testing.T) {
 	for _, ev := range evts {
 		types += ev.(map[string]any)["type"].(string)[:3] + " "
 	}
-	if types != "deb pos not pos pos fin " {
+	if types != "deb par pos not pos pos fin " { // paramètres initiaux (RG-NAV-42)
 		t.Fatalf("ordre du journal : %q", types)
 	}
 	// Début, fin et positions non modifiables (RG-JRN-07) ; note modifiable.
@@ -197,7 +197,7 @@ func TestNavigationComplete(t *testing.T) {
 		t.Fatalf("modification des heures : %d %v", code, n)
 	}
 	_, j = e.appel("GET", "/navigations/"+id+"/evenements", nav, nil)
-	if ev := j["evenements"].([]any)[1].(map[string]any); ev["id"] != p1 || ev["masque"] != true {
+	if ev := j["evenements"].([]any)[2].(map[string]any); ev["id"] != p1 || ev["masque"] != true { // après le début et les paramètres initiaux
 		t.Fatalf("position masquée : %v", ev)
 	}
 	// Ajout depuis le Web, navigation terminée (RG-JRN-05).

@@ -67,6 +67,22 @@ type derniereConnue struct {
 	heure    time.Time
 }
 
+// derniereDe : dernière position connue de la navigation ; nulle sans
+// position.
+func (a *app) derniereDe(ctx context.Context, navigation string) (*derniereConnue, error) {
+	var p derniereConnue
+	err := a.b.pool.QueryRow(ctx, `SELECT latitude, longitude, coalesce(heure_position, heure_acquisition) FROM evenements
+		WHERE navigation_id = $1 AND latitude IS NOT NULL AND longitude IS NOT NULL AND supprime_le IS NULL
+		ORDER BY coalesce(heure_position, heure_acquisition) DESC LIMIT 1`, navigation).Scan(&p.lat, &p.lon, &p.heure)
+	if err == pgx.ErrNoRows {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	return &p, nil
+}
+
 // alerteDeRetard : e-mails et notifications push d'une alerte.
 func (a *app) alerteDeRetard(ctx context.Context, id string, derniere time.Time) error {
 	n, err := a.navigation(ctx, a.b.pool, id)
@@ -82,14 +98,8 @@ func (a *app) alerteDeRetard(ctx context.Context, id string, derniere time.Time)
 	if d.bateau, err = lireBateau(a.b.pool.QueryRow(ctx, "SELECT "+colonnesBateau+" FROM bateaux WHERE id = $1", n.bateau)); err != nil {
 		return err
 	}
-	var pos *derniereConnue
-	var p derniereConnue
-	err = a.b.pool.QueryRow(ctx, `SELECT latitude, longitude, coalesce(heure_position, heure_acquisition) FROM evenements
-		WHERE navigation_id = $1 AND latitude IS NOT NULL AND longitude IS NOT NULL AND supprime_le IS NULL
-		ORDER BY coalesce(heure_position, heure_acquisition) DESC LIMIT 1`, id).Scan(&p.lat, &p.lon, &p.heure)
-	if err == nil {
-		pos = &p
-	} else if err != pgx.ErrNoRows {
+	pos, err := a.derniereDe(ctx, id)
+	if err != nil {
 		return err
 	}
 	sujet, texte := texteRetard(d, n, derniere, pos, a.cfg.AdressePublique)

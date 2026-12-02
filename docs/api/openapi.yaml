@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API NautiLink
-  version: 0.2.12
+  version: 0.2.13
   summary: 'API HTTPS entre les applications mobiles, l''Application web, l''espace administrateur et le serveur NautiLink.'
   description: |
     Description de l'API du serveur NautiLink (TODO-3.2). **Validée** : voir
@@ -935,6 +935,43 @@ paths:
       x-regles: [RG-NAV-20, RG-NAV-21, RG-NAV-41]
       responses:
         '204': {description: 'Navigation dans la corbeille, restaurable 30 jours.'}
+        '403': {$ref: '#/components/responses/Interdit'}
+        '409': {$ref: '#/components/responses/Conflit'}
+  /v1/navigations/{navigationId}/parametres:
+    parameters:
+      - {$ref: '#/components/parameters/NavigationId'}
+    patch:
+      tags: [Navigations]
+      summary: '« Paramètres navigation » : changer en cours de navigation le bateau, la destination, les personnes à bord, la fréquence et les personnes alertées (navigateur seulement). Ajouté par l''API 0.2.13.'
+      description: 'Seuls les champs envoyés changent ; les valeurs se lisent dans `GET /v1/navigations/{navigationId}` (`fiche`, `destination`, `personnesABord`, `frequenceMinutes`, `casesAmis`), que les autres téléphones de la navigation relisent. Chaque valeur changée est inscrite dans le journal de bord (événement `parametres`, « ancienne → nouvelle »), sans e-mail ni SMS ; les paramètres initiaux y sont inscrits au démarrage. Bateau : parmi ceux du navigateur, accepté même si le nouveau bateau a déjà une navigation en cours (RG-NAV-03) ; la navigation prend le numéro suivant du nouveau bateau ; le bateau associé au téléphone ne change pas. Personnes à bord : de 1 à 100. Fréquence : celle de RG-NAV-05, valable pour les positions automatiques suivantes et l''alerte de retard. Personnes alertées : `casesAmis` (et `personnesAlertees`, comme au démarrage) ; un ami qui entre dans les destinataires de l''e-mail de début le reçoit, avec la position actuelle, copie au navigateur. Navigation terminée : `navigation_terminee` (la page ou l''écran « Modification » s''en charge, RG-NAV-22).'
+      x-regles: [RG-NAV-42, RG-NAV-03, RG-NAV-22, RG-NAV-25, RG-NAV-27, RG-NAV-40, RG-NAV-34, RG-NOT-09, RG-JRN-06]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                bateauId: {type: string, format: uuid}
+                destination:
+                  type: [object, 'null']
+                  properties:
+                    texte: {type: string}
+                    position: {$ref: '#/components/schemas/Position'}
+                personnesABord: {type: integer, minimum: 1, maximum: 100}
+                frequenceMinutes: {$ref: '#/components/schemas/FrequenceMinutes'}
+                personnesAlertees:
+                  type: array
+                  items: {type: string, format: uuid}
+                casesAmis:
+                  type: array
+                  items: {$ref: '#/components/schemas/CaseAmi'}
+      responses:
+        '200':
+          description: 'Navigation après le changement.'
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Navigation'}
         '403': {$ref: '#/components/responses/Interdit'}
         '409': {$ref: '#/components/responses/Conflit'}
   /v1/navigations/{navigationId}/fin:
@@ -1894,7 +1931,7 @@ components:
             position: {$ref: '#/components/schemas/Position'}
         frequenceMinutes: {$ref: '#/components/schemas/FrequenceMinutes'}
         parametres: {$ref: '#/components/schemas/Parametres'}
-        personnesABord: {type: integer, minimum: 1}
+        personnesABord: {type: integer, minimum: 1, maximum: 100, description: 'Plafond de 100 vérifié par le serveur depuis l''API 0.2.13 (RG-NAV-27).'}
         personnesAlertees:
           type: array
           description: 'Contacts cochés « E-mail » à l''écran de démarrage : eux seuls reçoivent les e-mails et notifications de cette navigation, SOS compris ; les cases « SMS » restent sur le téléphone (RG-NAV-25).'
@@ -1996,8 +2033,8 @@ components:
         id: {type: string, format: uuid, description: Tiré par le téléphone (ou le Web) à la création ; clé contre les doublons.}
         type:
           type: string
-          enum: [debut, position_automatique, position_manuelle, note, photo, note_vocale, sos, fin, ajout, incident]
-          description: 'RG-JRN-02. `ajout` : depuis le Web, après la fin, à l''heure où il est fait (RG-JRN-05, D-152). `incident` : incident ou avarie (RG-JRN-11), texte obligatoire, une photo (image/jpeg) ou une note vocale (audio/mp4) facultative, pendant la navigation ; jamais ajouté depuis le Web après la fin.'
+          enum: [debut, position_automatique, position_manuelle, note, photo, note_vocale, sos, fin, ajout, incident, parametres]
+          description: 'RG-JRN-02. `parametres` : paramètres de la navigation (initiaux au démarrage, puis chaque changement par « Paramètres navigation », RG-NAV-42), écrit par le serveur seul, texte modifiable et événement supprimable par le navigateur (RG-JRN-06), depuis l''API 0.2.13. `ajout` : depuis le Web, après la fin, à l''heure où il est fait (RG-JRN-05, D-152). `incident` : incident ou avarie (RG-JRN-11), texte obligatoire, une photo (image/jpeg) ou une note vocale (audio/mp4) facultative, pendant la navigation ; jamais ajouté depuis le Web après la fin.'
         heureAcquisition: {type: string, format: date-time}
         numeroOrdre: {type: integer, description: Rang de création sur le téléphone pour cette navigation (08-architecture.md §5).}
         position: {$ref: '#/components/schemas/Position'}
