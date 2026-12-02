@@ -2,10 +2,14 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"io"
 	"net/http"
 	"net/url"
+	"slices"
+	"strconv"
+	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -201,6 +205,26 @@ func (a *app) routesWebConduite(mux *http.ServeMux, c string) {
 		return nil
 	}))
 
+	// « Paramètres navigation » (RG-NAV-42, D-216, D-217) : formulaire de la
+	// page de la navigation en cours, sans JavaScript ; le serveur inscrit
+	// chaque changement au journal de bord (changerParametres).
+	mux.HandleFunc("POST "+c+"/navigations/{id}/parametres", a.web(true, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
+		id := r.PathValue("id")
+		n, err := a.navigationConduite(r.Context(), s.utilisateur, id)
+		if err != nil {
+			return err
+		}
+		ch, err := champsParametresWeb(r, n)
+		if err != nil {
+			return echec(w, r, s, d, err)
+		}
+		if _, err := a.changerParametres(r.Context(), s.utilisateur, id, ch); err != nil {
+			return echec(w, r, s, d, err)
+		}
+		http.Redirect(w, r, page(id, "parametres")+"#titre-journal", http.StatusSeeOther)
+		return nil
+	}))
+
 	// Boîte de confirmation du SOS (RG-SOS-02) : pendant la navigation en
 	// cours indiquée, sinon hors navigation avec le choix du bateau.
 	sos := func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage, navigation string) error {
@@ -380,4 +404,123 @@ func messageSansPosition(cause string) string {
 
 func init() {
 	messages["position-sos"] = "Position du SOS envoyée : vos amis alertés reçoivent un second e-mail « Position du SOS »."
+}
+
+// parametresNav : formulaire « Paramètres navigation » de la page de la
+// navigation en cours (RG-NAV-42) : valeurs actuelles.
+type parametresNav struct {
+	Bateaux        []bateauJSON
+	BateauID       string
+	Destination    string
+	PersonnesABord int
+	Nombres        []int // 1 à personnesABordMax (D-217)
+	Frequences     []optionFrequence
+	Personnes      []personneAlertee
+}
+
+func init() {
+	messages["parametres"] = "Paramètres de la navigation enregistrés et inscrits au journal de bord."
+}
+
+// casesActuelles : cases de chaque ami pour cette navigation (RG-NAV-25) ;
+// sans cases gardées, « Alerte seulement » réputée cochée et « E-mail »
+// d'après les personnes alertées.
+func casesActuelles(n navLigne, ami string) (seulement, email bool, sms *bool) {
+	for _, c := range n.casesAmis {
+		if c.ContactID == ami {
+			return c.AlerteSeulement == nil || *c.AlerteSeulement,
+				c.Email == nil && (n.alertees == nil || slices.Contains(n.alertees, ami)) || c.Email != nil && *c.Email, c.Sms
+		}
+	}
+	return true, n.alertees == nil || slices.Contains(n.alertees, ami), nil
+}
+
+// parametresNavDe : valeurs du formulaire « Paramètres navigation ».
+func (a *app) parametresNavDe(ctx context.Context, utilisateur string, n navLigne) (*parametresNav, error) {
+	p := &parametresNav{BateauID: n.bateau, PersonnesABord: n.personnes}
+	var err error
+	if p.Bateaux, err = a.bateaux(ctx, utilisateur); err != nil {
+		return nil, err
+	}
+	if !slices.ContainsFunc(p.Bateaux, func(b bateauJSON) bool { return b.ID == n.bateau }) {
+		// Bateau d'un autre compte : gardé dans la liste.
+		b := bateauJSON{ID: n.bateau}
+		if b.Nom, err = a.nomBateau(ctx, n.bateau); err != nil {
+			return nil, err
+		}
+		p.Bateaux = append([]bateauJSON{b}, p.Bateaux...)
+	}
+	if n.destination != nil {
+		p.Destination = n.destination.Texte
+	}
+	for i := 1; i <= personnesABordMax; i++ {
+		p.Nombres = append(p.Nombres, i)
+	}
+	for _, m := range frequences {
+		p.Frequences = append(p.Frequences, optionFrequence{Minutes: m, Libelle: libelleFrequence(m), Choisie: m == n.frequence})
+	}
+	contacts, _, _, err := a.contacts(ctx, utilisateur, 0)
+	if err != nil {
+		return nil, err
+	}
+	for _, c := range contacts {
+		seulement, email, _ := casesActuelles(n, c.ID)
+		p.Personnes = append(p.Personnes, personneAlertee{ID: c.ID, Nom: c.Nom, Sos: true, Cochee: email,
+			AlerteSeulement: seulement, SansEmail: c.Email == nil && c.UtilisateurID == nil})
+	}
+	return p, nil
+}
+
+// champsParametresWeb : contenu du PATCH de « Paramètres navigation »
+// d'après le formulaire ; la case SMS, absente du Web (RG-WEB-01), garde sa
+// valeur.
+func champsParametresWeb(r *http.Request, n navLigne) (champs, error) {
+	if err := r.ParseForm(); err != nil {
+		return nil, errInvalide("Formulaire illisible.")
+	}
+	ch := champs{}
+	mettre := func(nom string, v any) {
+		b, _ := json.Marshal(v)
+		ch[nom] = b
+	}
+	if b := r.FormValue("bateauId"); b != "" {
+		mettre("bateauId", b)
+	}
+	if dest := strings.TrimSpace(r.FormValue("destination")); dest != "" {
+		if n.destination != nil && dest == n.destination.Texte {
+			mettre("destination", n.destination) // position de la destination gardée
+		} else {
+			mettre("destination", destinationJSON{Texte: dest})
+		}
+	} else {
+		mettre("destination", nil)
+	}
+	p, err := strconv.Atoi(r.FormValue("personnesABord"))
+	if err != nil {
+		return nil, errPersonnesABord()
+	}
+	mettre("personnesABord", p)
+	f, err := strconv.Atoi(r.FormValue("frequence"))
+	if err != nil {
+		return nil, errInvalide("Choisissez la fréquence des positions automatiques.")
+	}
+	mettre("frequenceMinutes", f)
+	if amis := r.Form["ami"]; len(amis) > 0 {
+		alertees := []string{}
+		cases := []caseAmiJSON{}
+		for _, id := range amis {
+			if !estUUID(id) || slices.ContainsFunc(cases, func(c caseAmiJSON) bool { return c.ContactID == id }) {
+				continue
+			}
+			seulement, email := slices.Contains(r.Form["alerteSeulement"], id), slices.Contains(r.Form["email"], id)
+			_, _, sms := casesActuelles(n, id)
+			cases = append(cases, caseAmiJSON{ContactID: id, AlerteSeulement: &seulement, Email: &email, Sms: sms})
+			if email {
+				alertees = append(alertees, id)
+			}
+		}
+		mettre("casesAmis", cases)
+		mettre("personnesAlertees", alertees)
+	}
+	return ch, nil
 }

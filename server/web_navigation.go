@@ -58,6 +58,7 @@ type donneesNavigation struct {
 	Modifier           *modificationNav // formulaires du navigateur (TODO-6.3), hors corbeille
 	AvecTelephone      bool             // navigation rattachée à un téléphone, qui envoie ses positions (RG-WEB-06)
 	Edition            bool             // page « Modification » (RG-WEB-12) ; sinon page en lecture seule
+	Parametres         *parametresNav   // « Paramètres navigation » (RG-NAV-42), navigation en cours de son navigateur
 }
 
 // journalPresente : lignes du journal ; modifiables : notes, photos, notes
@@ -168,6 +169,11 @@ func (a *app) donneesDeLaNavigationAvec(ctx context.Context, utilisateur, id str
 		}
 	}
 	d.Frequence = libelleFrequence(n.frequence)
+	if d.Navigateur && d.EnCours {
+		if d.Parametres, err = a.parametresNavDe(ctx, utilisateur, n); err != nil {
+			return d, err
+		}
+	}
 	evts, _, curseur, err := a.journalDeBord(ctx, n, 0)
 	if err != nil {
 		return d, err

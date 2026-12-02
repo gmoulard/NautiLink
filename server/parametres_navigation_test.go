@@ -123,3 +123,76 @@ func TestParametresNavigation(t *testing.T) {
 		t.Fatalf("démarrage sur Mistral occupé : %d %v", code, r)
 	}
 }
+
+// TestParametresNavigationWeb : avec PostgreSQL : TS-WEB-19 : « Paramètres
+// navigation » sur la page de la navigation en cours de l'Application web
+// (RG-NAV-42, D-216, D-217) : formulaire sans JavaScript, changements
+// inscrits au journal, bateau déjà en navigation accepté, case SMS gardée,
+// refus affiché, positions automatiques de la page à la nouvelle fréquence.
+func TestParametresNavigationWeb(t *testing.T) {
+	e := nouvelEssai(t)
+	nav, alize, tel := e.marin("nav@exemple.org", "Navigateur", "Alizé")
+	_, b := e.appel("POST", "/bateaux", nav, map[string]any{"nom": "Mistral", "type": "voilier"})
+	mistral := b["id"].(string)
+	_, k1 := e.appel("POST", "/contacts", nav, map[string]any{"nom": "Léa", "email": "lea@exemple.org", "inviter": false})
+	lea := k1["id"].(string)
+	web := e.webConnecte("nav@exemple.org")
+	rec := web.envoyer("POST", "/nautilink/demarrer", map[string]string{"bateauId": mistral, "frequence": "60", "personnesABord": "1"})
+	if rec.Code != 303 {
+		t.Fatalf("navigation de Mistral : %d %s", rec.Code, rec.Body.String())
+	}
+	pageWeb := strings.SplitN(rec.Header().Get("Location"), "?", 2)[0]
+	id := uuid(t)
+	d := demarrage(alize, tel, time.Now(), 47, -3)
+	d["debut"].(map[string]any)["id"] = uuid(t)
+	d["casesAmis"] = []map[string]any{{"contactId": lea, "email": false, "sms": true}}
+	if code, r := e.appel("PUT", "/navigations/"+id, nav, d); code != 201 {
+		t.Fatalf("démarrage : %d %v", code, r)
+	}
+	base := "/nautilink/navigations/" + id
+	page := web.envoyer("GET", base, nil).Body.String()
+	for _, m := range []string{"<summary>Paramètres navigation</summary>", `action="` + base + `/parametres"`, `<option value="100"`,
+		`name="alerteSeulement" value="` + lea + `" checked`, `name="email" value="` + lea + `" >`} {
+		if !strings.Contains(page, m) {
+			t.Fatalf("formulaire « Paramètres navigation » sans %q", m)
+		}
+	}
+	if rec := web.envoyer("POST", base+"/parametres", map[string]string{"bateauId": alize, "personnesABord": "101", "frequence": "60"}); rec.Code != 422 ||
+		!strings.Contains(rec.Body.String(), "de 1 à 100") {
+		t.Fatalf("101 personnes à bord : %d", rec.Code)
+	}
+	if rec := web.envoyer("POST", base+"/parametres", map[string]string{"bateauId": mistral, "destination": "Groix", "personnesABord": "4",
+		"frequence": "15", "ami": lea, "email": lea}); rec.Code != 303 || !strings.HasSuffix(rec.Header().Get("Location"), "?ok=parametres#titre-journal") {
+		t.Fatalf("paramètres : %d %s", rec.Code, rec.Body.String())
+	}
+	_, n := e.appel("GET", "/navigations/"+id, nav, nil)
+	if n["bateau"].(map[string]any)["id"] != mistral || n["numero"] != 2.0 || n["personnesABord"] != 4.0 || n["frequenceMinutes"] != 15.0 {
+		t.Fatalf("navigation : %v", n)
+	}
+	cases, _ := n["casesAmis"].([]any)
+	if len(cases) != 1 || cases[0].(map[string]any)["email"] != true || cases[0].(map[string]any)["alerteSeulement"] != false ||
+		cases[0].(map[string]any)["sms"] != true {
+		t.Fatalf("cases : %v", n["casesAmis"])
+	}
+	page = web.envoyer("GET", base+"?ok=parametres", nil).Body.String()
+	for _, m := range []string{"Paramètres de la navigation enregistrés", "Bateau : Alizé → Mistral", "Destination : ", "Personnes à bord : ",
+		"Positions automatiques : 30 minutes → 15 minutes"} {
+		if !strings.Contains(page, m) {
+			t.Errorf("page après le changement sans %q", m)
+		}
+	}
+	if !strings.Contains(e.courrier.dernier(t, "lea@exemple.org"), "a démarré la navigation") {
+		t.Error("Léa ajoutée aux e-mails : e-mail de début absent")
+	}
+	// Navigation menée depuis la page : positions automatiques à la
+	// nouvelle fréquence (RG-WEB-05).
+	if !strings.Contains(web.envoyer("GET", pageWeb, nil).Body.String(), `data-frequence="60"`) {
+		t.Fatal("page de la navigation web : fréquence absente")
+	}
+	if rec := web.envoyer("POST", pageWeb+"/parametres", map[string]string{"bateauId": mistral, "personnesABord": "1", "frequence": "15"}); rec.Code != 303 {
+		t.Fatalf("fréquence : %d", rec.Code)
+	}
+	if !strings.Contains(web.envoyer("GET", pageWeb, nil).Body.String(), `data-frequence="15"`) {
+		t.Fatal("positions automatiques de la page : ancienne fréquence")
+	}
+}
