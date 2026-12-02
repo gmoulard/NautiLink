@@ -90,7 +90,7 @@ L'accueil donne enfin accès au mémo sécurité en mer du site de présentation
 - destination facultative, en texte ou sur une carte (RG-NAV-04) ;
 - nombre de personnes à bord (RG-NAV-27) ;
 - chef de bord, prérempli avec le nom du navigateur (RG-NAV-35, RG-NAV-36) ;
-- personnes alertées, avec leurs cases « E-mail » et « SMS » cochées, et « Ajouter une personne » (RG-NAV-25, RG-NAV-26) ;
+- personnes alertées, avec leurs cases « Alerte seulement », « E-mail » et « SMS » cochées, et « Ajouter une personne » (RG-NAV-25, RG-NAV-26) ;
 - fréquence préremplie : de 1 minute à 10 jours (RG-NAV-05) ;
 - bouton **Début de navigation** (RG-NAV-08), au-dessus des personnes alertées, puis le lien **Paramètres de cette navigation** pour adapter les réglages à cette navigation (RG-NAV-06) ; les personnes alertées viennent dessous, en tableau sans bordure à trois colonnes : nom, « E-mail », « SMS » (TODO-5.14).
 
@@ -105,7 +105,8 @@ Si le quota est épuisé sans abonnement, le démarrage est refusé avec l'expli
 - **Photo** : prise ou sélection d'une photo (RG-SMS-05) ;
 - **Vocal** : enregistrement de la voix, sans transcription (RG-JRN-04, RG-SMS-06) ;
 - **Envoyer un SOS** : bouton rouge, confirmation (RG-SOS-01 à RG-SOS-14) ;
-- **Terminer la navigation** : confirmation puis clôture (RG-NAV-13, RG-NAV-14).
+- **Terminer la navigation** : confirmation puis clôture (RG-NAV-13, RG-NAV-14) ;
+- **Paramètres navigation**, sous le journal de bord : bateau, destination, personnes à bord, fréquence, personnes alertées, changés en cours de navigation (RG-NAV-42).
 
 Chaque note, photo et note vocale est enregistrée dans le journal et transmise selon les paramètres de la navigation. Aucune carte n'est affichée (RG-NAV-09).
 
@@ -145,7 +146,7 @@ Page d'accueil après connexion, appelée « Log de nav » ([D-23](07-decisions.
 - alertes SOS de la navigation ;
 - pendant une navigation en cours, boutons « Météo marine » et « Prévision AROME » (modèle AROME de Météo-France, sur Windy, RG-NAV-37) ;
 - heures en heure locale seule, en UTC avec la mention « UTC » quand le fuseau est inconnu ; le PDF donne l'heure locale puis UTC (RG-PRM-07) ;
-- page en lecture seule, informations en gras ([RG-WEB-12](02-regles-metier.md#rg-web-12)) ; pour le navigateur seulement, un lien « Modification » en bas ouvre la page où il peut renommer et modifier destination, bateau et heures (RG-NAV-17, RG-NAV-22), ajouter et modifier des éléments du journal (RG-JRN-05, RG-JRN-06), supprimer (RG-NAV-20), gérer les accès des amis à la navigation.
+- page en lecture seule, informations en gras ([RG-WEB-12](02-regles-metier.md#rg-web-12)) ; pour le navigateur seulement, un bouton « Modification » en bas ouvre la page où il peut renommer et modifier destination, bateau et heures (RG-NAV-17, RG-NAV-22), ajouter et modifier des éléments du journal (RG-JRN-05, RG-JRN-06), supprimer (RG-NAV-20), gérer les accès des amis à la navigation.
 
 Pendant une navigation en cours, la page se met à jour à mesure que les positions arrivent sur le serveur.
 

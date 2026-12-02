@@ -19,20 +19,24 @@ Ces termes ont le même sens dans tous les documents du dépôt. Un document qui
 | **Position** | Coordonnées GPS horodatées à l'instant de leur acquisition par le téléphone. |
 | **Position automatique** | Position acquise et transmise à la fréquence de la navigation. |
 | **Position manuelle** | Position acquise et transmise à la demande du navigateur (« Envoyer position »). |
+| **Position choisie sur la carte** | Position manuelle choisie par le navigateur sur une carte de l'Application web quand le navigateur Internet ne donne pas de position ; marquée « choisie sur la carte » dans le journal, les e-mails et le SOS ([RG-WEB-05](02-regles-metier.md#rg-web-05)). |
 | **Fréquence** | Intervalle entre deux positions automatiques : 1 minute, 15 minutes, 30 minutes, 1 heure, 2 heures, 3 heures, 6 heures, 12 heures, 1 jour, 2 jours, 10 jours ([RG-NAV-05](02-regles-metier.md#rg-nav-05)). |
 | **Journal de bord** | Liste chronologique des événements d'une navigation. |
 | **Événement** | Entrée du journal de bord : début, position, note, photo, note vocale, alerte SOS, incident ou avarie, fin, ajout complémentaire. |
 | **Incident - avarie** | Événement du journal de bord qui consigne un incident ou une avarie : texte, avec photo et note vocale facultatives ([RG-JRN-11](02-regles-metier.md#rg-jrn-11)). |
+| **Texte modèle** | Texte prérempli, modifiable, d'un champ de saisie : « Détresse sur <bateau> : » pour le SOS, « Avarie sur <bateau> : » pour un incident ou une avarie ; laissé tel quel, il compte comme vide ([RG-SOS-02](02-regles-metier.md#rg-sos-02), [RG-JRN-11](02-regles-metier.md#rg-jrn-11)). |
 | **Chef de bord** | Personne responsable du bateau pendant la navigation, choisie sur l'écran de démarrage, par défaut le navigateur ; texte libre, modifiable ensuite ([RG-NAV-35](02-regles-metier.md#rg-nav-35), [RG-NAV-36](02-regles-metier.md#rg-nav-36)). |
 | **Note vocale** | Enregistrement de la voix, conservé sur le serveur et réécoutable, sans transcription ([D-71](07-decisions.md#d-71)). |
 | **Alerte SOS** | Alerte de détresse déclenchée depuis l'application mobile ou l'Application web ([RG-WEB-02](02-regles-metier.md#rg-web-02)) : SMS aux amis (Android seulement), enregistrement sur le serveur, e-mail aux amis. |
+| **Alerte de retard** | Alerte envoyée par le serveur aux amis, par e-mail et notification push, quand aucune position n'est reçue 10 minutes après l'échéance de la position automatique attendue ; une seule jusqu'à la position suivante ([RG-NOT-09](02-regles-metier.md#rg-not-09)). |
 | **Contact** | Synonyme d'*ami* : personne de la liste unique du navigateur, avec nom, téléphone et/ou e-mail, sans rôle à choisir ([RG-CTC-01](02-regles-metier.md#rg-ctc-01)). |
 | **Destinataire SMS** | Ami coché « SMS » pour une navigation et qui a un numéro de téléphone ; reçoit les SMS ordinaires de cette navigation ([RG-SMS-01](02-regles-metier.md#rg-sms-01)). |
+| **Alerte seulement** | Case de l'écran de démarrage, cochée par défaut pour chaque ami : l'ami ne reçoit pas les e-mails ni les SMS des positions automatiques, mais tous les autres messages, SOS et alerte de retard compris ([RG-NAV-25](02-regles-metier.md#rg-nav-25)). |
 | **SMS ordinaire** | Tout SMS ou MMS autre qu'un SMS SOS : début, positions, notes, photos, notes vocales, fin. Sur Android, il s'ouvre prérempli dans l'application SMS et part d'un appui, sauf le SMS de position automatique, qui part automatiquement ([RG-SMS-03](02-regles-metier.md#rg-sms-03)). |
 | **Invitation** | Message (e-mail ou SMS) contenant un lien qui mène à la connexion ou à la création d'un compte, puis donne un accès. |
 | **Accès** | Droit d'un ami sur les navigations d'un navigateur. Périmètre *navigation* (une seule) ou *navigateur* (toutes, présentes et futures, tous bateaux confondus). |
 | **Paramètres généraux** | Réglages par défaut du navigateur (SMS, fréquence), synchronisés entre les applications mobiles et le Web. |
-| **Paramètres de navigation** | Copie des paramètres généraux modifiable au démarrage, valable pour cette seule navigation. |
+| **Paramètres de navigation** | Copie des paramètres généraux modifiable au démarrage, valable pour cette seule navigation ; pendant la navigation, ses informations (bateau, destination, personnes à bord, fréquence, personnes alertées) se changent par « Paramètres navigation » ([RG-NAV-42](02-regles-metier.md#rg-nav-42)). |
 | **Avertissement bêta** | Texte sur la version bêta et la responsabilité, accepté à la création du compte ([RG-CPT-06](02-regles-metier.md#rg-cpt-06), [texte](textes/avertissement-beta.md)). |
 | **Circuit Internet** | Échanges entre les applications et le serveur par API HTTPS. |
 | **File d'attente** | Envois vers le serveur enregistrés sur le téléphone et pas encore reçus (démarrage, positions, notes, photos, notes vocales, fin, alertes SOS), envoyés dès que la connexion le permet ([RG-GPS-04](02-regles-metier.md#rg-gps-04)). |
@@ -41,4 +45,5 @@ Ces termes ont le même sens dans tous les documents du dépôt. Un document qui
 | **Abonnement** | Offre payante qui lève la limite du quota gratuit, par compte : 15 € payés une fois, pour 10 ans (RG-ECO-06). |
 | **Corbeille** | État d'une navigation supprimée, restaurable pendant 30 jours. |
 | **Administrateur** | Personne de l'équipe NautiLink qui utilise l'espace administrateur, distinct de l'espace utilisateur. |
+| **Hit** | Toute requête d'un compte au serveur, appel d'API ou page de l'Application web, comptée par jour pour l'espace administrateur ([RG-ADM-12](02-regles-metier.md#rg-adm-12)). |
 | **Suiveur**, **Contact SOS** | Anciens termes, remplacés par *ami* ([D-176](07-decisions.md#d-176), [D-187](07-decisions.md#d-187)) ; ils ne restent que dans l'historique (décisions, actions réalisées, études datées) ; ni l'API, ni la base, ni les écrans ne les emploient plus ([D-186](07-decisions.md#d-186), [D-188](07-decisions.md#d-188)). |
