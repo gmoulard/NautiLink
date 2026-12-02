@@ -25,7 +25,7 @@
 
 /* Page autonome de l'application : valeurs de style.css utiles au mémo et à l'avertissement. */
 .hors-site {
-  --link: #1565C0; --action: #0B7F86; --teal: #17A2B0; --alert: #D94343; --alert-text: #B3261E; --alert-bg: #FDE8E8;
+  --link: #1565C0; --action: #0B7F86; --action-fg: #FFFFFF; --teal: #17A2B0; --alert: #D94343; --alert-text: #B3261E; --alert-bg: #FDE8E8;
   --page: #F4FAFE; --surface: #FFFFFF; --fg: #0B2A55; --muted: #4A6380; --line: #D6E6F2;
   --shadow: 0 8px 24px rgba(11, 42, 85, .09); --radius: 18px;
   --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -33,7 +33,7 @@
 }
 @media (prefers-color-scheme: dark) {
   .hors-site {
-    --link: #5AAEE6; --action: #2BC0C6; --teal: #2BC0C6; --alert: #E35D5D; --alert-text: #FFB4AB; --alert-bg: #3A1518;
+    --link: #5AAEE6; --action: #2BC0C6; --action-fg: #08172A; --teal: #2BC0C6; --alert: #E35D5D; --alert-text: #FFB4AB; --alert-bg: #3A1518;
     --page: #08172A; --surface: #15314D; --fg: #E3EEF7; --muted: #9BB4C9; --line: #24476A;
     --shadow: 0 8px 24px rgba(0, 0, 0, .35);
     color-scheme: dark;
@@ -75,8 +75,8 @@ html.hors-site { scroll-behavior: smooth; }
 .memo .num .value { font-size: clamp(1.7rem, 6vw, 2.4rem); font-weight: 800; color: #FFFFFF; font-variant-numeric: tabular-nums; }
 .memo .num.primary .value { color: #FF8A8A; }
 .memo .num .when { font-size: .9rem; color: #C9DCE8; }
-.memo .copy { justify-self: start; font: 500 .8rem var(--font); color: #FFFFFF; background: transparent; border: 1px solid rgba(255,255,255,.4); border-radius: 999px; padding: .2rem .7rem; cursor: pointer; }
-.memo .copy:hover { background: rgba(255,255,255,.1); }
+.memo .copy { justify-self: start; font: 600 .8rem var(--font); color: var(--action-fg); background: var(--action); border: 0; border-radius: 999px; padding: .2rem .7rem; cursor: pointer; }
+.memo .copy:hover { text-decoration: underline; }
 .memo .band .rappel { font-size: .9rem; color: #C9DCE8; }
 
 /* Sommaire */

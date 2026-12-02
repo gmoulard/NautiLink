@@ -68,7 +68,7 @@
       <div class="body">
         <h2>Préparez votre navigation en toute sérénité</h2>
         <p>Numéros d'urgence, gilet de sauvetage, matériel obligatoire, météo, message MAYDAY, homme à la mer : notre mémo à garder à bord.</p>
-        <a class="button navy" href="#securite">En savoir plus<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11h12.2l-5.6-5.6L12 4l8 8-8 8-1.4-1.4 5.6-5.6H4z"/></svg><span class="visually-hidden"> : mémo sécurité en mer</span></a>
+        <a class="button" href="#securite">En savoir plus<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11h12.2l-5.6-5.6L12 4l8 8-8 8-1.4-1.4 5.6-5.6H4z"/></svg><span class="visually-hidden"> : mémo sécurité en mer</span></a>
       </div>
     </article>
     <article class="card simple">
@@ -158,12 +158,22 @@
         <h2>Sur Android, sur iPhone ou dans l'Application web</h2>
         <p class="muted">NautiLink n'est pas encore publiée sur Google Play ni sur l'App Store : vous l'installez directement depuis ce site. NautiLink est en bêta et continue d'évoluer : la dernière construction publiée ici est la version de production, branchée sur le serveur de production (votre compte, vos bateaux, vos navigations).</p>
       </div>
+      <!-- trois étapes pour commencer (D-207) -->
+      <div class="debut">
+        <h3>Pour commencer, trois étapes</h3>
+        <ol>
+          <li><b>Créez votre compte.</b> Connectez-vous sur <a href="https://app.nautilink.org/">l'Application web</a> ou dans l'application de votre téléphone.</li>
+          <li><b>Créez le compte de votre ami.</b> C'est lui qui verra vos navigations.</li>
+          <li><b>Partez en nav.</b> Les messages sur votre navigation partent au fil de l'eau.</li>
+        </ol>
+      </div>
       <div class="features">
         <div class="feature">
           <h3>Application web</h3>
           <p>Créez votre compte et suivez vos navigations depuis un navigateur Internet.</p>
           <a class="button" href="https://app.nautilink.org/">Ouvrir l'Application web</a>
-          <p class="muted commit">Version V@VERSION_APK_PROD@, build @BUILD_APK_PROD@, construite à partir du commit <a href="https://github.com/gmoulard/NautiLink/commit/@COMMIT_APK_PROD@">@COMMIT_APK_PROD_COURT@</a>.</p>
+          <!-- serveur de production, rempli par .github/workflows/pages.yml (D-207) -->
+          <p class="muted commit">Serveur de production V@VERSION_SERVEUR@, build @BUILD_SERVEUR@, construit à partir du commit <a href="https://github.com/gmoulard/NautiLink/commit/@COMMIT_SERVEUR@">@COMMIT_SERVEUR_COURT@</a>.</p>
         </div>
         <div class="feature">
           <h3>Install Android</h3>

@@ -45,3 +45,21 @@ func TestIconeOnglet(t *testing.T) {
 		}
 	}
 }
+
+// TestMenuAdmin : page ouverte du menu de l'administration marquée
+// (aria-current, turquoise foncé, D-207).
+func TestMenuAdmin(t *testing.T) {
+	for chemin, attendu := range map[string]string{"": "tableau", "/": "tableau", "/utilisateurs": "utilisateurs",
+		"/utilisateurs/u1": "utilisateurs", "/bateaux/b1": "bateaux", "/reglages": "reglages"} {
+		if r := rubriqueAdminDe(chemin); r != attendu {
+			t.Errorf("%q : %q, attendu %q", chemin, r, attendu)
+		}
+	}
+	var b strings.Builder
+	if err := pages.ExecuteTemplate(&b, "admin-message.html", &donneesAdmin{Base: "/nautilink", Connecte: true, Rubrique: "bateaux"}); err != nil {
+		t.Fatal(err)
+	}
+	if s := b.String(); !strings.Contains(s, `<a href="/nautilink/admin/bateaux" aria-current="page">Bateaux</a>`) || strings.Count(s, `aria-current="page"`) != 1 {
+		t.Fatalf("menu de l'administration : %s", s)
+	}
+}
