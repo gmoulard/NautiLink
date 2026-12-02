@@ -906,6 +906,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String sosSmsChief(String name) {
+    return 'Chef de bord : $name.';
+  }
+
+  @override
   String sosSmsPosition(String position, String time) {
     return 'Position $position à $time.';
   }

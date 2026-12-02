@@ -298,6 +298,8 @@
   "sosSmsPersons": "{count, plural, =1{1 personne à bord.} other{{count} personnes à bord.}}",
   "@sosSmsPersons": {"placeholders": {"count": {"type": "int"}}},
   "sosSmsProblem": "Problème : {problem}.",
+  "sosSmsChief": "Chef de bord : {name}.",
+  "@sosSmsChief": {"placeholders": {"name": {"type": "String"}}},
   "@sosSmsProblem": {"placeholders": {"problem": {"type": "String"}}},
   "sosSmsPosition": "Position {position} à {time}.",
   "@sosSmsPosition": {"placeholders": {"position": {"type": "String"}, "time": {"type": "String"}}},

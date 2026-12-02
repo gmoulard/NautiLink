@@ -1627,6 +1627,12 @@ abstract class AppLocalizations {
   /// **'Problème : {problem}.'**
   String sosSmsProblem(String problem);
 
+  /// No description provided for @sosSmsChief.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chef de bord : {name}.'**
+  String sosSmsChief(String name);
+
   /// No description provided for @sosSmsPosition.
   ///
   /// In fr, this message translates to:

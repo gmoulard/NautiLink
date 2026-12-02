@@ -1862,6 +1862,8 @@ class _SosReelScreenState extends State<SosReelScreen> {
     return [
       l.sosSmsBoat(nom, type, longueur, b?.immatriculation ?? '—'),
       l.sosSmsPersons(personnes),
+      // RG-SOS-07, D-221 : chef de bord s'il est connu du téléphone.
+      if (n?.chefDeBord?.isNotEmpty ?? false) l.sosSmsChief(n!.chefDeBord!),
       if (widget.probleme.isNotEmpty) l.sosSmsProblem(widget.probleme),
       switch (position?.$2) {
         NaturePosition.actuelle => l.sosSmsPosition(

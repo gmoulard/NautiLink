@@ -900,6 +900,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String sosSmsChief(String name) {
+    return 'Skipper: $name.';
+  }
+
+  @override
   String sosSmsPosition(String position, String time) {
     return 'Position $position at $time.';
   }

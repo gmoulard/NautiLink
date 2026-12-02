@@ -459,6 +459,8 @@ void main() {
       expect(texte, contains('(suite)')); // second SMS (RG-SOS-08)
       expect(texte, contains('Problème : Avarie moteur.'));
       expect(texte, contains('Appelez d\'abord Marin'));
+      // SOS depuis l'accueil, sans navigation : chef de bord inconnu.
+      expect(texte, isNot(contains('Chef de bord')));
       expect(texte, contains('https://maps.google.com/?q=47.38000,-2.95000'));
       final alerte = serveur.alertesRecues.values.single as Map;
       expect(alerte['bateauId'], 'b1');
@@ -492,6 +494,8 @@ void main() {
     final texte = sms.preremplis.last.$2;
     expect(texte, isNot(contains('Problème')));
     expect(texte, isNot(contains('Détresse sur')));
+    // RG-SOS-07, D-221 : chef de bord connu du téléphone (relu du serveur).
+    expect(texte, contains('Chef de bord : Marin.'));
     // RG-SOS-07, D-217 : procédure, sans numéro connu du navigateur.
     expect(
       texte,

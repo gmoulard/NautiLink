@@ -573,6 +573,7 @@ class DepotReel extends Depot {
             (detail['personnesABord'] as num?)?.toInt() ??
             session.dernierNombrePersonnes,
         destination: dest is Map ? dest['texte'] as String? : null,
+        chefDeBord: (detail['chefDeBord'] as String?)?.trim(),
         // Cases relues du serveur (RG-NAV-25) ; sans elles, tous les amis
         // (RG-NAV-33, D-176).
         personnesAlertees: cases?.email ?? [for (final c in _contacts) c.id],

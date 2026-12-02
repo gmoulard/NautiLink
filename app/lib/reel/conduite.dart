@@ -94,7 +94,12 @@ class NavigationLocale {
     this.continuerLe,
     this.rejointe = false,
     this.parametresEnAttente,
+    this.chefDeBord,
   }) : journal = journal ?? [];
+
+  /// Chef de bord relu du serveur avec la navigation (RG-NAV-36), pour le
+  /// premier SMS SOS ; vide tant qu'il n'est pas connu (D-221).
+  String? chefDeBord;
 
   /// Changements de « Paramètres navigation » faits sur ce téléphone, pas
   /// encore reçus par le serveur (corps de `PATCH …/parametres`), gardés
@@ -191,6 +196,7 @@ class NavigationLocale {
     'continuerLe': continuerLe == null ? null : heureRfc3339(continuerLe!),
     if (rejointe) 'rejointe': true,
     'parametresEnAttente': ?parametresEnAttente,
+    'chefDeBord': ?chefDeBord,
   };
 
   static DateTime? _h(Object? v) =>
@@ -238,6 +244,7 @@ class NavigationLocale {
       parametresEnAttente: j['parametresEnAttente'] is Map
           ? Map<String, Object?>.from(j['parametresEnAttente'] as Map)
           : null,
+      chefDeBord: j['chefDeBord'] as String?,
     );
   }
 
@@ -492,8 +499,18 @@ class ConduiteNavigation extends ChangeNotifier {
   /// ce téléphone attendent.
   Future<void> reprendreParametres(Map<String, Object?> d) async {
     final n = _nav;
-    if (n == null || n.parametresEnAttente != null || d['id'] != n.id) return;
+    if (n == null || d['id'] != n.id) return;
     var change = false;
+    // Chef de bord (RG-NAV-36), pour le premier SMS SOS (D-221).
+    final chef = (d['chefDeBord'] as String?)?.trim();
+    if (chef != null && chef.isNotEmpty && chef != n.chefDeBord) {
+      n.chefDeBord = chef;
+      change = true;
+    }
+    if (n.parametresEnAttente != null) {
+      if (change) await _garder();
+      return;
+    }
     final b = d['bateau'];
     if (b is Map && b['id'] is String && b['id'] != n.bateauId) {
       n.bateauId = b['id'] as String;

@@ -269,6 +269,7 @@
   "sosSmsBoat": "SOS {name}, {type}, {length}, {registration}.",
   "sosSmsPersons": "{count, plural, =1{1 person on board.} other{{count} people on board.}}",
   "sosSmsProblem": "Problem: {problem}.",
+  "sosSmsChief": "Skipper: {name}.",
   "sosSmsPosition": "Position {position} at {time}.",
   "betaBanner": "Beta version",
   "offlineSince": "Offline · data from {date}",
