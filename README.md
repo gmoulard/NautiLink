@@ -35,7 +35,7 @@ Pas de publication sur Google Play ; l'application iPhone est en préparation po
 
 | Composant | Version | Modifications majeures |
 |-----------|---------|------------------------|
-| Serveur (API, Application web, espace administrateur) | 0.2.42 (API 0.2.14) | Page de la navigation de l'Application web : journal de bord en dernier, « Modification » et « Retour au log de nav » en boutons ; avant : textes modèles « Détresse sur <bateau> : » et « Avarie sur <bateau> : » |
+| Serveur (API, Application web, espace administrateur) | 0.2.43 (API 0.2.14) | Pied de page de l'Application web et du PDF avec un seul « NautiLink », lié à `nautilink.org` ; avant : journal de bord en dernier sur la page de la navigation |
 | Application mobile (Android, iPhone) | 0.5.19 | Liens vers le site à `nautilink.org` ; avant : fond d'écran personnel |
 | Site de présentation | 0.0.15 | Offre bêta : 20 abonnements de 10 ans offerts ; avant : domaine `nautilink.org` |
 | Démonstration V0 | 0.0.1 (figée) | Première démonstration, figée au commit `8ac9c1a` |

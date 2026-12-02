@@ -34,6 +34,11 @@ Pied de page de l'Application web et de tous les écrans de l'application mobile
 
 > Tous droits réservés · [NautiLink](https://gmoulard.github.io/NautiLink/) · V0.0.1 · build 13 · commit 7ace1f5
 
+Application web et PDF exporté ([D-215](07-decisions.md#d-215), point 5, [RG-WEB-11](02-regles-metier.md#rg-web-11), TODO-6.32) : « NautiLink » n'apparaît qu'une fois, le premier mot du pied de page, lié à <https://nautilink.org> :
+
+> [NautiLink](https://nautilink.org) · Version bêta · Mémo sécurité en mer · Confidentialité
+> Tous droits réservés · V0.2.42 · build 120 · commit 1234567
+
 - **Licence** : tous droits réservés ([`LICENSE`](../LICENSE)).
 - **Site** : version de `site/VERSION`, build et commit de l'exécution qui a reconstruit le site. La page « Télécharger » donne en plus la version, le build et le commit de l'APK et de l'IPA publiés (`downloads/COMMITS.txt` : `fichier commit version build`).
 - **Application** : valeurs fournies à la construction (`--dart-define=NAUTILINK_VERSION`, `NAUTILINK_BUILD`, `NAUTILINK_COMMIT`) ; « version locale » pour une construction sur un poste. Le numéro de build sert aussi de `versionCode` Android et de `CFBundleVersion` iPhone (`--build-number`).
@@ -45,6 +50,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
+| 2026-12-02 | 0.2.43 | 0.2.14 (proposition) | 0.5.19 (vraie application, APK et IPA, iPhone seulement) ; démonstration 0.0.1 figée | 0.0.15 | Pied de page de l'Application web et du PDF exporté : un seul « NautiLink », le premier, lié à <https://nautilink.org> (TODO-6.32, [RG-WEB-11](02-regles-metier.md#rg-web-11), [D-215](07-decisions.md#d-215)) ; API inchangée. |
 | 2026-12-02 | 0.2.42 | 0.2.14 (proposition) | 0.5.19 (vraie application, APK et IPA, iPhone seulement) ; démonstration 0.0.1 figée | 0.0.15 | Page de la navigation de l'Application web : section « Journal de bord » en dernier, après « Amis », toujours mise à jour en direct ; « Modification » et « Retour au log de nav » en boutons (TODO-6.31, [RG-WEB-12](02-regles-metier.md#rg-web-12), [D-215](07-decisions.md#d-215)) ; API inchangée. |
 | 2026-12-02 | 0.2.41 | 0.2.14 (proposition) | 0.5.19 (vraie application, APK et IPA, iPhone seulement) ; démonstration 0.0.1 figée | 0.0.15 | Textes modèles de l'Application web : « Problème rencontré » prérempli avec « Détresse sur <bateau> : », incident ou avarie avec « Avarie sur <bateau> : » ; le serveur compte le modèle seul comme vide, pour l'API aussi (SOS sans problème rencontré, incident refusé) (TODO-6.30, [RG-SOS-02](02-regles-metier.md#rg-sos-02), [RG-JRN-11](02-regles-metier.md#rg-jrn-11), [D-211](07-decisions.md#d-211)) ; API inchangée. |
 | 2026-12-02 | 0.2.40 | 0.2.14 (proposition) | 0.5.19 (vraie application, APK et IPA, iPhone seulement) ; démonstration 0.0.1 figée | 0.0.15 | Application web : cause réelle de l'absence de position, position choisie sur la carte pour « Envoyer position », le début et le SOS (second e-mail « Position du SOS »), marquée dans le journal, les e-mails, les exports et l'alerte (TODO-6.29, [RG-WEB-05](02-regles-metier.md#rg-web-05), [D-212](07-decisions.md#d-212)) ; `choisieSurCarte` de `Position` (API 0.2.14, compatible), migration 26. |

@@ -44,8 +44,8 @@
 {{define "bas"}}
 </main>
 <footer>
-<p>NautiLink · <a href="{{.Avertissement}}">Version bêta</a> · <a href="{{.Version.Memo}}">Mémo sécurité en mer</a> · <a href="{{.Version.Confidentialite}}">Confidentialité</a></p>
-<p class="construction">Tous droits réservés · <a href="{{.Version.Site}}">NautiLink</a> · V{{.Version.Numero}} · build {{.Version.Build}} · commit {{if .Version.Commit}}<a href="{{.Version.Depot}}/commit/{{.Version.Commit}}">{{.Version.CommitCourt}}</a>{{else}}local{{end}}</p>
+<p><a href="{{.Version.Site}}">NautiLink</a> · <a href="{{.Avertissement}}">Version bêta</a> · <a href="{{.Version.Memo}}">Mémo sécurité en mer</a> · <a href="{{.Version.Confidentialite}}">Confidentialité</a></p>
+<p class="construction">Tous droits réservés · V{{.Version.Numero}} · build {{.Version.Build}} · commit {{if .Version.Commit}}<a href="{{.Version.Depot}}/commit/{{.Version.Commit}}">{{.Version.CommitCourt}}</a>{{else}}local{{end}}</p>
 </footer>
 </body>
 </html>

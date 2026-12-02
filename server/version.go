@@ -42,10 +42,10 @@ func (c construction) CommitCourt() string {
 // Depot : adresse du dépôt, pour les gabarits.
 func (construction) Depot() string { return depot }
 
-// Site : site de présentation, lien « NautiLink » du pied de page de
-// l'Application web et du PDF : le site vitrine (D-149, D-178) ; l'espace
-// administrateur garde le dépôt (D-128).
-func (construction) Site() string { return "https://nautilink.org/index.html" }
+// Site : site de présentation, lien du seul « NautiLink » du pied de page de
+// l'Application web et du PDF, le premier : le site vitrine (D-149, D-178,
+// D-215, RG-WEB-11) ; l'espace administrateur garde le dépôt (D-128).
+func (construction) Site() string { return "https://nautilink.org" }
 
 // Confidentialite : politique de confidentialité, section du site (D-195),
 // lien du pied de page de chaque page de l'Application web.

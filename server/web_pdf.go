@@ -51,10 +51,10 @@ func piedPDF(v construction) func(doc *docPDF, p int) {
 		if v.Commit != "" {
 			commit.adresse = v.Depot() + "/commit/" + v.Commit
 		}
-		doc.ligneLiee(-1, hauteurA4-30, 7.5, []morceau{{texte: "NautiLink · "}, {"Version bêta", adresseAvertissement},
+		// Un seul « NautiLink », le premier, vers le site (RG-WEB-11, D-215).
+		doc.ligneLiee(-1, hauteurA4-30, 7.5, []morceau{{"NautiLink", v.Site()}, {texte: " · "}, {"Version bêta", adresseAvertissement},
 			{texte: " · "}, {"Mémo sécurité en mer", v.Memo()}, {texte: " · page " + strconv.Itoa(p)}})
-		doc.ligneLiee(-1, hauteurA4-19, 7.5, []morceau{{texte: "Tous droits réservés · "}, {"NautiLink", v.Site()},
-			{texte: " · V" + v.Numero + " · build " + v.Build + " · commit "}, commit})
+		doc.ligneLiee(-1, hauteurA4-19, 7.5, []morceau{{texte: "Tous droits réservés · V" + v.Numero + " · build " + v.Build + " · commit "}, commit})
 	}
 }
 

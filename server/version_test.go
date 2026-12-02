@@ -25,7 +25,7 @@ func TestPiedDePage(t *testing.T) {
 
 	h := nouveauRouteur(config{Chemin: "/nautilink"}, &base{})
 	for chemin, lien := range map[string]string{
-		"/nautilink/":       `<a href="https://nautilink.org/index.html">NautiLink</a>`,
+		"/nautilink/":       `<p><a href="https://nautilink.org">NautiLink</a> · <a href=`,
 		"/nautilink/admin/": `<a href="https://github.com/gmoulard/NautiLink">https://github.com/gmoulard/NautiLink</a>`,
 	} {
 		corps := requete(t, h, chemin).Body.String()
@@ -45,5 +45,9 @@ func TestPiedDePage(t *testing.T) {
 	}
 	if !strings.Contains(corps, `<a href="`+adresseAvertissement+`">Version bêta</a>`) {
 		t.Error("lien « Version bêta » absent du pied de page")
+	}
+	// D-215 : un seul « NautiLink » dans le pied de page, le premier.
+	if pied := corps[strings.Index(corps, "<footer>"):]; strings.Count(pied, ">NautiLink<") != 1 || strings.Contains(pied, "NautiLink ·") {
+		t.Errorf("pied de page : %d « NautiLink »", strings.Count(pied, ">NautiLink<"))
 	}
 }
