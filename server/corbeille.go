@@ -108,10 +108,14 @@ func (a *app) corbeille(ctx context.Context, utilisateur string) ([]navigationJS
 // Le quota n'en est pas changé : ses minutes, consommées avant la mise à la
 // corbeille, sont redevenues disponibles au bout de 7 jours (RG-ECO-02).
 func (a *app) purgerLaCorbeille(ctx context.Context) error {
+	// Action du serveur notée pour le navigateur (RG-ADM-12, D-222).
 	_, err := a.b.pool.Exec(ctx, `WITH purgees AS (
-			DELETE FROM navigations WHERE supprimee_le IS NOT NULL AND supprimee_le <= $1 RETURNING id
+			DELETE FROM navigations WHERE supprimee_le IS NOT NULL AND supprimee_le <= $1 RETURNING id, navigateur_id
+		), retraits AS (
+			DELETE FROM acces WHERE perimetre = 'navigation' AND navigation_id IN (SELECT id FROM purgees)
 		)
-		DELETE FROM acces WHERE perimetre = 'navigation' AND navigation_id IN (SELECT id FROM purgees)`,
+		INSERT INTO actions_compte (utilisateur_id, action, support)
+		SELECT navigateur_id, 'Navigation supprimée de la corbeille', 'serveur' FROM purgees`,
 		a.maintenant().Add(-dureeCorbeille))
 	return err
 }

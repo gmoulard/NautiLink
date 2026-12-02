@@ -250,6 +250,7 @@ func (a *app) sessionDe(ctx context.Context, r *http.Request) (*session, error) 
 	}
 	if time.Since(derniere) > duree && !(appareil != nil && a.navigationEnCoursSurAppareil(ctx, *appareil)) {
 		_, err := a.b.pool.Exec(ctx, "DELETE FROM sessions WHERE id = $1", s.id)
+		a.noterActionServeur(ctx, s.utilisateur, "Session expirée") // RG-ADM-12, D-222
 		return nil, err
 	}
 	a.hits.noter(s.utilisateur, a.maintenant()) // RG-ADM-12

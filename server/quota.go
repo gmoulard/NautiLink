@@ -239,15 +239,23 @@ func (a *app) cloturesAutomatiques(ctx context.Context) error {
 			if n.epuise == nil {
 				continue
 			}
-			if _, err := a.b.pool.Exec(ctx, "UPDATE navigations SET epuise_le = $2 WHERE id = $1 AND epuise_le IS NULL",
-				n.id, *n.epuise); err != nil {
+			tag, err := a.b.pool.Exec(ctx, "UPDATE navigations SET epuise_le = $2 WHERE id = $1 AND epuise_le IS NULL",
+				n.id, *n.epuise)
+			if err != nil {
 				return err
+			}
+			if tag.RowsAffected() == 1 {
+				a.noterActionServeur(ctx, n.navigateur, "Quota épuisé : clôture automatique dans 24 heures")
 			}
 		}
 		if cloture := n.epuise.Add(delaiCloture); !t.Before(cloture) {
-			if _, err := a.b.pool.Exec(ctx, `UPDATE navigations SET fin_enregistree = $2, fin = $2, cloture_automatique_le = $2,
-				version = version + 1, modifiee_le = now() WHERE id = $1 AND fin_enregistree IS NULL`, n.id, cloture); err != nil {
+			tag, err := a.b.pool.Exec(ctx, `UPDATE navigations SET fin_enregistree = $2, fin = $2, cloture_automatique_le = $2,
+				version = version + 1, modifiee_le = now() WHERE id = $1 AND fin_enregistree IS NULL`, n.id, cloture)
+			if err != nil {
 				return err
+			}
+			if tag.RowsAffected() == 1 {
+				a.noterActionServeur(ctx, n.navigateur, "Navigation clôturée automatiquement")
 			}
 		}
 	}

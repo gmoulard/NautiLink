@@ -141,3 +141,32 @@ func TestGrapheSemaines(t *testing.T) {
 		t.Fatalf("bulle : %q", g.Barres[52].Bulle)
 	}
 }
+
+// D-222 : actions faites par le serveur seul, support « serveur ».
+func TestActionsDuServeur(t *testing.T) {
+	e := nouvelEssai(t)
+	ctx := t.Context()
+	jeton, bateau, tel := e.marin("marin@exemple.org", "Marin", "Alizé")
+	id := e.id(jeton)
+	fin := time.Now().Add(-2 * time.Hour)
+	ancienne, _, _ := e.naviguer(jeton, bateau, tel, fin.Add(-time.Hour), &fin)
+	if _, err := e.a.b.pool.Exec(ctx, "UPDATE navigations SET supprimee_le = now() - interval '31 days' WHERE id = $1", ancienne); err != nil {
+		t.Fatal(err)
+	}
+	if err := e.a.purgerLaCorbeille(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if _, code, _ := e.naviguer(jeton, bateau, tel, time.Now(), nil); code != http.StatusCreated {
+		t.Fatalf("démarrage : %d", code)
+	}
+	horloge(e, time.Now().Add(3*time.Hour))
+	if err := e.a.alertesDeRetard(ctx); err != nil {
+		t.Fatal(err)
+	}
+	for _, action := range []string{"Navigation supprimée de la corbeille", "Alerte de retard envoyée"} {
+		if n := e.compter("SELECT count(*) FROM actions_compte WHERE utilisateur_id = $1 AND action = $2 AND support = 'serveur' AND session_id IS NULL",
+			id, action); n != 1 {
+			t.Fatalf("%s : %d", action, n)
+		}
+	}
+}

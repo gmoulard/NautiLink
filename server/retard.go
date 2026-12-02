@@ -90,6 +90,7 @@ func (a *app) alerteDeRetard(ctx context.Context, id string, derniere time.Time)
 	if err != nil {
 		return err
 	}
+	a.noterActionServeur(ctx, n.navigateur, "Alerte de retard envoyée") // RG-ADM-12, D-222
 	d := donneesSos{decalage: n.decalage, nomNavigation: n.nom}
 	if err := a.b.pool.QueryRow(ctx, "SELECT nom, email, langue, coalesce(telephone, '') FROM utilisateurs WHERE id = $1", n.navigateur).
 		Scan(&d.navigateur, &d.emailNav, &d.lng, &d.telNav); err != nil {

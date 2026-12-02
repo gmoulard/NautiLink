@@ -119,6 +119,15 @@ func (a *app) noterActionDe(ctx context.Context, s *session, action string) {
 	}
 }
 
+// noterActionServeur : action faite par le serveur seul pour ce compte
+// (clôture automatique, alerte de retard…), support « serveur » (D-222).
+func (a *app) noterActionServeur(ctx context.Context, utilisateur, action string) {
+	if _, err := a.b.pool.Exec(ctx, `INSERT INTO actions_compte (utilisateur_id, action, support)
+		SELECT $1, $2, 'serveur' WHERE EXISTS (SELECT 1 FROM utilisateurs WHERE id = $1)`, utilisateur, action); err != nil {
+		log.Printf("action « %s » : %v", action, err)
+	}
+}
+
 // noterConnexion : ouverture de session (« Dernière connexion »).
 func (a *app) noterConnexion(ctx context.Context, s *session) error {
 	if _, err := a.b.pool.Exec(ctx, "UPDATE utilisateurs SET derniere_connexion = now() WHERE id = $1", s.utilisateur); err != nil {
@@ -275,7 +284,7 @@ type donneesAdminActivite struct {
 	Actions                             []actionCompte
 }
 
-var libellesSupport = map[string]string{"web": "Application web", "android": "Android", "ios": "iPhone", "mobile": "Application mobile"}
+var libellesSupport = map[string]string{"web": "Application web", "android": "Android", "ios": "iPhone", "mobile": "Application mobile", "serveur": "Serveur"}
 
 // lundi : début (lundi 0 h, heure de Paris) de la semaine de t.
 func lundi(t time.Time) time.Time {
