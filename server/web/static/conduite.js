@@ -287,6 +287,31 @@
     });
   }
 
+  // Textes modèles (RG-SOS-02, RG-JRN-11, D-211) : curseur à la fin ; le
+  // choix du bateau (SOS) ou d'« Incident - avarie » (note) pose le modèle
+  // tant que le texte est vide ou encore un modèle.
+  Array.prototype.forEach.call(document.querySelectorAll("textarea[data-modele]"), function (t) {
+    var modele = t.getAttribute("data-modele");
+    var choix = document.querySelector('select[data-modele-pour="' + t.id + '"]');
+    var poses = [t.value];
+    function fin() {
+      window.setTimeout(function () { t.selectionStart = t.selectionEnd = t.value.length; }, 0);
+    }
+    t.addEventListener("focus", function () {
+      if (poses.indexOf(t.value) >= 0) { fin(); }
+    });
+    if (choix) {
+      choix.addEventListener("change", function () {
+        if (t.value !== "" && poses.indexOf(t.value) < 0) { return; }
+        var o = choix.options[choix.selectedIndex];
+        var nom = o && o.getAttribute("data-nom");
+        t.value = nom ? modele.replace("{bateau}", nom) : "";
+        poses.push(t.value);
+        if (nom) { t.focus(); fin(); }
+      });
+    }
+  });
+
   // RG-SOS-14 : avertissement quand plus aucun ami n'est coché.
   var sansSos = document.getElementById("sans-sos");
   var casesSos = document.querySelectorAll("input[data-sos]");

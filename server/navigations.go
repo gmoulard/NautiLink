@@ -919,6 +919,15 @@ func (a *app) envoyerEvenement(ctx context.Context, utilisateur, navID string, e
 	if err != nil {
 		return 0, e, err
 	}
+	if e.Type == "incident" { // RG-JRN-11, D-211 : le texte modèle seul compte comme vide
+		nom, err := a.nomBateau(ctx, n.bateau)
+		if err != nil {
+			return 0, e, err
+		}
+		if e.Texte = sansModele(e.Texte, modeleAvarie(nom)); e.Texte == nil {
+			return 0, e, errInvalide("Décrivez l'incident ou l'avarie.")
+		}
+	}
 	var emp []byte
 	var nav string
 	err = a.b.pool.QueryRow(ctx, "SELECT empreinte, navigation_id FROM evenements WHERE id = $1", e.ID).Scan(&emp, &nav)
@@ -1479,8 +1488,14 @@ func (a *app) modifierTexteEvenement(ctx context.Context, utilisateur, navID, id
 	if err != nil {
 		return evenementJSON{}, err
 	}
-	if typ == "incident" && texteOuNul(texte) == nil { // texte obligatoire (RG-JRN-11)
-		return evenementJSON{}, errInvalide("Décrivez l'incident ou l'avarie.")
+	if typ == "incident" { // texte obligatoire, modèle seul compté comme vide (RG-JRN-11, D-211)
+		nom, err := a.nomBateau(ctx, n.bateau)
+		if err != nil {
+			return evenementJSON{}, err
+		}
+		if sansModele(texte, modeleAvarie(nom)) == nil {
+			return evenementJSON{}, errInvalide("Décrivez l'incident ou l'avarie.")
+		}
 	}
 	if _, err := a.b.pool.Exec(ctx, `UPDATE evenements SET texte = $2, modification = nextval('modifications')
 		WHERE id = $1`, id, texteOuNul(texte)); err != nil {

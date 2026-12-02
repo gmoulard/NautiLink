@@ -10,9 +10,10 @@
   <p>Navigation : <strong>{{.Navigation.Nom}}</strong></p>
   {{else}}{{if eq (len .Bateaux) 1}}{{range .Bateaux}}<input type="hidden" name="bateauId" value="{{.ID}}"><p>Bateau : <strong>{{.Nom}}</strong></p>{{end}}
   {{else}}<label for="bateau">Bateau</label>
-  <select id="bateau" name="bateauId" required>{{range .Bateaux}}<option value="{{.ID}}">{{.Nom}}</option>{{end}}</select>{{end}}{{end}}
+  <select id="bateau" name="bateauId" required data-modele-pour="probleme">{{range .Bateaux}}<option value="{{.ID}}" data-nom="{{.Nom}}">{{.Nom}}</option>{{end}}</select>{{end}}{{end}}
   <label for="probleme">Problème rencontré (facultatif)</label>
-  <textarea id="probleme" name="probleme" rows="3" maxlength="1000"></textarea>
+  <textarea id="probleme" name="probleme" rows="3" maxlength="1000" data-modele="Détresse sur {bateau} : ">{{if .Navigation}}{{modeleDetresse .Navigation.Bateau.Nom}}{{else}}{{with index .Bateaux 0}}{{modeleDetresse .Nom}}{{end}}{{end}}</textarea>
+  <p class="aide">Laissé tel quel, le texte proposé ne part pas : l'alerte part sans problème rencontré.</p>
   <button class="sos" type="submit">Confirmer le SOS</button>
 </form>
 {{end}}

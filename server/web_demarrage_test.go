@@ -79,7 +79,7 @@ func TestRenduDemarrage(t *testing.T) {
 
 	enCours := donneesNavEssai(true, true)
 	page = rendu(t, "navigation.html", enCours)
-	for _, attendu := range []string{">Envoyer position</button>", `<option value="incident">Incident - avarie</option>`,
+	for _, attendu := range []string{">Envoyer position</button>", `<option value="incident" data-nom=`,
 		`id="positions-auto"`, `data-frequence="0"`, "/nautilink/static/conduite.js", "/position"} {
 		if !strings.Contains(page, attendu) {
 			t.Errorf("conduite : %q absent", attendu)

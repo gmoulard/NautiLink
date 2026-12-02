@@ -35,7 +35,7 @@ Pas de publication sur Google Play ; l'application iPhone est en préparation po
 
 | Composant | Version | Modifications majeures |
 |-----------|---------|------------------------|
-| Serveur (API, Application web, espace administrateur) | 0.2.40 (API 0.2.14) | Application web : cause de l'absence de position et position choisie sur la carte (« Envoyer position », début, SOS) ; avant : « Paramètres navigation » en cours de navigation |
+| Serveur (API, Application web, espace administrateur) | 0.2.41 (API 0.2.14) | Textes modèles « Détresse sur <bateau> : » et « Avarie sur <bateau> : » (modèle seul compté comme vide) ; avant : position choisie sur la carte dans l'Application web |
 | Application mobile (Android, iPhone) | 0.5.19 | Liens vers le site à `nautilink.org` ; avant : fond d'écran personnel |
 | Site de présentation | 0.0.15 | Offre bêta : 20 abonnements de 10 ans offerts ; avant : domaine `nautilink.org` |
 | Démonstration V0 | 0.0.1 (figée) | Première démonstration, figée au commit `8ac9c1a` |

@@ -73,3 +73,54 @@ func TestIncidentAPI(t *testing.T) {
 		t.Fatalf("type « Incidents - avaries » : %v", p)
 	}
 }
+
+// TestTextesModeles : avec PostgreSQL : TS-WEB-18 : textes modèles de
+// l'Application web et du serveur (RG-SOS-02, RG-JRN-11, D-211) : modèle
+// prérempli, modèle seul compté comme vide (incident refusé, SOS sans
+// problème rencontré), modèle complété gardé.
+func TestTextesModeles(t *testing.T) {
+	e := nouvelEssai(t)
+	nav, bateau, tel := e.marin("nav@exemple.org", "Navigateur", "Alizé")
+	t0 := time.Now().Add(-time.Hour).Truncate(time.Second)
+	id, _, _ := e.naviguer(nav, bateau, tel, t0, nil)
+	web := e.webConnecte("nav@exemple.org")
+	base := "/nautilink/navigations/" + id
+
+	if page := web.envoyer("GET", base, nil).Body.String(); !strings.Contains(page, `data-modele="Avarie sur {bateau} : "`) ||
+		!strings.Contains(page, `data-nom="Alizé"`) {
+		t.Fatal("formulaire de note : modèle de l'avarie absent")
+	}
+	if code, _ := e.appel("PUT", "/navigations/"+id+"/evenements/"+uuid(t), nav, map[string]any{"type": "incident", "texte": "Avarie sur Alizé : ",
+		"heureAcquisition": heure(t0.Add(10 * time.Minute)), "origine": "android"}); code != 422 {
+		t.Fatalf("incident avec le modèle seul (API) : %d", code)
+	}
+	if rec := web.envoyerFichier(base+"/conduite", map[string]string{"type": "incident", "texte": "Avarie sur Alizé :"}, nil); rec.Code != 422 ||
+		!strings.Contains(rec.Body.String(), "Décrivez l&#39;incident ou l&#39;avarie.") {
+		t.Fatalf("incident avec le modèle seul (Web) : %d", rec.Code)
+	}
+	inc := uuid(t)
+	if code, r := e.appel("PUT", "/navigations/"+id+"/evenements/"+inc, nav, map[string]any{"type": "incident", "texte": "Avarie sur Alizé : safran",
+		"heureAcquisition": heure(t0.Add(10 * time.Minute)), "origine": "android"}); code != 201 || r["texte"] != "Avarie sur Alizé : safran" {
+		t.Fatalf("incident complété : %d %v", code, r)
+	}
+	if code, _ := e.appel("PATCH", "/navigations/"+id+"/evenements/"+inc, nav, map[string]any{"texte": "Avarie sur Alizé : "}); code != 422 {
+		t.Fatalf("incident ramené au modèle : %d", code)
+	}
+
+	page := web.envoyer("GET", "/nautilink/sos?navigation="+id, nil).Body.String()
+	if !strings.Contains(page, ">Détresse sur Alizé : </textarea>") {
+		t.Fatalf("boîte du SOS : modèle absent : %s", page)
+	}
+	if rec := web.envoyer("POST", "/nautilink/sos", map[string]string{"navigationId": id, "probleme": "Détresse sur Alizé : ",
+		"latitude": "47.6", "longitude": "-3.4"}); rec.Code != 303 {
+		t.Fatalf("SOS avec le modèle seul : %d %s", rec.Code, rec.Body.String())
+	}
+	_, l := e.liste("GET", "/alertes-sos?navigationId="+id, nav, nil)
+	if len(l) != 1 || l[0]["problemeRencontre"] != nil {
+		t.Fatalf("SOS avec le modèle seul : %v", l)
+	}
+	if code, r := e.appel("PUT", "/alertes-sos/"+uuid(t), nav, map[string]any{"navigationId": id, "heureDeclenchement": heure(time.Now()),
+		"problemeRencontre": "Détresse sur Alizé : voie d'eau"}); code != 201 || r["problemeRencontre"] != "Détresse sur Alizé : voie d'eau" {
+		t.Fatalf("SOS complété (API) : %d %v", code, r)
+	}
+}

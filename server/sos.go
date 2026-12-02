@@ -140,6 +140,13 @@ func (a *app) envoyerAlerte(ctx context.Context, r *http.Request, utilisateur, i
 	} else if !ok {
 		return 0, al, errInterdit("pas_proprietaire", "Choisissez l'un de vos bateaux.")
 	}
+	if al.ProblemeRencontre != nil { // RG-SOS-02, D-211 : le texte modèle seul compte comme vide
+		nom, err := a.nomBateau(ctx, bateau)
+		if err != nil {
+			return 0, al, err
+		}
+		al.ProblemeRencontre = sansModele(al.ProblemeRencontre, modeleDetresse(nom))
+	}
 	var lat, lon, prec *float64
 	var hp *time.Time
 	if al.Position != nil {
@@ -962,4 +969,29 @@ func suffixeChoisie(l string, choisie bool) string {
 		return ""
 	}
 	return " (" + marqueChoisie(l) + ")"
+}
+
+// ------------------------------------------------------------------ textes modèles (D-211)
+
+// modeleDetresse : texte modèle de « Problème rencontré » (RG-SOS-02).
+func modeleDetresse(bateau string) string { return "Détresse sur " + bateau + " : " }
+
+// modeleAvarie : texte modèle d'un incident ou d'une avarie (RG-JRN-11).
+func modeleAvarie(bateau string) string { return "Avarie sur " + bateau + " : " }
+
+// sansModele : texte sans espaces autour, nul s'il est vide ou réduit au
+// texte modèle (RG-SOS-02, RG-JRN-11, D-211).
+func sansModele(t *string, modele string) *string {
+	t = texteOuNul(t)
+	if t != nil && *t == strings.TrimSpace(modele) {
+		return nil
+	}
+	return t
+}
+
+// nomBateau : nom d'un bateau.
+func (a *app) nomBateau(ctx context.Context, bateau string) (string, error) {
+	var nom string
+	err := a.b.pool.QueryRow(ctx, "SELECT nom FROM bateaux WHERE id = $1", bateau).Scan(&nom)
+	return nom, err
 }
