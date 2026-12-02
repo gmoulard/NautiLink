@@ -160,7 +160,7 @@ func TestCorbeille(t *testing.T) {
 	}
 	// Accès de périmètre navigation retiré (RG-PAR-10) ; périmètre navigateur gardé.
 	if e.compter("SELECT count(*) FROM acces WHERE navigation_id = $1", id) != 0 ||
-		e.compter("SELECT count(*) FROM acces WHERE perimetre = 'navigateur'") != 1 {
+		e.compter("SELECT count(*) FROM acces WHERE perimetre = 'navigateur' AND navigateur_id = $1", e.id(nav)) != 1 {
 		t.Fatal("accès après la suppression définitive")
 	}
 	if code, _ := e.appel("GET", "/navigations/"+id, nav, nil); code != 404 {

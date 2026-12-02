@@ -321,12 +321,20 @@ func (a *app) modifierContact(ctx context.Context, r *http.Request, navigateur, 
 
 // retirerAccesDuContact : retrait immédiat de toutes les navigations présentes et
 // futures, invitations en attente annulées (RG-PAR-06).
+// Des accès retirés ne sont pas redonnés par une invitation que l'ami fait
+// accepter ensuite au navigateur (acces_retire, RG-PAR-14, D-207).
 func retirerAccesDuContact(ctx context.Context, tx pgx.Tx, navigateur string, k contactJSON) error {
-	if _, err := tx.Exec(ctx, `DELETE FROM acces WHERE navigateur_id = $1 AND (contact_id = $2 OR ami_id = $3)`,
-		navigateur, k.ID, k.UtilisateurID); err != nil {
+	t, err := tx.Exec(ctx, `DELETE FROM acces WHERE navigateur_id = $1 AND (contact_id = $2 OR ami_id = $3)`,
+		navigateur, k.ID, k.UtilisateurID)
+	if err != nil {
 		return err
 	}
-	_, err := tx.Exec(ctx, `UPDATE invitations SET etat = 'annulee' WHERE contact_id = $1 AND etat = 'envoyee'`, k.ID)
+	if t.RowsAffected() > 0 {
+		if _, err := tx.Exec(ctx, "UPDATE contacts SET acces_retire = true WHERE id = $1", k.ID); err != nil {
+			return err
+		}
+	}
+	_, err = tx.Exec(ctx, `UPDATE invitations SET etat = 'annulee' WHERE contact_id = $1 AND etat = 'envoyee'`, k.ID)
 	return err
 }
 
@@ -678,8 +686,18 @@ func (a *app) accepterInvitation(ctx context.Context, ami, jeton string) (accesJ
 		id, ami); err != nil {
 		return accesJSON{}, err
 	}
-	if _, err := tx.Exec(ctx, `UPDATE contacts SET utilisateur_id = $2, modification = nextval('modifications'), modifie_le = now()
+	// Le navigateur redonne un accès à l'ami : ses accès ne sont plus
+	// « retirés » (RG-PAR-14).
+	if _, err := tx.Exec(ctx, `UPDATE contacts SET utilisateur_id = $2, acces_retire = false, modification = nextval('modifications'), modifie_le = now()
 		WHERE id = $1`, contact, ami); err != nil {
+		return accesJSON{}, err
+	}
+	if _, err := tx.Exec(ctx, "UPDATE contacts SET acces_retire = false WHERE navigateur_id = $1 AND utilisateur_id = $2",
+		navigateur, ami); err != nil {
+		return accesJSON{}, err
+	}
+	retour, err := invitantDevientAmi(ctx, tx, ami, navigateur)
+	if err != nil {
 		return accesJSON{}, err
 	}
 	if err := tx.Commit(ctx); err != nil {
@@ -688,6 +706,24 @@ func (a *app) accepterInvitation(ctx context.Context, ami, jeton string) (accesJ
 	ac, err := a.accesDeLAmi(ctx, navigateur, ami, navigation)
 	if err != nil {
 		return ac, err
+	}
+	if retour {
+		// E-mail « nouvel accès » à l'invitant, copie à l'invité (RG-NOT-02,
+		// RG-NOT-03).
+		if r, err := a.accesDeLAmi(ctx, ami, navigateur, nil); err != nil {
+			log.Printf("accès de l'invitant %s : %v", navigateur, err)
+		} else {
+			if r.Ami.Email != nil {
+				a.courriel(*r.Ami.Email, "NautiLink : vous suivez maintenant "+r.Navigateur.Nom,
+					"Bonjour "+r.Ami.Nom+",\n\n"+r.Navigateur.Nom+" a accepté votre invitation : vous êtes maintenant son ami et "+
+						"avez accès à toutes ses navigations, présentes et futures, sur NautiLink.\n\nNautiLink — Version bêta\n")
+			}
+			if r.Navigateur.Email != nil {
+				a.courriel(*r.Navigateur.Email, "NautiLink : copie — "+r.Ami.Nom+" suit maintenant vos navigations",
+					"Bonjour "+r.Navigateur.Nom+",\n\nCopie : "+r.Ami.Nom+", qui vous a invité, est maintenant votre ami et suit "+
+						"toutes vos navigations, présentes et futures. Vous pouvez lui retirer cet accès dans « Amis ».\n\nNautiLink — Version bêta\n")
+			}
+		}
 	}
 	portee := "toutes ses navigations, présentes et futures"
 	if perimetre == "navigation" {
@@ -703,6 +739,59 @@ func (a *app) accepterInvitation(ctx context.Context, ami, jeton string) (accesJ
 				strings.Replace(portee, "ses", "vos", 1)+".\n\nNautiLink — Version bêta\n")
 	}
 	return ac, nil
+}
+
+// invitantDevientAmi : quand une invitation est acceptée (lien, création du
+// compte, compte existant), l'invitant devient ami de l'invité, avec son
+// nom, son téléphone et son e-mail, et un accès de périmètre navigateur
+// accepté d'office ; déjà ami, il reçoit cet accès (un seul ami par
+// personne, RG-CTC-06) ; si l'invité lui avait retiré ses accès
+// (RG-PAR-06), rien n'est redonné (RG-PAR-14, D-207). Vrai si l'accès est
+// nouveau.
+func invitantDevientAmi(ctx context.Context, tx pgx.Tx, invite, invitant string) (bool, error) {
+	var nom string
+	var telephone, email *string
+	if err := tx.QueryRow(ctx, "SELECT nom, telephone, email FROM utilisateurs WHERE id = $1", invitant).Scan(
+		&nom, &telephone, &email); err != nil {
+		return false, err
+	}
+	// Ami de l'invité qui désigne l'invitant : rattaché à son compte, ou à
+	// la même adresse (RG-CTC-06), suppression comprise pour les retraits.
+	const ses = "navigateur_id = $1 AND (utilisateur_id = $2 OR lower(email) = lower($3::text))"
+	var retire bool
+	if err := tx.QueryRow(ctx, "SELECT EXISTS (SELECT 1 FROM contacts WHERE "+ses+" AND acces_retire)",
+		invite, invitant, email).Scan(&retire); err != nil || retire {
+		return false, err
+	}
+	var contact string
+	err := tx.QueryRow(ctx, "SELECT id FROM contacts WHERE "+ses+` AND supprime_le IS NULL
+		ORDER BY utilisateur_id = $2 DESC NULLS LAST, modifie_le DESC LIMIT 1 FOR UPDATE`, invite, invitant, email).Scan(&contact)
+	switch {
+	case errors.Is(err, pgx.ErrNoRows):
+		err = tx.QueryRow(ctx, `INSERT INTO contacts (id, navigateur_id, nom, telephone, email, invite, avec_telephone, perimetre, utilisateur_id)
+			VALUES (gen_random_uuid(), $1, $2, $3, $4, true, $3::text IS NOT NULL, 'navigateur', $5) RETURNING id`,
+			invite, nom, telephone, email, invitant).Scan(&contact)
+	case err == nil:
+		_, err = tx.Exec(ctx, `UPDATE contacts SET utilisateur_id = $2, telephone = coalesce(telephone, $3), email = coalesce(email, $4),
+			avec_telephone = coalesce(telephone, $3) IS NOT NULL, invite = true, perimetre = 'navigateur', navigation_id = NULL,
+			version = version + 1, modification = nextval('modifications'), modifie_le = now() WHERE id = $1`,
+			contact, invitant, telephone, email)
+	}
+	if err != nil {
+		return false, err
+	}
+	// Invitation de l'invité à l'invitant encore en attente : l'accès donné
+	// d'office la remplace.
+	if _, err := tx.Exec(ctx, `UPDATE invitations SET etat = 'acceptee', acceptee_le = now(), acceptee_par = $2
+		WHERE contact_id = $1 AND etat = 'envoyee' AND perimetre = 'navigateur'`, contact, invitant); err != nil {
+		return false, err
+	}
+	t, err := tx.Exec(ctx, `INSERT INTO acces (navigateur_id, ami_id, perimetre, navigation_id, contact_id)
+		VALUES ($1, $2, 'navigateur', NULL, $3) ON CONFLICT DO NOTHING`, invite, invitant, contact)
+	if err != nil {
+		return false, err
+	}
+	return t.RowsAffected() == 1, nil
 }
 
 // accepterInvitationsDeLAdresse : à la création d'un compte, dès que son
@@ -821,6 +910,12 @@ func (a *app) retirerAcces(ctx context.Context, navigateur, id string) error {
 	}
 	if _, err := tx.Exec(ctx, `UPDATE contacts SET invite = false, version = version + 1, modification = nextval('modifications'),
 		modifie_le = now() WHERE navigateur_id = $1 AND utilisateur_id = $2 AND invite`, navigateur, ac.Ami.ID); err != nil {
+		return err
+	}
+	// Accès retirés exprès : pas redonnés par une invitation que l'ami fait
+	// accepter ensuite au navigateur (RG-PAR-14, D-207).
+	if _, err := tx.Exec(ctx, "UPDATE contacts SET acces_retire = true WHERE navigateur_id = $1 AND utilisateur_id = $2",
+		navigateur, ac.Ami.ID); err != nil {
 		return err
 	}
 	return tx.Commit(ctx)

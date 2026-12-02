@@ -402,6 +402,16 @@ var migrations = []string{
 		type text NOT NULL,
 		modifie_le timestamptz NOT NULL DEFAULT now()
 	);`,
+	// 22 — RG-PAR-14, D-207 : ami dont le navigateur a retiré les accès
+	// (RG-PAR-06, retrait global ou suppression de l'ami) : une invitation
+	// qu'il fait accepter ensuite au navigateur ne les lui redonne pas.
+	// Amis existants : accès déjà accordés par une invitation acceptée et
+	// retirés depuis.
+	`ALTER TABLE contacts ADD COLUMN acces_retire boolean NOT NULL DEFAULT false;
+	UPDATE contacts c SET acces_retire = true
+	WHERE (NOT c.invite OR c.supprime_le IS NOT NULL) AND c.utilisateur_id IS NOT NULL
+		AND EXISTS (SELECT 1 FROM invitations i WHERE i.contact_id = c.id AND i.etat = 'acceptee')
+		AND NOT EXISTS (SELECT 1 FROM acces a WHERE a.navigateur_id = c.navigateur_id AND a.ami_id = c.utilisateur_id);`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de
