@@ -110,9 +110,27 @@ void main() {
         find.byKey(const Key('start-destination')),
         'Houat',
       );
-      await tester.tap(find.byTooltip('Une personne de plus'));
+      // RG-NAV-27, D-217 : menu déroulant de 1 à 100.
+      await tester.tap(find.byKey(const Key('persons')));
       await attendre(tester);
-      expect(find.text('2'), findsOneWidget);
+      expect(find.text('100'), findsNothing); // menu long : à faire défiler
+      await tester.tap(find.text('2').last);
+      await attendre(tester);
+      final menu = tester.widget<DropdownButton<int>>(
+        find.descendant(
+          of: find.byKey(const Key('persons')),
+          matching: find.byType(DropdownButton<int>),
+        ),
+      );
+      expect(menu.items!.map((i) => i.value), [for (var i = 1; i <= 100; i++) i]);
+      expect(menu.value, 2);
+      // RG-NAV-05, D-215 : fréquence en menu déroulant des 11 valeurs.
+      final freq = tester.widget<DropdownButton<int>>(
+        find.byWidgetPredicate(
+          (w) => w is DropdownButton<int> && w.items?.length == 11,
+        ),
+      );
+      expect(freq.value, 60);
 
       await demarrer(tester);
       // RG-COM-03 : résultat de chaque circuit.
@@ -649,6 +667,15 @@ void main() {
       );
       await attendre(tester);
       await toucher(tester, 'Ajouter');
+      // D-215 : deux boutons de portée.
+      expect(
+        tester.widget(find.byKey(const Key('add-scope-voyage'))),
+        isA<FilledButton>(),
+      );
+      expect(
+        tester.widget(find.byKey(const Key('add-scope-navigator'))),
+        isA<FilledButton>(),
+      );
       await tester.tap(find.byKey(const Key('add-scope-voyage')));
       await attendre(tester);
       expect(find.text('Paul'), findsOneWidget);

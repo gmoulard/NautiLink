@@ -179,6 +179,9 @@ Color _fondAlerte(BuildContext context) =>
     ? NlColors.betaBgDark
     : const Color(0xFFFBE9E9);
 
+/// Plafond du nombre de personnes à bord (RG-NAV-27, D-217).
+const maxPersonnesABord = 100;
+
 class StartReelScreen extends StatefulWidget {
   const StartReelScreen({super.key, required this.bateaux});
   final List<BateauNl> bateaux;
@@ -344,22 +347,28 @@ class _StartReelScreenState extends State<StartReelScreen> {
       context,
     ).push<Contact>(MaterialPageRoute(builder: (_) => const AddPersonScreen()));
     if (c == null || !mounted) return;
+    // D-215 : les deux portées en deux boutons, aux couleurs du thème (D-207).
     final perimetre = await showDialog<String>(
       context: context,
-      builder: (ctx) => SimpleDialog(
+      builder: (ctx) => AlertDialog(
         title: Text(l.scopeTitle),
-        children: [
-          SimpleDialogOption(
-            key: const Key('add-scope-voyage'),
-            onPressed: () => Navigator.pop(ctx, 'navigation'),
-            child: Text(l.scopeThisVoyage),
-          ),
-          SimpleDialogOption(
-            key: const Key('add-scope-navigator'),
-            onPressed: () => Navigator.pop(ctx, 'navigateur'),
-            child: Text(l.scopeNavigator),
-          ),
-        ],
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            FilledButton(
+              key: const Key('add-scope-voyage'),
+              onPressed: () => Navigator.pop(ctx, 'navigation'),
+              child: Text(l.scopeThisVoyage, textAlign: TextAlign.center),
+            ),
+            const SizedBox(height: 12),
+            FilledButton(
+              key: const Key('add-scope-navigator'),
+              onPressed: () => Navigator.pop(ctx, 'navigateur'),
+              child: Text(l.scopeNavigator, textAlign: TextAlign.center),
+            ),
+          ],
+        ),
       ),
     );
     if (perimetre == null || !mounted) return;
@@ -508,7 +517,9 @@ class _StartReelScreenState extends State<StartReelScreen> {
     final alertables = _alertables(depot);
     frequence ??= depot.parametres?.frequenceParDefaut ?? 30;
     if (!frequencies.contains(frequence)) frequence = 30;
-    personnes ??= depot.session.dernierNombrePersonnes;
+    personnes ??= depot.session.dernierNombrePersonnes
+        .clamp(1, maxPersonnesABord)
+        .toInt();
     final smsCircuit = depot.canalSms.disponible;
     alertees ??= {
       for (final c in alertables)
@@ -669,44 +680,26 @@ class _StartReelScreenState extends State<StartReelScreen> {
                     ),
                   ),
                 const SizedBox(height: 16),
-                // RG-NAV-27 : nombre de personnes à bord, repris dans le SOS.
-                InputDecorator(
+                // RG-NAV-27 : nombre de personnes à bord, repris dans le SOS,
+                // dans un menu déroulant de 1 à 100 (D-215, D-217).
+                DropdownButtonFormField<int>(
+                  key: const Key('persons'),
+                  isExpanded: true,
+                  initialValue: personnes,
+                  menuMaxHeight: 320,
                   decoration: InputDecoration(
                     labelText: l.personsOnBoard,
                     border: const OutlineInputBorder(),
                   ),
-                  child: Row(
-                    children: [
-                      IconButton(
-                        tooltip: l.onePersonLess,
-                        icon: const Icon(Icons.remove_circle_outline),
-                        onPressed: personnes! > 1
-                            ? () => setState(() => personnes = personnes! - 1)
-                            : null,
-                      ),
-                      Expanded(
-                        child: Text(
-                          '${personnes!}',
-                          key: const Key('persons'),
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontFamily: kMonoFont,
-                            fontSize: 22,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                      IconButton(
-                        tooltip: l.onePersonMore,
-                        icon: const Icon(Icons.add_circle_outline),
-                        onPressed: () =>
-                            setState(() => personnes = personnes! + 1),
-                      ),
-                    ],
-                  ),
+                  items: [
+                    for (var i = 1; i <= maxPersonnesABord; i++)
+                      DropdownMenuItem(value: i, child: Text('$i')),
+                  ],
+                  onChanged: (v) => setState(() => personnes = v ?? personnes),
                 ),
                 const SizedBox(height: 16),
-                // RG-NAV-05 : fréquence préremplie par les paramètres généraux.
+                // RG-NAV-05 : fréquence préremplie par les paramètres généraux,
+                // dans un menu déroulant de ses 11 valeurs (D-215).
                 DropdownButtonFormField<int>(
                   isExpanded: true,
                   initialValue: frequence,
