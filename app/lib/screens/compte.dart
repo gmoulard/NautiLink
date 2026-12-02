@@ -49,7 +49,15 @@ Future<bool> _confirmer(BuildContext context, String texte) async {
   return ok == true;
 }
 
-String etatInvitationLabel(AppLocalizations l, String etat) => switch (etat) {
+/// État de l'invitation de l'ami [c] ; « Invitation non envoyée » tant que
+/// son e-mail n'est pas parti (RG-NOT-08, D-209).
+String etatInvitationLabel(AppLocalizations l, ContactNl c) =>
+    switch (c.etatInvitation) {
+      'envoyee' when c.invitationNonEnvoyee => l.invitationNotSent,
+      final etat => _etatInvitation(l, etat),
+    };
+
+String _etatInvitation(AppLocalizations l, String etat) => switch (etat) {
   'envoyee' => l.invitationSent,
   'acceptee' => l.invitationAccepted,
   'annulee' => l.invitationCancelled,
@@ -222,7 +230,8 @@ class _CarteContact extends StatelessWidget {
         Text([c.telephone, c.email].whereType<String>().join(' · ')),
         if (!demo)
           Text(
-            etatInvitationLabel(l, c.etatInvitation),
+            etatInvitationLabel(l, c),
+            key: Key('invitation-state-${c.id}'),
             style: Theme.of(context).textTheme.bodySmall,
           ),
         if (c.enAttente)
@@ -676,7 +685,8 @@ class _ContactScreenState extends State<ContactScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              etatInvitationLabel(l, c.etatInvitation),
+              etatInvitationLabel(l, c),
+              key: const Key('invitation-state'),
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
             if (c.perimetre != null)

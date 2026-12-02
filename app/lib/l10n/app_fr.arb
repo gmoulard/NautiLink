@@ -98,6 +98,7 @@
   "scopeChange": "Changer le périmètre",
   "invitationNone": "Pas encore invité",
   "invitationSent": "Invitation envoyée, pas encore acceptée",
+  "invitationNotSent": "Invitation non envoyée",
   "invitationAccepted": "Invitation acceptée",
   "invitationCancelled": "Invitation annulée",
   "invitationExpired": "Invitation expirée : valable un mois, elle n'a pas été acceptée",

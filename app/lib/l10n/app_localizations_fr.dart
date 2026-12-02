@@ -293,6 +293,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get invitationSent => 'Invitation envoyée, pas encore acceptée';
 
   @override
+  String get invitationNotSent => 'Invitation non envoyée';
+
+  @override
   String get invitationAccepted => 'Invitation acceptée';
 
   @override

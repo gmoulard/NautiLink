@@ -596,6 +596,12 @@ abstract class AppLocalizations {
   /// **'Invitation envoyée, pas encore acceptée'**
   String get invitationSent;
 
+  /// No description provided for @invitationNotSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Invitation non envoyée'**
+  String get invitationNotSent;
+
   /// No description provided for @invitationAccepted.
   ///
   /// In fr, this message translates to:

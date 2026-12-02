@@ -126,6 +126,7 @@ class GestionCompte {
           ? c['navigationId'] as String?
           : k.navigationId,
       etatInvitation: k.etatInvitation,
+      invitationNonEnvoyee: k.invitationNonEnvoyee,
       utilisateurId: k.utilisateurId,
       enAttente: true,
     );

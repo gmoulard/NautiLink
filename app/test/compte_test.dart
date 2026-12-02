@@ -570,6 +570,33 @@ void main() {
     );
 
     testWidgets(
+      '« Invitation non envoyée » dans la liste et sur la fiche tant que l\'e-mail n\'est pas parti, à jour à la relecture (RG-NOT-08, D-209)',
+      (tester) async {
+        serveur.contacts['c2'] = {
+          'id': 'c2',
+          'nom': 'Léa',
+          'email': 'lea@example.org',
+          'perimetre': 'navigateur',
+          'etatInvitation': 'envoyee',
+          'invitationNonEnvoyee': true,
+        };
+        final d = await ouvrir(tester);
+        await menu(tester, 'Contacts');
+        Text etat() =>
+            tester.widget<Text>(find.byKey(const Key('invitation-state-c2')));
+        expect(etat().data, 'Invitation non envoyée');
+        // L'e-mail est parti : relecture.
+        serveur.contacts['c2'] = {
+          ...serveur.contacts['c2']!,
+          'invitationNonEnvoyee': false,
+        };
+        await tester.runAsync(d.actualiser);
+        await tester.pumpAndSettle();
+        expect(etat().data, 'Invitation envoyée, pas encore acceptée');
+      },
+    );
+
+    testWidgets(
       'liste des amis : « Renvoyer l\'invitation » tant que l\'ami n\'a pas de compte, expirée comprise (RG-PAR-05, D-197)',
       (tester) async {
         serveur.contacts['c2'] = {

@@ -222,6 +222,7 @@ class ContactNl {
     this.perimetre,
     this.navigationId,
     this.etatInvitation = 'aucune',
+    this.invitationNonEnvoyee = false,
     this.utilisateurId,
     this.enAttente = false,
     this.recevoirSms = true,
@@ -238,6 +239,10 @@ class ContactNl {
   /// État de la dernière invitation : aucune, envoyee, acceptee, annulee,
   /// expiree (RG-PAR-05).
   final String etatInvitation;
+
+  /// Vrai tant que l'e-mail de l'invitation en attente n'est pas parti :
+  /// « Invitation non envoyée » (RG-NOT-08, D-209).
+  final bool invitationNonEnvoyee;
 
   /// Compte de l'ami, une fois l'invitation acceptée.
   final String? utilisateurId;
@@ -259,6 +264,7 @@ class ContactNl {
       perimetre: j['perimetre'] as String?,
       navigationId: j['navigationId'] as String?,
       etatInvitation: (j['etatInvitation'] as String?) ?? 'aucune',
+      invitationNonEnvoyee: j['invitationNonEnvoyee'] == true,
       utilisateurId: j['utilisateurId'] as String?,
       enAttente: j['enAttente'] == true,
       recevoirSms: j['recevoirSms'] != false,
@@ -273,6 +279,7 @@ class ContactNl {
     'perimetre': perimetre,
     'navigationId': navigationId,
     'etatInvitation': etatInvitation,
+    if (invitationNonEnvoyee) 'invitationNonEnvoyee': true,
     'utilisateurId': utilisateurId,
     if (enAttente) 'enAttente': true,
     if (!recevoirSms) 'recevoirSms': false,

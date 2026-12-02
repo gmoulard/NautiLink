@@ -92,6 +92,7 @@
   "scopeChange": "Change scope",
   "invitationNone": "Not invited yet",
   "invitationSent": "Invitation sent, not accepted yet",
+  "invitationNotSent": "Invitation not sent",
   "invitationAccepted": "Invitation accepted",
   "invitationCancelled": "Invitation cancelled",
   "invitationExpired": "Invitation expired: valid for one month, it was not accepted",
