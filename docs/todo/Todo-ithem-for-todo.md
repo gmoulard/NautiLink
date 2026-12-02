@@ -14,3 +14,5 @@ application mobile:
 - ajouter dans les mail envoyer le logo et de l'application et mettre le liens dan le pied de page
 - Dans le message mail SOS indiqué la procedure a suivre - appel du navigateur puis prevenir les secours canal 16 de la VHF ou téléphoner au 196 pour alerter le CROSS
 - Dans le choix des personnes a alterté ajouté un case Alerte Only. 
+- Modificer RG-NAV-25 : l'écran de démarrage liste tous les amis, chacun avec trois cases cochées, « Alert seulement » « E-mail » et « SMS ». « Alert seulement » desactive l'envois les messages mail et SMS automatique
+- pendant une navigation si on ne recois lu les nothification automatique aprés 10 minutes, envoyer un message d'alerte dans un format adapté du SOS
