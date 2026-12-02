@@ -27,6 +27,8 @@ name: Site GitHub Pages
 #     cochées par défaut, pour reconstruire ou non chaque livrable ;
 #   - push sur main : le site est toujours reconstruit, les applications
 #     Android et iPhone seulement si app/ ou ce fichier ont changé (D-191).
+#   - fin réussie du workflow « Serveur » sur main : pages du site seulement,
+#     pour la version du serveur de production du cadre « Application web » (D-207).
 # IPA non signée (pas de compte Apple Developer, D-191) : installée avec un
 # outil comme AltStore ou Sideloadly et un identifiant Apple.
 # Un livrable non reconstruit reprend la version déjà publiée, avec son commit :
@@ -38,6 +40,12 @@ on:
   push:
     branches: [main]
     paths: ["site/**", "app/**", ".github/workflows/pages.yml"]
+  # Nouvelle image du serveur publiée : site reconstruit pour la version du
+  # serveur de production donnée dans le cadre « Application web » (D-207).
+  workflow_run:
+    workflows: ["Serveur"]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
     inputs:
       website:
@@ -75,6 +83,8 @@ env:
 
 jobs:
   choix:
+    # après le workflow « Serveur » : seulement s'il a publié son image
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     outputs:
       website: ${{ steps.choix.outputs.website }}
@@ -96,6 +106,9 @@ jobs:
         run: |
           if [ "$EVENEMENT" = workflow_dispatch ]; then
             website="$WEBSITE"; android="$ANDROID"; iphone="$IPHONE"
+          elif [ "$EVENEMENT" = workflow_run ]; then
+            # nouvelle image du serveur : pages du site seulement (D-207)
+            website=true; android=false; iphone=false
           else
             website=true
             # Applications reconstruites aussi quand le mémo sécurité peut changer : il y est intégré,
@@ -352,6 +365,7 @@ jobs:
       - name: Assembler le site
         env:
           SITE: ${{ steps.pages.outputs.base_url }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           # source/ : pages du site non complétées, démonstration Web et commit
           # du site ; publiée en artefact pour être reprise quand le site n'est
@@ -434,6 +448,21 @@ jobs:
           }
           remplir APK "$APK"
           remplir APK_PROD "$APK_PROD"; remplir IPA_PROD "$IPA_PROD"
+          # Cadre « Application web » (D-207) : @VERSION_SERVEUR@, @BUILD_SERVEUR@,
+          # @COMMIT_SERVEUR@, @COMMIT_SERVEUR_COURT@ du serveur de production, c'est-à-dire
+          # de l'image :latest (D-173) publiée par la dernière exécution réussie du
+          # workflow « Serveur » sur un push de main ; version lue dans server/VERSION à ce commit.
+          serveur=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/serveur.yml/runs?branch=main&event=push&status=success&per_page=1" \
+                      --jq '.workflow_runs[0] | "\(.head_sha) \(.run_number)"' 2>/dev/null || true)
+          s_commit=${serveur%% *}; s_build=${serveur##* }
+          if [ -n "$serveur" ] && [ "$s_commit" != null ] && s_version=$(git show "$s_commit:server/VERSION" 2>/dev/null | tr -d '[:space:]') && [ -n "$s_version" ]; then
+            echo "Serveur de production : V$s_version, build $s_build, commit ${s_commit::7}"
+          else
+            echo "::warning::Version du serveur de production introuvable : « inconnue » dans le cadre « Application web »"
+            s_commit=inconnu; s_build=inconnu; s_version=inconnue
+          fi
+          sed -i -e "s/@COMMIT_SERVEUR_COURT@/${s_commit::7}/g" -e "s/@COMMIT_SERVEUR@/$s_commit/g" \
+                 -e "s/@VERSION_SERVEUR@/$s_version/g" -e "s/@BUILD_SERVEUR@/$s_build/g" _site/*.html
           cat _site/downloads/COMMITS.txt
           cd _site/downloads
           shopt -s nullglob
