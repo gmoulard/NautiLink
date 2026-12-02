@@ -85,7 +85,7 @@ Choix graphiques, validés avec le redessin ([D-117](07-decisions.md#d-117)) :
 | Couleur | Code | Utilisation |
 |---------|------|-------------|
 | Bleu marine | `#082B46` | Couleur principale, fonds, titres, navigation |
-| Turquoise | `#13A6AD` | Boutons et éléments interactifs |
+| Turquoise | `#13A6AD` | Éléments interactifs ; boutons : palette du §15 ([D-207](07-decisions.md#d-207)) |
 | Aqua | `#7EDDE4` | Éléments secondaires et accents |
 | Blanc | `#FFFFFF` | Fonds, textes sur fond sombre |
 | Gris clair | `#F2F5F7` | Fonds secondaires, séparateurs |
@@ -189,13 +189,24 @@ Choisie le 2026-11-26 ([D-157](07-decisions.md#d-157)) d'après l'étude [Nautil
 | Fond de page | dégradé ciel `#DDEFFB` vers `#F4FAFE` | `#0F2438` vers `#08172A` |
 | Cartes, champs | blanc, coins arrondis (16 à 18 px), ombre douce | `#15314D` |
 | Filets | `#D6E6F2` | `#24476A` |
-| Boutons d'action | turquoise `#17A2B0`, texte blanc, en pilule ; sur le site, fond turquoise foncé `#0B7F86` pour le contraste AA du texte blanc et du texte turquoise sur blanc ([D-161](07-decisions.md#d-161), RG-PRM-05) ; dans l'Application web, boutons bleus `#1565C0` (thème sombre `#5AAEE6`, texte `#08172A`) depuis le 2026-11-30 (TODO-6.21) ; le turquoise `#17A2B0` reste pour les traits, soulignés et décors | `#2BC0C6`, texte `#08172A` |
+| Boutons | palette unique du tableau « Boutons » ci-dessous ([D-207](07-decisions.md#d-207)) ; le turquoise `#17A2B0` reste pour les traits, soulignés et décors | idem |
 | Liens | bleu `#1565C0` | `#5AAEE6` |
 | SOS | rouge `#D94343` | `#E35D5D` |
 | Avertissement bêta | site : texte rouge `#B3261E` sur rose `#FDE8E8`, précédé de ⚠ ; application mobile et Application web : plus de bandeau, lien « Version bêta » du pied de page ([D-178](07-decisions.md#d-178)) | `#FFB4AB` sur `#3A1518` |
 
+
+**Boutons** ([D-207](07-decisions.md#d-207)) : une seule palette pour le site vitrine (`site/style.css`, `site/memo.css`), l'Application web et l'espace administrateur (`server/web/static/style.css`) et l'application mobile (`app/lib/theme.dart`). Boutons en pilule.
+
+| Bouton | Thème clair | Thème sombre | Contraste du texte |
+|--------|-------------|--------------|--------------------|
+| Action (« Démarrer navigation », « Enregistrer »…) et bouton choisi (page ouverte d'un menu, choix sélectionné) | turquoise foncé `#0B7F86`, texte blanc | `#2BC0C6`, texte `#08172A` | 4,8:1 ; 8,1:1 |
+| Non choisi (autres entrées d'un menu, choix non sélectionné) | turquoise clair `#D9F2F3`, texte bleu marine `#0B2A55` | `#1B4A73`, texte `#E3EEF7` | 12,2:1 ; 7,9:1 |
+| SOS (« Envoyer un SOS ») et actions de détresse | rouge `#D94343` | `#E35D5D` | — |
+
+Le bleu `#1565C0` (sombre `#5AAEE6`) ne sert qu'aux liens, jamais à un bouton. Contrastes au niveau AA (au moins 4,5:1 pour le texte).
+
 - **Typographie** : Inter partout ; titres en Inter ExtraBold (800), resserrés ; signature « Your sea, your safety, your story. » en Inter italique.
-- **En-tête** : logo en carré arrondi devant « NautiLink » en gras, signature à côté ; barre blanche translucide, fixée en haut. Site : fond d'eau (`docs/etudes/fondEau.png`) sous un voile, depuis le 2026-11-30 ; en-tête blanc, logo de 64 px, nom en gros, signature en italique dessous, mention « Version bêta », menu avec icône maison (page courante soulignée en turquoise) et bouton « Télécharger » ; fixé en haut sur ordinateur seulement. Application web : en-tête à la largeur de la page sur la photo du voilier (`site/assets/mer-voilier.jpg`), non fixé, fond d'eau (`docs/etudes/fondEau.png`) sous un panneau blanc qui porte le contenu, et sur les écrans d'accès en-tête blanc puis photo à la largeur de la page sur ordinateur (TODO-6.21, 2026-11-30) ; logo de 52 px, menu en boutons pilule bleu clair `#DDEFFB` (texte bleu marine), bleu foncé `#0D4F8C` (texte blanc) pour la page ouverte ; thème sombre : `#1B4A73` et `#5AAEE6` (texte `#08172A`) ; replié derrière « Menu » sur un téléphone, boutons empilés ([D-178](07-decisions.md#d-178)).
+- **En-tête** : logo en carré arrondi devant « NautiLink » en gras, signature à côté ; barre blanche translucide, fixée en haut. Site : fond d'eau (`docs/etudes/fondEau.png`) sous un voile, depuis le 2026-11-30 ; en-tête blanc, logo de 64 px, nom en gros, signature en italique dessous, mention « Version bêta », menu en boutons pilule avec icône maison (section visible en bouton choisi) et bouton « Utiliser » ; fixé en haut sur ordinateur seulement. Application web : en-tête à la largeur de la page sur la photo du voilier (`site/assets/mer-voilier.jpg`), non fixé, fond d'eau (`docs/etudes/fondEau.png`) sous un panneau blanc qui porte le contenu, et sur les écrans d'accès en-tête blanc puis photo à la largeur de la page sur ordinateur (TODO-6.21, 2026-11-30) ; logo de 52 px, menu en boutons pilule (page ouverte en bouton choisi, autres entrées en bouton non choisi, tableau « Boutons ») ; replié derrière « Menu » sur un téléphone, boutons empilés ([D-178](07-decisions.md#d-178)).
 - **Décor** : bandeau d'accueil en ciel et mer, vagues (dessins SVG) sous le bandeau et au-dessus du pied de page. Pied de page du site et de l'Application web : trois vagues (`#A9D3EE`, `#4B9BD8`, `#0D4F8C`) au-dessus d'un fond bleu foncé `#0D4F8C`, texte `#E6F0F5`, liens blancs ; thème sombre : `#1B4A73`, `#123F68`, `#0A2A48`. Site : bandeau d'accueil en photo de mer et de voilier fournie par l'utilisateur (`site/assets/mer-voilier.jpg`, titre et signature en bleu marine sur le ciel dans les deux thèmes, [D-170](07-decisions.md#d-170)) ; photos des cartes (winch, téléphone et ordinateur) découpées dans l'étude ([D-171](07-decisions.md#d-171)) ; icônes SVG en ligne ([D-161](07-decisions.md#d-161)).
 - **Mise en page** : cartes blanches arrondies et ombrées ; rangée d'icônes des fonctions (sécurité, partage, journal, SOS, sans Internet, photos) ; bandeau d'avertissement bêta rouge avec la mention du sponsor.
 - **Bandeau et fond de page** (2026-11-30, choix de l'utilisateur) : une seule photo en hauteur, `docs/assets/canetteMer.png` (ciel et voilier en haut, mer dessous), à la largeur de la page et sur la longueur nécessaire, qui défile avec la page : le haut fait le bandeau, la mer le fond. Application web : sous l'en-tête translucide, contenu sur un panneau blanc posé sous le voilier ; site vitrine : bandeau d'accueil, puis voile clair sous le contenu ; vraie application mobile : bandeau de l'accueil et de la connexion (`BandeauPhoto`) et fond de tous les écrans (`FondEau`). Copie réduite : `canette-mer.jpg` (1000 px). Remplace la photo `mer-voilier.jpg` et le fond d'eau `fondEau.png` du même jour.
