@@ -6,6 +6,7 @@
   "use strict";
   var zone = document.getElementById("direct");
   var journal = document.getElementById("direct-journal");
+  var parametres = document.getElementById("direct-parametres");
   var annonce = document.getElementById("maj");
   if (!zone || !window.fetch || zone.getAttribute("data-etat") !== "en_cours") {
     return;
@@ -34,7 +35,8 @@
 
   function relire() {
     var actif = document.activeElement;
-    if (actif && (zone.contains(actif) || journal && journal.contains(actif)) && /^(INPUT|TEXTAREA|SELECT)$/.test(actif.tagName)) {
+    if (actif && (zone.contains(actif) || journal && journal.contains(actif) || parametres && parametres.contains(actif)) &&
+      /^(INPUT|TEXTAREA|SELECT)$/.test(actif.tagName)) {
       plusTard();
       return;
     }
@@ -53,10 +55,20 @@
         // bord, placé après les amis.
         var recu = document.createElement("div");
         recu.innerHTML = html;
+        // « Paramètres navigation » changés ailleurs (D-220) : formulaire
+        // repris, ouvert s'il l'était.
+        var ouvert = parametres && parametres.querySelector("details[open]");
         Array.prototype.forEach.call(recu.querySelectorAll("[data-partie]"), function (p) {
           var cible = document.getElementById(p.getAttribute("data-partie"));
           if (cible) { cible.innerHTML = p.innerHTML; }
         });
+        if (ouvert && parametres.querySelector("details")) { parametres.querySelector("details").open = true; }
+        var f = reponse.headers.get("X-Frequence");
+        var auto = document.getElementById("positions-auto");
+        if (f && auto && auto.getAttribute("data-frequence") !== f) {
+          auto.setAttribute("data-frequence", f);
+          auto.dispatchEvent(new Event("frequence"));
+        }
         noter(reponse);
         if (annonce) {
           annonce.textContent = zone.getAttribute("data-etat") === "en_cours"

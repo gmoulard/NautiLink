@@ -358,4 +358,18 @@
   }
 
   minuterie = window.setInterval(envoyer, minutes * 60000);
+
+  // Fréquence changée par « Paramètres navigation », ici ou sur un autre
+  // support (RG-NAV-42, D-220) : reprise par static/navigation.js à la mise
+  // à jour en direct ; les positions suivantes partent à la nouvelle.
+  auto.addEventListener("frequence", function () {
+    var m = parseInt(auto.getAttribute("data-frequence"), 10);
+    if (!(m > 0) || m === minutes) { return; }
+    minutes = m;
+    window.clearInterval(minuterie);
+    minuterie = window.setInterval(envoyer, minutes * 60000);
+    var h = m % 1440 === 0 ? m / 1440 + (m === 1440 ? " jour" : " jours") : m % 60 === 0 ? m / 60 + (m === 60 ? " heure" : " heures") : m + (m === 1 ? " minute" : " minutes");
+    texte = texte.replace(/\([^)]*\)/, "(" + h + ")");
+    annoncer("Fréquence changée : " + h + ".");
+  });
 }());

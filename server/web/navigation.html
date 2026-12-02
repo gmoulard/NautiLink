@@ -52,30 +52,7 @@
   <p class="aide">L'envoi entre au journal de bord à l'heure où vous le faites, avec votre position si votre navigateur Internet la donne. Aucun SMS ne part de l'Application web.</p>
   <button type="submit">Envoyer</button>
 </form>
-{{with .Parametres}}<details class="parametres" id="parametres-navigation">
-<summary>Paramètres navigation</summary>
-<p class="aide">Chaque changement est inscrit au journal de bord (ancienne et nouvelle valeur), sans e-mail ni SMS ; un ami ajouté aux personnes alertées reçoit l'e-mail de début avec la position actuelle.</p>
-<form method="post" action="{{$.Base}}/navigations/{{$.D.N.ID}}/parametres">
-  <label for="parametres-bateau">Bateau</label>
-  <select id="parametres-bateau" name="bateauId">{{range .Bateaux}}<option value="{{.ID}}" {{if eq .ID $.D.Parametres.BateauID}}selected{{end}}>{{.Nom}}</option>{{end}}</select>
-  <label for="parametres-destination">Destination (facultative)</label>
-  <input id="parametres-destination" name="destination" type="text" maxlength="200" value="{{.Destination}}">
-  <div class="grille">
-  <div><label for="parametres-personnes">Personnes à bord</label>
-  <select id="parametres-personnes" name="personnesABord">{{range .Nombres}}<option value="{{.}}" {{if eq . $.D.Parametres.PersonnesABord}}selected{{end}}>{{.}}</option>{{end}}</select></div>
-  <div><label for="parametres-frequence">Fréquence des positions</label>
-  <select id="parametres-frequence" name="frequence">{{range .Frequences}}<option value="{{.Minutes}}" {{if .Choisie}}selected{{end}}>{{.Libelle}}</option>{{end}}</select></div>
-  </div>
-  <h3>Personnes alertées</h3>
-  {{if .Personnes}}<p class="aide">« E-mail » cochée, la personne reçoit les e-mails de cette navigation (début, SOS, alerte de retard). « Alerte seulement » cochée, elle ne reçoit pas les positions automatiques. Aucun SMS ne part de l'Application web.</p>
-  <ul class="personnes alertees">
-  {{range .Personnes}}<li><span>{{.Nom}}</span><input type="hidden" name="ami" value="{{.ID}}">
-    <label class="case"><input type="checkbox" name="alerteSeulement" value="{{.ID}}" {{if .AlerteSeulement}}checked{{end}}><span>Alerte seulement</span></label>
-    <label class="case"><input type="checkbox" name="email" value="{{.ID}}" {{if .Cochee}}checked{{end}}><span>E-mail{{if .SansEmail}} <span class="aide">(aucune adresse connue)</span>{{end}}</span></label></li>
-  {{end}}</ul>{{else}}<p class="aide">Aucun ami dans votre liste.</p>{{end}}
-  <button type="submit">Enregistrer les paramètres</button>
-</form>
-</details>{{end}}
+<div id="direct-parametres">{{template "navigation-parametres" $}}</div>
 <form id="terminer" method="post" action="{{$.Base}}/navigations/{{.N.ID}}/fin">
   <button type="submit" aria-haspopup="dialog">Terminer la navigation</button>
 </form>
@@ -179,7 +156,35 @@
    page (informations, carte, alertes SOS) et le journal de bord, qui vient
    en dernier, après les amis (RG-WEB-12, D-215). */}}
 {{define "navigation-direct"}}<div data-partie="direct">{{template "navigation-haut" .}}</div>
-<div data-partie="direct-journal">{{template "navigation-journal" .}}</div>{{end}}
+<div data-partie="direct-journal">{{template "navigation-journal" .}}</div>
+{{if .D.Parametres}}<div data-partie="direct-parametres">{{template "navigation-parametres" .}}</div>{{end}}{{end}}
+
+{{/* « Paramètres navigation » (RG-NAV-42), repris à la mise à jour en
+   direct quand un autre support les change (D-220). */}}
+{{define "navigation-parametres"}}{{with .D}}{{with .Parametres}}<details class="parametres" id="parametres-navigation">
+<summary>Paramètres navigation</summary>
+<p class="aide">Chaque changement est inscrit au journal de bord (ancienne et nouvelle valeur), sans e-mail ni SMS ; un ami ajouté aux personnes alertées reçoit l'e-mail de début avec la position actuelle.</p>
+<form method="post" action="{{$.Base}}/navigations/{{$.D.N.ID}}/parametres">
+  <label for="parametres-bateau">Bateau</label>
+  <select id="parametres-bateau" name="bateauId">{{range .Bateaux}}<option value="{{.ID}}" {{if eq .ID $.D.Parametres.BateauID}}selected{{end}}>{{.Nom}}</option>{{end}}</select>
+  <label for="parametres-destination">Destination (facultative)</label>
+  <input id="parametres-destination" name="destination" type="text" maxlength="200" value="{{.Destination}}">
+  <div class="grille">
+  <div><label for="parametres-personnes">Personnes à bord</label>
+  <select id="parametres-personnes" name="personnesABord">{{range .Nombres}}<option value="{{.}}" {{if eq . $.D.Parametres.PersonnesABord}}selected{{end}}>{{.}}</option>{{end}}</select></div>
+  <div><label for="parametres-frequence">Fréquence des positions</label>
+  <select id="parametres-frequence" name="frequence">{{range .Frequences}}<option value="{{.Minutes}}" {{if .Choisie}}selected{{end}}>{{.Libelle}}</option>{{end}}</select></div>
+  </div>
+  <h3>Personnes alertées</h3>
+  {{if .Personnes}}<p class="aide">« E-mail » cochée, la personne reçoit les e-mails de cette navigation (début, SOS, alerte de retard). « Alerte seulement » cochée, elle ne reçoit pas les positions automatiques. Aucun SMS ne part de l'Application web.</p>
+  <ul class="personnes alertees">
+  {{range .Personnes}}<li><span>{{.Nom}}</span><input type="hidden" name="ami" value="{{.ID}}">
+    <label class="case"><input type="checkbox" name="alerteSeulement" value="{{.ID}}" {{if .AlerteSeulement}}checked{{end}}><span>Alerte seulement</span></label>
+    <label class="case"><input type="checkbox" name="email" value="{{.ID}}" {{if .Cochee}}checked{{end}}><span>E-mail{{if .SansEmail}} <span class="aide">(aucune adresse connue)</span>{{end}}</span></label></li>
+  {{end}}</ul>{{else}}<p class="aide">Aucun ami dans votre liste.</p>{{end}}
+  <button type="submit">Enregistrer les paramètres</button>
+</form>
+</details>{{end}}{{end}}{{end}}
 
 {{define "navigation-haut"}}{{with .D}}
 <section class="carte" aria-labelledby="titre-infos">

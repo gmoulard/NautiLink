@@ -195,4 +195,10 @@ func TestParametresNavigationWeb(t *testing.T) {
 	if !strings.Contains(web.envoyer("GET", pageWeb, nil).Body.String(), `data-frequence="15"`) {
 		t.Fatal("positions automatiques de la page : ancienne fréquence")
 	}
+	// D-220 : la partie en direct reprend les paramètres changés ailleurs,
+	// fréquence et formulaire compris.
+	if rec := web.envoyer("GET", pageWeb+"/direct?depuis=0&version=0", nil); rec.Code != 200 || rec.Header().Get("X-Frequence") != "15" ||
+		!strings.Contains(rec.Body.String(), `data-partie="direct-parametres"`) || !strings.Contains(rec.Body.String(), "<summary>Paramètres navigation</summary>") {
+		t.Fatalf("partie en direct : %d %q", rec.Code, rec.Header().Get("X-Frequence"))
+	}
 }
