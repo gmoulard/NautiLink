@@ -17,6 +17,7 @@ type donneesAdmin struct {
 	Email           string
 	Message, Erreur string
 	Recherche       string
+	Rubrique        string // entrée du menu de la page ouverte, en turquoise foncé (D-207)
 	F               map[string]string
 	D               any
 }
@@ -37,6 +38,16 @@ var messagesAdmin = map[string]string{
 	"email-essai":   "E-mail d'essai envoyé à votre adresse : vérifiez qu'il est arrivé (et pas dans les indésirables).",
 }
 
+// rubriqueAdminDe : entrée du menu de l'administration marquée comme page
+// ouverte (aria-current) pour le chemin donné après <chemin>/admin.
+func rubriqueAdminDe(chemin string) string {
+	premier, _, _ := strings.Cut(strings.TrimPrefix(chemin, "/"), "/")
+	if premier == "" {
+		return "tableau"
+	}
+	return premier
+}
+
 type pageAdmin func(w http.ResponseWriter, r *http.Request, s *sessionAdmin, d *donneesAdmin) error
 
 // webAdmin : enveloppe des pages : base prête, session administrateur (renvoi
@@ -45,7 +56,8 @@ type pageAdmin func(w http.ResponseWriter, r *http.Request, s *sessionAdmin, d *
 func (a *app) webAdmin(connecte bool, p pageAdmin) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		d := &donneesAdmin{Base: a.cfg.Chemin, Version: constructionServeur(), Message: messagesAdmin[r.URL.Query().Get("ok")],
-			Recherche: r.URL.Query().Get("recherche"), F: map[string]string{}}
+			Recherche: r.URL.Query().Get("recherche"), F: map[string]string{},
+			Rubrique: rubriqueAdminDe(strings.TrimPrefix(r.URL.Path, a.cfg.Chemin+"/admin"))}
 		w.Header().Set("X-Robots-Tag", "noindex")
 		if !a.b.prete() {
 			w.WriteHeader(http.StatusServiceUnavailable)

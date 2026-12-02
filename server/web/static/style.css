@@ -1,21 +1,24 @@
 /* Application web de NautiLink : identité graphique du 2026-11-26 (D-157,
    docs/05-identite-marque.md §15) : ciel et mer, cartes blanches arrondies,
-   boutons turquoise, titres bleu marine ; thème sombre (D-97) selon le
-   réglage de l'appareil. */
+   titres bleu marine ; thème sombre (D-97) selon le réglage de l'appareil.
+   Boutons : palette unique de l'application mobile, de l'Application web et
+   de l'administration (D-207, docs/05-identite-marque.md §15, « Boutons ») :
+   action et choisi (page ouverte du menu, filtre choisi) en turquoise foncé,
+   non choisi en turquoise clair ; le bleu ne sert qu'aux liens ; SOS en rouge. */
 :root {
   --fond: #FFFFFF; --bandeau: rgba(255,255,255,.82); --surface: #FFFFFF; --texte: #0B2A55; --texte2: #4A6380;
-  --filet: #D6E6F2; --action: #1565C0; --bouton: #1565C0; --sur-action: #FFFFFF; --sos: #D94343; --beta: #FDE8E8;
+  --filet: #D6E6F2; --lien: #1565C0; --action: #0B7F86; --bouton: #0B7F86; --sur-action: #FFFFFF; --sos: #D94343; --beta: #FDE8E8;
   --sur-beta: #B3261E; --ok: #0B7F86; --ciel: #DDEFFB; --ombre: 0 6px 20px rgba(11,42,85,.08);
-  /* Menu (D-178) et pied de page du site vitrine (site/style.css, D-161). */
-  --menu: #DDEFFB; --sur-menu: #0B2A55; --menu-actif: #0D4F8C; --sur-menu-actif: #FFFFFF;
+  /* Menu et choix (D-207) ; pied de page du site vitrine (site/style.css, D-161). */
+  --menu: #D9F2F3; --sur-menu: #0B2A55; --menu-actif: #0B7F86; --sur-menu-actif: #FFFFFF;
   --pied: #0D4F8C; --sur-pied: #E6F0F5; --rayon: 18px;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --fond: #08172A; --bandeau: rgba(15,36,56,.9); --surface: #15314D; --texte: #E3EEF7; --texte2: #9BB4C9;
-    --filet: #24476A; --action: #5AAEE6; --bouton: #5AAEE6; --sur-action: #08172A; --sos: #E35D5D;
+    --filet: #24476A; --lien: #5AAEE6; --action: #2BC0C6; --bouton: #2BC0C6; --sur-action: #08172A; --sos: #E35D5D;
     --beta: #3A1518; --sur-beta: #FFB4AB; --ciel: #0F2438; --ombre: 0 6px 20px rgba(0,0,0,.35);
-    --menu: #1B4A73; --sur-menu: #E3EEF7; --menu-actif: #5AAEE6; --sur-menu-actif: #08172A;
+    --menu: #1B4A73; --sur-menu: #E3EEF7; --menu-actif: #2BC0C6; --sur-menu-actif: #08172A;
     --pied: #0A2A48; --sur-pied: #E3EEF7;
   }
 }
@@ -30,10 +33,10 @@ header .marque { font-family: Inter, system-ui, sans-serif; font-weight: 800; fo
 header .marque img.logo { width: 52px; height: 52px; border-radius: 14px; box-shadow: 0 4px 12px rgba(11,42,85,.25); } /* logo devant le titre (D-156) */
 header .signature { font-style: italic; font-weight: 500; font-size: .9rem; color: var(--texte2); }
 nav { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; margin-left: auto; }
-nav a, .lien { color: var(--action); font-weight: 600; text-decoration: none; }
+nav a, .lien { color: var(--lien); font-weight: 600; text-decoration: none; }
 nav a:hover, .lien:hover { text-decoration: underline; }
-/* Menu de l'Application web (D-178) : boutons bleu clair, bleu foncé pour la
-   page ouverte. */
+/* Menu de l'Application web (D-178) : boutons turquoise clair, turquoise
+   foncé pour la page ouverte (D-207). */
 body:not(.admin) header nav { flex-basis: 100%; gap: 6px; justify-content: center; margin-left: 0; }
 body:not(.admin) header nav a, button.menu {
   display: inline-flex; align-items: center; min-height: 44px; margin: 0; padding: 8px 14px; border: 0; border-radius: 999px;
@@ -54,14 +57,14 @@ input[type=text], input[type=email], input[type=password], input[type=tel], inpu
   width: 100%; min-height: 44px; padding: 8px 12px; font-size: 1rem; color: var(--texte);
   background: var(--surface); border: 1px solid var(--filet); border-radius: 12px;
 }
-input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid var(--action); outline-offset: 2px; }
+input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid var(--lien); outline-offset: 2px; }
 button, .bouton {
   display: inline-block; min-height: 44px; padding: 10px 18px; margin-top: 16px; font-size: 1rem; font-weight: 600;
   color: var(--sur-action); background: var(--bouton); border: 0; border-radius: 999px; cursor: pointer; text-decoration: none;
-  box-shadow: 0 4px 12px rgba(21,101,192,.28);
+  box-shadow: 0 4px 12px rgba(11,127,134,.28);
 }
 button:hover, .bouton:hover { filter: brightness(1.06); }
-button.secondaire { background: var(--surface); color: var(--action); border: 1px solid var(--filet); box-shadow: none; }
+button.secondaire { background: var(--menu); color: var(--sur-menu); border: 0; box-shadow: none; }
 button.danger { background: transparent; color: var(--sos); border: 2px solid var(--sos); box-shadow: none; }
 .bouton.sos, button.sos { background: #D94343; color: #FFFFFF; box-shadow: 0 4px 12px rgba(217,67,67,.3); }
 form.enligne { display: inline; }
@@ -93,7 +96,10 @@ textarea, input[type=date] { width: 100%; padding: 8px 12px; font: inherit; colo
   background: var(--surface); border: 1px solid var(--filet); border-radius: 12px; }
 .admin header { background: var(--texte); }
 .admin header .marque, .admin header .signature { color: var(--fond); }
-.admin nav a { color: var(--fond); }
+.admin nav a { display: inline-flex; align-items: center; min-height: 40px; padding: 6px 14px; border-radius: 999px;
+  background: var(--menu); color: var(--sur-menu); }
+.admin nav a:hover { text-decoration: none; filter: brightness(.96); }
+.admin nav a[aria-current="page"] { background: var(--menu-actif); color: var(--sur-menu-actif); }
 /* Navigations suivante (flèche gauche) et précédente (flèche droite) du même bateau (RG-WEB-13) */
 nav.voisines { display: flex; gap: 8px; margin: 0 0 16px; }
 /* Consommation du système dans l'espace administrateur (RG-ADM-10) : une
@@ -109,8 +115,7 @@ nav.voisines { display: flex; gap: 8px; margin: 0 0 16px; }
 .graphique-systeme .zone:hover { fill: var(--filet); fill-opacity: .5; }
 nav.voisines a.precedente { margin-left: auto; }
 /* Bouton « Log de nav » vers l'Application web (TODO-7.5) */
-.admin nav a.vers-log { background: #1565C0; color: #FFFFFF; border-radius: 999px; padding: 6px 16px; font-weight: 600; }
-.admin nav a.vers-log:hover { text-decoration: none; filter: brightness(1.1); }
+.admin nav a.vers-log { background: var(--bouton); color: var(--sur-action); padding: 6px 16px; }
 @media (max-width: 720px) { .admin header .marque { font-size: 1.05rem; min-width: 0; overflow-wrap: anywhere; } .admin header .marque img.logo { width: 36px; height: 36px; } }
 dl.chiffres { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0; }
 dl.chiffres dd { margin: 0; font-weight: 600; }
@@ -121,7 +126,11 @@ h3 { font-size: 1.05rem; margin: 0 0 4px; }
 section { margin-bottom: 24px; }
 .masque { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .filtres { margin-bottom: 8px; }
-.filtres .actif { text-decoration: underline; }
+/* Filtres du Log de nav : boutons de choix (D-207). */
+.filtres { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.filtres a.lien { display: inline-flex; align-items: center; min-height: 40px; padding: 6px 14px; border-radius: 999px;
+  background: var(--menu); color: var(--sur-menu); text-decoration: none; }
+.filtres a.lien.actif { background: var(--menu-actif); color: var(--sur-menu-actif); }
 ul.log { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--filet); border-radius: 16px; box-shadow: var(--ombre); }
 ul.log li.navigation { position: relative; padding: 10px 16px; border-top: 1px solid var(--filet); white-space: nowrap; overflow: visible; }
 ul.log li.navigation:first-child { border-top: 0; }
@@ -194,7 +203,7 @@ dialog { max-width: min(480px, calc(100vw - 32px)); border: 1px solid var(--file
   background: var(--surface); color: var(--texte); box-shadow: 0 12px 32px rgba(11,42,85,.25); }
 dialog::backdrop { background: rgba(11,42,85,.45); }
 .choix { display: flex; flex-wrap: wrap; gap: 0 12px; align-items: center; }
-.bouton.secondaire { background: var(--surface); color: var(--action); border: 1px solid var(--filet); box-shadow: none; }
+.bouton.secondaire { background: var(--menu); color: var(--sur-menu); border: 0; box-shadow: none; }
 
 /* Écrans d'accès (connexion, création du compte, mot de passe oublié) :
    écran de connexion de l'étude Nautilinkimages261126 (D-157, §15) ;
@@ -266,6 +275,8 @@ dl.resume { grid-template-columns: max-content minmax(0, 1fr); }
   nav a { display: flex; align-items: center; min-height: 44px; padding: 0 4px; border-top: 1px solid var(--filet); }
   body:not(.admin) header.menu-js nav { gap: 6px; }
   body:not(.admin) header nav a { display: flex; border-top: 0; padding: 8px 16px; }
+  .admin header.menu-js nav { gap: 6px; }
+  .admin header nav a { display: flex; border-top: 0; padding: 8px 16px; min-height: 44px; }
   nav form.enligne { display: block; padding-top: 8px; }
   body:not(.admin) header nav form.enligne { padding-top: 0; }
   nav form.enligne button { width: 100%; }
@@ -288,7 +299,7 @@ dl.resume { grid-template-columns: max-content minmax(0, 1fr); }
    docs/assets/canetteMer.png (copie réduite canette-mer.jpg, 1000 px), à la
    largeur de la page et sur la longueur nécessaire, qui défile avec la page :
    le ciel et le voilier font le bandeau sous l'en-tête, la mer le fond de
-   page ; contenu sur un panneau blanc ; boutons bleus. */
+   page ; contenu sur un panneau blanc. */
 body { background: url("canette-mer.jpg") center top / 100% auto no-repeat, #2272B6; }
 /* Fond d'écran personnel du compte (RG-PRM-08) : à la largeur de la page,
    sur un fond bleu clair. */
@@ -297,8 +308,6 @@ header { position: static; padding: 16px 16px 14px; border-bottom: 0; box-shadow
   background: linear-gradient(180deg, rgba(255,255,255,.5) 0, rgba(255,255,255,0) 75%); }
 header .marque, header .signature { color: #0B2A55; text-shadow: 0 1px 2px rgba(255,255,255,.7); }
 body:not(.admin) header nav { padding-top: 24px; }
-body:not(.admin) header nav a, button.menu { background: rgba(255,255,255,.88); color: #0B2A55; }
-body:not(.admin) header nav a[aria-current="page"] { background: #0D4F8C; color: #FFFFFF; }
 /* Bandeau : le voilier (jusqu'à 15 % de la largeur depuis le haut de la
    photo recadrée par l'utilisateur) reste visible au-dessus du panneau. */
 main { margin-top: clamp(0px, calc(16vw - 80px), 300px); background: rgba(255,255,255,.95);
