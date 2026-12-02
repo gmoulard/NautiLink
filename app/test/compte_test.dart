@@ -550,8 +550,12 @@ void main() {
         await tapKey(tester, 'contact-save');
         // Chaque ami est invité : choix du périmètre (RG-CTC-04, RG-PAR-02).
         expect(find.text('Ce que l\'ami voit'), findsOneWidget);
+        // D-221 : deux boutons de portée.
+        expect(
+          tester.widget(find.byKey(const Key('scope-navigateur'))),
+          isA<FilledButton>(),
+        );
         await tapKey(tester, 'scope-navigation');
-        await tapKey(tester, 'scope-ok');
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 50)),
         );

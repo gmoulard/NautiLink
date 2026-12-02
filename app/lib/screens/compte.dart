@@ -302,7 +302,6 @@ class _DialoguePerimetre extends StatefulWidget {
 }
 
 class _DialoguePerimetreState extends State<_DialoguePerimetre> {
-  late String perimetre = widget.actuel?.perimetre ?? 'navigateur';
   late String? navigationId = widget.actuel?.navigationId;
 
   @override
@@ -314,55 +313,52 @@ class _DialoguePerimetreState extends State<_DialoguePerimetre> {
     if (navigationId == null && navigations.isNotEmpty) {
       navigationId = navigations.first.id;
     }
+    // D-215, D-221 : les deux portées en deux boutons, aux couleurs du thème
+    // (D-207) ; pour une seule navigation, son choix au-dessus du bouton.
+    void choisir(String p) => Navigator.pop(context, (
+      perimetre: p,
+      navigationId: p == 'navigation' ? navigationId : null,
+    ));
     return AlertDialog(
       title: Text(l.scopeTitle),
-      content: RadioGroup<String>(
-        groupValue: perimetre,
-        onChanged: (v) => setState(() => perimetre = v ?? perimetre),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            RadioListTile<String>(
-              key: const Key('scope-navigateur'),
-              value: 'navigateur',
-              title: Text(l.scopeNavigator),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          FilledButton(
+            key: const Key('scope-navigateur'),
+            onPressed: () => choisir('navigateur'),
+            child: Text(l.scopeNavigator, textAlign: TextAlign.center),
+          ),
+          const SizedBox(height: 16),
+          if (navigations.isEmpty)
+            Text(l.scopeNoVoyage)
+          else
+            DropdownButtonFormField<String>(
+              isExpanded: true,
+              initialValue: navigationId,
+              decoration: InputDecoration(labelText: l.scopeChooseVoyage),
+              items: [
+                for (final n in navigations)
+                  DropdownMenuItem(
+                    value: n.id,
+                    child: Text(n.nom, overflow: TextOverflow.ellipsis),
+                  ),
+              ],
+              onChanged: (v) => setState(() => navigationId = v),
             ),
-            RadioListTile<String>(
-              key: const Key('scope-navigation'),
-              value: 'navigation',
-              title: Text(l.scopeVoyage),
-              enabled: navigations.isNotEmpty,
-              subtitle: navigations.isEmpty ? Text(l.scopeNoVoyage) : null,
-            ),
-            if (perimetre == 'navigation' && navigations.isNotEmpty)
-              DropdownButtonFormField<String>(
-                isExpanded: true,
-                initialValue: navigationId,
-                decoration: InputDecoration(labelText: l.scopeChooseVoyage),
-                items: [
-                  for (final n in navigations)
-                    DropdownMenuItem(
-                      value: n.id,
-                      child: Text(n.nom, overflow: TextOverflow.ellipsis),
-                    ),
-                ],
-                onChanged: (v) => setState(() => navigationId = v),
-              ),
-          ],
-        ),
+          const SizedBox(height: 8),
+          FilledButton(
+            key: const Key('scope-navigation'),
+            onPressed: navigations.isEmpty ? null : () => choisir('navigation'),
+            child: Text(l.scopeVoyage, textAlign: TextAlign.center),
+          ),
+        ],
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
           child: Text(l.cancel),
-        ),
-        FilledButton(
-          key: const Key('scope-ok'),
-          onPressed: () => Navigator.pop(context, (
-            perimetre: perimetre,
-            navigationId: perimetre == 'navigation' ? navigationId : null,
-          )),
-          child: Text(l.ok),
         ),
       ],
     );
