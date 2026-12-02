@@ -1,0 +1,7 @@
+- quand un navigateur a été invité, il faut faire suivre en element préreplie a la creation du compte les nom, tel et email, ...
+- le compte qui a invité une navigateur deviens amis du navigateru invité.
+- dans le site vitrine dans il faut mettre dessous "NautiLink n'est pas encore publiée sur Google Play ni sur l'App Store : vous l'installez directement depuis ce site. NautiLink est en bêta et continue d'évoluer : la dernière construction publiée ici est la version de production, branchée sur le serveur de production (votre compte, vos bateaux, vos navigations)." un texte en blanc, avec : connecter vous au site ou dans l'application, créer votre compte, celui de l'amis qui doit voir vos navifations et parté en nav les messages sur votre navigations parte au fil de l'eau
+- dans le site vitrine dans le cadre "Application web" comme dans celuis des navigations, mettre la versions sous lebouton
+- dans le site vitrine mettre les bouton en bleux comme dans les appli
+- dans la webapp mettre les boutons: Bateaux, Contact, .... en bleu.
+- dans la webapp / admin  mettre les boutons: Tableau de bord, utilisateur, bateaux,  .... en bleu.

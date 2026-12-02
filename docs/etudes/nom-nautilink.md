@@ -44,6 +44,8 @@ Les serveurs RDAP publics (`rdap.org`, `rdap.verisign.com`, `rdap.nic.fr`, `puba
 | `nautilink.app` | Google Registry | `https://pubapi.registry.google/rdap/domain/nautilink.app` |
 | `nautilink.eu` | EURid | <https://eurid.eu> (outil « WHOIS ») |
 
+Mise à jour du 2026-12-01 : `nautilink.org` a été acheté par l'utilisateur ([D-203](../07-decisions.md#d-203)).
+
 Une réponse RDAP 404 signifie que le domaine n'est pas enregistré. Penser aussi aux variantes `nauti-link.*`, susceptibles d'être tenues par la société Nauti-Link.
 
 ## 4. Comptes sur les réseaux sociaux (non vérifiés)

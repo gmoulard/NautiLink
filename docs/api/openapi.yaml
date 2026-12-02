@@ -27,7 +27,7 @@ info:
 
 servers:
   - url: https://vdl.moulard.org/nautilink/api
-    description: 'Bêta, Raspberry Pi sous pi-appliance (D-62). Adresse publique https://nautilink.moulard.org.'
+    description: 'Bêta, Raspberry Pi sous pi-appliance (D-62). Adresse publique https://app.nautilink.org (D-203).'
   - url: http://localhost:8080/nautilink/api
     description: 'Développement et test (08-architecture.md §6).'
 

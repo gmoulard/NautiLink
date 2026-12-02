@@ -185,3 +185,84 @@ func TestCleAPIMeteo(t *testing.T) {
 		t.Fatalf("clé refusée : %v", err)
 	}
 }
+
+// TestReglagesEmailAdmin : avec PostgreSQL : TS-ADM-10 : poser le serveur
+// d'envoi des e-mails dans l'espace administrateur ; refusé, rien n'est
+// enregistré ; il l'emporte sur les variables ; mot de passe jamais
+// réaffiché ni tracé ; e-mail d'essai ; retour aux variables.
+func TestReglagesEmailAdmin(t *testing.T) {
+	e := nouvelEssai(t)
+	e.a.cfg.Admins = []string{"admin@exemple.org"}
+	e.a.cfg.SMTPHote, e.a.cfg.SMTPPort, e.a.cfg.Expediteur = "pi-appliance-mail", "2525", "nautilink@moulard.org"
+	var verifies []reglageSMTP
+	e.a.verifSMTP = func(r reglageSMTP) error {
+		verifies = append(verifies, r)
+		if r.MotDePasse != "bon" {
+			return errIdentificationSMTP{errors.New("535 5.7.8 refusé")}
+		}
+		return nil
+	}
+	e.h = e.a.routeur()
+	e.compte("admin@exemple.org", "Admin")
+	e.confirmerEmail("admin@exemple.org")
+	n := e.navigateur()
+	if rec := n.envoyer("POST", "/nautilink/admin/connexion", map[string]string{"email": "admin@exemple.org", "motdepasse": "motdepasse"}); rec.Code != http.StatusSeeOther {
+		t.Fatalf("connexion : %d", rec.Code)
+	}
+	if page := n.envoyer("GET", "/nautilink/admin/reglages", nil).Body.String(); !strings.Contains(page, "Envoi des e-mails") || !strings.Contains(page, "relais d'e-mails de pi-appliance") {
+		t.Fatalf("page sans réglage : %s", page)
+	}
+	if r := e.a.reglageSMTPEnService(); r.Hote != "pi-appliance-mail" || r.Expediteur != "nautilink@moulard.org" {
+		t.Fatalf("variables : %+v", r)
+	}
+	formulaire := map[string]string{"hote": "ssl0.ovh.net", "port": "465", "utilisateur": "nautilink@nautilink.org", "motdepasse": "mauvais"}
+	// mot de passe refusé : rien d'enregistré
+	if rec := n.envoyer("POST", "/nautilink/admin/reglages/email", formulaire); rec.Code != http.StatusUnprocessableEntity || !strings.Contains(rec.Body.String(), "refuse l&#39;utilisateur ou le mot de passe") {
+		t.Fatalf("refusé : %d %s", rec.Code, rec.Body.String())
+	}
+	if e.compter("SELECT count(*) FROM reglages") != 0 {
+		t.Fatal("réglage refusé enregistré")
+	}
+	// accepté
+	formulaire["motdepasse"] = "bon"
+	if rec := n.envoyer("POST", "/nautilink/admin/reglages/email", formulaire); rec.Code != http.StatusSeeOther || !strings.Contains(rec.Header().Get("Location"), "ok=email-accepte") {
+		t.Fatalf("accepté : %d %q", rec.Code, rec.Header().Get("Location"))
+	}
+	if r := e.a.reglageSMTPEnService(); r.Hote != "ssl0.ovh.net" || r.Port != "465" || r.MotDePasse != "bon" || r.Expediteur != "nautilink@nautilink.org" {
+		t.Fatalf("en service : %+v", r)
+	}
+	page := n.envoyer("GET", "/nautilink/admin/reglages", nil).Body.String()
+	if !strings.Contains(page, "Posé sur cet écran") || !strings.Contains(page, "ssl0.ovh.net, port 465") || !strings.Contains(page, "mot de passe enregistré") || strings.Contains(page, ">bon<") || strings.Contains(page, `value="bon"`) {
+		t.Fatalf("page avec réglage : %s", page)
+	}
+	if e.compter("SELECT count(*) FROM journal_admin WHERE ressource = 'reglages' AND action = 'modification'") != 1 ||
+		e.compter(`SELECT count(*) FROM journal_admin WHERE details::text LIKE '%"bon"%' OR details::text LIKE '%mot_de_passe%'`) != 0 {
+		t.Fatal("journal : modification absente ou mot de passe écrit")
+	}
+	// mot de passe laissé vide : gardé
+	formulaire["motdepasse"], formulaire["port"] = "", "587"
+	if rec := n.envoyer("POST", "/nautilink/admin/reglages/email", formulaire); rec.Code != http.StatusSeeOther {
+		t.Fatalf("sans mot de passe : %d", rec.Code)
+	}
+	if r := e.a.reglageSMTPEnService(); r.Port != "587" || r.MotDePasse != "bon" {
+		t.Fatalf("mot de passe gardé : %+v", r)
+	}
+	// e-mail d'essai à l'administrateur
+	if rec := n.envoyer("POST", "/nautilink/admin/reglages/email/essai", nil); rec.Code != http.StatusSeeOther || !strings.Contains(rec.Header().Get("Location"), "ok=email-essai") {
+		t.Fatalf("essai : %d", rec.Code)
+	}
+	if !strings.Contains(e.courrier.dernier(t, "admin@exemple.org"), "e-mail d'essai") {
+		t.Fatal("e-mail d'essai non envoyé")
+	}
+	// retour aux variables
+	if rec := n.envoyer("POST", "/nautilink/admin/reglages/email/suppression", nil); rec.Code != http.StatusSeeOther {
+		t.Fatalf("retrait : %d", rec.Code)
+	}
+	if r := e.a.reglageSMTPEnService(); r.Hote != "pi-appliance-mail" {
+		t.Fatalf("retour aux variables : %+v", r)
+	}
+	// réservé à l'espace administrateur
+	if rec := e.navigateur().envoyer("POST", "/nautilink/admin/reglages/email", formulaire); rec.Code != http.StatusSeeOther || rec.Header().Get("Location") != "/nautilink/admin/connexion" {
+		t.Fatalf("sans session : %d", rec.Code)
+	}
+}

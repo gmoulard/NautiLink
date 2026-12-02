@@ -99,6 +99,11 @@ p { margin: 0; }
 .bar { width: 110px; height: 4px; border-radius: 4px; background: var(--teal); }
 .hero .slogan { font-style: italic; font-weight: 500; font-size: clamp(1.1rem, 2.3vw, 1.45rem); color: #0B2A55; }
 .hero .button { margin-top: .4rem; }
+/* Ruban de l'offre bêta (D-206), sur l'accueil. */
+.ruban { display: inline-flex; align-items: center; gap: .6rem; max-width: 100%; padding: .55rem 1rem; border-radius: 999px; background: #FFF6D6; color: #0B2A55; font-weight: 500; text-decoration: none; box-shadow: 0 4px 12px rgba(11, 42, 85, .15); border: 1px solid #F2C94C; }
+.ruban:hover { background: #FFEFB3; }
+#offre-beta .note { margin-top: 1.25rem; }
+.ruban .ico { width: 1.3em; height: 1.3em; flex: none; fill: #B7791F; }
 
 /* Rangée des six fonctions */
 .strip { background: var(--surface); box-shadow: var(--shadow); position: relative; z-index: 1; }

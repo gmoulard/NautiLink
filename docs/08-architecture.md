@@ -46,10 +46,10 @@ flowchart LR
 | Applications mobiles | Flutter, un seul code pour Android et iPhone, dans `app/` : le prototype évolue en vraie application ; un mode « démonstration » choisi à la construction donne la démonstration Web et l'APK de démonstration du site. | [D-58](07-decisions.md#d-58), [D-127](07-decisions.md#d-127) |
 | Application iPhone | Même code Flutter ; publication quand le compte développeur Apple sera ouvert. | [D-60](07-decisions.md#d-60) |
 | Serveur | Serveur maison, pas de service tout fait ; écrit en Go ; un seul exemplaire qui porte l'API, l'Application web et l'espace administrateur sous un chemin réservé. Squelette dans [`server/`](../server/README.md) (TODO-3.7). | [D-59](07-decisions.md#d-59), [D-62](07-decisions.md#d-62) |
-| Hébergement pendant la bêta | Raspberry Pi 4 de `vdl.moulard.org` sous pi-appliance, installé par « Docker Compose libre » ; adresse publique `https://nautilink.moulard.org`, redirigée par Traefik vers `https://vdl.moulard.org/nautilink/`. | [D-62](07-decisions.md#d-62) |
+| Hébergement pendant la bêta | Raspberry Pi 4 de `vdl.moulard.org` sous pi-appliance, installé par « Docker Compose libre » ; Application web servie directement à `https://app.nautilink.org/nautilink/` par des labels Traefik de `server/compose.yaml` ([D-204](07-decisions.md#d-204)) et toujours à `https://vdl.moulard.org/nautilink/` ; API de l'application mobile sur `https://vdl.moulard.org/nautilink/api` ; site de présentation sur GitHub Pages à `https://nautilink.org`. | [D-62](07-decisions.md#d-62), [D-203](07-decisions.md#d-203), [D-204](07-decisions.md#d-204) |
 | Hébergement après la bêta | Passage chez un hébergeur avant l'ouverture au grand public ; hébergeur non choisi (§3.2). | [D-62](07-decisions.md#d-62) |
 | Base de données | PostgreSQL propre au service pendant la bêta : service `base` de [`compose.yaml`](../server/compose.yaml), volume `nautilink-base`, sur un réseau interne partagé avec le seul serveur, sans port publié ; mot de passe « nautilink » par défaut, remplaçable dans le `.env` du service. | [D-62](07-decisions.md#d-62), [D-130](07-decisions.md#d-130) |
-| E-mails | Envoyés par le serveur via le relais d'envoi de pi-appliance pendant la bêta (invitations, accès, SOS, début de navigation, copie au navigateur). | [D-62](07-decisions.md#d-62), [D-10](07-decisions.md#d-10), [D-14](07-decisions.md#d-14), [D-41](07-decisions.md#d-41), [D-55](07-decisions.md#d-55) |
+| E-mails | Envoyés par le serveur (invitations, accès, SOS, début de navigation, copie au navigateur) par le serveur d'envoi réglé dans l'espace administrateur (boîte OVH `nautilink@nautilink.org`, [RG-ADM-11](02-regles-metier.md#rg-adm-11), [D-205](07-decisions.md#d-205)), sinon par le relais d'envoi de pi-appliance. | [D-62](07-decisions.md#d-62), [D-10](07-decisions.md#d-10), [D-14](07-decisions.md#d-14), [D-41](07-decisions.md#d-41), [D-55](07-decisions.md#d-55) |
 | SMS et MMS | Envoyés par la carte SIM du téléphone Android, sans prestataire ; SMS SOS et de positions automatiques envoyés automatiquement, autres SMS ordinaires préremplis ; pas de SMS depuis l'iPhone. | [D-48](07-decisions.md#d-48), [D-82](07-decisions.md#d-82), [D-32](07-decisions.md#d-32), RG-COM-01, RG-SMS-03 |
 | Notifications push | Envoyées par le serveur : APNs pour l'iPhone, Firebase Cloud Messaging pour Android. Pour l'ami sur iPhone : SOS, début, fin, nouvelle photo, position en retard ; contenu sur Android non décidé (§3.3). | [D-44](07-decisions.md#d-44), [D-86](07-decisions.md#d-86), RG-IOS-06 |
 | Stockage des photos et notes vocales | Dans PostgreSQL (§3.1). | [D-86](07-decisions.md#d-86) |
@@ -73,7 +73,7 @@ Les propositions ont été validées ([D-96](07-decisions.md#d-96)) ; ce qui res
 
 ### 3.2 Hébergeur après la bêta
 
-**Décidé plus tard** ([D-86](07-decisions.md#d-86)). **Proposition validée** ([D-96](07-decisions.md#d-96)) : un serveur virtuel chez un hébergeur situé dans l'Union européenne (RGPD, RG-DON-03), avec la même image Docker et un PostgreSQL dédié ; nom de domaine conservé (`nautilink.moulard.org` ou celui retenu en [Q-26](06-questions-ouvertes.md#q-26)). Hébergeur et date de passage à choisir.
+**Décidé plus tard** ([D-86](07-decisions.md#d-86)). **Proposition validée** ([D-96](07-decisions.md#d-96)) : un serveur virtuel chez un hébergeur situé dans l'Union européenne (RGPD, RG-DON-03), avec la même image Docker et un PostgreSQL dédié ; nom de domaine conservé (`app.nautilink.org`, [D-203](07-decisions.md#d-203)). Hébergeur et date de passage à choisir.
 
 ### 3.3 Notifications push
 
@@ -89,7 +89,7 @@ Les propositions ont été validées ([D-96](07-decisions.md#d-96)) ; ce qui res
 
 ### 3.5 E-mails après la bêta
 
-**Proposition validée** ([D-96](07-decisions.md#d-96)) : garder un relais d'envoi propre à l'hébergeur retenu, avec les enregistrements SPF, DKIM et DMARC du domaine de l'expéditeur, pour que les e-mails SOS n'arrivent pas en indésirables. À vérifier dès la bêta sur le relais de pi-appliance.
+**Proposition validée** ([D-96](07-decisions.md#d-96)) : garder un relais d'envoi propre à l'hébergeur retenu, avec les enregistrements SPF, DKIM et DMARC du domaine de l'expéditeur, pour que les e-mails SOS n'arrivent pas en indésirables. À vérifier dès la bêta sur le relais de pi-appliance. Depuis [D-205](07-decisions.md#d-205), les e-mails peuvent partir d'une boîte OVH `nautilink@nautilink.org`, réglée dans l'espace administrateur (SPF d'OVH et DMARC posés, DKIM à activer chez OVH) ; sans ce réglage, l'expéditeur reste `nautilink@moulard.org` par le relais de pi-appliance ([D-203](07-decisions.md#d-203)).
 
 ### 3.6 Services externes appelés par le serveur
 

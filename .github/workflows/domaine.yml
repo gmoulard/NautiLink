@@ -1,0 +1,28 @@
+name: Vérifier le domaine
+
+# Vérifie les enregistrements DNS et le HTTPS de nautilink.org (D-203,
+# TODO-8.7) avec outils/verifier-domaine.sh : résultat en tableau dans le
+# résumé de l'exécution (Actions → Vérifier le domaine → dernière exécution).
+# Lancement : bouton « Run workflow » (une fois le fichier sur main), ou push
+# qui touche ce fichier ou le script.
+on:
+  workflow_dispatch:
+    inputs:
+      domaine:
+        description: "Domaine à vérifier"
+        default: "nautilink.org"
+  push:
+    paths: ["outils/verifier-domaine.sh", ".github/workflows/domaine.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Vérifier DNS et HTTPS
+        env:
+          DOMAINE: ${{ inputs.domaine || 'nautilink.org' }}
+        run: bash outils/verifier-domaine.sh "$DOMAINE"
