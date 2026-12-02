@@ -428,6 +428,10 @@ var migrations = []string{
 	);
 	ALTER TABLE invitations ADD COLUMN email_parti_le timestamptz;
 	UPDATE invitations SET email_parti_le = creee_le WHERE canal = 'email';`,
+	// 24 — RG-NAV-25, D-210 : cases « Alerte seulement », « E-mail » et
+	// « SMS » de chaque ami au démarrage ; nulles pour les navigations
+	// d'avant : « Alerte seulement » réputée cochée.
+	`ALTER TABLE navigations ADD COLUMN cases_amis jsonb;`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de

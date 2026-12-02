@@ -183,19 +183,20 @@ type navLigne struct {
 	epuise, cloture, supprimee            *time.Time
 	empreinte                             []byte
 	decalage                              *int
-	chef                                  *string // chef de bord saisi ; nul : le navigateur (RG-NAV-36)
-	numero                                int     // numéro de la navigation pour son bateau (RG-NAV-40)
+	chef                                  *string       // chef de bord saisi ; nul : le navigateur (RG-NAV-36)
+	numero                                int           // numéro de la navigation pour son bateau (RG-NAV-40)
+	casesAmis                             []caseAmiJSON // cases de l'écran de démarrage (RG-NAV-25) ; nulles avant TODO-4.26
 }
 
 const colonnesNav = `id, navigateur_id, bateau_id, coalesce(appareil_id::text, ''), nom, destination, frequence_minutes, parametres,
 	personnes_a_bord, personnes_alertees::text[], debut_enregistre, fin_enregistree, debut, fin, meteo_depart, meteo_arrivee,
-	epuise_le, cloture_automatique_le, supprimee_le, empreinte, version, decalage_minutes, chef_de_bord, numero`
+	epuise_le, cloture_automatique_le, supprimee_le, empreinte, version, decalage_minutes, chef_de_bord, numero, cases_amis`
 
 func lireNav(l pgx.Row) (navLigne, error) {
 	var n navLigne
 	err := l.Scan(&n.id, &n.navigateur, &n.bateau, &n.appareil, &n.nom, &n.destination, &n.frequence, &n.parametres,
 		&n.personnes, &n.alertees, &n.debutEnr, &n.finEnr, &n.debut, &n.fin, &n.meteoDepart, &n.meteoArrivee,
-		&n.epuise, &n.cloture, &n.supprimee, &n.empreinte, &n.version, &n.decalage, &n.chef, &n.numero)
+		&n.epuise, &n.cloture, &n.supprimee, &n.empreinte, &n.version, &n.decalage, &n.chef, &n.numero, &n.casesAmis)
 	return n, err
 }
 
@@ -344,6 +345,7 @@ type navigationJSON struct {
 	AppareilID                string           `json:"appareilId,omitempty"`         // téléphone qui l'a démarrée (RG-NAV-39), pour son navigateur
 	TelephonesRejoints        []string         `json:"telephonesRejoints,omitempty"` // téléphones qui l'ont rejointe (RG-NAV-39)
 	Amis                      []amiJSON        `json:"amis,omitempty"`               // RG-PAR-08, D-186
+	CasesAmis                 []caseAmiJSON    `json:"casesAmis,omitempty"`          // cases de l'écran de démarrage (RG-NAV-25), pour son navigateur
 	AdressePage               string           `json:"adressePage,omitempty"`
 	PrecedenteID              string           `json:"precedenteId,omitempty"` // navigation précédente du même bateau (RG-WEB-13), dans le détail
 	SuivanteID                string           `json:"suivanteId,omitempty"`   // navigation suivante du même bateau (RG-WEB-13), dans le détail
@@ -477,6 +479,7 @@ func (a *app) detailler(ctx context.Context, n navLigne, role string) (navigatio
 		if r.TelephonesRejoints, err = a.telephonesRejoints(ctx, n.id); err != nil {
 			return r, err
 		}
+		r.CasesAmis = n.casesAmis // RG-NAV-25 : pour le navigateur seul
 	}
 	amis, err := a.amisQuiSuivent(ctx, n)
 	if err != nil {
@@ -564,6 +567,7 @@ type demarrageJSON struct {
 	Parametres        json.RawMessage  `json:"parametres"`
 	PersonnesABord    int              `json:"personnesABord"`
 	PersonnesAlertees *[]string        `json:"personnesAlertees"`
+	CasesAmis         *[]caseAmiJSON   `json:"casesAmis"`
 	ChefDeBord        *string          `json:"chefDeBord"`
 	Debut             evenementJSON    `json:"debut"`
 	web               bool             // démarrage depuis l'Application web, sans téléphone (RG-WEB-06)
@@ -578,6 +582,9 @@ func (d *demarrageJSON) empreinte() []byte {
 		d.PersonnesABord, d.PersonnesAlertees, d.Debut.empreinte("")}
 	if d.ChefDeBord != nil { // absent : même empreinte qu'avant le chef de bord
 		l = append(l, *d.ChefDeBord)
+	}
+	if d.CasesAmis != nil { // absentes : même empreinte qu'avant les cases (TODO-4.26)
+		l = append(l, *d.CasesAmis)
 	}
 	b, _ := json.Marshal(l)
 	h := sha256.Sum256(b)
@@ -614,6 +621,9 @@ func (a *app) demarrer(ctx context.Context, utilisateur, id string, d demarrageJ
 				return 0, navigationJSON{}, errInvalide("Personne alertée invalide.")
 			}
 		}
+	}
+	if err := d.normaliserCases(); err != nil {
+		return 0, navigationJSON{}, err
 	}
 	var err error
 	if d.ChefDeBord, err = texteChef(d.ChefDeBord); err != nil {
@@ -695,10 +705,10 @@ func (a *app) demarrer(ctx context.Context, utilisateur, id string, d demarrageJ
 		return 0, navigationJSON{}, err
 	}
 	_, err = tx.Exec(ctx, `INSERT INTO navigations (id, navigateur_id, bateau_id, appareil_id, nom, destination, frequence_minutes,
-		parametres, personnes_a_bord, personnes_alertees, debut_enregistre, debut, empreinte, decalage_minutes, chef_de_bord, numero)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $11, $12, $13, $14, $15)`,
+		parametres, personnes_a_bord, personnes_alertees, debut_enregistre, debut, empreinte, decalage_minutes, chef_de_bord, numero, cases_amis)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $11, $12, $13, $14, $15, $16)`,
 		id, utilisateur, d.BateauID, appareil, nom, d.Destination, d.FrequenceMinutes, jsonOuNul(d.Parametres),
-		d.PersonnesABord, d.PersonnesAlertees, d.Debut.HeureAcquisition, emp, decalageHoraire(d.Debut.HeureAcquisition), d.ChefDeBord, numero)
+		d.PersonnesABord, d.PersonnesAlertees, d.Debut.HeureAcquisition, emp, decalageHoraire(d.Debut.HeureAcquisition), d.ChefDeBord, numero, d.CasesAmis)
 	if estDoublon(err) {
 		return 0, navigationJSON{}, &erreurAPI{http.StatusConflict, "navigation_en_cours",
 			"Une navigation est déjà en cours sur ce bateau ou sur ce téléphone.", 0}
