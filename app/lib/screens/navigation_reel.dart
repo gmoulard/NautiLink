@@ -2383,6 +2383,9 @@ class _ParametresNavigationScreenState
   int personnes = 1;
   int frequence = 60;
   final destination = TextEditingController();
+
+  /// Destination choisie sur une carte (RG-NAV-04, D-221).
+  PositionGps? point;
   final email = <String>{}, sms = <String>{}, seulement = <String>{};
   bool pret = false, envoi = false;
 
@@ -2398,6 +2401,7 @@ class _ParametresNavigationScreenState
     personnes = n.personnesABord.clamp(1, maxPersonnesABord).toInt();
     frequence = n.frequenceMinutes;
     destination.text = n.destination ?? '';
+    point = n.destinationPosition;
     for (final c in depot.contacts) {
       if (n.personnesAlertees.contains(c.id)) email.add(c.id);
       if (n.recoitSms(c.id)) sms.add(c.id);
@@ -2419,6 +2423,7 @@ class _ParametresNavigationScreenState
     final refus = await depot.changerParametres(
       bateau: depot.bateaux.where((b) => b.id == bateauId).firstOrNull,
       destination: destination.text,
+      destinationPosition: point,
       personnesABord: personnes,
       frequenceMinutes: frequence,
       casesAmis: NavigationLocale.cases(
@@ -2489,6 +2494,40 @@ class _ParametresNavigationScreenState
               border: const OutlineInputBorder(),
             ),
           ),
+          // RG-NAV-04, D-221 : ou un point choisi sur une carte.
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              key: const Key('params-destination-map'),
+              icon: const Icon(Icons.map_outlined),
+              label: Text(l.destinationOnMap),
+              onPressed: () async {
+                final p = await Navigator.of(context).push<PositionGps>(
+                  MaterialPageRoute(
+                    builder: (_) => DestinationCarteScreen(
+                      initiale: point ?? depot.positions.derniereConnue,
+                    ),
+                  ),
+                );
+                if (p != null && mounted) setState(() => point = p);
+              },
+            ),
+          ),
+          if (point != null)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.place, color: NlColors.teal),
+              title: Text(
+                l.destinationPoint(coordonnees(point!)),
+                key: const Key('params-destination-point'),
+              ),
+              trailing: IconButton(
+                key: const Key('params-destination-remove'),
+                tooltip: l.destinationRemovePoint,
+                icon: const Icon(Icons.close),
+                onPressed: () => setState(() => point = null),
+              ),
+            ),
           const SizedBox(height: 16),
           DropdownButtonFormField<int>(
             key: const Key('params-persons'),

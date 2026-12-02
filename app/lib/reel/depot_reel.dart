@@ -433,6 +433,7 @@ class DepotReel extends Depot {
   Future<ErreurApi?> changerParametres({
     BateauNl? bateau,
     String? destination,
+    PositionGps? destinationPosition,
     int? personnesABord,
     int? frequenceMinutes,
     List<Map<String, Object?>>? casesAmis,
@@ -440,6 +441,7 @@ class DepotReel extends Depot {
     final ajoutes = await conduite.changerParametres(
       bateau: bateau,
       destination: destination,
+      destinationPosition: destinationPosition,
       personnesABord: personnesABord,
       frequenceMinutes: frequenceMinutes,
       casesAmis: casesAmis,
@@ -587,6 +589,9 @@ class DepotReel extends Depot {
             (detail['personnesABord'] as num?)?.toInt() ??
             session.dernierNombrePersonnes,
         destination: dest is Map ? dest['texte'] as String? : null,
+        destinationPosition: dest is Map
+            ? PositionGps.depuisJson(dest['position'])
+            : null,
         chefDeBord: (detail['chefDeBord'] as String?)?.trim(),
         // Cases relues du serveur (RG-NAV-25) ; sans elles, tous les amis
         // (RG-NAV-33, D-176).

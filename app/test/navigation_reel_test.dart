@@ -357,6 +357,30 @@ void main() {
       expect(gps.frequenceSuivie, const Duration(minutes: 120));
     });
 
+    test('destination choisie sur une carte dans « Paramètres navigation », puis retirée (RG-NAV-04, D-221)', () async {
+      final d = await connecte();
+      final n = await demarrer(d, destination: 'Houat');
+      final p = PositionGps(
+        latitude: 47.39,
+        longitude: -2.96,
+        heureAcquisition: DateTime.utc(2026, 11, 25, 9),
+      );
+      await d.changerParametres(destination: 'Houat', destinationPosition: p);
+      final c = serveur.parametresRecus.last['destination'] as Map;
+      expect(c['texte'], 'Houat');
+      expect((c['position'] as Map)['latitude'], 47.39);
+      expect(n.destinationPosition?.longitude, -2.96);
+      // Même destination : rien n'est renvoyé.
+      await d.actualiser();
+      final avant = serveur.parametresRecus.length;
+      await d.changerParametres(destination: 'Houat', destinationPosition: p);
+      expect(serveur.parametresRecus, hasLength(avant));
+      // Point retiré : le texte seul.
+      await d.changerParametres(destination: 'Houat');
+      expect(serveur.parametresRecus.last['destination'], {'texte': 'Houat'});
+      expect(n.destinationPosition, isNull);
+    });
+
     test('événements « paramètres » du serveur dans le journal du téléphone, à leur heure (RG-NAV-42, D-221)', () async {
       final d = await connecte();
       final n = await demarrer(d);

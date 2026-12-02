@@ -96,7 +96,12 @@ class NavigationLocale {
     this.parametresEnAttente,
     this.chefDeBord,
     this.curseurJournal,
+    this.destinationPosition,
   }) : journal = journal ?? [];
+
+  /// Destination choisie sur une carte (RG-NAV-04), changeable par
+  /// « Paramètres navigation » (D-221).
+  PositionGps? destinationPosition;
 
   /// Curseur `depuis` du journal relu du serveur (événements « paramètres »,
   /// D-221).
@@ -203,6 +208,7 @@ class NavigationLocale {
     'parametresEnAttente': ?parametresEnAttente,
     'chefDeBord': ?chefDeBord,
     'curseurJournal': ?curseurJournal,
+    'destinationPosition': ?destinationPosition?.versJson(),
   };
 
   static DateTime? _h(Object? v) =>
@@ -252,6 +258,7 @@ class NavigationLocale {
           : null,
       chefDeBord: j['chefDeBord'] as String?,
       curseurJournal: j['curseurJournal'] as String?,
+      destinationPosition: PositionGps.depuisJson(j['destinationPosition']),
     );
   }
 
@@ -442,22 +449,35 @@ class ConduiteNavigation extends ChangeNotifier {
   Future<List<String>> changerParametres({
     BateauNl? bateau,
     String? destination,
+    PositionGps? destinationPosition,
     int? personnesABord,
     int? frequenceMinutes,
     List<Map<String, Object?>>? casesAmis,
   }) async {
     final n = _nav;
     if (n == null) return const [];
+    bool memePoint(PositionGps? a, PositionGps? b) =>
+        a?.latitude == b?.latitude && a?.longitude == b?.longitude;
     final corps = <String, Object?>{...?n.parametresEnAttente};
     if (bateau != null && bateau.id != n.bateauId) {
       n.bateauId = bateau.id;
       n.bateauNom = bateau.nom;
       corps['bateauId'] = bateau.id;
     }
+    // Destination en texte et point choisi sur une carte (RG-NAV-04, D-221) ;
+    // [destination] nulle : inchangée.
     final dest = destination?.trim();
-    if (dest != null && dest != (n.destination ?? '')) {
+    if (dest != null &&
+        (dest != (n.destination ?? '') ||
+            !memePoint(destinationPosition, n.destinationPosition))) {
       n.destination = dest.isEmpty ? null : dest;
-      corps['destination'] = dest.isEmpty ? null : {'texte': dest};
+      n.destinationPosition = destinationPosition;
+      corps['destination'] = dest.isEmpty && destinationPosition == null
+          ? null
+          : {
+              if (dest.isNotEmpty) 'texte': dest,
+              'position': ?destinationPosition?.versJson(),
+            };
     }
     if (personnesABord != null && personnesABord != n.personnesABord) {
       n.personnesABord = personnesABord;
@@ -526,8 +546,13 @@ class ConduiteNavigation extends ChangeNotifier {
     }
     final dest = d['destination'];
     final texte = dest is Map ? dest['texte'] as String? : null;
-    if (d.containsKey('destination') && texte != n.destination) {
+    final point = dest is Map ? PositionGps.depuisJson(dest['position']) : null;
+    if (d.containsKey('destination') &&
+        (texte != n.destination ||
+            point?.latitude != n.destinationPosition?.latitude ||
+            point?.longitude != n.destinationPosition?.longitude)) {
       n.destination = texte;
+      n.destinationPosition = point;
       change = true;
     }
     final p = (d['personnesABord'] as num?)?.toInt();
@@ -831,6 +856,7 @@ class ConduiteNavigation extends ChangeNotifier {
       frequenceMinutes: frequenceMinutes,
       personnesABord: personnesABord,
       destination: dest,
+      destinationPosition: destinationPosition,
       personnesAlertees: personnesAlertees,
       personnesSms: personnesSms,
       alerteSeulement: alerteSeulement,
