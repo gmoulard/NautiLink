@@ -1,0 +1,186 @@
+name: AppIphoneIPA
+
+# Construit l'application iPhone de l'application Flutter (app/) (D-214) :
+#   nautilink-ios-non-signe.ipa  vraie application (NAUTILINK_MODE=reel), non signée
+#                                (pas de signature pour le site, D-191) : installée avec
+#                                AltStore ou Sideloadly et un identifiant Apple ;
+#                                plus d'IPA de démonstration (D-191)
+#   COMMITS.txt                  « fichier commit version build » de l'IPA
+# L'IPA est publiée en artefact « ipa » ; le workflow « vitrine » la reprend pour
+# le site GitHub Pages.
+# App Store (D-194, TODO-10.9) : le job « ios » construit aussi une version
+# signée et l'envoie à App Store Connect quand les secrets APPLE_TEAM_ID,
+# APP_STORE_CONNECT_KEY_ID, APP_STORE_CONNECT_ISSUER_ID et
+# APP_STORE_CONNECT_KEY_P8 sont posés (guide : docs/etudes/app-store.md) ; sans
+# eux l'étape est sautée, sans échec.
+# Versions (D-128, docs/09-versions.md) : version de app/pubspec.yaml ; build =
+# nombre de commits de main (git rev-list --count HEAD), le même que l'APK du
+# même commit (D-217).
+# Déclenchement : les mêmes cas que l'APK (D-191) : push sur main qui touche
+# app/, le mémo sécurité intégré à l'application (site/index.html,
+# site/memo.css : RG-SOS-22, D-192) ou ce fichier ; lancement manuel
+# (Actions → AppIphoneIPA → Run workflow).
+on:
+  push:
+    branches: [main]
+    paths: ["app/**", "site/index.html", "site/memo.css", ".github/workflows/AppIphoneIPA.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-iphone
+  cancel-in-progress: false
+
+env:
+  FLUTTER_VERSION: "3.47.9"
+  IPA_PROD: nautilink-ios-non-signe.ipa
+
+jobs:
+  tests:
+    # Sur Ubuntu, avant la construction sur macOS (plus chère).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Tests
+        working-directory: app
+        run: |
+          ./outils/copier-memo.sh   # mémo sécurité en mer, tiré de site/index.html (RG-SOS-22, D-192)
+          flutter pub get
+          flutter analyze
+          flutter test
+
+  ios:
+    needs: tests
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # build = nombre de commits (D-217)
+      - id: v
+        name: Version et build
+        run: |
+          # Version de l'application : partie avant « + » de app/pubspec.yaml.
+          version=$(sed -nE 's/^version: *([^+ ]+).*/\1/p' app/pubspec.yaml)
+          build=$(git rev-list --count HEAD)
+          {
+            echo "version=$version"; echo "build=$build"
+            echo "defines=--build-number=$build --dart-define=NAUTILINK_VERSION=$version --dart-define=NAUTILINK_BUILD=$build --dart-define=NAUTILINK_COMMIT=$GITHUB_SHA"
+          } >> "$GITHUB_OUTPUT"
+          echo "Application V$version, build $build, commit ${GITHUB_SHA::7}"
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Application iPhone non signée (vraie application, D-191)
+        working-directory: app
+        env:
+          DEFINES: ${{ steps.v.outputs.defines }}
+          VERSION: ${{ steps.v.outputs.version }}
+          BUILD: ${{ steps.v.outputs.build }}
+        run: |
+          ./outils/copier-memo.sh   # mémo sécurité en mer, tiré de site/index.html (RG-SOS-22, D-192)
+          flutter pub get
+          # Mêmes définitions que l'APK de production.
+          flutter build ios --release --no-codesign $DEFINES --dart-define=NAUTILINK_MODE=reel
+          rm -rf ipa && mkdir -p ipa/Payload ../livrables
+          cp -R build/ios/iphoneos/Runner.app ipa/Payload/
+          (cd ipa && zip -qr "../../livrables/$IPA_PROD" Payload)
+          echo "$IPA_PROD $GITHUB_SHA $VERSION $BUILD" > ../livrables/COMMITS.txt
+          cat ../livrables/COMMITS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ipa
+          path: livrables
+          if-no-files-found: error
+          retention-days: 90
+      # Version signée pour l'App Store (D-194, TODO-10.9), après l'IPA non
+      # signée, toujours publiée sur le site. Signature automatique gérée par
+      # Apple (« cloud signing ») avec la clé d'API App Store Connect ; envoi à
+      # App Store Connect (TestFlight interne, puis soumission à la main).
+      # Un échec ici ne retire pas l'IPA non signée (continue-on-error) :
+      # il se lit dans le journal de l'étape et dans le résumé de l'exécution.
+      - name: App Store (version signée envoyée à App Store Connect, D-194)
+        continue-on-error: true
+        working-directory: app
+        env:
+          DEFINES: ${{ steps.v.outputs.defines }}
+          BUILD: ${{ steps.v.outputs.build }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          # Contenu du fichier AuthKey_<id>.p8 tel quel (texte « -----BEGIN
+          # PRIVATE KEY----- … ») ; une version en base64 est aussi acceptée.
+          ASC_KEY_P8: ${{ secrets.APP_STORE_CONNECT_KEY_P8 }}
+        run: |
+          manquants=""
+          [ -n "$APPLE_TEAM_ID" ] || manquants="$manquants APPLE_TEAM_ID"
+          [ -n "$ASC_KEY_ID" ] || manquants="$manquants APP_STORE_CONNECT_KEY_ID"
+          [ -n "$ASC_ISSUER_ID" ] || manquants="$manquants APP_STORE_CONNECT_ISSUER_ID"
+          [ -n "$ASC_KEY_P8" ] || manquants="$manquants APP_STORE_CONNECT_KEY_P8"
+          if [ -n "$manquants" ]; then
+            echo "::notice title=App Store::Étape sautée : secrets absents :$manquants (guide : docs/etudes/app-store.md)"
+            exit 0
+          fi
+          # Clé d'API : seulement sur la machine de construction, effacée à la fin.
+          dossier="$HOME/.appstoreconnect/private_keys"
+          cle="$dossier/AuthKey_$ASC_KEY_ID.p8"
+          mkdir -p "$dossier"
+          trap 'rm -f "$cle"' EXIT
+          (
+            umask 077
+            if printf '%s' "$ASC_KEY_P8" | grep -q 'BEGIN PRIVATE KEY'; then
+              printf '%s\n' "$ASC_KEY_P8" > "$cle"
+            else
+              printf '%s' "$ASC_KEY_P8" | base64 --decode > "$cle"
+            fi
+          )
+          if ! grep -q 'BEGIN PRIVATE KEY' "$cle"; then
+            echo "::error title=App Store::APP_STORE_CONNECT_KEY_P8 n'est pas le contenu d'un fichier .p8"
+            exit 1
+          fi
+          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$cle"
+                -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+          # Réglages Flutter (définitions, numéro de build, version de
+          # pubspec.yaml) sans construire : xcodebuild compile ensuite le code
+          # Dart en mode release, avec les mêmes définitions que l'IPA non signée.
+          # --no-codesign : Flutter ne cherche pas de certificat ; xcodebuild signe ensuite
+          # avec la clé d'API (signature gérée par Apple).
+          flutter build ios --release --config-only --no-codesign $DEFINES --dart-define=NAUTILINK_MODE=reel
+          archive="$RUNNER_TEMP/NautiLink.xcarchive"
+          export_dir="$RUNNER_TEMP/app-store"
+          rm -rf "$archive" "$export_dir"
+          xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$archive" \
+            "${AUTH[@]}" DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic \
+            archive
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>export</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>teamID</key><string>$APPLE_TEAM_ID</string>
+            <key>uploadSymbols</key><true/>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict>
+          </plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath "$archive" -exportPath "$export_dir" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" "${AUTH[@]}"
+          ipa=$(ls "$export_dir"/*.ipa | head -n 1)
+          echo "IPA de l'App Store : $ipa"
+          # altool lit la clé dans ~/.appstoreconnect/private_keys/AuthKey_<id>.p8.
+          xcrun altool --upload-app --type ios --file "$ipa" \
+            --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+          version=$(sed -nE 's/^version: *([^+ ]+).*/\1/p' pubspec.yaml)
+          echo "::notice title=App Store::Version $version, build $BUILD envoyée à App Store Connect (traitement par Apple : 10 à 30 minutes, puis TestFlight)"

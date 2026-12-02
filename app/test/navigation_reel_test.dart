@@ -312,6 +312,51 @@ void main() {
       },
     );
 
+    test('« Paramètres navigation » : hors connexion gardés et envoyés au retour, minuterie recalée, repris du serveur (RG-NAV-42, RG-COM-05)', () async {
+      final d = await connecte();
+      final n = await demarrer(d);
+      await Future<void>.delayed(Duration.zero);
+      expect(gps.frequenceSuivie, const Duration(minutes: 60));
+      serveur.coupe = true;
+      final refus = await d.changerParametres(
+        personnesABord: 4,
+        frequenceMinutes: 15,
+        destination: 'Houat',
+      );
+      expect(refus, isNull);
+      expect(serveur.parametresRecus, isEmpty);
+      expect(n.parametresEnAttente, {
+        'personnesABord': 4,
+        'frequenceMinutes': 15,
+        'destination': {'texte': 'Houat'},
+      });
+      // Minuterie des positions automatiques recalée à la nouvelle fréquence.
+      expect(gps.frequenceSuivie, const Duration(minutes: 15));
+      expect(d.conduite.prochaineAutomatique, n.debut.add(const Duration(minutes: 15)));
+
+      // Gardés après une fermeture forcée, envoyés au retour de la connexion.
+      final d2 = serveur.depot(session, base, positions: gps, horloge: () => heure);
+      await d2.ouvrir();
+      expect(d2.conduite.enCours!.parametresEnAttente, isNotNull);
+      serveur.coupe = false;
+      await d2.actualiser();
+      expect(serveur.parametresRecus.last['frequenceMinutes'], 15);
+      expect(d2.conduite.enCours!.parametresEnAttente, isNull);
+
+      // Changés sur l'Application web : repris à la relecture.
+      serveur.demarrees[n.id]!['personnesABord'] = 6;
+      serveur.demarrees[n.id]!['frequenceMinutes'] = 120;
+      serveur.demarrees[n.id]!['casesAmis'] = [
+        {'contactId': 'c1', 'alerteSeulement': false, 'email': true, 'sms': true},
+      ];
+      await d2.actualiser();
+      final m = d2.conduite.enCours!;
+      expect(m.personnesABord, 6);
+      expect(m.frequenceMinutes, 120);
+      expect(m.alerteSeule('c1'), isFalse);
+      expect(gps.frequenceSuivie, const Duration(minutes: 120));
+    });
+
     test('hors connexion : positions gardées sur le téléphone, envoyées au retour dans l\'ordre d\'acquisition (RG-GPS-04)', () async {
       final d = await connecte();
       await demarrer(d);

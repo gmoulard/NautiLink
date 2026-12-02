@@ -22,6 +22,9 @@
   "back": "Back",
   "noVoyageInProgress": "No voyage in progress.",
   "logbook": "Logbook",
+  "voyageParams": "Voyage settings",
+  "voyageParamsSaved": "Voyage settings saved and recorded in the logbook.",
+  "voyageParamsPending": "Voyage settings kept on the phone, sent when the connection returns.",
   "distanceNm": "{distance} nautical miles",
 
   "chooseTitle": "NautiLink · demo",

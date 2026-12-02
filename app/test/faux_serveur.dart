@@ -91,6 +91,9 @@ class FauxServeurNautiLink {
   final alertesRecues = <String, Object?>{};
   final fichiers = <String, (String?, int)>{};
 
+  /// Corps reçus par `PATCH /v1/navigations/{id}/parametres` (RG-NAV-42).
+  final parametresRecus = <Map<String, Object?>>[];
+
   /// Navigations démarrées depuis le téléphone (identifiant → résumé).
   final demarrees = <String, Map<String, Object?>>{};
 
@@ -482,6 +485,21 @@ class FauxServeurNautiLink {
         'supprimes': [],
         'curseur': '${journaux[chemin.split('/')[3]]!.length}',
       });
+    }
+    // « Paramètres navigation » (RG-NAV-42).
+    if (r.method == 'PATCH' &&
+        chemin.startsWith('/v1/navigations/') &&
+        chemin.endsWith('/parametres')) {
+      final id = chemin.split('/')[3];
+      final c = jsonDecode(r.body) as Map<String, Object?>;
+      parametresRecus.add(c);
+      final n = demarrees[id];
+      if (n == null) return erreur(404, 'introuvable', 'Introuvable.');
+      for (final k in ['personnesABord', 'frequenceMinutes', 'casesAmis']) {
+        if (c.containsKey(k)) n[k] = c[k];
+      }
+      if (c.containsKey('destination')) n['destination'] = c['destination'];
+      return reponse(200, n);
     }
     if (r.method == 'GET' && chemin.startsWith('/v1/navigations/')) {
       final id = chemin.split('/').last;

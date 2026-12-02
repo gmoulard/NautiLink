@@ -328,9 +328,16 @@ class SmsNavigation {
     String? note,
     String? evenementId,
     String? photo,
+    Set<String>? pour,
   }) async {
     if (!disponible) return (IssueSms.aucun, 0);
-    final dests = destinataires(n, type, defaut);
+    // [pour] : ces amis seulement, et la copie au navigateur (SMS de début
+    // d'un ami ajouté en cours de navigation, RG-NAV-42).
+    final dests = [
+      for (final x in destinataires(n, type, defaut))
+        if (pour == null || x.contactId == null || pour.contains(x.contactId))
+          x,
+    ];
     if (dests.isEmpty) {
       return (
         prevu(n, type, defaut) ? IssueSms.sansDestinataire : IssueSms.desactive,

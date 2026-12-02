@@ -139,7 +139,7 @@ Les propositions ont été validées ([D-96](07-decisions.md#d-96)) ; ce qui res
 
 | | Développement | Test | Production |
 |---|---|---|---|
-| Où | Poste du développeur | Tout poste avec Docker, et le workflow « Serveur » de GitHub (tâche `essai`) | Bêta : Raspberry Pi sous pi-appliance ([D-62](07-decisions.md#d-62)) ; après la bêta : serveur virtuel dans l'Union européenne ([D-96](07-decisions.md#d-96)) |
+| Où | Poste du développeur | Tout poste avec Docker, et le workflow « webSite » de GitHub (tâche `essai`) | Bêta : Raspberry Pi sous pi-appliance ([D-62](07-decisions.md#d-62)) ; après la bêta : serveur virtuel dans l'Union européenne ([D-96](07-decisions.md#d-96)) |
 | Serveur | `go run .` dans `server/` | Image construite depuis `server/` ([`compose.test.yaml`](../server/compose.test.yaml)) | Image publiée `ghcr.io/gmoulard/nautilink-serveur`, installée par « Docker Compose libre » ([`compose.yaml`](../server/compose.yaml)) |
 | Base | PostgreSQL de `compose.test.yaml`, joint sur `127.0.0.1:5432` | PostgreSQL vide et jetable (en mémoire), effacé à l'arrêt | Bêta : service `base` de `compose.yaml`, volume `nautilink-base`, sauvegarde chaque nuit (RG-DON-02, [Q-85](06-questions-ouvertes.md#q-85)) |
 | E-mails | Mailpit de `compose.test.yaml` (`http://127.0.0.1:8025`) | Mailpit : capturés, aucun e-mail réel | Relais de pi-appliance, puis celui de l'hébergeur (SPF, DKIM, DMARC) |

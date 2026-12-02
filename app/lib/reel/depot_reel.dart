@@ -361,6 +361,7 @@ class DepotReel extends Depot {
       // Modifications des contacts et des paramètres gardées sur le téléphone
       // d'abord, puis relecture (RG-CTC-03, RG-PRM-02, D-136).
       await compte.envoyer();
+      await envoyerParametres();
       final profil = await api.appelObjet('GET', '/v1/compte');
       await base.ecrireCopie('profil', profil, maintenant);
 
@@ -424,8 +425,68 @@ class DepotReel extends Depot {
     _notifier();
   }
 
+  /// « Paramètres navigation » (RG-NAV-42) : changements appliqués sur le
+  /// téléphone, puis envoyés au serveur ; hors connexion, gardés et envoyés
+  /// à la relecture suivante (RG-COM-05). Sur Android, SMS de début, avec la
+  /// position actuelle, aux amis qui entrent dans les destinataires des SMS
+  /// (D-216, D-217). Rend le refus du serveur, s'il y en a un.
+  Future<ErreurApi?> changerParametres({
+    BateauNl? bateau,
+    String? destination,
+    int? personnesABord,
+    int? frequenceMinutes,
+    List<Map<String, Object?>>? casesAmis,
+  }) async {
+    final ajoutes = await conduite.changerParametres(
+      bateau: bateau,
+      destination: destination,
+      personnesABord: personnesABord,
+      frequenceMinutes: frequenceMinutes,
+      casesAmis: casesAmis,
+    );
+    final n = conduite.enCours;
+    if (n != null && ajoutes.isNotEmpty && canalSms.disponible) {
+      final p = await positions.positionActuelle();
+      await sms.ordinaire(
+        n,
+        'debut',
+        defaut: parametres,
+        position: p,
+        evenementId: file.nouvelId(),
+        pour: ajoutes.toSet(),
+      );
+    }
+    final refus = await envoyerParametres();
+    _notifier();
+    return refus;
+  }
+
+  /// Envoie les changements de « Paramètres navigation » qui attendent ;
+  /// refus du serveur : abandonnés, rendus pour être affichés.
+  Future<ErreurApi?> envoyerParametres() async {
+    final n = conduite.enCours;
+    final corps = n?.parametresEnAttente;
+    if (n == null || corps == null) return null;
+    try {
+      final r = await api.appelObjet(
+        'PATCH',
+        '/v1/navigations/${n.id}/parametres',
+        json: corps,
+      );
+      await conduite.parametresRecus(corps);
+      await conduite.reprendreParametres(r);
+      return null;
+    } on HorsConnexion {
+      return null;
+    } on ErreurApi catch (e) {
+      if (e.statut == 401 || e.statut >= 500) return null;
+      await conduite.parametresRecus(corps);
+      return e;
+    }
+  }
+
   /// Navigation du téléphone d'après la liste reçue : nom donné par le serveur
-  /// (RG-NAV-17).
+  /// (RG-NAV-17) ; paramètres changés ailleurs (RG-NAV-42).
   Future<void> _rapprocherNavigation() async {
     final n = conduite.enCours;
     if (n == null) return;
@@ -435,6 +496,15 @@ class DepotReel extends Depot {
       if (r.id != n.id) continue;
       if (r.enCours) {
         await conduite.nommer(r.nom);
+        if (n.parametresEnAttente == null) {
+          try {
+            await conduite.reprendreParametres(
+              await api.appelObjet('GET', '/v1/navigations/${n.id}'),
+            );
+          } catch (e) {
+            debugPrint('Paramètres de la navigation : $e');
+          }
+        }
       } else {
         // Terminée sur un autre support ou clôturée par le serveur (D-140).
         await conduite.oublierTerminee();

@@ -1590,6 +1590,21 @@ class _NavigationReelScreenState extends State<NavigationReelScreen> {
                               ? () => _actionsEvenement(depot, n, e)
                               : null,
                         ),
+                      // RG-NAV-42 : « Paramètres navigation » sous le journal.
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: TextButton.icon(
+                          key: const Key('voyage-params'),
+                          icon: const Icon(Icons.tune),
+                          label: Text(l.voyageParams),
+                          onPressed: () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) =>
+                                  const ParametresNavigationScreen(),
+                            ),
+                          ),
+                        ),
+                      ),
                       const PiedDePage(),
                     ],
                   ),
@@ -2337,6 +2352,232 @@ class _DestinationCarteScreenState extends State<DestinationCarteScreen> {
                 ),
               ),
             ),
+          const PiedDePage(),
+        ],
+      ),
+    );
+  }
+}
+
+// ------------------------------------------------- paramètres navigation
+
+/// « Paramètres navigation » (RG-NAV-42, D-216) : bateau, destination,
+/// personnes à bord, fréquence et personnes alertées avec leurs cases de la
+/// navigation en cours, changés par le serveur ; hors connexion, gardés sur
+/// le téléphone et envoyés au retour (RG-COM-05).
+class ParametresNavigationScreen extends StatefulWidget {
+  const ParametresNavigationScreen({super.key});
+
+  @override
+  State<ParametresNavigationScreen> createState() =>
+      _ParametresNavigationScreenState();
+}
+
+class _ParametresNavigationScreenState
+    extends State<ParametresNavigationScreen> {
+  String? bateauId;
+  int personnes = 1;
+  int frequence = 60;
+  final destination = TextEditingController();
+  final email = <String>{}, sms = <String>{}, seulement = <String>{};
+  bool pret = false, envoi = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (pret) return;
+    pret = true;
+    final depot = _depot(context);
+    final n = depot.conduite.enCours;
+    if (n == null) return;
+    bateauId = n.bateauId;
+    personnes = n.personnesABord.clamp(1, maxPersonnesABord).toInt();
+    frequence = n.frequenceMinutes;
+    destination.text = n.destination ?? '';
+    for (final c in depot.contacts) {
+      if (n.personnesAlertees.contains(c.id)) email.add(c.id);
+      if (n.recoitSms(c.id)) sms.add(c.id);
+      if (n.alerteSeule(c.id)) seulement.add(c.id);
+    }
+  }
+
+  @override
+  void dispose() {
+    destination.dispose();
+    super.dispose();
+  }
+
+  Future<void> _enregistrer() async {
+    final depot = _depot(context);
+    final l = AppLocalizations.of(context);
+    final messager = ScaffoldMessenger.of(context);
+    setState(() => envoi = true);
+    final refus = await depot.changerParametres(
+      bateau: depot.bateaux.where((b) => b.id == bateauId).firstOrNull,
+      destination: destination.text,
+      personnesABord: personnes,
+      frequenceMinutes: frequence,
+      casesAmis: NavigationLocale.cases(
+        [for (final c in depot.contacts) c.id],
+        email: email,
+        sms: depot.canalSms.disponible ? sms : null,
+        seulement: seulement,
+      ),
+    );
+    if (!mounted) return;
+    setState(() => envoi = false);
+    final attente = depot.conduite.enCours?.parametresEnAttente != null;
+    final texte = refus != null
+        ? (refus.message.isNotEmpty ? refus.message : l.errorGeneric)
+        : (attente ? l.voyageParamsPending : l.voyageParamsSaved);
+    messager.showSnackBar(
+      SnackBar(content: Text(texte, key: const Key('params-result'))),
+    );
+    if (refus == null) Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final depot = _depot(context);
+    final l = AppLocalizations.of(context);
+    final bateaux = depot.bateaux;
+    final amis = depot.contacts;
+    final smsCircuit = depot.canalSms.disponible;
+    final petit = Theme.of(context).textTheme.bodySmall;
+    if (!frequencies.contains(frequence)) frequence = 60;
+    Widget coche(String cle, Set<String> s, String id, bool possible) =>
+        Center(
+          child: Checkbox(
+            key: Key('params-$cle-$id'),
+            value: s.contains(id),
+            onChanged: possible
+                ? (v) => setState(() => v == true ? s.add(id) : s.remove(id))
+                : null,
+          ),
+        );
+    return Scaffold(
+      appBar: AppBar(title: Text(l.voyageParams)),
+      body: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          if (bateaux.any((b) => b.id == bateauId)) ...[
+            DropdownButtonFormField<String>(
+              key: const Key('params-boat'),
+              isExpanded: true,
+              initialValue: bateauId,
+              decoration: InputDecoration(
+                labelText: l.boat,
+                border: const OutlineInputBorder(),
+              ),
+              items: [
+                for (final b in bateaux)
+                  DropdownMenuItem(value: b.id, child: Text(b.nom)),
+              ],
+              onChanged: (v) => setState(() => bateauId = v ?? bateauId),
+            ),
+            const SizedBox(height: 16),
+          ],
+          TextField(
+            key: const Key('params-destination'),
+            controller: destination,
+            decoration: InputDecoration(
+              labelText: l.destinationOptional,
+              border: const OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 16),
+          DropdownButtonFormField<int>(
+            key: const Key('params-persons'),
+            isExpanded: true,
+            initialValue: personnes,
+            menuMaxHeight: 320,
+            decoration: InputDecoration(
+              labelText: l.personsOnBoard,
+              border: const OutlineInputBorder(),
+            ),
+            items: [
+              for (var i = 1; i <= maxPersonnesABord; i++)
+                DropdownMenuItem(value: i, child: Text('$i')),
+            ],
+            onChanged: (v) => setState(() => personnes = v ?? personnes),
+          ),
+          const SizedBox(height: 16),
+          DropdownButtonFormField<int>(
+            key: const Key('params-frequency'),
+            isExpanded: true,
+            initialValue: frequence,
+            decoration: InputDecoration(
+              labelText: l.autoFrequency,
+              border: const OutlineInputBorder(),
+            ),
+            items: [
+              for (final f in frequencies)
+                DropdownMenuItem(value: f, child: Text(frequencyLabel(l, f))),
+            ],
+            onChanged: (v) => setState(() => frequence = v ?? frequence),
+          ),
+          const SizedBox(height: 20),
+          Text(
+            l.alertedPersons,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          if (amis.isEmpty)
+            Text(l.noAlertablePerson)
+          else
+            Table(
+              columnWidths: const {
+                0: FlexColumnWidth(),
+                1: FixedColumnWidth(76),
+                2: FixedColumnWidth(60),
+                3: FixedColumnWidth(60),
+              },
+              defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+              children: [
+                TableRow(
+                  children: [
+                    const SizedBox.shrink(),
+                    Center(
+                      child: Text(
+                        l.alertOnly,
+                        style: petit,
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                    Center(child: Text(l.alertByEmail, style: petit)),
+                    if (smsCircuit)
+                      Center(child: Text(l.alertBySms, style: petit)),
+                  ],
+                ),
+                for (final c in amis)
+                  TableRow(
+                    children: [
+                      Text(c.nom),
+                      coche('only', seulement, c.id, true),
+                      coche(
+                        'email',
+                        email,
+                        c.id,
+                        (c.email?.trim().isNotEmpty ?? false) ||
+                            c.utilisateurId != null,
+                      ),
+                      if (smsCircuit)
+                        coche(
+                          'sms',
+                          sms,
+                          c.id,
+                          c.telephone?.trim().isNotEmpty ?? false,
+                        ),
+                    ],
+                  ),
+              ],
+            ),
+          const SizedBox(height: 20),
+          FilledButton(
+            key: const Key('params-save'),
+            onPressed: envoi ? null : _enregistrer,
+            child: Text(l.save),
+          ),
+          const SizedBox(height: 16),
           const PiedDePage(),
         ],
       ),

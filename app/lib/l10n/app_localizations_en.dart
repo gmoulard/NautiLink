@@ -68,6 +68,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logbook => 'Logbook';
 
   @override
+  String get voyageParams => 'Voyage settings';
+
+  @override
+  String get voyageParamsSaved =>
+      'Voyage settings saved and recorded in the logbook.';
+
+  @override
+  String get voyageParamsPending =>
+      'Voyage settings kept on the phone, sent when the connection returns.';
+
+  @override
   String distanceNm(String distance) {
     return '$distance nautical miles';
   }

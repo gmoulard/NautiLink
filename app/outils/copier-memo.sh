@@ -7,7 +7,7 @@
 # La même page est la copie hors ligne de l'application (assets/memo/securite.html)
 # et la page du site ouverte par le lien « Mémo sécurité en mer » des applications
 # et de l'Application web (site/memo.html, D-193) ; les deux sont versionnées.
-# Lancé par le workflow « Site GitHub Pages » avant chaque construction ;
+# Lancé par les workflows « AppAndroidAPK », « AppIphoneIPA » et « vitrine » avant chaque construction ;
 # l'essai test/memo_test.dart échoue si une copie n'est plus à jour.
 # Usage : outils/copier-memo.sh [fichier de sortie]   (par défaut les deux copies)
 set -eu

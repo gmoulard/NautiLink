@@ -48,7 +48,7 @@ android {
     }
 
     // Clé de signature fixe de la production (D-145) : fichier et mots de
-    // passe donnés par le workflow « Site GitHub Pages » à partir des secrets
+    // passe donnés par le workflow « AppAndroidAPK » à partir des secrets
     // ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS et
     // ANDROID_KEY_PASSWORD. Sans eux (poste de développement, démonstration),
     // clé de débogage comme avant.

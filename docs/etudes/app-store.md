@@ -49,7 +49,7 @@ Deux modes d'emploi pour l'utilisateur : la partie 1 pour l'iPhone (App Store, e
 
 Mode d'emploi pour l'utilisateur ([D-194](../07-decisions.md#d-194), TODO-10.9, TODO-10.7). Il suit l'ordre à respecter : chaque étape a besoin de la précédente. Compter une à deux heures pour la première fois, sans la relecture d'Apple (un à trois jours en général).
 
-Ce qui est automatique : à chaque changement de `app/` poussé sur `main`, le workflow « Site GitHub Pages » (`.github/workflows/pages.yml`, job « ios » sur macOS) construit l'IPA non signée du site (toujours publiée, pour Sideloadly et AltStore), puis, si les quatre secrets de l'étape 4 sont posés, une version signée pour l'App Store qu'il envoie à App Store Connect. Ce qui reste à la main : tout ce qui se passe dans les sites d'Apple (identifiant, application, clé, fiche, soumission), et la pose des secrets dans GitHub.
+Ce qui est automatique : à chaque changement de `app/` poussé sur `main`, le workflow « AppIphoneIPA » (`.github/workflows/AppIphoneIPA.yml`, job « ios » sur macOS, après les essais Flutter) construit l'IPA non signée du site (toujours publiée, pour Sideloadly et AltStore), puis, si les quatre secrets de l'étape 4 sont posés, une version signée pour l'App Store qu'il envoie à App Store Connect. Ce qui reste à la main : tout ce qui se passe dans les sites d'Apple (identifiant, application, clé, fiche, soumission), et la pose des secrets dans GitHub.
 
 Rien de secret ne va dans le dépôt ni dans une conversation : la clé `.p8` n'est collée que dans le formulaire des secrets de GitHub.
 
@@ -124,7 +124,7 @@ Le workflow écrit la clé dans `~/.appstoreconnect/private_keys/AuthKey_<Key ID
 
 ## 5. Premier envoi
 
-1. GitHub, onglet « Actions », workflow « Site GitHub Pages », « Run workflow » sur `main` (laisser la case « iphone » cochée), ou pousser un changement de `app/`.
+1. GitHub, onglet « Actions », workflow « AppIphoneIPA », « Run workflow » sur `main`, ou pousser un changement de `app/`.
 2. Dans l'exécution, job « ios », étape « App Store (version signée envoyée à App Store Connect, D-194) » : elle se termine par « Version …, build … envoyée à App Store Connect ». Compter 10 à 20 minutes pour le job.
 3. App Store Connect, « Apps », NautiLink, onglet « TestFlight » : le build apparaît « En traitement », puis prêt après **10 à 30 minutes** ; Apple envoie un e-mail. Pour l'essayer avant la soumission, l'ajouter à un groupe de testeurs internes (vous) et l'installer avec l'application TestFlight : c'est un essai privé, pas un TestFlight public ([D-194](../07-decisions.md#d-194)).
 
@@ -303,7 +303,7 @@ Identifiants à reprendre tels quels :
 
 En place :
 
-- l'APK de production est signé par le workflow « Site GitHub Pages » avec une **clé fixe** (secrets `ANDROID_KEYSTORE_*`, voir `app/README.md`) ;
+- l'APK de production est signé par le workflow « AppAndroidAPK » avec une **clé fixe** (secrets `ANDROID_KEYSTORE_*`, voir `app/README.md`) ;
 - l'achat unique est codé dans l'application (`app/lib/reel/achats.dart`) et vérifié par le serveur (`POST /v1/abonnement/google-play`, `server/achats.go`, TODO-5.8) ;
 - la suppression du compte existe dans l'application et l'Application web (RG-CPT-14), exigée aussi par Google Play ;
 - pas de localisation en arrière-plan (`ACCESS_BACKGROUND_LOCATION` absente du manifeste, D-51) : pas de déclaration à remplir pour elle.

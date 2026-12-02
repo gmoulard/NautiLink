@@ -22,6 +22,9 @@
   "back": "Retour",
   "noVoyageInProgress": "Aucune navigation en cours.",
   "logbook": "Journal de bord",
+  "voyageParams": "Paramètres navigation",
+  "voyageParamsSaved": "Paramètres de la navigation enregistrés et inscrits au journal de bord.",
+  "voyageParamsPending": "Paramètres de la navigation gardés sur le téléphone, envoyés au retour de la connexion.",
   "distanceNm": "{distance} milles",
   "@distanceNm": {"placeholders": {"distance": {"type": "String"}}},
 

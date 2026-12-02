@@ -1,0 +1,262 @@
+name: vitrine
+
+# Publie le site de présentation (site/) sur GitHub Pages (D-214, remplace
+# pages.yml), avec les applications construites par les workflows
+# « AppAndroidAPK » et « AppIphoneIPA » :
+#   site/app/                                  démonstration Web V0 (installable sur l'écran d'accueil)
+#   site/downloads/nautilink.apk               Android, vraie application (serveur vdl.moulard.org, D-129)
+#   site/downloads/nautilink-ios-non-signe.ipa iPhone, vraie application, non signée (AltStore, Sideloadly)
+#   site/downloads/nautilink-demo.apk          Android, démonstration V0
+#   site/downloads/SHA256SUMS.txt              empreintes des fichiers
+#   site/downloads/COMMITS.txt                 « fichier commit version build » de chaque application
+# La démonstration V0 est terminée et figée (D-144) : la démonstration Web est
+# toujours construite depuis le commit DEMO_V0_COMMIT, en version
+# DEMO_V0_VERSION, quel que soit l'état de app/.
+# APK et IPA : artefacts « apk » et « ipa » de la dernière exécution réussie
+# sur main de « AppAndroidAPK » et « AppIphoneIPA » (conservés 90 jours) ; un
+# artefact expiré ou absent : fichier repris du site publié, avec son commit.
+# Adresse de l'App Store (site/app-store.txt, vide tant que l'application n'est
+# pas acceptée, D-194) : blocs « app-store » de site/index.html montrés ou retirés.
+# Cadre « Application web » (D-207) : version du serveur de production, celle
+# de la dernière image publiée par le workflow « webSite ».
+# Versions (D-128, docs/09-versions.md) : site/VERSION pour le site ; build du
+# site = numéro d'exécution de ce workflow.
+#
+# Déclenchement :
+#   - push sur main qui touche site/ ou ce fichier : site reconstruit ;
+#   - fin réussie de « AppAndroidAPK », « AppIphoneIPA » ou « webSite » sur
+#     main : nouvelle APK, nouvelle IPA ou nouvelle image du serveur publiées ;
+#     pages du site reprises de l'artefact « site-source » de la dernière
+#     exécution réussie (reconstruites s'il manque) ;
+#   - lancement manuel (Actions → vitrine → Run workflow) : case « website »
+#     (pages du site et démonstration Web), cochée par défaut ; décochée, les
+#     pages sont reprises comme ci-dessus.
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", ".github/workflows/vitrine.yml"]
+  workflow_run:
+    workflows: ["AppAndroidAPK", "AppIphoneIPA", "webSite"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      website:
+        description: "Reconstruire le site et la démonstration Web"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  FLUTTER_VERSION: "3.47.9"
+  APK: nautilink-demo.apk
+  # Vraie application (NAUTILINK_MODE=reel, D-129).
+  APK_PROD: nautilink.apk
+  IPA_PROD: nautilink-ios-non-signe.ipa
+  # Démonstration V0, figée (D-144).
+  DEMO_V0_COMMIT: 8ac9c1af4f8b6be957ca8854770db6304e039a9a
+  DEMO_V0_VERSION: "0.0.1"
+
+jobs:
+  build:
+    # après un autre workflow : seulement s'il a réussi
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    env:
+      COMMIT: ${{ github.sha }}
+      BUILD: ${{ github.run_number }}
+      DEFINES_DEMO: --build-number=${{ github.run_number }} --dart-define=NAUTILINK_BUILD=${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # server/VERSION au commit du serveur de production
+      - name: Trouver le site déjà publié
+        id: precedent
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENEMENT: ${{ github.event_name }}
+          WEBSITE: ${{ inputs.website }}
+        run: |
+          if [ "$EVENEMENT" = push ] || { [ "$EVENEMENT" = workflow_dispatch ] && [ "$WEBSITE" = true ]; }; then
+            echo "website=true" >> "$GITHUB_OUTPUT"; echo "Site reconstruit"; exit 0
+          fi
+          for id in $(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/vitrine.yml/runs?status=success&per_page=30" --jq '.workflow_runs[].id'); do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/artifacts" \
+                 --jq '.artifacts[] | select(.name == "site-source" and (.expired | not)) | .id' | grep -q .; then
+              { echo "website=false"; echo "run=$id"; } >> "$GITHUB_OUTPUT"; echo "Site repris de l'exécution $id"; exit 0
+            fi
+          done
+          echo "website=true" >> "$GITHUB_OUTPUT"
+          echo "::notice::Aucun site publié à reprendre (artefact site-source expiré ou absent) : site reconstruit"
+      - name: Démonstration V0 figée (D-144)
+        if: steps.precedent.outputs.website == 'true'
+        run: |
+          git worktree add demo-v0 "$DEMO_V0_COMMIT"
+          (cd demo-v0/app && ./outils/copier-memo.sh)
+      - uses: subosito/flutter-action@v2
+        if: steps.precedent.outputs.website == 'true'
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Démonstration Web (V0 figée, D-144)
+        if: steps.precedent.outputs.website == 'true'
+        working-directory: demo-v0/app
+        run: |
+          flutter pub get
+          flutter build web --release --base-href /${{ github.event.repository.name }}/app/ --no-web-resources-cdn $DEFINES_DEMO --dart-define=NAUTILINK_VERSION=$DEMO_V0_VERSION --dart-define=NAUTILINK_COMMIT=$DEMO_V0_COMMIT
+      - uses: actions/download-artifact@v4
+        if: steps.precedent.outputs.website != 'true'
+        with:
+          name: site-source
+          path: precedent
+          run-id: ${{ steps.precedent.outputs.run }}
+          github-token: ${{ github.token }}
+      - name: APK et IPA des workflows d'application
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # dernier artefact non expiré <nom> d'une exécution réussie de <workflow> sur main
+          artefact() {  # artefact <workflow> <nom>
+            for id in $(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$1/runs?branch=main&status=success&per_page=30" --jq '.workflow_runs[].id'); do
+              if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/artifacts" \
+                   --jq ".artifacts[] | select(.name == \"$2\" and (.expired | not)) | .id" | grep -q .; then
+                gh run download "$id" -R "$GITHUB_REPOSITORY" -n "$2" -D "applis/$2"
+                echo "$2 repris de l'exécution $id de $1"; return 0
+              fi
+            done
+            echo "::warning::Aucun artefact $2 de $1 : fichiers repris du site publié"
+          }
+          artefact AppAndroidAPK.yml apk
+          artefact AppIphoneIPA.yml ipa
+          ls -lR applis 2>/dev/null || true
+      - id: pages
+        uses: actions/configure-pages@v5
+      - name: Assembler le site
+        env:
+          WEBSITE: ${{ steps.precedent.outputs.website }}
+          SITE: ${{ steps.pages.outputs.base_url }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # source/ : pages du site non complétées, démonstration Web et commit
+          # du site ; publiée en artefact pour être reprise quand le site n'est
+          # pas reconstruit.
+          mkdir -p source
+          if [ "$WEBSITE" = true ]; then
+            cp -r site source/site
+            cp -r demo-v0/app/build/web source/web
+            echo "$COMMIT" > source/SITE_COMMIT
+            tr -d '[:space:]' < site/VERSION > source/SITE_VERSION
+            echo "$BUILD" > source/SITE_BUILD
+          else
+            cp -r precedent/. source/
+          fi
+          site_commit=$(cat source/SITE_COMMIT)
+          # SITE_VERSION et SITE_BUILD manquent dans les artefacts d'avant D-128.
+          site_version=$(cat source/SITE_VERSION 2>/dev/null || echo inconnue)
+          site_build=$(cat source/SITE_BUILD 2>/dev/null || echo inconnu)
+          mkdir -p _site/downloads
+          cp -r source/site/. _site/
+          # Adresse de l'App Store (D-194) : première ligne non commentée de
+          # site/app-store.txt ; absente, blocs « app-store » retirés des pages.
+          app_store=$(grep -v '^[[:space:]]*#' _site/app-store.txt 2>/dev/null | grep -m 1 . | tr -d '[:space:]' || true)
+          rm -f _site/app-store.txt
+          if [ -n "$app_store" ]; then
+            if ! printf '%s' "$app_store" | grep -qE '^https://apps\.apple\.com/[A-Za-z0-9/_.-]+$'; then
+              echo "::error::site/app-store.txt : adresse inattendue (attendu https://apps.apple.com/…) : $app_store"
+              exit 1
+            fi
+            sed -i -e "s|@APP_STORE@|$app_store|g" -e 's/ hidden data-app-store/ data-app-store/g' _site/*.html
+            echo "Lien de l'App Store : $app_store"
+          else
+            sed -i '/<!-- app-store:debut/,/<!-- app-store:fin -->/d' _site/*.html
+          fi
+          cp -r source/web _site/app
+          # COMMITS.txt : « fichier commit version build » de chaque application,
+          # donné par l'artefact du workflow d'application, ou repris avec le
+          # fichier du site publié (version et build absents des lignes d'avant D-128).
+          curl -fsSL "$SITE/downloads/COMMITS.txt" -o anciens-commits.txt || : > anciens-commits.txt
+          reprendre() {
+            if curl -fsSL "$SITE/downloads/$1" -o "_site/downloads/$1"; then
+              echo "$1 repris du site publié"
+              ancien=$(awk -v f="$1" '$1 == f { print ($2 ? $2 : "inconnu"), ($3 ? $3 : "inconnue"), ($4 ? $4 : "inconnu") }' anciens-commits.txt)
+              echo "$1 ${ancien:-inconnu inconnue inconnu}" >> _site/downloads/COMMITS.txt
+            else
+              rm -f "_site/downloads/$1"
+              echo "::warning::$1 absent du site publié : lien de téléchargement cassé, relancer le workflow d'application"
+            fi
+          }
+          for a in apk ipa; do
+            if [ -f "applis/$a/COMMITS.txt" ]; then
+              cp "applis/$a"/*.$a _site/downloads/
+              cat "applis/$a/COMMITS.txt" >> _site/downloads/COMMITS.txt
+            elif [ "$a" = apk ]; then
+              reprendre "$APK_PROD"; reprendre "$APK"
+            else
+              reprendre "$IPA_PROD"
+            fi
+          done
+          # Pied de page : version, build et commit du site ; section « Installer »
+          # de index.html (page unique, D-192) : ceux de chaque application.
+          champ() { v=$(awk -v f="$1" -v n="$2" '$1 == f { print $n }' _site/downloads/COMMITS.txt); echo "${v:-$3}"; }
+          sed -i -e "s/@COMMIT_COURT@/${site_commit::7}/g" -e "s/@COMMIT@/$site_commit/g" \
+                 -e "s/@VERSION@/$site_version/g" -e "s/@BUILD@/$site_build/g" _site/*.html
+          # @COMMIT_<clé>@, @COMMIT_<clé>_COURT@, @VERSION_<clé>@, @BUILD_<clé>@
+          remplir() {  # remplir <clé> <fichier>
+            c=$(champ "$2" 2 inconnu)
+            sed -i -e "s/@COMMIT_$1_COURT@/${c::7}/g" -e "s/@COMMIT_$1@/$c/g" \
+                   -e "s/@VERSION_$1@/$(champ "$2" 3 inconnue)/g" -e "s/@BUILD_$1@/$(champ "$2" 4 inconnu)/g" _site/*.html
+          }
+          remplir APK "$APK"
+          remplir APK_PROD "$APK_PROD"; remplir IPA_PROD "$IPA_PROD"
+          # Cadre « Application web » (D-207) : @VERSION_SERVEUR@, @BUILD_SERVEUR@,
+          # @COMMIT_SERVEUR@, @COMMIT_SERVEUR_COURT@ du serveur de production, c'est-à-dire
+          # de l'image :latest (D-173) publiée par la dernière exécution réussie du
+          # workflow « webSite » sur un push de main ; version lue dans server/VERSION à ce commit.
+          serveur=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/webSite.yml/runs?branch=main&event=push&status=success&per_page=1" \
+                      --jq '.workflow_runs[0] | "\(.head_sha) \(.run_number)"' 2>/dev/null || true)
+          s_commit=${serveur%% *}; s_build=${serveur##* }
+          if [ -n "$serveur" ] && [ "$s_commit" != null ] && s_version=$(git show "$s_commit:server/VERSION" 2>/dev/null | tr -d '[:space:]') && [ -n "$s_version" ]; then
+            echo "Serveur de production : V$s_version, build $s_build, commit ${s_commit::7}"
+          else
+            echo "::warning::Version du serveur de production introuvable : « inconnue » dans le cadre « Application web »"
+            s_commit=inconnu; s_build=inconnu; s_version=inconnue
+          fi
+          sed -i -e "s/@COMMIT_SERVEUR_COURT@/${s_commit::7}/g" -e "s/@COMMIT_SERVEUR@/$s_commit/g" \
+                 -e "s/@VERSION_SERVEUR@/$s_version/g" -e "s/@BUILD_SERVEUR@/$s_build/g" _site/*.html
+          cat _site/downloads/COMMITS.txt
+          cd _site/downloads
+          shopt -s nullglob
+          fichiers=(*.apk *.ipa)
+          if [ ${#fichiers[@]} -gt 0 ]; then
+            sha256sum "${fichiers[@]}" > SHA256SUMS.txt && cat SHA256SUMS.txt
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site-source
+          path: source
+          include-hidden-files: true
+          retention-days: 90
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -29,7 +29,7 @@ Ce dépôt contient la **spécification fonctionnelle**, le **site de présentat
 
 Le site tient sur une seule page à sections ([D-192](docs/07-decisions.md#d-192)) ; les anciennes adresses (`telecharger.html`, `abonnement.html`, `securite.html`, `faq.html`, `a-propos.html`, `avertissement.html`) restent valables et renvoient à leur section (`securite.html` à `memo.html`).
 
-Pas de publication sur Google Play ; l'application iPhone est en préparation pour l'App Store ([D-194](docs/07-decisions.md#d-194), [guide](docs/etudes/app-store.md)) : le même workflow l'envoie à App Store Connect quand les secrets Apple sont posés. Le site est construit et publié par le workflow « Site GitHub Pages » à chaque modification de `site/` ou `app/` sur `main` ; il faut que GitHub Pages soit activé (Settings → Pages → Source : GitHub Actions).
+Pas de publication sur Google Play ; l'application iPhone est en préparation pour l'App Store ([D-194](docs/07-decisions.md#d-194), [guide](docs/etudes/app-store.md)) : le workflow « AppIphoneIPA » l'envoie à App Store Connect quand les secrets Apple sont posés. Quatre workflows ([D-214](docs/07-decisions.md#d-214)) : « AppAndroidAPK » (APK) et « AppIphoneIPA » (IPA) à chaque modification de `app/` sur `main`, « webSite » (image du serveur) à chaque modification de `server/`, « vitrine » (site GitHub Pages, avec l'APK et l'IPA des deux premiers) à chaque modification de `site/` et à la fin de chacun des trois autres ; il faut que GitHub Pages soit activé (Settings → Pages → Source : GitHub Actions).
 
 ## Versions
 
@@ -77,7 +77,7 @@ Compatibilité entre ces versions et historique : [docs/09-versions.md](docs/09-
 | [`docs/assets/`](docs/assets/) | Logo et images ; fichiers du logo (vectoriels, déclinaisons, icônes) dans [`docs/assets/logo/`](docs/assets/logo/). |
 | [`app/`](app/) | Application mobile Flutter (Android, iPhone), voir son [README](app/README.md). |
 | [`server/`](server/) | Serveur central en Go (squelette, TODO-3.7), image Docker et `compose.yaml` pour pi-appliance, voir son [README](server/README.md). |
-| [`site/`](site/) | Site de présentation publié sur GitHub Pages (accueil, mémo sécurité en mer, avertissement), par le workflow `.github/workflows/pages.yml`. |
+| [`site/`](site/) | Site de présentation publié sur GitHub Pages (accueil, mémo sécurité en mer, avertissement), par le workflow « vitrine » (`.github/workflows/vitrine.yml`). |
 
 ## Statut des informations
 

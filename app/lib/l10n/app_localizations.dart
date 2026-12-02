@@ -206,6 +206,24 @@ abstract class AppLocalizations {
   /// **'Journal de bord'**
   String get logbook;
 
+  /// No description provided for @voyageParams.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paramètres navigation'**
+  String get voyageParams;
+
+  /// No description provided for @voyageParamsSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paramètres de la navigation enregistrés et inscrits au journal de bord.'**
+  String get voyageParamsSaved;
+
+  /// No description provided for @voyageParamsPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paramètres de la navigation gardés sur le téléphone, envoyés au retour de la connexion.'**
+  String get voyageParamsPending;
+
   /// No description provided for @distanceNm.
   ///
   /// In fr, this message translates to:

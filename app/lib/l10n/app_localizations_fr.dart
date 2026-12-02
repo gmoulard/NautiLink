@@ -69,6 +69,17 @@ class AppLocalizationsFr extends AppLocalizations {
   String get logbook => 'Journal de bord';
 
   @override
+  String get voyageParams => 'Paramètres navigation';
+
+  @override
+  String get voyageParamsSaved =>
+      'Paramètres de la navigation enregistrés et inscrits au journal de bord.';
+
+  @override
+  String get voyageParamsPending =>
+      'Paramètres de la navigation gardés sur le téléphone, envoyés au retour de la connexion.';
+
+  @override
   String distanceNm(String distance) {
     return '$distance milles';
   }

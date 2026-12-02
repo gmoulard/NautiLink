@@ -93,7 +93,13 @@ class NavigationLocale {
     this.refus,
     this.continuerLe,
     this.rejointe = false,
+    this.parametresEnAttente,
   }) : journal = journal ?? [];
+
+  /// Changements de « Paramètres navigation » faits sur ce téléphone, pas
+  /// encore reçus par le serveur (corps de `PATCH …/parametres`), gardés
+  /// hors connexion et envoyés au retour (RG-NAV-42, RG-COM-05).
+  Map<String, Object?>? parametresEnAttente;
 
   /// Navigation rejointe depuis ce téléphone, démarrée par un autre téléphone
   /// du compte (RG-NAV-39, D-177, D-184) : il y ajoute positions manuelles,
@@ -102,18 +108,20 @@ class NavigationLocale {
 
   final String id;
   String nom;
-  final String bateauId;
-  final String bateauNom;
+  // Bateau, fréquence, personnes à bord, destination et personnes alertées
+  // changent par « Paramètres navigation » (RG-NAV-42).
+  String bateauId;
+  String bateauNom;
   final DateTime debut;
-  final int frequenceMinutes;
-  final int personnesABord;
-  final String? destination;
-  final List<String> personnesAlertees;
+  int frequenceMinutes;
+  int personnesABord;
+  String? destination;
+  List<String> personnesAlertees;
 
   /// Personnes cochées « SMS » au démarrage (Q-102), gardées sur le
   /// téléphone ; `null` pour une navigation d'avant ce choix : celles de
   /// [personnesAlertees].
-  final List<String>? personnesSms;
+  List<String>? personnesSms;
 
   /// La personne [id] reçoit les SMS de cette navigation (RG-NAV-25, Q-102).
   bool recoitSms(String id) => (personnesSms ?? personnesAlertees).contains(id);
@@ -121,7 +129,7 @@ class NavigationLocale {
   /// Personnes cochées « Alerte seulement » au démarrage (RG-NAV-25, D-210) :
   /// ni e-mail ni SMS des positions automatiques ; `null` pour une
   /// navigation sans cases : toutes réputées cochées (schéma `CaseAmi`).
-  final List<String>? alerteSeulement;
+  List<String>? alerteSeulement;
 
   /// La personne [id] est cochée « Alerte seulement » (RG-NAV-25).
   bool alerteSeule(String id) => alerteSeulement?.contains(id) ?? true;
@@ -182,6 +190,7 @@ class NavigationLocale {
     'refus': refus,
     'continuerLe': continuerLe == null ? null : heureRfc3339(continuerLe!),
     if (rejointe) 'rejointe': true,
+    'parametresEnAttente': ?parametresEnAttente,
   };
 
   static DateTime? _h(Object? v) =>
@@ -226,6 +235,9 @@ class NavigationLocale {
       refus: j['refus'] as String?,
       continuerLe: _h(j['continuerLe']),
       rejointe: j['rejointe'] == true,
+      parametresEnAttente: j['parametresEnAttente'] is Map
+          ? Map<String, Object?>.from(j['parametresEnAttente'] as Map)
+          : null,
     );
   }
 
@@ -406,6 +418,128 @@ class ConduiteNavigation extends ChangeNotifier {
     _minuterie?.cancel();
     _minuterie = null;
     _derniereRecue = null;
+  }
+
+  /// « Paramètres navigation » (RG-NAV-42) : changements appliqués à la
+  /// navigation du téléphone et gardés pour le serveur ([parametresEnAttente],
+  /// fusionnés avec ceux qui attendent encore) ; une nouvelle fréquence
+  /// recale la minuterie des positions automatiques. Rend les amis qui
+  /// entrent dans les destinataires des SMS (SMS de début, D-216).
+  Future<List<String>> changerParametres({
+    BateauNl? bateau,
+    String? destination,
+    int? personnesABord,
+    int? frequenceMinutes,
+    List<Map<String, Object?>>? casesAmis,
+  }) async {
+    final n = _nav;
+    if (n == null) return const [];
+    final corps = <String, Object?>{...?n.parametresEnAttente};
+    if (bateau != null && bateau.id != n.bateauId) {
+      n.bateauId = bateau.id;
+      n.bateauNom = bateau.nom;
+      corps['bateauId'] = bateau.id;
+    }
+    final dest = destination?.trim();
+    if (dest != null && dest != (n.destination ?? '')) {
+      n.destination = dest.isEmpty ? null : dest;
+      corps['destination'] = dest.isEmpty ? null : {'texte': dest};
+    }
+    if (personnesABord != null && personnesABord != n.personnesABord) {
+      n.personnesABord = personnesABord;
+      corps['personnesABord'] = personnesABord;
+    }
+    final frequence =
+        frequenceMinutes != null && frequenceMinutes != n.frequenceMinutes;
+    if (frequence) {
+      n.frequenceMinutes = frequenceMinutes;
+      corps['frequenceMinutes'] = frequenceMinutes;
+    }
+    var ajoutes = const <String>[];
+    if (casesAmis != null) {
+      final avant = {for (final c in casesAmis) c['contactId'] as String}
+          .where(n.recoitSms)
+          .toSet();
+      final lu = lireCasesAmis(casesAmis)!;
+      n.personnesAlertees = lu.email;
+      // « SMS » nulle (pas de circuit SMS) : les cases SMS restent.
+      if (casesAmis.any((c) => c['sms'] != null)) n.personnesSms = lu.sms;
+      n.alerteSeulement = lu.seulement;
+      ajoutes = [
+        for (final id in n.personnesSms ?? const <String>[])
+          if (!avant.contains(id)) id,
+      ];
+      corps['casesAmis'] = casesAmis;
+      corps['personnesAlertees'] = lu.email;
+    }
+    n.parametresEnAttente = corps.isEmpty ? null : corps;
+    await _garder();
+    if (frequence) _recalerAutomatiques();
+    _notifier();
+    return ajoutes;
+  }
+
+  /// Changements reçus par le serveur : plus rien en attente.
+  Future<void> parametresRecus(Map<String, Object?> envoyes) async {
+    final n = _nav;
+    if (n == null || !identical(n.parametresEnAttente, envoyes)) return;
+    n.parametresEnAttente = null;
+    await _garder();
+  }
+
+  /// Paramètres relus du serveur, changés sur l'Application web ou un autre
+  /// téléphone (RG-NAV-42, RG-NAV-39) ; ignorés tant que des changements de
+  /// ce téléphone attendent.
+  Future<void> reprendreParametres(Map<String, Object?> d) async {
+    final n = _nav;
+    if (n == null || n.parametresEnAttente != null || d['id'] != n.id) return;
+    var change = false;
+    final b = d['bateau'];
+    if (b is Map && b['id'] is String && b['id'] != n.bateauId) {
+      n.bateauId = b['id'] as String;
+      n.bateauNom = (b['nom'] as String?) ?? n.bateauNom;
+      change = true;
+    }
+    final dest = d['destination'];
+    final texte = dest is Map ? dest['texte'] as String? : null;
+    if (d.containsKey('destination') && texte != n.destination) {
+      n.destination = texte;
+      change = true;
+    }
+    final p = (d['personnesABord'] as num?)?.toInt();
+    if (p != null && p != n.personnesABord) {
+      n.personnesABord = p;
+      change = true;
+    }
+    final f = (d['frequenceMinutes'] as num?)?.toInt();
+    final frequence = f != null && f != n.frequenceMinutes;
+    if (frequence) {
+      n.frequenceMinutes = f;
+      change = true;
+    }
+    final cases = lireCasesAmis(d['casesAmis']);
+    if (cases != null) {
+      n.personnesAlertees = cases.email;
+      final sansSms = (d['casesAmis'] as List).every(
+        (c) => c is Map && c['sms'] == null,
+      );
+      if (!sansSms) n.personnesSms = cases.sms;
+      n.alerteSeulement = cases.seulement;
+      change = true;
+    }
+    if (!change) return;
+    await _garder();
+    if (frequence) _recalerAutomatiques();
+    _notifier();
+  }
+
+  /// Nouvelle fréquence : le suivi du téléphone repart à cette fréquence ;
+  /// la prochaine position automatique est due une fréquence après la
+  /// dernière (RG-NAV-42).
+  void _recalerAutomatiques() {
+    if (_suivi == null) return;
+    _arreterAutomatiques();
+    _lancerAutomatiques();
   }
 
   /// Distance en mètres entre deux positions (haversine).

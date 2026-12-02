@@ -1,0 +1,118 @@
+name: AppAndroidAPK
+
+# Construit les APK Android de l'application Flutter (app/) (D-214) :
+#   nautilink.apk       vraie application (NAUTILINK_MODE=reel, serveur vdl.moulard.org, D-129)
+#   nautilink-demo.apk  démonstration V0, figée (D-144) : toujours construite depuis
+#                       le commit DEMO_V0_COMMIT, en version DEMO_V0_VERSION
+#   COMMITS.txt         « fichier commit version build » de chaque APK
+# Les APK sont publiés en artefact « apk » ; le workflow « vitrine » les reprend
+# pour le site GitHub Pages. Aucune publication sur Google Play (D-61).
+# Versions (D-128, docs/09-versions.md) : version de app/pubspec.yaml ; build =
+# nombre de commits de main (git rev-list --count HEAD), le même que l'IPA du
+# même commit (D-217).
+# Déclenchement : push sur main qui touche app/, le mémo sécurité intégré à
+# l'application (site/index.html, site/memo.css : RG-SOS-22, D-192) ou ce
+# fichier ; lancement manuel (Actions → AppAndroidAPK → Run workflow).
+on:
+  push:
+    branches: [main]
+    paths: ["app/**", "site/index.html", "site/memo.css", ".github/workflows/AppAndroidAPK.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-android
+  cancel-in-progress: false
+
+env:
+  FLUTTER_VERSION: "3.47.9"
+  APK: nautilink-demo.apk
+  # Vraie application (NAUTILINK_MODE=reel, D-129).
+  APK_PROD: nautilink.apk
+  # Démonstration V0, figée (D-144).
+  DEMO_V0_COMMIT: 8ac9c1af4f8b6be957ca8854770db6304e039a9a
+  DEMO_V0_VERSION: "0.0.1"
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # build = nombre de commits (D-217)
+      - id: v
+        name: Version et build
+        run: |
+          # Version de l'application : partie avant « + » de app/pubspec.yaml.
+          version=$(sed -nE 's/^version: *([^+ ]+).*/\1/p' app/pubspec.yaml)
+          build=$(git rev-list --count HEAD)
+          {
+            echo "version=$version"; echo "build=$build"
+            echo "defines=--build-number=$build --dart-define=NAUTILINK_VERSION=$version --dart-define=NAUTILINK_BUILD=$build --dart-define=NAUTILINK_COMMIT=$GITHUB_SHA"
+            echo "defines_demo=--build-number=$build --dart-define=NAUTILINK_BUILD=$build"
+          } >> "$GITHUB_OUTPUT"
+          echo "Application V$version, build $build, commit ${GITHUB_SHA::7}"
+      - name: Démonstration V0 figée (D-144)
+        run: |
+          git worktree add demo-v0 "$DEMO_V0_COMMIT"
+          (cd demo-v0/app && ./outils/copier-memo.sh)
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Tests
+        working-directory: app
+        run: |
+          ./outils/copier-memo.sh   # mémo sécurité en mer, tiré de site/index.html (RG-SOS-22, D-192)
+          flutter pub get
+          flutter analyze
+          flutter test
+      - name: APK Android (vraie application et démonstration)
+        working-directory: app
+        env:
+          DEFINES: ${{ steps.v.outputs.defines }}
+          DEFINES_DEMO: ${{ steps.v.outputs.defines_demo }}
+          VERSION: ${{ steps.v.outputs.version }}
+          BUILD: ${{ steps.v.outputs.build }}
+          # Clé de signature fixe de la production (D-145) : les mises à jour
+          # s'installent par-dessus la version précédente. Sans ces secrets,
+          # clé de débogage (une désinstallation à chaque version).
+          CLE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          NAUTILINK_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          NAUTILINK_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          NAUTILINK_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$CLE_BASE64" ]; then
+            echo "$CLE_BASE64" | base64 -d > "$RUNNER_TEMP/nautilink-production.jks"
+            export NAUTILINK_KEYSTORE="$RUNNER_TEMP/nautilink-production.jks"
+            echo "APK de production signé avec la clé fixe"
+          else
+            echo "::warning::Secrets de signature absents : APK de production signé avec une clé de débogage"
+          fi
+          flutter build apk --release $DEFINES --dart-define=NAUTILINK_MODE=reel
+          rm -f "$RUNNER_TEMP/nautilink-production.jks"
+          unset NAUTILINK_KEYSTORE
+          mkdir -p ../livrables
+          cp build/app/outputs/flutter-apk/app-release.apk "../livrables/$APK_PROD"
+          # Démonstration V0 depuis son commit figé (D-144).
+          (cd ../demo-v0/app && flutter pub get \
+            && flutter build apk --release $DEFINES_DEMO --dart-define=NAUTILINK_VERSION=$DEMO_V0_VERSION --dart-define=NAUTILINK_COMMIT=$DEMO_V0_COMMIT --dart-define=NAUTILINK_MODE=demo \
+            && cp build/app/outputs/flutter-apk/app-release.apk "../../livrables/$APK")
+          {
+            echo "$APK_PROD $GITHUB_SHA $VERSION $BUILD"
+            echo "$APK $DEMO_V0_COMMIT $DEMO_V0_VERSION $BUILD"
+          } > ../livrables/COMMITS.txt
+          cat ../livrables/COMMITS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: livrables
+          if-no-files-found: error
+          retention-days: 90

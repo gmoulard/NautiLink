@@ -280,6 +280,41 @@ void main() {
   ];
 
   testWidgets(
+    '« Paramètres navigation » sous le journal : changements envoyés au serveur, gardés hors connexion, repris d\'ailleurs (RG-NAV-42, D-216)',
+    (tester) async {
+      sms.autorisee = true;
+      await naviguer(tester);
+      await reveal(tester, find.byKey(const Key('voyage-params')));
+      final y = tester.getTopLeft(find.text('Journal de bord')).dy;
+      expect(tester.getTopLeft(find.byKey(const Key('voyage-params'))).dy,
+          greaterThan(y));
+      await tester.tap(find.byKey(const Key('voyage-params')));
+      await attendre(tester);
+      expect(find.text('Paramètres navigation'), findsWidgets);
+      // Claire décochée « Alerte seulement », fréquence de 2 heures.
+      await tester.tap(find.byKey(const Key('params-only-c1')));
+      await tester.tap(find.byKey(const Key('params-frequency')));
+      await attendre(tester);
+      await tester.tap(find.text('2 heures').last);
+      await attendre(tester);
+      await reveal(tester, find.byKey(const Key('params-save')));
+      await tester.tap(find.byKey(const Key('params-save')));
+      await attendre(tester);
+      expect(
+        find.text(
+          'Paramètres de la navigation enregistrés et inscrits au journal de bord.',
+        ),
+        findsOneWidget,
+      );
+      final c = serveur.parametresRecus.single;
+      expect(c['frequenceMinutes'], 120);
+      expect(c.containsKey('personnesABord'), isFalse); // inchangé
+      final cases = (c['casesAmis'] as List).cast<Map>();
+      expect(cases.single['alerteSeulement'], isFalse);
+    },
+  );
+
+  testWidgets(
     'position, NOTE, Photo, Vocal : envoi et résultat de chaque circuit (TODO-5.4, RG-COM-03)',
     (tester) async {
       await naviguer(tester);

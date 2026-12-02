@@ -6,9 +6,9 @@ Gestion des versions des trois composants de NautiLink et matrice de compatibili
 
 | Composant | Contenu | Version dans | Construit par |
 |-----------|---------|--------------|---------------|
-| **Serveur** | API, Application web, espace administrateur (`server/`) | [`server/VERSION`](../server/VERSION) | workflow « Serveur » (`.github/workflows/serveur.yml`) |
-| **Application** | Application Flutter : Android (APK), iPhone (IPA), démonstration Web (`app/`) | `version:` de [`app/pubspec.yaml`](../app/pubspec.yaml), partie avant « + » | workflow « Site GitHub Pages » (`.github/workflows/pages.yml`) |
-| **Site** | Site de présentation (`site/`) | [`site/VERSION`](../site/VERSION) | workflow « Site GitHub Pages » |
+| **Serveur** | API, Application web, espace administrateur (`server/`) | [`server/VERSION`](../server/VERSION) | workflow « webSite » (`.github/workflows/webSite.yml`, ancien « Serveur », [D-214](07-decisions.md#d-214)) |
+| **Application** | Application Flutter : Android (APK), iPhone (IPA), démonstration Web (`app/`) | `version:` de [`app/pubspec.yaml`](../app/pubspec.yaml), partie avant « + » | workflows « AppAndroidAPK » (`.github/workflows/AppAndroidAPK.yml`, APK) et « AppIphoneIPA » (`.github/workflows/AppIphoneIPA.yml`, IPA) ; démonstration Web : workflow « vitrine » ([D-214](07-decisions.md#d-214)) |
+| **Site** | Site de présentation (`site/`) | [`site/VERSION`](../site/VERSION) | workflow « vitrine » (`.github/workflows/vitrine.yml`, qui remplace « Site GitHub Pages », `pages.yml`) |
 
 Les trois composants partent de la version **0.0.1** (2026-11-25).
 
@@ -17,12 +17,12 @@ Les trois composants partent de la version **0.0.1** (2026-11-25).
   - **mineur** : nouvelle fonction compatible avec les autres composants de la matrice ;
   - **majeur** : rupture de compatibilité (API, format de données) ; tant que le majeur vaut 0, une rupture peut aussi passer par le mineur.
 - **Changer de version** : un commit qui modifie le fichier de version du composant **et** la [matrice](#3-matrice-de-compatibilite) (nouvelle ligne).
-- **Build** : numéro d'exécution du workflow qui a construit le livrable (`github.run_number`), propre à chaque workflow ; avec les workflows séparés de l'application (TODO-3.27), le build de l'APK et de l'IPA devient le nombre de commits de `main` (`git rev-list --count HEAD`), le même pour l'APK et l'IPA d'un même commit ([D-217](07-decisions.md#d-217)). Deux constructions de la même version se distinguent par leur build et leur commit.
+- **Build** : pour l'APK et l'IPA, nombre de commits de `main` (`git rev-list --count HEAD`, dépôt cloné en entier), le même pour l'APK et l'IPA d'un même commit ([D-217](07-decisions.md#d-217)) : 446 au premier passage des workflows séparés, au-dessus des builds de l'ancien workflow « Site GitHub Pages » ; pour le serveur et le site, numéro d'exécution du workflow qui a construit le livrable (`github.run_number`), propre à chaque workflow, reparti de 1 avec les nouveaux noms (« webSite », « vitrine »). Deux constructions de la même version se distinguent par leur build et leur commit.
 - **Commit** : SHA du commit construit, affiché sur 7 caractères avec un lien vers GitHub.
 
 - **iPhone** ([D-191](07-decisions.md#d-191), qui remplace [D-155](07-decisions.md#d-155)) : l'IPA non signée de la vraie application (`nautilink-ios-non-signe.ipa`) est reconstruite dans les mêmes cas que l'APK (changement de `app/` sur `main`), avec la même version et le même build ; plus d'IPA de démonstration.
-- **Production pendant la bêta** ([D-145](07-decisions.md#d-145)) : la dernière construction de la vraie application publiée sur le site (version de `app/pubspec.yaml`, build du workflow).
-- **Démonstration V0** ([D-144](07-decisions.md#d-144)) : terminée, figée au commit `8ac9c1a`, en version 0.0.1 ; le workflow « Site GitHub Pages » la reconstruit toujours depuis ce commit (`DEMO_V0_COMMIT`), quel que soit l'état de `app/`. Sa version ne change plus ; la version de `app/pubspec.yaml` est celle de la vraie application.
+- **Production pendant la bêta** ([D-145](07-decisions.md#d-145)) : la dernière construction de la vraie application publiée sur le site (version de `app/pubspec.yaml`, build de la construction).
+- **Démonstration V0** ([D-144](07-decisions.md#d-144)) : terminée, figée au commit `8ac9c1a`, en version 0.0.1 ; les workflows « AppAndroidAPK » (APK) et « vitrine » (démonstration Web) la reconstruisent toujours depuis ce commit (`DEMO_V0_COMMIT`), quel que soit l'état de `app/`. Sa version ne change plus ; la version de `app/pubspec.yaml` est celle de la vraie application.
 
 ## 2. Affichage
 
@@ -117,7 +117,7 @@ Quand l'application appellera le serveur, la colonne « Compatibilité » donner
 
 ## 4. Images du serveur
 
-Le workflow « Serveur » publie `ghcr.io/gmoulard/nautilink-serveur` avec quatre étiquettes à chaque construction :
+Le workflow « webSite » publie `ghcr.io/gmoulard/nautilink-serveur` avec quatre étiquettes à chaque construction :
 
 | Étiquette | Exemple | Usage |
 |-----------|---------|-------|
@@ -126,4 +126,4 @@ Le workflow « Serveur » publie `ghcr.io/gmoulard/nautilink-serveur` avec quatr
 | `<sha court>` | `93b0f97` | Construction d'un commit. |
 | `latest` | | Dernière construction ; étiquette de [`server/compose.yaml`](../server/compose.yaml), téléchargée à chaque démarrage (`pull_policy: always`, [D-173](07-decisions.md#d-173)). |
 
-Pour déployer ([D-173](07-decisions.md#d-173)) : pousser sur `main` (le workflow « Serveur » publie `latest`), puis, sur le Pi, redémarrer le service (« Reconstruire » dans sa fiche, ou `docker compose pull && docker compose up -d`) : `pull_policy: always` télécharge la dernière image. Une nouvelle version change `server/VERSION` et la matrice dans le même commit. Pour revenir à une construction précise, poser son étiquette `<version>-<build>` dans `server/compose.yaml`.
+Pour déployer ([D-173](07-decisions.md#d-173)) : pousser sur `main` (le workflow « webSite » publie `latest`), puis, sur le Pi, redémarrer le service (« Reconstruire » dans sa fiche, ou `docker compose pull && docker compose up -d`) : `pull_policy: always` télécharge la dernière image. Une nouvelle version change `server/VERSION` et la matrice dans le même commit. Pour revenir à une construction précise, poser son étiquette `<version>-<build>` dans `server/compose.yaml`.
