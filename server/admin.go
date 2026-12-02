@@ -200,6 +200,9 @@ type utilisateurAdminJSON struct {
 	Bateaux      int            `json:"bateaux"`
 	Contacts     int            `json:"contacts"`
 	Abonnement   abonnementJSON `json:"abonnement"`
+	// RG-ADM-12 : dernière ouverture de session, dernier hit.
+	DerniereConnexion *time.Time `json:"derniereConnexion"`
+	DerniereActivite  *time.Time `json:"derniereActivite"`
 }
 
 // utilisateursAdmin : comptes, avec l'état de leur abonnement (RG-ADM-09) ;
@@ -213,7 +216,7 @@ func (a *app) utilisateursAdmin(ctx context.Context, recherche, filtre string, d
 	rows, err := a.b.pool.Query(ctx, `SELECT u.id, u.email, u.email_verifie_le IS NOT NULL, u.nom, u.telephone, u.cree_le,
 		(SELECT count(*) FROM bateaux b WHERE b.proprietaire_id = u.id),
 		(SELECT count(*) FROM contacts c WHERE c.navigateur_id = u.id AND c.supprime_le IS NULL),
-		ab.canal, ab.debut, ab.fin, coalesce(ab.debut <= $5 AND ab.fin > $5, false)
+		ab.canal, ab.debut, ab.fin, coalesce(ab.debut <= $5 AND ab.fin > $5, false), u.derniere_connexion, u.derniere_activite
 		FROM utilisateurs u LEFT JOIN abonnements ab ON ab.utilisateur_id = u.id
 		WHERE ($1 = '' OR u.email ILIKE '%'||$1||'%' OR u.nom ILIKE '%'||$1||'%'
 		OR coalesce(u.telephone, '') LIKE '%'||$1||'%')
@@ -225,7 +228,7 @@ func (a *app) utilisateursAdmin(ctx context.Context, recherche, filtre string, d
 	return pgx.CollectRows(rows, func(l pgx.CollectableRow) (utilisateurAdminJSON, error) {
 		var u utilisateurAdminJSON
 		err := l.Scan(&u.ID, &u.Email, &u.EmailVerifie, &u.Nom, &u.Telephone, &u.CreeLe, &u.Bateaux, &u.Contacts,
-			&u.Abonnement.Canal, &u.Abonnement.Debut, &u.Abonnement.Fin, &u.Abonnement.Actif)
+			&u.Abonnement.Canal, &u.Abonnement.Debut, &u.Abonnement.Fin, &u.Abonnement.Actif, &u.DerniereConnexion, &u.DerniereActivite)
 		return u, err
 	})
 }

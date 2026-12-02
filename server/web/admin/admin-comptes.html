@@ -14,13 +14,15 @@
 <div class="carte">
 {{if .D}}
 <table class="empilable">
-  <thead><tr><th scope="col">Nom</th><th scope="col">Adresse e-mail</th><th scope="col">Téléphone</th><th scope="col">Créé le</th><th scope="col">Abonnement</th><th scope="col">Bateaux</th><th scope="col">Contacts</th></tr></thead>
+  <thead><tr><th scope="col">Nom</th><th scope="col">Adresse e-mail</th><th scope="col">Téléphone</th><th scope="col">Créé le</th><th scope="col">Dernière connexion</th><th scope="col">Dernière activité</th><th scope="col">Abonnement</th><th scope="col">Bateaux</th><th scope="col">Contacts</th></tr></thead>
   <tbody>
   {{range .D}}
   <tr><td data-label="Nom"><a class="lien" href="{{$.Base}}/admin/utilisateurs/{{.ID}}">{{.Nom}}</a></td>
       <td data-label="Adresse e-mail">{{.Email}}{{if not .EmailVerifie}} (non confirmée){{end}}</td>
       <td data-label="Téléphone">{{deref .Telephone}}</td>
       <td data-label="Créé le">{{.CreeLe.Format "02/01/2006"}}</td>
+      <td data-label="Dernière connexion">{{heureParis .DerniereConnexion}}</td>
+      <td data-label="Dernière activité">{{heureParis .DerniereActivite}}</td>
       <td data-label="Abonnement">{{if .Abonnement.Actif}}Jusqu'au {{.Abonnement.Fin.Format "02/01/2006"}} ({{canalAbonnement .Abonnement.Canal}}){{else if .Abonnement.Fin}}Terminé le {{.Abonnement.Fin.Format "02/01/2006"}}{{else}}Version gratuite{{end}}</td>
       <td data-label="Bateaux">{{.Bateaux}}</td><td data-label="Contacts">{{.Contacts}}</td></tr>
   {{end}}

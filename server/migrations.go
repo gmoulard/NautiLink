@@ -440,6 +440,28 @@ var migrations = []string{
 	// l'Application web, marquée dans le journal et l'alerte SOS.
 	`ALTER TABLE evenements ADD COLUMN position_choisie boolean NOT NULL DEFAULT false;
 	ALTER TABLE alertes_sos ADD COLUMN position_choisie boolean NOT NULL DEFAULT false;`,
+	// 27 — RG-ADM-12, RG-DON-02, D-213 : dernière connexion, dernière
+	// activité, hits par compte et par jour (un an), actions métier de
+	// chaque compte (30 jours).
+	`ALTER TABLE utilisateurs ADD COLUMN derniere_connexion timestamptz, ADD COLUMN derniere_activite timestamptz;
+	CREATE TABLE hits_jour (
+		utilisateur_id uuid NOT NULL REFERENCES utilisateurs ON DELETE CASCADE,
+		jour date NOT NULL,
+		nombre integer NOT NULL,
+		PRIMARY KEY (utilisateur_id, jour)
+	);
+	CREATE INDEX hits_jour_jour ON hits_jour (jour);
+	CREATE TABLE actions_compte (
+		id bigserial PRIMARY KEY,
+		utilisateur_id uuid NOT NULL REFERENCES utilisateurs ON DELETE CASCADE,
+		le timestamptz NOT NULL DEFAULT now(),
+		action text NOT NULL,
+		support text NOT NULL,
+		session_id uuid
+	);
+	CREATE INDEX actions_compte_utilisateur ON actions_compte (utilisateur_id, le DESC);
+	CREATE INDEX actions_compte_le ON actions_compte (le);
+	CREATE INDEX actions_compte_session ON actions_compte (session_id) WHERE support = 'mobile';`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de

@@ -744,6 +744,7 @@ func (a *app) demarrer(ctx context.Context, utilisateur, id string, d demarrageJ
 		return 0, navigationJSON{}, err
 	}
 	a.apresDemarrage(ctx, n)
+	a.noterAction(ctx, "Navigation démarrée") // RG-ADM-12
 	r, err := a.detailler(ctx, n, "navigateur")
 	return http.StatusCreated, r, err
 }
@@ -842,6 +843,7 @@ func (a *app) terminer(ctx context.Context, utilisateur, id string, e evenementJ
 	}
 	a.notifierNavigation(ctx, id, "fin", e.HeureAcquisition) // RG-IOS-06
 	a.recapitulatifNavigation(ctx, id)                       // RG-NOT-06
+	a.noterAction(ctx, "Navigation terminée")                // RG-ADM-12
 	if n, err = a.navigation(ctx, a.b.pool, id); err != nil {
 		return navigationJSON{}, err
 	}
@@ -975,6 +977,9 @@ func (a *app) envoyerEvenement(ctx context.Context, utilisateur, navID string, e
 	}
 	if e.Type != "ajout" {
 		a.traceEvenement(ctx, navID, e) // RG-NOT-06
+	}
+	if l := actionsEvenement[e.Type]; l != "" {
+		a.noterAction(ctx, l) // RG-ADM-12
 	}
 	r, err := lireEvenement(a.b.pool.QueryRow(ctx, "SELECT "+colonnesEvenement+" FROM evenements e WHERE id = $1", e.ID), n)
 	return http.StatusCreated, r, err

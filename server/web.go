@@ -9,6 +9,7 @@ import (
 	"net/url"
 	"strconv"
 	"strings"
+	"time"
 )
 
 // fonctionsPages : petites aides des gabarits.
@@ -36,6 +37,13 @@ var fonctionsPages = template.FuncMap{
 	"choixCarte":      choixCarteDe,
 	"modeleDetresse":  modeleDetresse,
 	"canalAbonnement": func(c *string) string { return libellesCanal[texteOuVide(c)] }, // web_admin_abonnements.go
+	// heureParis : date et heure de Paris, « — » sans date (RG-ADM-12).
+	"heureParis": func(t *time.Time) string {
+		if t == nil {
+			return "—"
+		}
+		return t.In(zoneParis()).Format("02/01/2006 15:04")
+	},
 	"deref": func(s *string) string {
 		if s == nil {
 			return ""
@@ -149,6 +157,8 @@ func (a *app) web(connecte bool, p pageWeb) http.HandlerFunc {
 			http.Redirect(w, r, a.cfg.Chemin+"/connexion?retour="+url.QueryEscape(r.URL.RequestURI()), http.StatusSeeOther)
 			return
 		}
+		w, r, fin := a.suivreAction(w, r, s, true)
+		defer fin()
 		if err := p(w, r, s, d); err != nil {
 			a.erreurPage(w, d, err)
 		}

@@ -119,6 +119,10 @@ func (a *app) enregistrerAppareil(ctx context.Context, s *session, id string, c 
 	// navigation en cours (RG-CPT-08).
 	if !s.parCookie {
 		_, err = a.b.pool.Exec(ctx, "UPDATE sessions SET appareil_id = $2 WHERE id = $1", s.id, id)
+		if err == nil { // support des actions déjà notées par cette session (RG-ADM-12)
+			_, err = a.b.pool.Exec(ctx, "UPDATE actions_compte SET support = $2 WHERE session_id = $1 AND support = 'mobile'",
+				s.id, ap.Plateforme)
+		}
 	}
 	return ap, err
 }

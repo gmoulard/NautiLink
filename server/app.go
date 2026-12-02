@@ -39,6 +39,10 @@ type app struct {
 	// remplacée dans les essais.
 	maintenant func() time.Time
 
+	// hits : requêtes de chaque compte, comptées en mémoire par jour et
+	// écrites chaque minute (activite.go, RG-ADM-12).
+	hits *compteurHits
+
 	// Achats intégrés et notifications push (achats.go, push.go) : services
 	// externes, adresses remplacées dans les essais.
 	achats *achatsIntegres
@@ -65,6 +69,7 @@ func nouvelleApp(cfg config, b *base) *app {
 		fournisseursWeb:   fournisseursWebDe(cfg),
 		maintenant:        time.Now,
 		systeme:           nouveauMesureur(),
+		hits:              &compteurHits{},
 	}
 	// Serveur d'envoi de l'espace administrateur, sinon les variables (D-205).
 	a.envoyer = func(dest, sujet, texte string) error {
@@ -247,6 +252,7 @@ func (a *app) sessionDe(ctx context.Context, r *http.Request) (*session, error) 
 		_, err := a.b.pool.Exec(ctx, "DELETE FROM sessions WHERE id = $1", s.id)
 		return nil, err
 	}
+	a.hits.noter(s.utilisateur, a.maintenant()) // RG-ADM-12
 	if time.Since(derniere) > time.Minute {
 		if _, err := a.b.pool.Exec(ctx, "UPDATE sessions SET derniere_utilisation = now() WHERE id = $1", s.id); err != nil {
 			return nil, err
@@ -274,9 +280,12 @@ func (a *app) ouvrirSession(ctx context.Context, utilisateur, support string, pe
 		renouvellement = nouveauJeton()
 		empRenouv = empreinte(renouvellement)
 	}
-	_, err = a.b.pool.Exec(ctx, `INSERT INTO sessions (utilisateur_id, jeton_acces, jeton_renouvellement, support, persistante)
-		VALUES ($1, $2, $3, $4, $5)`, utilisateur, empreinte(acces), empRenouv, support, persistante)
-	return acces, renouvellement, err
+	var id string
+	if err = a.b.pool.QueryRow(ctx, `INSERT INTO sessions (utilisateur_id, jeton_acces, jeton_renouvellement, support, persistante)
+		VALUES ($1, $2, $3, $4, $5) RETURNING id`, utilisateur, empreinte(acces), empRenouv, support, persistante).Scan(&id); err != nil {
+		return "", "", err
+	}
+	return acces, renouvellement, a.noterConnexion(ctx, &session{id: id, utilisateur: utilisateur, support: support})
 }
 
 type sessionJSON struct {
@@ -338,6 +347,8 @@ func (a *app) api(connecte bool, g gestionnaire) http.HandlerFunc {
 			ecrireErreurJSON(w, errInterdit("interdit", "Requête refusée."))
 			return
 		}
+		w, r, fin := a.suivreAction(w, r, s, false)
+		defer fin()
 		if err := g(w, r, s); err != nil {
 			ecrireErreurJSON(w, err)
 		}

@@ -28,6 +28,12 @@ func (a *app) tachesDeFond(ctx context.Context) {
 	for {
 		select {
 		case <-ctx.Done():
+			// Hits encore en mémoire écrits avant l'arrêt (RG-ADM-12).
+			fin, annuler := context.WithTimeout(context.Background(), 5*time.Second)
+			defer annuler()
+			if a.b.prete() {
+				_ = a.enregistrerHits(fin)
+			}
 			return
 		case <-minute.C:
 		}
@@ -44,7 +50,7 @@ func (a *app) tachesDeFond(ctx context.Context) {
 
 // tachesMinute : tâches jouées chaque minute, dans cet ordre.
 func (a *app) tachesMinute() []func(context.Context) error {
-	return []func(context.Context) error{a.cloturesAutomatiques, a.purgerLaCorbeille, a.relancerEmailsSos, a.relancerEmails, a.alertesDeRetard, a.relevesMeteo, a.purgerJournalAdmin, a.mesurerSysteme}
+	return []func(context.Context) error{a.cloturesAutomatiques, a.purgerLaCorbeille, a.relancerEmailsSos, a.relancerEmails, a.alertesDeRetard, a.relevesMeteo, a.purgerJournalAdmin, a.mesurerSysteme, a.enregistrerHits, a.purgerActivite}
 }
 
 // ------------------------------------------------------------------ lieux
