@@ -17,7 +17,7 @@ Les trois composants partent de la version **0.0.1** (2026-11-25).
   - **mineur** : nouvelle fonction compatible avec les autres composants de la matrice ;
   - **majeur** : rupture de compatibilité (API, format de données) ; tant que le majeur vaut 0, une rupture peut aussi passer par le mineur.
 - **Changer de version** : un commit qui modifie le fichier de version du composant **et** la [matrice](#3-matrice-de-compatibilite) (nouvelle ligne).
-- **Build** : numéro d'exécution du workflow qui a construit le livrable (`github.run_number`), propre à chaque workflow. Deux constructions de la même version se distinguent par leur build et leur commit.
+- **Build** : numéro d'exécution du workflow qui a construit le livrable (`github.run_number`), propre à chaque workflow ; avec les workflows séparés de l'application (TODO-3.27), le build de l'APK et de l'IPA devient le nombre de commits de `main` (`git rev-list --count HEAD`), le même pour l'APK et l'IPA d'un même commit ([D-217](07-decisions.md#d-217)). Deux constructions de la même version se distinguent par leur build et leur commit.
 - **Commit** : SHA du commit construit, affiché sur 7 caractères avec un lien vers GitHub.
 
 - **iPhone** ([D-191](07-decisions.md#d-191), qui remplace [D-155](07-decisions.md#d-155)) : l'IPA non signée de la vraie application (`nautilink-ios-non-signe.ipa`) est reconstruite dans les mêmes cas que l'APK (changement de `app/` sur `main`), avec la même version et le même build ; plus d'IPA de démonstration.

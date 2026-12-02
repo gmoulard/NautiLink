@@ -19,7 +19,7 @@ Ces termes ont le même sens dans tous les documents du dépôt. Un document qui
 | **Position** | Coordonnées GPS horodatées à l'instant de leur acquisition par le téléphone. |
 | **Position automatique** | Position acquise et transmise à la fréquence de la navigation. |
 | **Position manuelle** | Position acquise et transmise à la demande du navigateur (« Envoyer position »). |
-| **Position choisie sur la carte** | Position manuelle choisie par le navigateur sur une carte de l'Application web quand le navigateur Internet ne donne pas de position ; marquée « choisie sur la carte » dans le journal, les e-mails et le SOS ([RG-WEB-05](02-regles-metier.md#rg-web-05)). |
+| **Position choisie sur la carte** | Position choisie par le navigateur sur une carte de l'Application web quand le navigateur Internet ne donne pas de position (« Envoyer position », début, SOS) ; marquée « choisie sur la carte » dans le journal, les e-mails et le SOS ([RG-WEB-05](02-regles-metier.md#rg-web-05)). |
 | **Fréquence** | Intervalle entre deux positions automatiques : 1 minute, 15 minutes, 30 minutes, 1 heure, 2 heures, 3 heures, 6 heures, 12 heures, 1 jour, 2 jours, 10 jours ([RG-NAV-05](02-regles-metier.md#rg-nav-05)). |
 | **Journal de bord** | Liste chronologique des événements d'une navigation. |
 | **Événement** | Entrée du journal de bord : début, position, note, photo, note vocale, alerte SOS, incident ou avarie, fin, ajout complémentaire. |
@@ -28,7 +28,7 @@ Ces termes ont le même sens dans tous les documents du dépôt. Un document qui
 | **Chef de bord** | Personne responsable du bateau pendant la navigation, choisie sur l'écran de démarrage, par défaut le navigateur ; texte libre, modifiable ensuite ([RG-NAV-35](02-regles-metier.md#rg-nav-35), [RG-NAV-36](02-regles-metier.md#rg-nav-36)). |
 | **Note vocale** | Enregistrement de la voix, conservé sur le serveur et réécoutable, sans transcription ([D-71](07-decisions.md#d-71)). |
 | **Alerte SOS** | Alerte de détresse déclenchée depuis l'application mobile ou l'Application web ([RG-WEB-02](02-regles-metier.md#rg-web-02)) : SMS aux amis (Android seulement), enregistrement sur le serveur, e-mail aux amis. |
-| **Alerte de retard** | Alerte envoyée par le serveur aux amis, par e-mail et notification push, quand aucune position n'est reçue 10 minutes après l'échéance de la position automatique attendue ; une seule jusqu'à la position suivante ([RG-NOT-09](02-regles-metier.md#rg-not-09)). |
+| **Alerte de retard** | Alerte envoyée par le serveur aux amis, par e-mail et notification push, quand aucune position n'est reçue 10 minutes après l'échéance de la position automatique attendue ; une seule jusqu'à la position suivante ; remplace la notification « position en retard » ([RG-NOT-09](02-regles-metier.md#rg-not-09)). |
 | **Contact** | Synonyme d'*ami* : personne de la liste unique du navigateur, avec nom, téléphone et/ou e-mail, sans rôle à choisir ([RG-CTC-01](02-regles-metier.md#rg-ctc-01)). |
 | **Destinataire SMS** | Ami coché « SMS » pour une navigation et qui a un numéro de téléphone ; reçoit les SMS ordinaires de cette navigation ([RG-SMS-01](02-regles-metier.md#rg-sms-01)). |
 | **Alerte seulement** | Case de l'écran de démarrage, cochée par défaut pour chaque ami : l'ami ne reçoit pas les e-mails ni les SMS des positions automatiques, mais tous les autres messages, SOS et alerte de retard compris ([RG-NAV-25](02-regles-metier.md#rg-nav-25)). |
