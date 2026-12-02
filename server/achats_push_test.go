@@ -205,15 +205,15 @@ func TestNotificationsPush(t *testing.T) {
 	if f.nombre("POST /v1/projects/") != 2 || f.nombre("POST /3/device/") != 1 {
 		t.Fatalf("notification de photo : %v", f.requetes)
 	}
-	// Position en retard : aucune position reçue depuis 1 h 05, fréquence 30 minutes ; une seule fois.
+	// Alerte de retard (RG-NOT-09) : aucune position reçue depuis 1 h 05, fréquence 30 minutes ; une seule fois.
 	horloge(e, time.Now().Add(65*time.Minute))
-	if err := e.a.positionsEnRetard(t.Context()); err != nil {
+	if err := e.a.alertesDeRetard(t.Context()); err != nil {
 		t.Fatal(err)
 	}
-	if err := e.a.positionsEnRetard(t.Context()); err != nil {
+	if err := e.a.alertesDeRetard(t.Context()); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(f.corps["POST /3/device/apns-s2"], "Position en retard") || f.nombre("POST /3/device/") != 2 {
+	if !strings.Contains(f.corps["POST /3/device/apns-s2"], "Retard — Mistral") || f.nombre("POST /3/device/") != 2 {
 		t.Fatalf("position en retard : %v", f.requetes)
 	}
 	e.a.maintenant = time.Now

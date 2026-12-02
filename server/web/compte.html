@@ -17,13 +17,12 @@
     <option value="en" {{if eq .Langue "en"}}selected{{end}}>English</option>
   </select>
   <h2 style="margin-top:20px">Quand je suis une navigation</h2>
-  <p class="aide">Ces réglages valent pour tous les navigateurs que vous suivez. Les alertes SOS arrivent toujours.</p>
+  <p class="aide">Ces réglages valent pour tous les navigateurs que vous suivez. Les alertes SOS et les alertes de retard arrivent toujours.</p>
   <label class="case"><input type="checkbox" name="emailsDebut" {{if .EmailsDebut}}checked{{end}}><span>E-mail au début d'une navigation</span></label>
   <p class="aide">Notifications sur le téléphone :</p>
   <label class="case"><input type="checkbox" name="pushDebut" {{if .Push.Debut}}checked{{end}}><span>Début de navigation</span></label>
   <label class="case"><input type="checkbox" name="pushFin" {{if .Push.Fin}}checked{{end}}><span>Fin de navigation</span></label>
   <label class="case"><input type="checkbox" name="pushPhoto" {{if .Push.Photo}}checked{{end}}><span>Nouvelle photo</span></label>
-  <label class="case"><input type="checkbox" name="pushPositionEnRetard" {{if .Push.PositionEnRetard}}checked{{end}}><span>Position en retard</span></label>
   <button type="submit">Enregistrer</button>
 </form>
 </div>

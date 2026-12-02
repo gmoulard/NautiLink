@@ -328,7 +328,7 @@ func (a *app) routesWebComptes(mux *http.ServeMux, c string) {
 		f := formulaireEnChamps(r, map[string]string{"nom": "texte", "telephone": "texte", "langue": "texte",
 			"recevoirSms": "case", "emailsDebut": "case"})
 		f["push"] = enJSON(map[string]bool{"debut": r.FormValue("pushDebut") != "", "fin": r.FormValue("pushFin") != "",
-			"photo": r.FormValue("pushPhoto") != "", "positionEnRetard": r.FormValue("pushPositionEnRetard") != ""})
+			"photo": r.FormValue("pushPhoto") != ""}) // alerte de retard non désactivable (D-218)
 		// Premier numéro renseigné : « Recevoir les SMS » s'active (RG-SMS-01).
 		if avant, err := a.profil(r.Context(), s.utilisateur); err == nil && avant.Telephone == nil {
 			delete(f, "recevoirSms")

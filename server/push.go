@@ -186,12 +186,13 @@ func (p *envoiPush) envoyerAPNs(ctx context.Context, jeton string, m messagePush
 }
 
 // colonnePush : préférence du profil pour chaque type ; le SOS ne se
-// désactive pas (RG-IOS-06).
+// désactive pas, ni l'alerte de retard (RG-IOS-06, D-218).
 var colonnePush = map[string]string{
 	"debut":              "u.push_debut",
 	"fin":                "u.push_fin",
 	"photo":              "u.push_photo",
-	"position_en_retard": "u.push_position_en_retard",
+	"position_en_retard": "u.push_position_en_retard", // plus envoyée : remplacée par l'alerte de retard (D-217)
+	"retard":             "true",                      // alerte de retard, non désactivable (RG-NOT-09, D-218)
 	"sos":                "true",
 }
 
@@ -317,52 +318,4 @@ func (a *app) notifierSos(ctx context.Context, alerte string) {
 		}
 		return "SOS — " + bateau, t
 	})
-}
-
-// positionsEnRetard : tâche de chaque minute (D-84) : une navigation en
-// cours sans position reçue pendant deux fois sa fréquence donne une seule
-// notification, jusqu'à la position suivante.
-func (a *app) positionsEnRetard(ctx context.Context) error {
-	if !a.push.actif() {
-		return nil
-	}
-	lignes, err := a.b.pool.Query(ctx, `SELECT n.id, extract(epoch FROM $1 - d.derniere)::bigint / 60, d.derniere FROM navigations n
-		CROSS JOIN LATERAL (SELECT coalesce(max(e.recu_le), n.creee_le) AS derniere FROM evenements e
-			WHERE e.navigation_id = n.id AND e.latitude IS NOT NULL) d
-		WHERE n.fin_enregistree IS NULL AND n.supprimee_le IS NULL
-		AND d.derniere < $1 - make_interval(mins => 2 * n.frequence_minutes)
-		AND (n.retard_push_le IS NULL OR n.retard_push_le < d.derniere)`, a.maintenant())
-	if err != nil {
-		return err
-	}
-	type retard struct {
-		id       string
-		minutes  int64
-		derniere time.Time
-	}
-	retards, err := pgx.CollectRows(lignes, func(l pgx.CollectableRow) (retard, error) {
-		var r retard
-		err := l.Scan(&r.id, &r.minutes, &r.derniere)
-		return r, err
-	})
-	if err != nil {
-		return err
-	}
-	for _, r := range retards {
-		if _, err := a.b.pool.Exec(ctx, "UPDATE navigations SET retard_push_le = $2 WHERE id = $1", r.id, a.maintenant()); err != nil {
-			return err
-		}
-		navigateur, nomNav, bateau, _, decalage, err := a.infosPush(ctx, r.id)
-		if err != nil {
-			return err
-		}
-		id := r.id
-		duree := fmt.Sprintf("%d h %02d", r.minutes/60, r.minutes%60)
-		h := heureEnvoyee(r.derniere, decalage, false)
-		a.notifier(navigateur, &id, "position_en_retard", func(l string) (string, string) {
-			return enLangue(l, "Position en retard — ", "Position overdue — ") + bateau,
-				nomNav + enLangue(l, " : aucune position reçue depuis "+h+", soit ", ": no position received since "+h+", that is ") + duree
-		})
-	}
-	return nil
 }
