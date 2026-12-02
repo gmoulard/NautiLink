@@ -2212,6 +2212,8 @@ class EvenementTile extends StatelessWidget {
       'photo' => (Icons.photo_outlined, l.eventPhoto),
       'note_vocale' => (Icons.mic_none, l.eventVoice),
       'incident' => (Icons.report_problem_outlined, l.eventIncident),
+      // RG-NAV-42, D-221 : paramètres de la navigation, écrits par le serveur.
+      'parametres' => (Icons.tune, l.voyageParams),
       'sos' => (Icons.sos, l.eventSos),
       'fin' => (Icons.sports_score, l.eventEnd),
       _ => (Icons.circle_outlined, e.type),

@@ -95,7 +95,12 @@ class NavigationLocale {
     this.rejointe = false,
     this.parametresEnAttente,
     this.chefDeBord,
+    this.curseurJournal,
   }) : journal = journal ?? [];
+
+  /// Curseur `depuis` du journal relu du serveur (événements « paramètres »,
+  /// D-221).
+  String? curseurJournal;
 
   /// Chef de bord relu du serveur avec la navigation (RG-NAV-36), pour le
   /// premier SMS SOS ; vide tant qu'il n'est pas connu (D-221).
@@ -197,6 +202,7 @@ class NavigationLocale {
     if (rejointe) 'rejointe': true,
     'parametresEnAttente': ?parametresEnAttente,
     'chefDeBord': ?chefDeBord,
+    'curseurJournal': ?curseurJournal,
   };
 
   static DateTime? _h(Object? v) =>
@@ -245,6 +251,7 @@ class NavigationLocale {
           ? Map<String, Object?>.from(j['parametresEnAttente'] as Map)
           : null,
       chefDeBord: j['chefDeBord'] as String?,
+      curseurJournal: j['curseurJournal'] as String?,
     );
   }
 
@@ -548,6 +555,50 @@ class ConduiteNavigation extends ChangeNotifier {
     await _garder();
     if (frequence) _recalerAutomatiques();
     _notifier();
+  }
+
+  /// Événements « paramètres » écrits par le serveur (RG-NAV-42, D-221),
+  /// relus avec le curseur `depuis` et rangés à leur heure dans le journal
+  /// du téléphone ; les autres événements sont déjà sur le téléphone.
+  Future<void> journalServeur(
+    String navigationId,
+    Map<String, Object?> r,
+  ) async {
+    final n = _nav;
+    if (n == null || n.id != navigationId) return;
+    final supprimes = {
+      for (final id in (r['supprimes'] as List?) ?? const [])
+        if (id is String) id,
+    };
+    final recus = <EvenementLocal>[];
+    for (final e in (r['evenements'] as List?) ?? const []) {
+      if (e is! Map || e['type'] != 'parametres' || e['id'] is! String) {
+        continue;
+      }
+      final h = DateTime.tryParse('${e['heureAcquisition']}');
+      if (h == null) continue;
+      recus.add(
+        EvenementLocal(
+          id: e['id'] as String,
+          type: 'parametres',
+          heure: h.toLocal(),
+          texte: e['texte'] as String?,
+        ),
+      );
+    }
+    final ids = {for (final e in recus) e.id};
+    n.journal.removeWhere(
+      (e) =>
+          e.type == 'parametres' &&
+          (supprimes.contains(e.id) || ids.contains(e.id)),
+    );
+    for (final e in recus) {
+      final i = n.journal.indexWhere((x) => x.heure.isAfter(e.heure));
+      i < 0 ? n.journal.add(e) : n.journal.insert(i, e);
+    }
+    n.curseurJournal = r['curseur'] as String? ?? n.curseurJournal;
+    await _garder();
+    if (recus.isNotEmpty || supprimes.isNotEmpty) _notifier();
   }
 
   /// Nouvelle fréquence : le suivi du téléphone repart à cette fréquence ;

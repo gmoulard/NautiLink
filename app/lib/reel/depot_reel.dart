@@ -505,6 +505,20 @@ class DepotReel extends Depot {
             debugPrint('Paramètres de la navigation : $e');
           }
         }
+        // Événements « paramètres » du journal, écrits par le serveur (D-221).
+        try {
+          final c = conduite.enCours?.curseurJournal;
+          await conduite.journalServeur(
+            n.id,
+            await api.appelObjet(
+              'GET',
+              '/v1/navigations/${n.id}/evenements',
+              parametres: {'depuis': ?c},
+            ),
+          );
+        } catch (e) {
+          debugPrint('Journal de la navigation : $e');
+        }
       } else {
         // Terminée sur un autre support ou clôturée par le serveur (D-140).
         await conduite.oublierTerminee();

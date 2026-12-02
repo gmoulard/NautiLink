@@ -357,6 +357,24 @@ void main() {
       expect(gps.frequenceSuivie, const Duration(minutes: 120));
     });
 
+    test('événements « paramètres » du serveur dans le journal du téléphone, à leur heure (RG-NAV-42, D-221)', () async {
+      final d = await connecte();
+      final n = await demarrer(d);
+      serveur.journaux[n.id]!.add({
+        'id': 'p1',
+        'type': 'parametres',
+        'heureAcquisition': heureRfc3339(n.debut),
+        'texte': 'Personnes à bord : 3 ; fréquence : 1 heure',
+      });
+      await d.actualiser();
+      final j = d.conduite.enCours!.journal;
+      expect(j.map((e) => e.type), ['debut', 'parametres']);
+      expect(j.last.texte, 'Personnes à bord : 3 ; fréquence : 1 heure');
+      // Relu une deuxième fois : pas de doublon.
+      await d.actualiser();
+      expect(d.conduite.enCours!.journal.where((e) => e.type == 'parametres'), hasLength(1));
+    });
+
     test('hors connexion : positions gardées sur le téléphone, envoyées au retour dans l\'ordre d\'acquisition (RG-GPS-04)', () async {
       final d = await connecte();
       await demarrer(d);
