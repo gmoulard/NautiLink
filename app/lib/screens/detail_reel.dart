@@ -661,8 +661,12 @@ class _ModificationNavigationScreenState
                 const SizedBox(height: 32),
                 OutlinedButton.icon(
                   key: const Key('detail-delete'),
+                  // Rouge foncé lisible sur le turquoise clair (AA, D-207).
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: NlColors.alert,
+                    foregroundColor:
+                        Theme.of(context).brightness == Brightness.dark
+                        ? NlColors.betaFgDark
+                        : NlColors.betaFg,
                   ),
                   icon: const Icon(Icons.delete_outline),
                   label: Text(l.detailDelete),

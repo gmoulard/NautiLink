@@ -1,0 +1,50 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:nautilink/theme.dart';
+
+/// Palette unique des boutons (D-207, docs/05-identite-marque.md §15
+/// « Boutons ») : action et choisi en turquoise foncé, non choisi en
+/// turquoise clair, en thème clair et sombre ; le bleu reste aux liens.
+void main() {
+  const choisi = {WidgetState.selected};
+  const rien = <WidgetState>{};
+
+  for (final (luminosite, action, surAction, choix, surChoix) in [
+    (
+      Brightness.light,
+      const Color(0xFF0B7F86),
+      const Color(0xFFFFFFFF),
+      const Color(0xFFD9F2F3),
+      const Color(0xFF0B2A55),
+    ),
+    (
+      Brightness.dark,
+      const Color(0xFF2BC0C6),
+      const Color(0xFF08172A),
+      const Color(0xFF1B4A73),
+      const Color(0xFFE3EEF7),
+    ),
+  ]) {
+    test('boutons de la vraie application, thème $luminosite', () {
+      final t = nlTheme(luminosite, reel: true);
+      final plein = t.filledButtonTheme.style!;
+      expect(plein.backgroundColor!.resolve(rien), action);
+      expect(plein.foregroundColor!.resolve(rien), surAction);
+      final contour = t.outlinedButtonTheme.style!;
+      expect(contour.backgroundColor!.resolve(rien), choix);
+      expect(contour.foregroundColor!.resolve(rien), surChoix);
+      expect(t.textButtonTheme.style!.foregroundColor!.resolve(rien), action);
+      expect(t.elevatedButtonTheme.style!.backgroundColor!.resolve(rien), action);
+      final segments = t.segmentedButtonTheme.style!;
+      expect(segments.backgroundColor!.resolve(choisi), action);
+      expect(segments.foregroundColor!.resolve(choisi), surAction);
+      expect(segments.backgroundColor!.resolve(rien), choix);
+      expect(segments.foregroundColor!.resolve(rien), surChoix);
+      expect(t.chipTheme.color!.resolve(choisi), action);
+      expect(t.chipTheme.color!.resolve(rien), choix);
+      for (final c in [action, choix]) {
+        expect(c, isNot(const Color(0xFF1565C0)));
+      }
+    });
+  }
+}

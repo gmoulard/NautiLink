@@ -17,6 +17,10 @@ class NlColors {
   static const accent = Color(0xFF1565C0); // liens
   static const turquoise = Color(0xFF17A2B0); // traits, décors
   static const button = Color(0xFF0B7F86); // boutons : contraste AA (D-161)
+  // Palette unique des boutons (D-207, §15 « Boutons ») : action et choisi en
+  // [button], non choisi en [choice] ; le bleu [accent] reste aux liens.
+  static const choice = Color(0xFFD9F2F3); // bouton non choisi
+  static const onChoice = ink;
   static const line = Color(0xFFD6E6F2);
   // Bleu clair sous un fond d'écran personnel (RG-PRM-08).
   static const fondPerso = Color(0xFFCFE8F8);
@@ -25,6 +29,8 @@ class NlColors {
   static const skyTopDark = Color(0xFF0F2438);
   static const accentDark = Color(0xFF5AAEE6);
   static const buttonDark = Color(0xFF2BC0C6);
+  static const choiceDark = Color(0xFF1B4A73);
+  static const onChoiceDark = Color(0xFFE3EEF7);
   static const inkDark = Color(0xFFE3EEF7);
   static const surfaceDark = Color(0xFF15314D);
   static const lineDark = Color(0xFF24476A);
@@ -74,6 +80,8 @@ ThemeData nlTheme(Brightness brightness, {bool reel = false}) {
   final accent = dark ? NlColors.accentDark : NlColors.accent;
   final bouton = dark ? NlColors.buttonDark : NlColors.button;
   final ligne = dark ? NlColors.lineDark : NlColors.line;
+  final choix = dark ? NlColors.choiceDark : NlColors.choice;
+  final surChoix = dark ? NlColors.onChoiceDark : NlColors.onChoice;
   final scheme =
       ColorScheme.fromSeed(
         seedColor: NlColors.button,
@@ -129,12 +137,13 @@ ThemeData nlTheme(Brightness brightness, {bool reel = false}) {
         shape: pilule,
       ),
     ),
+    // Bouton non choisi, turquoise clair (D-207).
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         minimumSize: const Size.fromHeight(52),
-        foregroundColor: fg,
-        backgroundColor: scheme.surface,
-        side: BorderSide(color: ligne, width: 1.2),
+        foregroundColor: surChoix,
+        backgroundColor: choix,
+        side: BorderSide(color: choix, width: 1.2),
         textStyle: const TextStyle(
           fontFamily: kFont,
           fontSize: 16,
@@ -143,8 +152,64 @@ ThemeData nlTheme(Brightness brightness, {bool reel = false}) {
         shape: pilule,
       ),
     ),
+    // Boutons sans fond (« Annuler »…) : texte turquoise foncé, le bleu étant
+    // réservé aux liens (D-207).
     textButtonTheme: TextButtonThemeData(
-      style: TextButton.styleFrom(foregroundColor: accent),
+      style: TextButton.styleFrom(foregroundColor: bouton),
+    ),
+    elevatedButtonTheme: ElevatedButtonThemeData(
+      style: ElevatedButton.styleFrom(
+        backgroundColor: bouton,
+        foregroundColor: scheme.onPrimary,
+        shape: pilule,
+      ),
+    ),
+    floatingActionButtonTheme: FloatingActionButtonThemeData(
+      backgroundColor: bouton,
+      foregroundColor: scheme.onPrimary,
+    ),
+    // Choix (filtres, type de note…) : choisi en turquoise foncé, les autres
+    // en turquoise clair (D-207).
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: ButtonStyle(
+        backgroundColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.disabled)
+              ? null
+              : (s.contains(WidgetState.selected) ? bouton : choix),
+        ),
+        foregroundColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.disabled)
+              ? null
+              : (s.contains(WidgetState.selected)
+                    ? scheme.onPrimary
+                    : surChoix),
+        ),
+        iconColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.disabled)
+              ? null
+              : (s.contains(WidgetState.selected)
+                    ? scheme.onPrimary
+                    : surChoix),
+        ),
+        side: WidgetStatePropertyAll(BorderSide(color: ligne)),
+      ),
+    ),
+    chipTheme: base.chipTheme.copyWith(
+      color: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.disabled)
+            ? null
+            : (s.contains(WidgetState.selected) ? bouton : choix),
+      ),
+      labelStyle: TextStyle(
+        fontFamily: kFont,
+        fontWeight: FontWeight.w600,
+        color: WidgetStateColor.resolveWith(
+          (s) => s.contains(WidgetState.selected) ? scheme.onPrimary : surChoix,
+        ),
+      ),
+      checkmarkColor: scheme.onPrimary,
+      side: BorderSide(color: choix),
+      shape: pilule,
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
