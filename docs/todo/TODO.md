@@ -44,7 +44,7 @@ Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo-lot` (un
 | LOT-32 | Demandes du 2026-12-02 (2) : serveur et e-mails (relance des e-mails refusés, invitations, « Alerte seulement », alerte de retard, procédure SOS, logo) | TODO-4.25, TODO-4.22, TODO-4.26, TODO-4.28, TODO-4.27, TODO-4.29, TODO-4.30 | aucun | [~] |
 | LOT-33 | Demandes du 2026-12-02 (2) : Application web (position choisie sur la carte, textes modèles, page de la navigation, pied de page, « Paramètres navigation ») | TODO-6.29, TODO-6.30, TODO-6.31, TODO-6.32, TODO-6.33 | LOT-32 (TODO-4.30) pour TODO-6.33 seulement | [~] |
 | LOT-34 | Demandes du 2026-12-02 (2) : application mobile (« Alerte seulement », menus déroulants, boutons de portée, textes modèles, procédure SOS, « Invitation non envoyée », « Paramètres navigation ») | TODO-5.22, TODO-5.23, TODO-5.24, TODO-5.25, TODO-5.26, TODO-5.27 | LOT-32 (TODO-4.25, TODO-4.26, TODO-4.30) | [~] six actions faites (2026-12-02, application 0.5.20, dernier commit 63ce6fb) ; restent à constater sur un vrai téléphone Android et un iPhone : écrans (thème clair et sombre), SMS de positions automatiques filtrés, SMS SOS d'essai, « Paramètres navigation » avec le vrai serveur |
-| LOT-35 | Demandes du 2026-12-02 (2) : administration (dernière connexion, page de détail d'un utilisateur) | TODO-7.7, TODO-7.8 | aucun | [ ] |
+| LOT-35 | Demandes du 2026-12-02 (2) : administration (dernière connexion, page de détail d'un utilisateur) | TODO-7.7, TODO-7.8 | aucun | [~] |
 | LOT-36 | Demandes du 2026-12-02 (2) : workflows GitHub et noms des fichiers de l'application | TODO-3.27, TODO-3.28 | aucun | [ ] |
 
 ## 0. Ménage du dépôt
