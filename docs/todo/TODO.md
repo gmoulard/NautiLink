@@ -46,6 +46,7 @@ Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo-lot` (un
 | LOT-34 | Demandes du 2026-12-02 (2) : application mobile (« Alerte seulement », menus déroulants, boutons de portée, textes modèles, procédure SOS, « Invitation non envoyée », « Paramètres navigation ») | TODO-5.22, TODO-5.23, TODO-5.24, TODO-5.25, TODO-5.26, TODO-5.27 | LOT-32 (TODO-4.25, TODO-4.26, TODO-4.30) | [ ] |
 | LOT-35 | Demandes du 2026-12-02 (2) : administration (dernière connexion, page de détail d'un utilisateur) | TODO-7.7, TODO-7.8 | aucun | [ ] |
 | LOT-36 | Demandes du 2026-12-02 (2) : workflows GitHub et noms des fichiers de l'application | TODO-3.27, TODO-3.28 | aucun | [ ] |
+| LOT-37 | Demande du 2026-12-02 (3) : lien « Météo AROME » de l'application mobile vers toute la météo du serveur | TODO-5.28 | LOT-19 (TODO-4.12) | [ ] |
 
 ## 0. Ménage du dépôt
 
@@ -361,6 +362,9 @@ Tout est réalisé : voir [Actions réalisées](Todo-done.md).
   - Critères d'acceptation : changement gardé sur le téléphone hors connexion et envoyé au retour (RG-COM-05) ; changement fait sur l'Application web ou un autre téléphone repris à la relecture ; minuterie des positions automatiques recalée ; essais Flutter ; `flutter analyze` et `flutter test` sans erreur ; écran regardé sur un téléphone Android et un iPhone.
 - [ ] **TODO-5.27**: Question rendue par LOT-32 ([D-219](../07-decisions.md#d-219), point 3) : retirer de « Mon compte » de l'application mobile le réglage de notification « Position en retard », sans effet depuis l'alerte de retard ([RG-NOT-09](../02-regles-metier.md#rg-not-09), [D-217](../07-decisions.md#d-217)). Dépend de : TODO-4.27.
   - Critères d'acceptation : réglage absent de « Mon compte » (textes français et anglais retirés) ; aucun envoi au serveur de ce réglage ; essais Flutter ; `flutter analyze` et `flutter test` sans erreur ; écran regardé sur un téléphone.
+
+- [ ] **TODO-5.28**: Demande du 2026-12-02 : sur l'écran de navigation de l'application mobile, un lien « Météo AROME » qui ouvre l'intégralité de la météo que le serveur sait calculer pour la navigation (vent et pression d'AROME, ou d'ARPEGE hors de son domaine, état de la mer de MFWAM, au départ, à l'arrivée et à la dernière position connue), et non une page extérieure ([RG-NAV-28](../02-regles-metier.md#rg-nav-28), [RG-NAV-37](../02-regles-metier.md#rg-nav-37)). Dépend de : TODO-4.10, TODO-4.12.
+  - Critères d'acceptation : règle écrite dans la spécification (contenu de la page, place du lien à côté de « Météo marine ») ; le serveur donne cette météo à l'application par l'API ; « Météo indisponible » quand elle manque (RG-NAV-38) ; textes français et anglais ; essais Go et Flutter ; `flutter analyze` et `flutter test` sans erreur ; écran regardé sur un téléphone.
 
 ## 6. Étape 3 — Application web
 
