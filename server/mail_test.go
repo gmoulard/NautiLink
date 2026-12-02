@@ -8,6 +8,7 @@ import (
 	"io"
 	"log"
 	"mime"
+	"mime/multipart"
 	"net"
 	"net/http"
 	"net/http/httptest"
@@ -136,12 +137,67 @@ func TestEnvoiMailParLeRelais(t *testing.T) {
 	if err != nil || s != sujet {
 		t.Fatalf("sujet : %q %v", s, err)
 	}
-	if m.Header.Get("From") != "NautiLink <nautilink@moulard.org>" || !strings.HasPrefix(m.Header.Get("Content-Type"), "text/plain; charset=utf-8") {
+	if m.Header.Get("From") != "NautiLink <nautilink@moulard.org>" {
 		t.Fatalf("en-têtes : %v", m.Header)
 	}
-	corps, _ := io.ReadAll(m.Body)
-	if got := strings.ReplaceAll(string(corps), "\r\n", "\n"); got != texte {
-		t.Fatalf("texte : %q", got)
+	// D-215 (TODO-4.29) : texte brut toujours joint, puis HTML avec le logo
+	// joint (multipart/related, Content-ID), pied de page avec le lien.
+	parties := partiesMail(t, m.Header.Get("Content-Type"), m.Body)
+	if len(parties) != 3 {
+		t.Fatalf("parties : %d", len(parties))
+	}
+	if p := parties[0]; !strings.HasPrefix(p.typ, "text/plain; charset=utf-8") ||
+		strings.ReplaceAll(p.corps, "\r\n", "\n") != texte+"\n--\nNautiLink · https://nautilink.org\n" {
+		t.Fatalf("texte : %q %q", p.typ, p.corps)
+	}
+	if p := parties[1]; !strings.HasPrefix(p.typ, "text/html") || !strings.Contains(p.corps, `<img src="cid:logo@nautilink.org"`) ||
+		!strings.Contains(p.corps, `<a href="https://nautilink.org">`) ||
+		!strings.Contains(p.corps, `<a href="https://exemple.org/nautilink/invitation?jeton=abc">`) {
+		t.Fatalf("HTML : %q", p.corps)
+	}
+	if p := parties[2]; p.typ != "image/png; name=\"logo-nautilink.png\"" || p.cid != "<logo@nautilink.org>" || !bytes.Equal([]byte(p.corps), logoMail()) {
+		t.Fatalf("logo : %q %q %d octets", p.typ, p.cid, len(p.corps))
+	}
+}
+
+type partieMail struct{ typ, cid, corps string }
+
+// partiesMail : parties feuilles d'un e-mail multipart, décodées (le paquet
+// mime/multipart décode le quoted-printable ; le base64 est décodé ici).
+func partiesMail(t *testing.T, typ string, corps io.Reader) []partieMail {
+	t.Helper()
+	media, params, err := mime.ParseMediaType(typ)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.HasPrefix(media, "multipart/") {
+		b, _ := io.ReadAll(corps)
+		return []partieMail{{typ: typ, corps: string(b)}}
+	}
+	var l []partieMail
+	r := multipart.NewReader(corps, params["boundary"])
+	for {
+		p, err := r.NextPart()
+		if err == io.EOF {
+			return l
+		}
+		if err != nil {
+			t.Fatal(err)
+		}
+		if strings.HasPrefix(p.Header.Get("Content-Type"), "multipart/") {
+			l = append(l, partiesMail(t, p.Header.Get("Content-Type"), p)...)
+			continue
+		}
+		var b []byte
+		if p.Header.Get("Content-Transfer-Encoding") == "base64" {
+			b, err = io.ReadAll(base64.NewDecoder(base64.StdEncoding, p))
+		} else {
+			b, err = io.ReadAll(p)
+		}
+		if err != nil {
+			t.Fatal(err)
+		}
+		l = append(l, partieMail{p.Header.Get("Content-Type"), p.Header.Get("Content-ID"), string(b)})
 	}
 }
 

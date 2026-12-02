@@ -3,6 +3,7 @@ package main
 import (
 	"crypto/rand"
 	"crypto/tls"
+	"encoding/base64"
 	"encoding/hex"
 	"errors"
 	"fmt"
@@ -173,18 +174,37 @@ func envoyerSMTP(r reglageSMTP, a, sujet, texte string) error {
 	return c.Quit()
 }
 
+// messageMail : e-mail du serveur (D-215, TODO-4.29) : texte brut, toujours
+// joint, et version HTML avec le logo NautiLink en image jointe au message
+// (cid, sans téléchargement d'image externe), chacune avec le pied de page
+// et le lien vers le site (mail_html.go).
 func messageMail(de, a, sujet, texte string) string {
 	id := make([]byte, 12)
 	_, _ = rand.Read(id)
-	return "From: NautiLink <" + de + ">\r\n" +
+	alt, rel := frontiereMail(), frontiereMail()
+	var m strings.Builder
+	m.WriteString("From: NautiLink <" + de + ">\r\n" +
 		"To: " + a + "\r\n" +
 		"Subject: " + mime.QEncoding.Encode("utf-8", sujet) + "\r\n" +
 		"Date: " + time.Now().Format(time.RFC1123Z) + "\r\n" +
 		"Message-ID: <" + hex.EncodeToString(id) + "@" + nomMachineSMTP(de) + ">\r\n" +
 		"MIME-Version: 1.0\r\n" +
-		"Content-Type: text/plain; charset=utf-8\r\n" +
-		"Content-Transfer-Encoding: 8bit\r\n\r\n" +
-		strings.ReplaceAll(texte, "\n", "\r\n")
+		"Content-Type: multipart/alternative; boundary=\"" + alt + "\"\r\n\r\n")
+	m.WriteString("--" + alt + "\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Transfer-Encoding: quoted-printable\r\n\r\n")
+	m.WriteString(enQuotedPrintable(texte + piedMailTexte))
+	m.WriteString("\r\n--" + alt + "\r\nContent-Type: multipart/related; boundary=\"" + rel + "\"; type=\"text/html\"\r\n\r\n")
+	m.WriteString("--" + rel + "\r\nContent-Type: text/html; charset=utf-8\r\nContent-Transfer-Encoding: quoted-printable\r\n\r\n")
+	m.WriteString(enQuotedPrintable(htmlMail(texte)))
+	m.WriteString("\r\n--" + rel + "\r\nContent-Type: image/png; name=\"logo-nautilink.png\"\r\n" +
+		"Content-Transfer-Encoding: base64\r\nContent-ID: <" + cidLogo + ">\r\n" +
+		"Content-Disposition: inline; filename=\"logo-nautilink.png\"\r\n\r\n")
+	b := base64.StdEncoding.EncodeToString(logoMail())
+	for len(b) > 76 {
+		m.WriteString(b[:76] + "\r\n")
+		b = b[76:]
+	}
+	m.WriteString(b + "\r\n--" + rel + "--\r\n--" + alt + "--\r\n")
+	return m.String()
 }
 
 // domaineEmail : partie après « @ », seule écrite dans les journaux
