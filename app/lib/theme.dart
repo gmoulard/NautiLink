@@ -214,6 +214,20 @@ ThemeData nlTheme(Brightness brightness, {bool reel = false}) {
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: scheme.surface,
+      // Étiquette flottante (« Personnes à bord »…) : posée sur le bord du
+      // champ, hors de son fond, donc sur l'image de fond (canette-mer.jpg ou
+      // fond personnel, RG-PRM-08) ; en texte foncé et gras sur la couleur des
+      // champs, lisible sur n'importe quel fond (AA, TODO-5.21).
+      floatingLabelStyle: WidgetStateTextStyle.resolveWith(
+        (s) => TextStyle(
+          fontFamily: kFont,
+          fontWeight: FontWeight.w700,
+          color: s.contains(WidgetState.error)
+              ? (dark ? NlColors.betaFgDark : NlColors.betaFg)
+              : fg,
+          backgroundColor: scheme.surface,
+        ),
+      ),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
         borderSide: BorderSide(color: ligne),

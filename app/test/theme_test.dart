@@ -46,5 +46,33 @@ void main() {
         expect(c, isNot(const Color(0xFF1565C0)));
       }
     });
+
+    // TODO-5.21 : étiquette flottante lisible hors du fond du champ.
+    testWidgets('étiquette flottante sur fond de champ, thème $luminosite', (
+      tester,
+    ) async {
+      final t = nlTheme(luminosite, reel: true);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: t,
+          home: Scaffold(
+            body: TextField(
+              controller: TextEditingController(text: '2'),
+              decoration: const InputDecoration(
+                labelText: 'Personnes à bord',
+                border: OutlineInputBorder(),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final style = DefaultTextStyle.of(
+        tester.element(find.text('Personnes à bord')),
+      ).style;
+      expect(style.backgroundColor, t.colorScheme.surface);
+      expect(style.color, t.colorScheme.onSurface);
+      expect(style.fontWeight, FontWeight.w700);
+    });
   }
 }
