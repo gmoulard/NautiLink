@@ -7,6 +7,11 @@ name: vitrine
 #   site/downloads/nautilink.apk               Android, vraie application (serveur vdl.moulard.org, D-129)
 #   site/downloads/nautilink-ios-non-signe.ipa iPhone, vraie application, non signée (AltStore, Sideloadly)
 #   site/downloads/nautilink-demo.apk          Android, démonstration V0
+#   site/downloads/nautilink<version>-<commit court>.apk et .ipa
+#                                              mêmes fichiers que nautilink.apk et
+#                                              nautilink-ios-non-signe.ipa, au nom qui porte
+#                                              leur version (D-214) ; les liens du site
+#                                              gardent les noms stables
 #   site/downloads/SHA256SUMS.txt              empreintes des fichiers
 #   site/downloads/COMMITS.txt                 « fichier commit version build » de chaque application
 # La démonstration V0 est terminée et figée (D-144) : la démonstration Web est
@@ -203,6 +208,12 @@ jobs:
               reprendre "$APK_PROD"; reprendre "$APK"
             else
               reprendre "$IPA_PROD"
+            fi
+            if [ ! -f "applis/$a/COMMITS.txt" ]; then
+              # nom qui porte la version (D-214), d'après l'ancien COMMITS.txt
+              for f in $(awk -v e=".$a" '$1 ~ /^nautilink[0-9]/ && substr($1, length($1) - length(e) + 1) == e { print $1 }' anciens-commits.txt); do
+                reprendre "$f"
+              done
             fi
           done
           # Pied de page : version, build et commit du site ; section « Installer »
