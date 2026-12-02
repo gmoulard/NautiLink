@@ -14,7 +14,7 @@
 <div class="carte">
 {{if .D}}
 <table class="empilable">
-  <thead><tr><th scope="col">Nom</th><th scope="col">Adresse e-mail</th><th scope="col">Téléphone</th><th scope="col">Créé le</th><th scope="col">Dernière connexion</th><th scope="col">Dernière activité</th><th scope="col">Abonnement</th><th scope="col">Bateaux</th><th scope="col">Contacts</th></tr></thead>
+  <thead><tr><th scope="col">Nom</th><th scope="col">Adresse e-mail</th><th scope="col">Téléphone</th><th scope="col">Créé le</th><th scope="col">Dernière connexion</th><th scope="col">Dernière activité</th><th scope="col">Abonnement</th><th scope="col">Bateaux</th><th scope="col">Contacts</th><th scope="col">Détail</th></tr></thead>
   <tbody>
   {{range .D}}
   <tr><td data-label="Nom"><a class="lien" href="{{$.Base}}/admin/utilisateurs/{{.ID}}">{{.Nom}}</a></td>
@@ -24,7 +24,8 @@
       <td data-label="Dernière connexion">{{heureParis .DerniereConnexion}}</td>
       <td data-label="Dernière activité">{{heureParis .DerniereActivite}}</td>
       <td data-label="Abonnement">{{if .Abonnement.Actif}}Jusqu'au {{.Abonnement.Fin.Format "02/01/2006"}} ({{canalAbonnement .Abonnement.Canal}}){{else if .Abonnement.Fin}}Terminé le {{.Abonnement.Fin.Format "02/01/2006"}}{{else}}Version gratuite{{end}}</td>
-      <td data-label="Bateaux">{{.Bateaux}}</td><td data-label="Contacts">{{.Contacts}}</td></tr>
+      <td data-label="Bateaux">{{.Bateaux}}</td><td data-label="Contacts">{{.Contacts}}</td>
+      <td data-label="Détail"><a class="lien" href="{{$.Base}}/admin/utilisateurs/{{.ID}}/activite">Activité</a></td></tr>
   {{end}}
   </tbody>
 </table>
@@ -37,6 +38,7 @@
 {{define "admin-utilisateur.html"}}{{template "admin-haut" .}}
 {{with .D}}
 <h1>{{.Profil.Nom}}</h1>
+<p><a class="lien" href="{{$.Base}}/admin/utilisateurs/{{.Profil.ID}}/activite">Activité du compte</a> : hits, navigations et actions.</p>
 <div class="carte">
 <h2>Compte</h2>
 <dl class="chiffres">
@@ -228,3 +230,47 @@
 {{end}}
 </div>
 {{template "admin-bas" .}}{{end}}
+
+{{define "admin-activite.html"}}{{template "admin-haut" .}}
+{{with .D}}
+<h1>Activité de {{.Profil.Nom}}</h1>
+<p><a class="lien" href="{{$.Base}}/admin/utilisateurs/{{.Profil.ID}}">Fiche du compte</a> · {{.Profil.Email}}</p>
+<div class="carte">
+<dl class="chiffres">
+  <dt>Dernière connexion</dt><dd>{{heureParis .DerniereConnexion}}</dd>
+  <dt>Dernière activité</dt><dd>{{heureParis .DerniereActivite}}</dd>
+</dl>
+</div>
+<section class="carte systeme" aria-labelledby="titre-semaines">
+<h2 id="titre-semaines">Sur un an</h2>
+<p class="aide">Une barre par semaine, du lundi au dimanche, heures de Paris. Hit : toute requête du compte, appel d'API ou page de l'Application web. Survolez une barre pour lire la semaine et le nombre.</p>
+{{template "admin-graphe-semaines" .Hits}}
+{{template "admin-graphe-semaines" .Navigations}}
+</section>
+<div class="carte">
+<h2>Actions des 30 derniers jours</h2>
+{{if .Actions}}
+<table class="empilable">
+  <thead><tr><th scope="col">Date</th><th scope="col">Action</th><th scope="col">Support</th></tr></thead>
+  <tbody>
+  {{range .Actions}}<tr><td data-label="Date">{{.Le}}</td><td data-label="Action">{{.Action}}</td><td data-label="Support">{{.Support}}</td></tr>
+  {{end}}
+  </tbody>
+</table>
+{{else}}
+<p>Aucune action ces 30 derniers jours.</p>
+{{end}}
+</div>
+{{end}}
+{{template "admin-bas" .}}{{end}}
+
+{{define "admin-graphe-semaines"}}
+<figure class="graphique-systeme">
+  <figcaption><span class="nom">{{.Titre}}</span> <span class="actuel"><b>{{.Total}}</b></span></figcaption>
+  <svg viewBox="0 0 720 160" role="img" aria-label="{{.Titre}} sur un an, {{.Total}}">
+    {{range .Graduations}}<line class="grille" x1="44" x2="696" y1="{{printf "%.1f" .Pos}}" y2="{{printf "%.1f" .Pos}}"/><text class="axe" x="38" y="{{printf "%.1f" .Pos}}" text-anchor="end" dominant-baseline="middle">{{.Texte}}</text>{{end}}
+    {{range .Dates}}<text class="axe" x="{{printf "%.1f" .Pos}}" y="156" text-anchor="middle">{{.Texte}}</text>{{end}}
+    {{range .Barres}}{{if gt .Hauteur 0.0}}<rect class="barre" x="{{printf "%.1f" .X}}" y="{{printf "%.1f" .Y}}" width="{{printf "%.1f" .Largeur}}" height="{{printf "%.1f" .Hauteur}}"/>{{end}}<rect class="zone" x="{{printf "%.1f" .ZoneX}}" y="8" width="{{printf "%.2f" .ZoneLargeur}}" height="130"><title>{{.Bulle}}</title></rect>{{end}}
+  </svg>
+</figure>
+{{end}}

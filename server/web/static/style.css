@@ -112,6 +112,7 @@ nav.voisines { display: flex; gap: 8px; margin: 0 0 16px; }
 .graphique-systeme .axe { fill: var(--texte2); font-size: 11px; }
 .graphique-systeme .courbe { fill: none; stroke: var(--action); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .graphique-systeme .zone { fill: transparent; }
+.graphique-systeme .barre { fill: var(--action); }
 .graphique-systeme .zone:hover { fill: var(--filet); fill-opacity: .5; }
 nav.voisines a.precedente { margin-left: auto; }
 /* Bouton « Log de nav » vers l'Application web (TODO-7.5) */

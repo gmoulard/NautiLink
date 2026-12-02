@@ -2,14 +2,17 @@ package main
 
 import (
 	"net/http"
+	"strings"
 	"testing"
 	"time"
 )
 
 // RG-ADM-12, RG-DON-02, D-213 : dernière connexion, dernière activité, hits
-// par compte et par jour, actions métier avec leur support.
+// par compte et par jour, actions métier avec leur support, page de détail.
 func TestActiviteDesComptes(t *testing.T) {
 	e := nouvelEssai(t)
+	e.a.cfg.Admins = []string{"admin@exemple.org"}
+	e.h = e.a.routeur()
 	ctx := t.Context()
 
 	jeton, bateau, tel := e.marin("marin@exemple.org", "Marin", "Alizé")
@@ -66,6 +69,41 @@ func TestActiviteDesComptes(t *testing.T) {
 		}
 	}
 
+	// Liste et page de détail, réservées aux administrateurs et tracées.
+	e.compte("admin@exemple.org", "Admin")
+	e.confirmerEmail("admin@exemple.org")
+	n := e.navigateur()
+	if rec := n.envoyer("GET", "/nautilink/admin/utilisateurs/"+id+"/activite", nil); rec.Code != http.StatusSeeOther {
+		t.Fatalf("détail sans session : %d", rec.Code)
+	}
+	if rec := n.envoyer("POST", "/nautilink/admin/connexion", map[string]string{"email": "admin@exemple.org", "motdepasse": "motdepasse"}); rec.Code != http.StatusSeeOther {
+		t.Fatalf("connexion admin : %d", rec.Code)
+	}
+	rec := n.envoyer("GET", "/nautilink/admin/utilisateurs", nil)
+	for _, m := range []string{"Dernière connexion", "Dernière activité", "/admin/utilisateurs/" + id + "/activite"} {
+		if !strings.Contains(rec.Body.String(), m) {
+			t.Fatalf("liste sans %q", m)
+		}
+	}
+	rec = n.envoyer("GET", "/nautilink/admin/utilisateurs/"+id+"/activite", nil)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("détail : %d %s", rec.Code, rec.Body.String())
+	}
+	page := rec.Body.String()
+	for _, m := range []string{"Hits par semaine", "Navigations par semaine", "1 navigations sur un an", `class="barre"`,
+		"<title>Semaine du", "Navigation démarrée", "Android", "Application web", "Déconnexion"} {
+		if !strings.Contains(page, m) {
+			t.Fatalf("détail sans %q", m)
+		}
+	}
+	if n := e.compter("SELECT count(*) FROM journal_admin WHERE ressource = 'activite' AND cible = $1", id); n != 1 {
+		t.Fatalf("consultation tracée : %d", n)
+	}
+	// Les requêtes de l'espace administrateur ne sont pas des hits du compte.
+	if rec := n.envoyer("GET", "/nautilink/admin/utilisateurs/pas-un-uuid/activite", nil); rec.Code != http.StatusNotFound {
+		t.Fatalf("identifiant illisible : %d", rec.Code)
+	}
+
 	// Purge : hits au-delà d'un an, actions au-delà de 30 jours.
 	if _, err := e.a.b.pool.Exec(ctx, `INSERT INTO hits_jour VALUES ($1, current_date - 400, 5), ($1, current_date - 300, 7);
 		`, id); err != nil {
@@ -83,5 +121,23 @@ func TestActiviteDesComptes(t *testing.T) {
 	}
 	if n := e.compter("SELECT count(*) FROM actions_compte WHERE action = 'Ancienne'"); n != 0 {
 		t.Fatal("action de plus de 30 jours gardée")
+	}
+}
+
+func TestGrapheSemaines(t *testing.T) {
+	l := lundi(time.Date(2026, 12, 2, 23, 30, 0, 0, time.UTC)) // jeudi 3 décembre, 0 h 30 à Paris
+	if l.Format(time.DateOnly) != "2026-11-30" || l.Weekday() != time.Monday {
+		t.Fatalf("lundi : %v", l)
+	}
+	premier := l.AddDate(0, 0, -7*(semainesGraphe-1))
+	g := grapheSemaines("Hits par semaine", "hits", map[string]int{l.Format(time.DateOnly): 10, premier.Format(time.DateOnly): 4}, premier)
+	if len(g.Barres) != semainesGraphe || g.Total != "14 hits sur un an" {
+		t.Fatalf("graphe : %d barres, %q", len(g.Barres), g.Total)
+	}
+	if g.Barres[0].Hauteur <= 0 || g.Barres[1].Hauteur != 0 || g.Barres[52].Hauteur <= g.Barres[0].Hauteur {
+		t.Fatalf("hauteurs : %v %v %v", g.Barres[0], g.Barres[1], g.Barres[52])
+	}
+	if !strings.Contains(g.Barres[52].Bulle, "Semaine du 30/11/2026 : 10 hits") {
+		t.Fatalf("bulle : %q", g.Barres[52].Bulle)
 	}
 }

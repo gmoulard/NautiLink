@@ -250,6 +250,23 @@ func (a *app) routesWebAdmin(mux *http.ServeMux, c string) {
 		}
 		return ficheUtilisateur(w, r, s, d)
 	}))
+	// Page de détail : activité du compte (RG-ADM-12).
+	mux.HandleFunc("GET "+ca+"/utilisateurs/{id}/activite", a.webAdmin(true, func(w http.ResponseWriter, r *http.Request, s *sessionAdmin, d *donneesAdmin) error {
+		id := r.PathValue("id")
+		if !estUUID(id) {
+			return errIntrouvable()
+		}
+		act, err := a.activiteUtilisateur(r.Context(), id)
+		if err != nil {
+			return err
+		}
+		if err := tracer(r, s, "consultation", "activite", id, nil); err != nil {
+			return err
+		}
+		d.Titre, d.D = "Activité de "+act.Profil.Nom, act
+		a.rendreAdmin(w, "admin-activite.html", d)
+		return nil
+	}))
 	mux.HandleFunc("POST "+ca+"/utilisateurs/{id}", a.webAdmin(true, func(w http.ResponseWriter, r *http.Request, s *sessionAdmin, d *donneesAdmin) error {
 		id := r.PathValue("id")
 		if !estUUID(id) {
