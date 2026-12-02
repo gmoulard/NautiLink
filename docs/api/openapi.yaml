@@ -622,11 +622,14 @@ paths:
         Le lien d'invitation ouvre la page Web `/invitation?jeton=…` : sans session, « Créer un compte »
         prérempli avec le nom, le téléphone et l'e-mail saisis par l'invitant, tout modifiable ; le compte
         créé depuis cette page accepte l'invitation même si l'e-mail a changé (RG-PAR-13). Accès accordé ; e-mail « nouvel
-        accès » à l'ami, avec copie au navigateur. Rejouée par le même compte : 200, rien de plus.
+        accès » à l'ami, avec copie au navigateur. L'invitant devient aussi ami de l'invité (RG-PAR-14) :
+        ami ajouté ou complété dans les contacts de l'invité, sans doublon, et accès de périmètre `navigateur`
+        donné d'office (e-mail « nouvel accès » à l'invitant, copie à l'invité), sauf si l'invité lui avait
+        retiré ses accès. Même chose à la création d'un compte (RG-PAR-12). Rejouée par le même compte : 200, rien de plus.
         Acceptée par un autre compte : 409 `invitation_deja_acceptee` ; sa propre invitation : 422.
         Invitation non acceptée au bout d'un mois : 410 `invitation_expiree`, avec un message qui
         invite à demander une nouvelle invitation au navigateur (D-197).
-      x-regles: [RG-PAR-01, RG-PAR-05, RG-PAR-13, RG-NOT-02, RG-NOT-03]
+      x-regles: [RG-PAR-01, RG-PAR-05, RG-PAR-13, RG-PAR-14, RG-NOT-02, RG-NOT-03]
       requestBody:
         required: true
         content:

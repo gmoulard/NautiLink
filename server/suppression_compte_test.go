@@ -99,8 +99,10 @@ func TestSupprimerMonCompte(t *testing.T) {
 	if code, r := e.appel("PUT", "/alertes-sos/"+uuid(t), nav, alerteSos(bateau, navigation, t0.Add(time.Hour), true)); code != 201 {
 		t.Fatalf("SOS : %d %v", code, r)
 	}
-	if e.compter("SELECT count(*) FROM acces WHERE navigateur_id = $1 OR ami_id = $1", idNav) != 2 {
-		t.Fatal("accès donné et reçu attendus")
+	// Chaque invitant devient ami de son invité (RG-PAR-14) : deux accès
+	// donnés, deux reçus.
+	if e.compter("SELECT count(*) FROM acces WHERE navigateur_id = $1 OR ami_id = $1", idNav) != 4 {
+		t.Fatal("accès donnés et reçus attendus")
 	}
 
 	// Le profil dit que le compte a un mot de passe.
