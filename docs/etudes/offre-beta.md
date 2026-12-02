@@ -1,6 +1,6 @@
 # Étude : offre bêta — 20 abonnements de 10 ans offerts
 
-Action : [TODO-8.8](../TODO.md) · Décision : [D-206](../07-decisions.md#d-206) · Annonce sur le site : section [`#offre-beta`](https://nautilink.org/#offre-beta) de `site/index.html` (site 0.0.15).
+Action : [TODO-8.8](../todo/TODO.md) · Décision : [D-206](../07-decisions.md#d-206) · Annonce sur le site : section [`#offre-beta`](https://nautilink.org/#offre-beta) de `site/index.html` (site 0.0.15).
 
 **Statut : offre décidée et annoncée sur le site le 2026-12-01 ; messages prêts, non encore publiés ; boîte `nautilink@nautilink.org` à créer avant toute publication (TODO-7.6).** Les éléments marqués « proposition (non validée) » restent à confirmer par l'utilisateur.
 

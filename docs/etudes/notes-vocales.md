@@ -1,6 +1,6 @@
 # Étude : notes vocales — format audio, durée, transcription en français
 
-Action : [TODO-2.5](../TODO.md) · Question : [D-53](../07-decisions.md#d-53) · Règles : RG-JRN-04, RG-SMS-06, [D-07](../07-decisions.md#d-07).
+Action : [TODO-2.5](../todo/TODO.md) · Question : [D-53](../07-decisions.md#d-53) · Règles : RG-JRN-04, RG-SMS-06, [D-07](../07-decisions.md#d-07).
 
 **Depuis le 2026-11-25 ([D-71](../07-decisions.md#d-71)), la note vocale est un enregistrement seul, sans transcription : les parties sur la transcription ne servent plus.**
 

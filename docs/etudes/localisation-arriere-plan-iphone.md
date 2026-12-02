@@ -1,6 +1,6 @@
 # Étude : localisation en arrière-plan sur iPhone, batterie et App Store
 
-Action : [TODO-10.2](../TODO.md) · Questions : [Q-09](../06-questions-ouvertes.md#q-09), [D-51](../07-decisions.md#d-51) · Règles : RG-GPS-03, RG-NAV-05, RG-NAV-12, RG-IOS-01, RG-IOS-03.
+Action : [TODO-10.2](../todo/TODO.md) · Questions : [Q-09](../06-questions-ouvertes.md#q-09), [D-51](../07-decisions.md#d-51) · Règles : RG-GPS-03, RG-NAV-05, RG-NAV-12, RG-IOS-01, RG-IOS-03.
 
 **Statut : recherche documentaire faite (novembre 2026). Le prototype sur deux modèles d'iPhone reste à faire** : aucune mesure n'est donnée ici. Rien de ce document n'est une décision.
 

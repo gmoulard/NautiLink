@@ -1,6 +1,6 @@
 # Guide : régler et vérifier le domaine nautilink.org
 
-**Statut : domaine acheté le 2026-12-01 ; découpage validé ([D-203](../07-decisions.md#d-203)), `app.nautilink.org` servi sans quitter le domaine ([D-204](../07-decisions.md#d-204)) ; réglages à faire par l'utilisateur ([TODO-8.7](../TODO.md)).**
+**Statut : domaine acheté le 2026-12-01 ; découpage validé ([D-203](../07-decisions.md#d-203)), `app.nautilink.org` servi sans quitter le domaine ([D-204](../07-decisions.md#d-204)) ; réglages à faire par l'utilisateur ([TODO-8.7](../todo/TODO.md)).**
 
 ## 1. Ce que fait chaque adresse
 

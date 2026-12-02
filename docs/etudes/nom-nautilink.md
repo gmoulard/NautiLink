@@ -1,6 +1,6 @@
 # Étude : disponibilité du nom NautiLink — antériorité, domaines, réseaux sociaux
 
-Action : [TODO-8.2](../TODO.md) · Question : [Q-26](../06-questions-ouvertes.md#q-26).
+Action : [TODO-8.2](../todo/TODO.md) · Question : [Q-26](../06-questions-ouvertes.md#q-26).
 
 **Statut : recherche documentaire partielle faite le 2026-11-25.** Le réseau de la session de travail ne permettait que des recherches par moteur de recherche : les bases de marques (INPI, EUIPO, OMPI), les serveurs RDAP des registres de domaines, les magasins d'applications et les réseaux sociaux n'ont pas pu être consultés directement. Rien de ce document n'est un avis juridique ni une décision ; aucun domaine n'a été réservé et aucun compte créé.
 

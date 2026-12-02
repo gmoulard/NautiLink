@@ -142,7 +142,7 @@ NautiLink est sponsorisée par la SRT ([srtoulon.fr](https://srtoulon.fr/), [D-6
 
 - Mention : « Sponsorisée par la SRT », toujours accompagnée du guidon de la SRT ([`site/assets/sponsor-srt.png`](../site/assets/sponsor-srt.png)).
 - Place : sur le site, en bas de chaque page, à droite du bandeau d'avertissement bêta (« Sponsorisée par la SRT », « SRT » en lien vers srtoulon.fr, [D-161](07-decisions.md#d-161)) ; bandeau blanc à filet jaune en bas des autres écrans de l'application qui le portent ; sur l'écran d'accueil de l'application, le guidon seul, sans texte, au centre de la page sous le SOS ([D-131](07-decisions.md#d-131)).
-- Couleurs du guidon : bleu `#1E3296`, jaune `#F8D818`, rouge des ancres. Elles servent au bandeau sponsor ; leur usage comme base de toute l'identité NautiLink est la proposition 11 de la [planche de designs](../site/designs/index.html), à choisir ([TODO-3.9](TODO.md)).
+- Couleurs du guidon : bleu `#1E3296`, jaune `#F8D818`, rouge des ancres. Elles servent au bandeau sponsor ; leur usage comme base de toute l'identité NautiLink est la proposition 11 de la [planche de designs](../site/designs/index.html), à choisir ([TODO-3.9](todo/TODO.md)).
 - Le guidon reste la propriété de la SRT : ne pas le modifier ni le recolorer.
 
 ## 14. Design du site : « Radar de pluie » (remplacé)

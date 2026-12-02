@@ -1,6 +1,6 @@
 # Étude : envoi de SMS et de MMS par l'application Android
 
-Étude documentaire pour [TODO-2.1](../TODO.md) ([Q-12](../06-questions-ouvertes.md#q-12), RG-COM-01, RG-SMS-07) et TODO-2.4 ([Q-13](../06-questions-ouvertes.md#q-13), RG-SMS-05, § 5). Rédigée le 24 novembre 2026, sans essai sur téléphone. Elle ne décide rien : la voie à suivre reste à choisir par l'utilisateur.
+Étude documentaire pour [TODO-2.1](../todo/TODO.md) ([Q-12](../06-questions-ouvertes.md#q-12), RG-COM-01, RG-SMS-07) et TODO-2.4 ([Q-13](../06-questions-ouvertes.md#q-13), RG-SMS-05, § 5). Rédigée le 24 novembre 2026, sans essai sur téléphone. Elle ne décide rien : la voie à suivre reste à choisir par l'utilisateur.
 
 ## 1. Ce que dit Google Play
 

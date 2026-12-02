@@ -1,6 +1,6 @@
 # Étude : GPS en arrière-plan sur Android, batterie et reprise
 
-Action : [TODO-2.2](../TODO.md) · Questions : [Q-09](../06-questions-ouvertes.md#q-09), [D-51](../07-decisions.md#d-51), [D-80](../07-decisions.md#d-80) · Règles : RG-GPS-03, RG-NAV-05, RG-NAV-12.
+Action : [TODO-2.2](../todo/TODO.md) · Questions : [Q-09](../06-questions-ouvertes.md#q-09), [D-51](../07-decisions.md#d-51), [D-80](../07-decisions.md#d-80) · Règles : RG-GPS-03, RG-NAV-05, RG-NAV-12.
 
 **Statut : recherche documentaire faite (novembre 2026). Le prototype sur vrais téléphones reste à faire** : aucune mesure de batterie ni de positions manquantes n'est donnée ici. Rien de ce document n'est une décision.
 

@@ -1,6 +1,6 @@
 # Étude : autorisations Android et versions visées
 
-Action : [TODO-2.3](../TODO.md) · Décisions : [D-80](../07-decisions.md#d-80), [D-81](../07-decisions.md#d-81), [D-89](../07-decisions.md#d-89) · Décisions prises en compte : [D-48](../07-decisions.md#d-48), [D-51](../07-decisions.md#d-51), [D-52](../07-decisions.md#d-52), [D-54](../07-decisions.md#d-54), [D-74](../07-decisions.md#d-74) · Règles : RG-GPS-05, RG-GPS-06, RG-NAV-12, RG-SMS-03, RG-SOS-16, RG-JRN-04.
+Action : [TODO-2.3](../todo/TODO.md) · Décisions : [D-80](../07-decisions.md#d-80), [D-81](../07-decisions.md#d-81), [D-89](../07-decisions.md#d-89) · Décisions prises en compte : [D-48](../07-decisions.md#d-48), [D-51](../07-decisions.md#d-51), [D-52](../07-decisions.md#d-52), [D-54](../07-decisions.md#d-54), [D-74](../07-decisions.md#d-74) · Règles : RG-GPS-05, RG-GPS-06, RG-NAV-12, RG-SMS-03, RG-SOS-16, RG-JRN-04.
 
 **Statut : recherche documentaire (25 novembre 2026), sans essai sur téléphone.** Les propositions de ce document ont été tranchées (D-80, D-81, D-89) ; les règles sont RG-AND-01 à RG-AND-07. Les pages d'aide Google Play (support.google.com) n'étaient pas joignables depuis l'environnement de rédaction : leurs liens sont donnés pour relecture, leur contenu vient des pages développeur Android qui y renvoient et des études [SMS et MMS](sms-mms-android.md) et [GPS en arrière-plan](gps-arriere-plan-android.md).
 

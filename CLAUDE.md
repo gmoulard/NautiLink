@@ -18,8 +18,8 @@ Dépôt de spécification fonctionnelle de NautiLink (Android + iPhone + Web + s
 | Versions des composants, numéros de build, matrice de compatibilité, licence | `docs/09-versions.md`, `LICENSE` |
 | API du serveur (OpenAPI), formats de données, synchronisation | `docs/api/openapi.yaml`, `docs/08-architecture.md` §4 |
 | Scénarios de tests fonctionnels | `docs/tests/scenarios-fonctionnels.md` (`TS-<DOMAINE>-<nn>`) |
-| Ce qu'il reste à faire, dans quel ordre | `docs/TODO.md` (`TODO-x.y`), `docs/Todo-done.md` |
-| Demandes en vrac de l'utilisateur | `docs/Todo-ithem-for-todo.md` |
+| Ce qu'il reste à faire, dans quel ordre | `docs/todo/TODO.md` (`TODO-x.y`), `docs/todo/Todo-done.md` |
+| Demandes en vrac de l'utilisateur | `docs/todo/Todo-ithem-for-todo.md` |
 | Textes affichés aux utilisateurs (avertissement bêta) | `docs/textes/` |
 | Application mobile (Flutter : Android, iPhone ; vraie application avec `--dart-define=NAUTILINK_MODE=reel`) | `app/` (`lib/`, `test/`), voir `app/README.md` ; Flutter 3.47.9 |
 | Serveur central (Go, hébergé sur pi-appliance, D-62) | `server/`, voir `server/README.md` ; image publiée par `.github/workflows/serveur.yml` |
@@ -55,12 +55,12 @@ Un écart entre documents est un défaut : le signaler et le corriger, ne pas ch
 - **Ancres** : chaque identifiant porte une ancre HTML minuscule (`<a id="rg-nav-05"></a>`, `<a id="q-12"></a>`, `<a id="d-07"></a>`) pour les liens entre fichiers.
 - **Vocabulaire** du glossaire uniquement : *navigateur*, *ami* (qui remplace *suiveur* et *contact SOS*, D-176), *navigation*, *accès* de périmètre *navigation* ou *navigateur*, etc. Nouveau terme : l'ajouter au glossaire.
 - **Libellés d'interface** entre guillemets français, tels qu'affichés : « Démarrer navigation », « Envoyer un SOS ».
-- Noms de fichiers : minuscules, sans accents ni espaces, préfixe numérique pour l'ordre de lecture ; exception : `TODO.md`, `Todo-done.md` et `Todo-ithem-for-todo.md`, noms imposés par le skill `todo`.
+- Noms de fichiers : minuscules, sans accents ni espaces, préfixe numérique pour l'ordre de lecture ; exception : `TODO.md`, `Todo-done.md` et `Todo-ithem-for-todo.md`, noms imposés par le skill `todo`, rangés dans `docs/todo/`.
 - Markdown GitHub ; schémas en Mermaid.
 
 ## Feuille de route
 
-Skill `todo` ; les actions sont groupées en lots (`LOT-n`) réalisés par l'agent `todo-lot`. Lire `docs/Todo-ithem-for-todo.md` avant de travailler : chaque demande devient une action du TODO (ou une question `Q-nn` si c'est une décision à prendre), puis est retirée du fichier. Mettre le TODO à jour dans le même commit que le travail : `[~]` quand c'est fait mais pas validé, `[x]` et déplacement dans `Todo-done.md` quand les critères d'acceptation sont constatés. Une question tranchée débloque l'action `[!]` correspondante de la section 1.
+Skill `todo` ; les actions sont groupées en lots (`LOT-n`) réalisés par l'agent `todo-lot`. Lire `docs/todo/Todo-ithem-for-todo.md` avant de travailler : chaque demande devient une action du TODO (ou une question `Q-nn` si c'est une décision à prendre), puis est retirée du fichier. Mettre le TODO à jour dans le même commit que le travail : `[~]` quand c'est fait mais pas validé, `[x]` et déplacement dans `Todo-done.md` quand les critères d'acceptation sont constatés. Une question tranchée débloque l'action `[!]` correspondante de la section 1.
 
 ## Trancher une question
 
@@ -70,7 +70,7 @@ Dans un même commit :
 2. écrire ou modifier les règles dans `02-regles-metier.md` ;
 3. mettre à jour les autres documents qui citent le sujet (`grep -rn "Q-nn\|<mot-clé>" docs README.md`) ;
 4. supprimer la question de `06-questions-ouvertes.md` ;
-5. cocher l'action correspondante du TODO et la déplacer dans `docs/Todo-done.md`.
+5. cocher l'action correspondante du TODO et la déplacer dans `docs/todo/Todo-done.md`.
 
 ## Versions
 
@@ -98,13 +98,13 @@ comm -23 /tmp/cites /tmp/definis
   - évolutions futures : `docs/01-cahier-des-charges.md` §9 et `docs/06-questions-ouvertes.md` §5 ;
   - schémas : `docs/01-cahier-des-charges.md` §4 (Mermaid) ;
   - arborescence du dépôt : `README.md` (tableau « Documents ») et `CLAUDE.md` ;
-  - avancement : `docs/TODO.md` ;
+  - avancement : `docs/todo/TODO.md` ;
   - historique : `docs/07-decisions.md`.
 - **`todo`** :
-  - TODO : `docs/TODO.md` ; actions réalisées : `docs/Todo-done.md` ; boîte de réception : `docs/Todo-ithem-for-todo.md` ;
+  - TODO : `docs/todo/TODO.md` ; actions réalisées : `docs/todo/Todo-done.md` ; boîte de réception : `docs/todo/Todo-ithem-for-todo.md` ;
   - spécification : `docs/02-regles-metier.md` et `docs/01-cahier-des-charges.md` ;
   - filtres : non (pas de site publié) ;
-  - lots : tableau « Lots » en tête de `docs/TODO.md`.
+  - lots : tableau « Lots » en tête de `docs/todo/TODO.md`.
 - **Agent `todo-lot`** :
   - branche de push : `main`, une action = un commit poussé ;
   - vérification après chaque action : commandes de la section « Vérifications avant commit » ;
