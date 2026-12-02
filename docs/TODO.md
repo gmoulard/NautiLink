@@ -39,6 +39,8 @@ Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo-lot` (un
 | LOT-27 | Demandes du 2026-11-30 : log de nav, détail des navigations, look et connexion de l'Application web, site vitrine | TODO-3.24, TODO-5.17, TODO-5.18, TODO-6.19, TODO-6.20, TODO-6.21, TODO-6.22, TODO-6.23 | aucun | [~] |
 | LOT-28 | Retours d'Apple sur la version 0.5.7 | TODO-10.11 | aucun | [~] |
 | LOT-29 | Demandes du 2026-11-30 (2) : exports du log de nav, fond d'écran personnel, navigation précédente et suivante, icône de l'onglet, invitations par e-mail, administration | TODO-6.24, TODO-4.21, TODO-6.25, TODO-5.19, TODO-6.26, TODO-6.27, TODO-4.22, TODO-7.3, TODO-7.4, TODO-7.5, TODO-7.6 | aucun | [~] |
+| LOT-30 | Demandes du 2026-12-02 : création du compte préremplie, invitant devenu ami | TODO-4.23, TODO-4.24 | aucun | [ ] |
+| LOT-31 | Demandes du 2026-12-02 : mêmes boutons turquoise partout, étapes et version sur le site vitrine | TODO-3.25, TODO-3.26, TODO-6.28, TODO-5.20 | aucun | [ ] |
 
 ## 0. Ménage du dépôt
 
@@ -143,6 +145,11 @@ Tout est réalisé : voir [Actions réalisées](Todo-done.md).
   - Critères d'acceptation : libellé changé, lien inchangé ; rendu regardé dans un navigateur Internet ; site en nouvelle version avec sa ligne dans `docs/09-versions.md`.
   - Fait (2026-11-30) : libellé changé par l'utilisateur (commit `ae54750` du 2026-11-29, bouton de l'en-tête vers `#installer`) ; site 0.0.9 avec sa ligne dans `docs/09-versions.md`. Vérifié le 2026-11-30 sur le site publié (<https://nautilink.moulard.org/>, site 0.0.12, build 90) : bouton « Utiliser » dans l'en-tête, lien vers `#installer`. Reste : rendu regardé par l'utilisateur dans un navigateur Internet.
 
+- [ ] **TODO-3.25**: Demandes du 2026-12-02 (boîte de réception, [D-207](07-decisions.md#d-207), points 4 et 5) : site vitrine (`site/index.html#installer`), encadré blanc en trois étapes sous le paragraphe « NautiLink n'est pas encore publiée… » ; cadre « Application web » avec la version, le build et le commit du serveur de production sous son bouton. Dépend de : aucune.
+  - Critères d'acceptation : l'encadré et ses trois étapes s'affichent sous le paragraphe, en thème clair et sombre ; le cadre « Application web » montre la version du serveur (`server/VERSION`) et non celle de l'APK, sur le site publié.
+- [ ] **TODO-3.26**: Demande du 2026-12-02 (boîte de réception) : menu et boutons du site vitrine selon la palette unique de [D-207](07-decisions.md#d-207), point 3 (action et choisi `#0B7F86` texte blanc, non choisi `#D9F2F3` texte marine, liens seuls en bleu, thème sombre `#2BC0C6` / `#1B4A73`) ; tableau des couleurs de l'[identité](05-identite-marque.md) réécrit pour cette palette unique. Dépend de : aucune.
+  - Critères d'acceptation : menu (section ouverte en turquoise foncé, autres en turquoise clair) et boutons du site aux couleurs de D-207, thème sombre compris, contraste AA du texte constaté ; `05-identite-marque.md` ne donne plus qu'une palette de boutons, commune au site, à l'application mobile et à l'Application web.
+
 ## 4. Étape 1 — Serveur
 
 - [~] **TODO-4.1**: Comptes et connexion par e-mail, Google et Apple (RG-CPT-01 à RG-CPT-03, RG-CPT-09 à RG-CPT-11). Dépend de : TODO-3.2 (levée par l'utilisateur le 2026-11-25 pour lancer la plateforme ; validation d'ensemble de l'API encore attendue).
@@ -208,6 +215,11 @@ Tout est réalisé : voir [Actions réalisées](Todo-done.md).
 - [!] **TODO-4.22**: Demande du 2026-11-30 (boîte de réception) : les invitations par e-mail vers les amis ne partent pas. Dépend de : journaux du Pi, [Q-104](06-questions-ouvertes.md#q-104).
   - Critères d'acceptation : cause trouvée et corrigée ; e-mail d'invitation reçu (Mailpit de l'environnement d'essai, puis vraie boîte sur le Pi) depuis l'Application web et l'application mobile ; essai Go.
   - Fait (2026-11-30, serveur 0.2.23) : code relu (`server/contacts.go` : `creerContact`, `nouvelleInvitation`, `renvoyerInvitation`, `inviter` ; `server/app.go`, `courriel` ; `server/mail.go`), avec les changements de TODO-4.16 à TODO-4.18 : l'e-mail d'invitation est bien demandé après la validation de la transaction, depuis l'Application web comme depuis l'API, ami rattaché à un compte compris ; essai `server/mail_test.go` (`TestEnvoiMailParLeRelais`) : l'e-mail d'invitation passe par un relais SMTP comme celui de pi-appliance (sans STARTTLS ni mot de passe), sujet accentué et texte intacts. Aucune cause trouvée dans le code. Relais de pi-appliance relu (`internal/relay/relay.go`, `internal/mail/smtp.go`) : il refuse un service dont la case « Envoi d'e-mails » n'est pas cochée (554) ou qu'il ne trouve pas sur le réseau `pi-appliance`, et tout le Pi au-delà de 60 e-mails par heure (451) ; or la trace au navigateur envoie un e-mail par position automatique (RG-NOT-06), 60 par heure à la fréquence de 1 minute (TODO-4.19) ; un e-mail refusé n'est jamais renvoyé (sauf SOS) : [Q-104](06-questions-ouvertes.md#q-104). Chaque envoi est maintenant inscrit dans les journaux, réussi (« remis au relais ») ou refusé avec la réponse du relais, sans l'adresse entière (`courriel`, essai `TestCourrielJournalise`) ; vérifications à faire sur le Pi : [server/README.md](../server/README.md), « E-mails qui ne partent pas ». Reste : lire les journaux du Pi après une invitation (cause), trancher Q-104, puis invitation reçue dans une vraie boîte depuis l'Application web et l'application mobile.
+
+- [ ] **TODO-4.23**: Demande du 2026-12-02 (boîte de réception, [RG-PAR-13](02-regles-metier.md#rg-par-13), [D-207](07-decisions.md#d-207), point 1) : le lien d'invitation (e-mail ou SMS) ouvre « Créer un compte » prérempli avec le nom, le téléphone et l'e-mail saisis par l'invitant, tout modifiable. Dépend de : aucune.
+  - Critères d'acceptation : essai du serveur : la page de création ouverte depuis un lien d'invitation est préremplie ; un e-mail modifié n'empêche pas l'acceptation de l'invitation suivie ; `go test ./...` sans erreur.
+- [ ] **TODO-4.24**: Demande du 2026-12-02 (boîte de réception, [RG-PAR-14](02-regles-metier.md#rg-par-14), [D-207](07-decisions.md#d-207), point 2) : à toute acceptation d'une invitation (lien, RG-PAR-12, compte existant), l'invitant devient ami de l'invité avec un accès *navigateur* accepté d'office ; déjà ami : l'accès lui est donné ; accès retiré auparavant par l'invité : rien n'est redonné. Dépend de : TODO-4.23.
+  - Critères d'acceptation : essais du serveur pour les trois chemins d'acceptation, le cas « déjà ami » et le cas « accès retiré » ; l'invitant voit les navigations de l'invité dans « Mes amis en mer » ; API (`docs/api/openapi.yaml`) et scénarios de tests (`TS-PAR-…`) à jour.
 
 ## 5. Étape 2 — Android
 
@@ -296,6 +308,9 @@ Tout est réalisé : voir [Actions réalisées](Todo-done.md).
   - Critères d'acceptation : mêmes règles que TODO-6.25 ; essais Flutter.
   - Fait (2026-11-30, application 0.5.17) : en haut de l'écran de détail (`DetailNavigationScreen` de `app/lib/screens/detail_reel.dart`) : bouton flèche gauche « Suivante » et bouton flèche droite « Précédente » (en anglais « Next », « Previous ») vers les navigations voisines données par le serveur (`suivanteId`, `precedenteId`, API 0.2.8, TODO-6.25), qui remplacent l'écran ; absents en bout de log ([RG-WEB-13](02-regles-metier.md#rg-web-13)) ; essai Flutter « flèches » de `app/test/detail_reel_test.dart` ; `flutter analyze` et `flutter test` réussis (sauf `memo_test`, qui ne peut pas lancer `outils/copier-memo.sh` depuis une copie Windows aux fins de ligne CRLF, déjà en échec avant ce changement). Reste : écran regardé sur un vrai téléphone.
 
+- [ ] **TODO-5.20**: Demande du 2026-12-02 (« tous les boutons appli et web doivent avoir les mêmes couleurs ») : tous les boutons de l'application mobile (`app/lib/theme.dart` et écrans) selon la palette unique de [D-207](07-decisions.md#d-207), point 3 (action et choisi `#0B7F86` texte blanc, non choisi `#D9F2F3` texte marine, liens seuls en bleu, thème sombre `#2BC0C6` / `#1B4A73`) : boutons d'action, boutons de choix (fréquence, filtres, types d'envoi…), menus ; bouton SOS toujours rouge. Dépend de : aucune.
+  - Critères d'acceptation : aucun bouton de l'application mobile hors de la palette (recherche des couleurs dans `app/lib/`) ; `flutter analyze` et `flutter test` sans erreur ; captures des écrans touchés en thème clair et sombre ; nouvelle construction de l'application.
+
 ## 6. Étape 3 — Application web
 
 - [~] **TODO-6.1**: Tableau de bord (cahier des charges 6.1, D-23). Dépend de : TODO-4.5, TODO-3.3.
@@ -382,6 +397,9 @@ Tout est réalisé : voir [Actions réalisées](Todo-done.md).
 - [~] **TODO-6.27**: Demande du 2026-11-30 (boîte de réception) : l'Application web n'a pas le logo NautiLink dans son onglet du navigateur Internet. Dépend de : aucune.
   - Critères d'acceptation : icône de l'onglet sur toutes les pages (Application web et espace administrateur) ; essai Go.
   - Fait (2026-11-30, serveur 0.2.24) : logo NautiLink (`server/web/static/logo-nautilink.png`, 96 × 96 px) en icône de l'onglet (`<link rel="icon">`, et `apple-touch-icon` pour l'écran d'accueil d'un iPhone) dans l'en-tête de toutes les pages de l'Application web (`server/web/cadre.html`, écrans d'accès compris) et de l'espace administrateur (`server/web/admin/admin-cadre.html`) ; essai Go `TestIconeOnglet`. Reste : onglet regardé dans un navigateur Internet après déploiement.
+
+- [ ] **TODO-6.28**: Demande du 2026-12-02 (boîte de réception, « tous les boutons appli et web doivent avoir les mêmes couleurs ») : tous les boutons de l'Application web et de l'espace administrateur selon la palette unique de [D-207](07-decisions.md#d-207), point 3 (action et choisi `#0B7F86` texte blanc, non choisi `#D9F2F3` texte marine, liens seuls en bleu, thème sombre `#2BC0C6` / `#1B4A73`) : menus (« Log de nav », « Bateaux », « Contacts »… ; « Tableau de bord », « Utilisateurs », « Bateaux »…) en turquoise clair, page ouverte en turquoise foncé ; boutons d'action en turquoise foncé au lieu du bleu `#1565C0` ; bouton SOS toujours rouge. Dépend de : aucune.
+  - Critères d'acceptation : aucun bouton hors de la palette dans `server/web/` (recherche de `#1565C0` et des variables de bouton) ; page ouverte en turquoise foncé dans les deux menus ; thème sombre et écran de téléphone vérifiés ; `go test ./...` sans erreur.
 
 ## 7. Étape 4 — Administration
 
