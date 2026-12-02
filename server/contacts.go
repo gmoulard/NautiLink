@@ -618,6 +618,15 @@ func (a *app) invitationParJeton(ctx context.Context, jeton string) (id, navigat
 	return
 }
 
+// inviteDeLInvitation : nom, téléphone et e-mail que l'invitant a saisis
+// pour l'ami invité (fiche de l'ami, sinon adresse ou numéro de
+// l'invitation), pour préremplir « Créer un compte » (RG-PAR-13, D-207).
+func (a *app) inviteDeLInvitation(ctx context.Context, jeton string) (nom, telephone, email string, err error) {
+	err = a.b.pool.QueryRow(ctx, `SELECT coalesce(c.nom, ''), coalesce(c.telephone, i.telephone, ''), coalesce(c.email, i.email, '')
+		FROM invitations i LEFT JOIN contacts c ON c.id = i.contact_id WHERE i.jeton = $1`, jeton).Scan(&nom, &telephone, &email)
+	return
+}
+
 // errInvitationExpiree : lien d'une invitation non acceptée au bout d'un
 // mois (RG-PAR-05, D-197).
 func errInvitationExpiree(navigateur string) error {
