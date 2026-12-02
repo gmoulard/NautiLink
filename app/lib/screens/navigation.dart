@@ -843,16 +843,46 @@ Future<void> confirmSos(BuildContext context) async {
   ).push(MaterialPageRoute(builder: (_) => SosResultScreen(problem: problem)));
 }
 
+/// Texte saisi, sans espaces autour ; vide s'il n'est que le texte modèle
+/// [modele] (RG-SOS-02, RG-JRN-11, D-211).
+String sansModele(String saisi, String? modele) {
+  final t = saisi.trim();
+  return modele != null && t == modele.trim() ? '' : t;
+}
+
+/// Contrôleur prérempli avec [texte], le curseur posé à la fin (D-211).
+TextEditingController prerempli(String texte) => TextEditingController.fromValue(
+  TextEditingValue(
+    text: texte,
+    selection: TextSelection.collapsed(offset: texte.length),
+  ),
+);
+
 /// Renvoie le problème saisi (chaîne vide si aucun) à la confirmation, null si annulé.
+/// Avec [bateau], « Problème rencontré » est prérempli avec le texte modèle
+/// « Détresse sur `bateau` : », qui seul compte comme vide (RG-SOS-02, D-211).
 class SosDialog extends StatefulWidget {
-  const SosDialog({super.key});
+  const SosDialog({super.key, this.bateau});
+
+  /// Nom du bateau du texte modèle ; vide : pas de texte modèle.
+  final String? bateau;
 
   @override
   State<SosDialog> createState() => _SosDialogState();
 }
 
 class _SosDialogState extends State<SosDialog> {
-  final problem = TextEditingController();
+  String? modele;
+  late final TextEditingController problem;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (modele != null || !mounted) return;
+    final b = widget.bateau?.trim() ?? '';
+    modele = b.isEmpty ? '' : AppLocalizations.of(context).sosProblemTemplate(b);
+    problem = prerempli(modele!);
+  }
 
   @override
   void dispose() {
@@ -875,6 +905,7 @@ class _SosDialogState extends State<SosDialog> {
           TextField(
             key: const Key('sos-problem'),
             controller: problem,
+            autofocus: modele?.isNotEmpty ?? false,
             // Champ sur 3 lignes (Q-102, proposition appliquée en attendant).
             minLines: 3,
             maxLines: 3,
@@ -896,7 +927,8 @@ class _SosDialogState extends State<SosDialog> {
             backgroundColor: NlColors.alert,
             minimumSize: const Size(140, 44),
           ),
-          onPressed: () => Navigator.pop(context, problem.text.trim()),
+          onPressed: () =>
+              Navigator.pop(context, sansModele(problem.text, modele)),
           child: Text(l.sosConfirm),
         ),
       ],

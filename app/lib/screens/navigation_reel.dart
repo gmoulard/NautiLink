@@ -1175,6 +1175,10 @@ class _NavigationReelScreenState extends State<NavigationReelScreen> {
   ) {
     final c = TextEditingController();
     final l = AppLocalizations.of(context);
+    // RG-JRN-11, D-211 : texte d'un incident prérempli avec « Avarie sur
+    // <bateau> : », curseur à la fin ; le modèle seul compte comme vide.
+    final bateau = _depot(context).conduite.enCours?.bateauNom.trim() ?? '';
+    final modele = bateau.isEmpty ? null : l.incidentTemplate(bateau);
     var incident = false;
     var piece = 'aucune';
     return showDialog<({bool incident, String texte, String piece})>(
@@ -1198,8 +1202,15 @@ class _NavigationReelScreenState extends State<NavigationReelScreen> {
                     ),
                   ],
                   selected: {incident},
-                  onSelectionChanged: (v) =>
-                      majDialogue(() => incident = v.first),
+                  onSelectionChanged: (v) => majDialogue(() {
+                    incident = v.first;
+                    if (modele == null) return;
+                    if (incident && c.text.trim().isEmpty) {
+                      c.value = prerempli(modele).value;
+                    } else if (!incident && sansModele(c.text, modele).isEmpty) {
+                      c.clear();
+                    }
+                  }),
                 ),
                 const SizedBox(height: 12),
                 TextField(
@@ -1247,10 +1258,11 @@ class _NavigationReelScreenState extends State<NavigationReelScreen> {
               // RG-JRN-11 : texte obligatoire, pour une note comme pour un
               // incident : sans texte, la fenêtre reste ouverte.
               onPressed: () {
-                if (c.text.trim().isEmpty) return;
+                final texte = sansModele(c.text, incident ? modele : null);
+                if (texte.isEmpty) return;
                 Navigator.pop(ctx, (
                   incident: incident,
-                  texte: c.text.trim(),
+                  texte: texte,
                   piece: incident ? piece : 'aucune',
                 ));
               },
@@ -1773,10 +1785,12 @@ Future<void> confirmSosReel(BuildContext context) async {
           );
     if (bateau == null || !context.mounted) return;
   }
-  // RG-SOS-02 : confirmation, « Problème rencontré » facultatif.
+  // RG-SOS-02 : confirmation, « Problème rencontré » facultatif, prérempli
+  // avec le texte modèle « Détresse sur <bateau> : » (D-211).
+  final nomBateau = bateau?.nom ?? depot.conduite.enCours?.bateauNom;
   final probleme = await showDialog<String>(
     context: context,
-    builder: (_) => const SosDialog(),
+    builder: (_) => SosDialog(bateau: nomBateau),
   );
   if (probleme == null || !context.mounted) return;
   ScaffoldMessenger.of(context).clearSnackBars();
@@ -1846,7 +1860,19 @@ class _SosReelScreenState extends State<SosReelScreen> {
         _ => l.sosReelSmsNoPosition,
       },
       if (p != null) lienCarte(p),
+      // RG-SOS-07, D-217 : procédure à suivre, avec le nom et le numéro du
+      // profil du navigateur (sans numéro connu, la phrase sans numéro).
+      ?_procedure(l, d.profil),
     ].join('\n');
+  }
+
+  static String? _procedure(AppLocalizations l, ProfilNl? p) {
+    if (p == null) return null;
+    final nom = p.nom.trim().isEmpty ? p.email : p.nom.trim();
+    final tel = p.telephone?.trim() ?? '';
+    return tel.isEmpty
+        ? l.sosSmsProcedureNoPhone(nom)
+        : l.sosSmsProcedure(nom, tel);
   }
 
   /// Second SMS SOS (RG-SOS-08).

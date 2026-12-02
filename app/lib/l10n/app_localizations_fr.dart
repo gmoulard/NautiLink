@@ -643,6 +643,26 @@ class AppLocalizationsFr extends AppLocalizations {
   String get sosProblemHint => 'Voie d\'eau, avarie moteur, blessé…';
 
   @override
+  String sosProblemTemplate(String boat) {
+    return 'Détresse sur $boat : ';
+  }
+
+  @override
+  String incidentTemplate(String boat) {
+    return 'Avarie sur $boat : ';
+  }
+
+  @override
+  String sosSmsProcedure(String name, String phone) {
+    return 'Appelez d\'abord $name au $phone, puis, sans réponse, prévenez les secours : canal 16 de la VHF ou 196 (CROSS).';
+  }
+
+  @override
+  String sosSmsProcedureNoPhone(String name) {
+    return 'Appelez d\'abord $name, puis, sans réponse, prévenez les secours : canal 16 de la VHF ou 196 (CROSS).';
+  }
+
+  @override
   String get sosConfirm => 'Confirmer le SOS';
 
   @override

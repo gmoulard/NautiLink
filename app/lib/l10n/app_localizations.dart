@@ -1226,6 +1226,30 @@ abstract class AppLocalizations {
   /// **'Voie d\'eau, avarie moteur, blessé…'**
   String get sosProblemHint;
 
+  /// No description provided for @sosProblemTemplate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Détresse sur {boat} : '**
+  String sosProblemTemplate(String boat);
+
+  /// No description provided for @incidentTemplate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avarie sur {boat} : '**
+  String incidentTemplate(String boat);
+
+  /// No description provided for @sosSmsProcedure.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appelez d\'abord {name} au {phone}, puis, sans réponse, prévenez les secours : canal 16 de la VHF ou 196 (CROSS).'**
+  String sosSmsProcedure(String name, String phone);
+
+  /// No description provided for @sosSmsProcedureNoPhone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appelez d\'abord {name}, puis, sans réponse, prévenez les secours : canal 16 de la VHF ou 196 (CROSS).'**
+  String sosSmsProcedureNoPhone(String name);
+
   /// No description provided for @sosConfirm.
   ///
   /// In fr, this message translates to:

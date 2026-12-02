@@ -334,7 +334,11 @@ void main() {
       await naviguer(tester);
       await toucher(tester, 'NOTE');
       await toucher(tester, 'Incident - avarie');
-      // RG-JRN-11 : pas d'envoi sans texte, la fenêtre reste ouverte.
+      // RG-JRN-11, D-211 : texte modèle, curseur à la fin ; laissé seul, il
+      // compte comme vide : pas d'envoi, la fenêtre reste ouverte.
+      final note = tester.widget<TextField>(find.byKey(const Key('note-text')));
+      expect(note.controller!.text, 'Avarie sur Alizé : ');
+      expect(note.controller!.selection.baseOffset, 'Avarie sur Alizé : '.length);
       await toucher(tester, 'Valider l\'envoi');
       expect(find.byKey(const Key('note-text')), findsOneWidget);
       expect(evenements(), isEmpty);
@@ -419,6 +423,7 @@ void main() {
       expect(texte, contains('SOS Alizé'));
       expect(texte, contains('(suite)')); // second SMS (RG-SOS-08)
       expect(texte, contains('Problème : Avarie moteur.'));
+      expect(texte, contains('Appelez d\'abord Marin'));
       expect(texte, contains('https://maps.google.com/?q=47.38000,-2.95000'));
       final alerte = serveur.alertesRecues.values.single as Map;
       expect(alerte['bateauId'], 'b1');
@@ -436,11 +441,29 @@ void main() {
     await toucher(tester, 'Annuler');
     expect(serveur.alertesRecues, isEmpty);
     await toucher(tester, 'Envoyer un SOS');
+    // RG-SOS-02, D-211 : texte modèle, curseur à la fin.
+    final champ = tester.widget<TextField>(
+      find.byKey(const Key('sos-problem')),
+    );
+    expect(champ.controller!.text, 'Détresse sur Alizé : ');
+    expect(champ.controller!.selection.baseOffset, champ.controller!.text.length);
+    // Modèle laissé tel quel : SOS sans problème rencontré.
     await toucher(tester, 'Confirmer le SOS');
     await attendre(tester);
     final alerte = serveur.alertesRecues.values.single as Map;
     expect(alerte['navigationId'], isNotNull);
     expect(alerte['personnesABord'], 1);
+    expect(alerte.containsKey('problemeRencontre'), isFalse);
+    final texte = sms.preremplis.last.$2;
+    expect(texte, isNot(contains('Problème')));
+    expect(texte, isNot(contains('Détresse sur')));
+    // RG-SOS-07, D-217 : procédure, sans numéro connu du navigateur.
+    expect(
+      texte,
+      contains(
+        'Appelez d\'abord Marin, puis, sans réponse, prévenez les secours : canal 16 de la VHF ou 196 (CROSS).',
+      ),
+    );
   });
 
   testWidgets(
