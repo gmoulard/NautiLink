@@ -74,6 +74,9 @@ func journalPresenteAvec(evts []evenementJSON, decalage *int, modifiable bool, h
 		j := ligneJournal{E: e, Libelle: libellesEvenement[e.Type], Heure: h(e.HeureAcquisition, decalage), Masque: e.Masque}
 		if e.Position != nil {
 			j.Lieu = lieuTexte(&lieuJSON{Nom: e.Lieu, Position: e.Position})
+			if e.Position.ChoisieSurCarte { // RG-WEB-05, D-212
+				j.Lieu += " (" + marqueChoisie("fr") + ")"
+			}
 		}
 		if e.Fichier != nil {
 			j.Photo, j.Vocal = e.Fichier.TypeMedia == "image/jpeg", e.Fichier.TypeMedia == "audio/mp4"
@@ -181,6 +184,9 @@ func (a *app) donneesDeLaNavigationAvec(ctx context.Context, utilisateur, id str
 		la := ligneAlerte{A: al, Heure: h(al.HeureDeclenchement, n.decalage), HorsNavigation: n.masque(al.HeureDeclenchement)}
 		if al.Position != nil {
 			la.Lieu = coordonnees(*al.Position)
+			if al.Position.ChoisieSurCarte {
+				la.Lieu += " (" + marqueChoisie("fr") + ")"
+			}
 		}
 		d.Alertes = append(d.Alertes, la)
 	}

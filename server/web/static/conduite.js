@@ -2,7 +2,9 @@
 // D-163) : avant l'envoi d'un formulaire « avec-position » (démarrage,
 // « Envoyer position », note, fin, SOS), demande la position à la
 // géolocalisation du navigateur Internet et joint le décalage horaire ;
-// refusée ou indisponible, le formulaire part sans position. Sur la page
+// refusée ou indisponible, la page dit la cause réelle et le formulaire
+// part sans position, sauf « Envoyer position » et le début, qui proposent
+// de choisir la position sur une carte (RG-WEB-05, D-212, D-217). Sur la page
 // d'une navigation en cours, envoie les positions automatiques à la
 // fréquence de la navigation tant que la page reste ouverte, et ouvre la
 // fenêtre de confirmation de « Terminer la navigation ».
@@ -23,16 +25,177 @@
     return ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
   }
 
-  // localiser : fini(position) ou fini(null, "refusee" | "indisponible").
+  // Causes de l'absence de position (RG-WEB-05), mêmes textes que
+  // messageCause de web_conduite.go.
+  var causes = {
+    refusee: "Localisation refusée pour ce site : autorisez-la dans les réglages du site de votre navigateur Internet.",
+    systeme: "Position introuvable : la localisation de votre téléphone ou de votre ordinateur est sans doute coupée ; activez-la dans ses réglages.",
+    delai: "Délai dépassé : votre position n'a pas été trouvée à temps.",
+    http: "Page ouverte en http non sécurisé : le navigateur Internet ne donne pas la position. Ouvrez l'adresse en https.",
+    absente: "Votre navigateur Internet ne donne pas de position."
+  };
+
+  // localiser : fini(position) ou fini(null, cause), cause parmi celles
+  // de « causes ».
   function localiser(fini) {
+    if (window.isSecureContext === false) {
+      fini(null, "http");
+      return;
+    }
     if (!geo) {
-      fini(null, "indisponible");
+      fini(null, "absente");
       return;
     }
     geo.getCurrentPosition(function (p) { fini(p); }, function (e) {
-      fini(null, e && e.code === 1 ? "refusee" : "indisponible");
+      var c = e && e.code;
+      fini(null, c === 1 ? "refusee" : c === 3 ? "delai" : "systeme");
     }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
   }
+
+  // Carte où choisir une position (RG-WEB-05, D-212) : fond OpenStreetMap
+  // et balisage OpenSeaMap (RG-NAV-29) en dalles de 256 pixels ; glisser
+  // la déplace, « + » et « − » changent le zoom, toucher la carte pose la
+  // marque et remplit la latitude et la longitude.
+  var T = 256;
+  function enPixels(la, lo, z) {
+    var n = T * Math.pow(2, z);
+    var s = Math.sin(Math.max(-85, Math.min(85, la)) * Math.PI / 180);
+    return [(lo + 180) / 360 * n, (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n];
+  }
+  function enDegres(x, y, z) {
+    var n = T * Math.pow(2, z);
+    var m = Math.PI - 2 * Math.PI * y / n;
+    var lo = x / n * 360 - 180;
+    lo = ((lo + 180) % 360 + 360) % 360 - 180;
+    return [180 / Math.PI * Math.atan(0.5 * (Math.exp(m) - Math.exp(-m))), lo];
+  }
+
+  function preparerCarte(bloc) {
+    if (!bloc || bloc.getAttribute("data-prete") === "oui") {
+      return;
+    }
+    bloc.setAttribute("data-prete", "oui");
+    var vue = bloc.querySelector(".choix-carte-vue");
+    var boutons = bloc.querySelector(".choix-carte-zoom");
+    var cLat = bloc.querySelector('[data-champ="latitude"]');
+    var cLon = bloc.querySelector('[data-champ="longitude"]');
+    vue.hidden = false;
+    boutons.hidden = false;
+    var z = parseInt(bloc.getAttribute("data-zoom"), 10) || 5;
+    var centre = enPixels(parseFloat(bloc.getAttribute("data-latitude")) || 46.5, parseFloat(bloc.getAttribute("data-longitude")) || -2.5, z);
+    var marque = null;
+    var couche = document.createElement("div");
+    couche.className = "couche";
+    vue.appendChild(couche);
+
+    function dessiner() {
+      var l = vue.clientWidth, h = vue.clientHeight, n = Math.pow(2, z);
+      var x0 = centre[0] - l / 2, y0 = centre[1] - h / 2;
+      couche.style.transform = "";
+      while (couche.firstChild) { couche.removeChild(couche.firstChild); }
+      for (var ty = Math.floor(y0 / T); ty * T < y0 + h; ty++) {
+        if (ty < 0 || ty >= n) { continue; }
+        for (var tx = Math.floor(x0 / T); tx * T < x0 + l; tx++) {
+          var chemin = "/" + z + "/" + (((tx % n) + n) % n) + "/" + ty + ".png";
+          ["https://tile.openstreetmap.org", "https://tiles.openseamap.org/seamark"].forEach(function (base) {
+            var img = document.createElement("img");
+            img.src = base + chemin;
+            img.alt = "";
+            img.draggable = false;
+            img.style.left = (tx * T - x0) + "px";
+            img.style.top = (ty * T - y0) + "px";
+            couche.appendChild(img);
+          });
+        }
+      }
+      if (marque) {
+        var p = enPixels(marque[0], marque[1], z);
+        var m = document.createElement("span");
+        m.className = "marque";
+        m.style.left = (p[0] - x0) + "px";
+        m.style.top = (p[1] - y0) + "px";
+        couche.appendChild(m);
+      }
+    }
+
+    function poser(ll, recentrer) {
+      marque = ll;
+      cLat.value = ll[0].toFixed(5);
+      cLon.value = ll[1].toFixed(5);
+      if (recentrer) { centre = enPixels(ll[0], ll[1], z); }
+      dessiner();
+    }
+
+    var depart = null;
+    var bouge = false;
+    vue.addEventListener("pointerdown", function (ev) {
+      depart = [ev.clientX, ev.clientY];
+      bouge = false;
+      if (vue.setPointerCapture) { vue.setPointerCapture(ev.pointerId); }
+    });
+    vue.addEventListener("pointermove", function (ev) {
+      if (!depart) { return; }
+      var dx = ev.clientX - depart[0], dy = ev.clientY - depart[1];
+      if (Math.abs(dx) + Math.abs(dy) > 6) { bouge = true; }
+      if (bouge) { couche.style.transform = "translate(" + dx + "px," + dy + "px)"; }
+    });
+    vue.addEventListener("pointerup", function (ev) {
+      if (!depart) { return; }
+      var dx = ev.clientX - depart[0], dy = ev.clientY - depart[1];
+      depart = null;
+      if (bouge) {
+        centre = [centre[0] - dx, centre[1] - dy];
+        dessiner();
+        return;
+      }
+      var r = vue.getBoundingClientRect();
+      poser(enDegres(centre[0] - vue.clientWidth / 2 + ev.clientX - r.left, centre[1] - vue.clientHeight / 2 + ev.clientY - r.top, z), false);
+    });
+    vue.addEventListener("pointercancel", function () { depart = null; dessiner(); });
+    Array.prototype.forEach.call(boutons.querySelectorAll("button[data-zoom]"), function (b) {
+      b.addEventListener("click", function () {
+        var nz = Math.max(2, Math.min(18, z + parseInt(b.getAttribute("data-zoom"), 10)));
+        var f = Math.pow(2, nz - z);
+        centre = [centre[0] * f, centre[1] * f];
+        z = nz;
+        dessiner();
+      });
+    });
+    function saisie() {
+      var la = parseFloat(cLat.value), lo = parseFloat(cLon.value);
+      if (la >= -90 && la <= 90 && lo >= -180 && lo <= 180) { poser([la, lo], true); }
+    }
+    cLat.addEventListener("change", saisie);
+    cLon.addEventListener("change", saisie);
+    window.addEventListener("resize", dessiner);
+    dessiner();
+  }
+
+  // ouvrirChoix : montre le choix de position avec la cause.
+  function ouvrirChoix(zone, erreur) {
+    if (!zone) { return; }
+    var c = zone.querySelector("[data-cause]");
+    if (c) {
+      c.textContent = (causes[erreur] || causes.absente) + " Vous pouvez choisir la position sur la carte.";
+      c.hidden = false;
+    }
+    zone.hidden = false;
+    if (zone.tagName === "DETAILS") { zone.open = true; }
+    preparerCarte(zone.querySelector(".choix-carte"));
+    zone.scrollIntoView({ block: "start", behavior: "smooth" });
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll("details.choix-position"), function (z) {
+    z.addEventListener("toggle", function () {
+      if (z.open) { preparerCarte(z.querySelector(".choix-carte")); }
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("form:not(.avec-position) .choix-carte"), function (b) {
+    if (!b.closest("details")) { preparerCarte(b); }
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="decalage"]'), function (d) {
+    d.value = decalage();
+  });
 
   function remplir(valeurs, p) {
     valeurs.decalage = decalage();
@@ -62,14 +225,49 @@
           var c = champ(form, nom);
           if (c) { c.value = v[nom]; }
         });
+        var cause = champ(form, "cause");
+        if (cause) { cause.value = erreur || ""; }
+        var choix = form.getAttribute("data-choix");
+        if (erreur && (choix === "position" || choix === "debut")) {
+          // RG-WEB-05 : rien ne part ; choix de la position sur la carte.
+          if (etat) { etat.textContent = causes[erreur]; }
+          Array.prototype.forEach.call(form.querySelectorAll("button[type=submit]"), function (b) { b.disabled = false; });
+          ouvrirChoix(document.getElementById(choix === "debut" ? "choix-debut" : "choix-position"), erreur);
+          return;
+        }
         if (etat && erreur) {
-          etat.textContent = erreur === "refusee" ? "Localisation refusée : envoi sans position." : "Position indisponible : envoi sans position.";
+          etat.textContent = causes[erreur] + " Envoi sans position.";
         }
         form.setAttribute("data-pret", "oui");
         form.submit();
       });
     });
   });
+
+  // Début de navigation : avec la position choisie sur la carte, ou sans
+  // position (RG-WEB-05, D-217).
+  var debut = document.getElementById("choix-debut");
+  if (debut) {
+    var formDebut = debut.closest("form");
+    var partir = function () {
+      formDebut.setAttribute("data-pret", "oui");
+      formDebut.submit();
+    };
+    debut.querySelector("[data-avec-carte]").addEventListener("click", function () {
+      var la = debut.querySelector('[data-champ="latitude"]').value, lo = debut.querySelector('[data-champ="longitude"]').value;
+      var c = debut.querySelector("[data-cause]");
+      if (la === "" || lo === "") {
+        c.textContent = "Touchez la carte ou indiquez la latitude et la longitude de votre position.";
+        return;
+      }
+      champ(formDebut, "latitude").value = la;
+      champ(formDebut, "longitude").value = lo;
+      champ(formDebut, "precision").value = "";
+      champ(formDebut, "choisie").value = "carte";
+      partir();
+    });
+    debut.querySelector("[data-sans-position]").addEventListener("click", partir);
+  }
 
   // « Terminer la navigation » (RG-NAV-13, D-178) : fenêtre de confirmation
   // après le clic ; sans fenêtre possible, le formulaire part et le serveur
@@ -113,7 +311,7 @@
   function envoyer() {
     localiser(function (p, erreur) {
       if (!p) {
-        annoncer(erreur === "refusee" ? "Localisation refusée : aucune position automatique n'est envoyée." : "Position indisponible pour l'instant.");
+        annoncer(causes[erreur] + (erreur === "refusee" || erreur === "http" ? " Aucune position automatique n'est envoyée." : " Nouvel essai au prochain envoi."));
         return;
       }
       var v = remplir({ type: "position_automatique" }, p);

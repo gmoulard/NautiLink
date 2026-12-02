@@ -151,10 +151,10 @@ func (a *app) envoyerAlerte(ctx context.Context, r *http.Request, utilisateur, i
 	}
 	defer tx.Rollback(ctx)
 	_, err = tx.Exec(ctx, `INSERT INTO alertes_sos (id, navigateur_id, bateau_id, navigation_id, appareil_id, heure_declenchement,
-		latitude, longitude, precision_metres, heure_position, nature_position, probleme, personnes_a_bord, empreinte, decalage_minutes)
-		VALUES ($1, $2, $3, $4, nullif($5, '')::uuid, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)`,
+		latitude, longitude, precision_metres, heure_position, nature_position, probleme, personnes_a_bord, empreinte, decalage_minutes, position_choisie)
+		VALUES ($1, $2, $3, $4, nullif($5, '')::uuid, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)`,
 		id, utilisateur, bateau, navigation, al.AppareilID, al.HeureDeclenchement, lat, lon, prec, hp,
-		al.NaturePosition, al.ProblemeRencontre, personnes, emp, decalageHoraire(al.HeureDeclenchement))
+		al.NaturePosition, al.ProblemeRencontre, personnes, emp, decalageHoraire(al.HeureDeclenchement), al.Position != nil && al.Position.ChoisieSurCarte)
 	if estDoublon(err) {
 		// Deux envois simultanés de la même alerte : le second est un renvoi.
 		tx.Rollback(ctx)
@@ -208,16 +208,17 @@ func (a *app) alerteDejaRecue(ctx context.Context, utilisateur, id string, emp [
 }
 
 const colonnesAlerte = `id, bateau_id, navigation_id::text, coalesce(appareil_id::text, ''), heure_declenchement, latitude, longitude,
-	precision_metres, heure_position, nature_position, probleme, personnes_a_bord, emails_envoyes_a`
+	precision_metres, heure_position, nature_position, probleme, personnes_a_bord, emails_envoyes_a, position_choisie`
 
 func lireAlerte(l pgx.Row) (alerteSosJSON, error) {
 	var al alerteSosJSON
 	var lat, lon, prec *float64
 	var hp *time.Time
+	var choisie bool
 	err := l.Scan(&al.ID, &al.BateauID, &al.NavigationID, &al.AppareilID, &al.HeureDeclenchement, &lat, &lon, &prec, &hp,
-		&al.NaturePosition, &al.ProblemeRencontre, &al.PersonnesABord, &al.EmailsEnvoyesA)
+		&al.NaturePosition, &al.ProblemeRencontre, &al.PersonnesABord, &al.EmailsEnvoyesA, &choisie)
 	if lat != nil && lon != nil {
-		al.Position = &positionJSON{Latitude: *lat, Longitude: *lon, PrecisionMetres: prec, HeureAcquisition: al.HeureDeclenchement}
+		al.Position = &positionJSON{Latitude: *lat, Longitude: *lon, PrecisionMetres: prec, HeureAcquisition: al.HeureDeclenchement, ChoisieSurCarte: choisie}
 		if hp != nil {
 			al.Position.HeureAcquisition = *hp
 		}
@@ -422,31 +423,43 @@ func sansDoublon(adresses []string) []string {
 func (a *app) emailsSos(ctx context.Context, adresse, id string) error {
 	verrouEmailsSos.Lock()
 	defer verrouEmailsSos.Unlock()
-	al, err := a.alerte(ctx, id)
+	d, dests, err := a.donneesEtDestinatairesSos(ctx, id)
 	if err != nil {
 		return err
+	}
+	return a.emailsSosSuite(ctx, adresse, id, d, dests)
+}
+
+// donneesEtDestinatairesSos : contenu et destinataires de l'e-mail SOS.
+func (a *app) donneesEtDestinatairesSos(ctx context.Context, id string) (donneesSos, []string, error) {
+	al, err := a.alerte(ctx, id)
+	if err != nil {
+		return donneesSos{}, nil, err
 	}
 	d := donneesSos{al: al}
 	var navigateur string
 	if err := a.b.pool.QueryRow(ctx, "SELECT navigateur_id, u.nom, u.email, u.langue, coalesce(u.telephone, ''), alertes_sos.decalage_minutes FROM alertes_sos JOIN utilisateurs u ON u.id = navigateur_id WHERE alertes_sos.id = $1",
 		id).Scan(&navigateur, &d.navigateur, &d.emailNav, &d.lng, &d.telNav, &d.decalage); err != nil {
-		return err
+		return d, nil, err
 	}
 	if d.bateau, err = lireBateau(a.b.pool.QueryRow(ctx, "SELECT "+colonnesBateau+" FROM bateaux WHERE id = $1", al.BateauID)); err != nil {
-		return err
+		return d, nil, err
 	}
 	var alertees []string
 	if al.NavigationID != nil {
 		n, err := a.navigation(ctx, a.b.pool, *al.NavigationID)
 		if err != nil {
-			return err
+			return d, nil, err
 		}
 		alertees, d.nomNavigation, d.chef = n.alertees, n.nom, chefDeBord(n, d.navigateur)
 	}
 	dests, err := a.destinatairesSos(ctx, navigateur, al.NavigationID, alertees)
-	if err != nil {
-		return err
-	}
+	return d, dests, err
+}
+
+// emailsSosSuite : suite de emailsSos, une fois les données lues.
+func (a *app) emailsSosSuite(ctx context.Context, adresse, id string, d donneesSos, dests []string) error {
+	al := d.al
 	deja := map[string]bool{}
 	for _, x := range al.EmailsEnvoyesA {
 		deja[strings.ToLower(x)] = true
@@ -579,7 +592,10 @@ func texteSos(d donneesSos, adresse string) (string, string) {
 	if p := al.Position; p == nil {
 		s.WriteString(enLangue(l, "GPS indisponible : aucune position connue.\n", "GPS unavailable: no known position.\n"))
 	} else {
-		if al.NaturePosition == "derniere_connue" {
+		if p.ChoisieSurCarte { // RG-WEB-05, D-212
+			s.WriteString(enLangue(l, "GPS indisponible. Dernière position connue, choisie sur la carte par "+d.navigateur+" : pas une position GPS, pas nécessairement la position actuelle :\n",
+				"GPS unavailable. Last known position, picked on the map by "+d.navigateur+": not a GPS position, not necessarily the current position:\n"))
+		} else if al.NaturePosition == "derniere_connue" {
 			s.WriteString(enLangue(l, "GPS indisponible. Dernière position connue, pas nécessairement la position actuelle :\n",
 				"GPS unavailable. Last known position, not necessarily the current position:\n"))
 		} else {
@@ -671,7 +687,7 @@ func (a *app) emailsDebutA(ctx context.Context, n navLigne, deja []string, actue
 	}
 	if p := actuelle; p != nil {
 		s.WriteString(enLangue(l, "Position actuelle : ", "Current position: ") + fmt.Sprintf("%.5f, %.5f", p.lat, p.lon) +
-			enLangue(l, " (acquise le ", " (acquired on ") + heureEnvoyee(p.heure, n.decalage, true) + ")\n" +
+			enLangue(l, " (acquise le ", " (acquired on ") + heureEnvoyee(p.heure, n.decalage, true) + ")" + suffixeChoisie(l, p.choisie) + "\n" +
 			fmt.Sprintf("https://www.google.com/maps?q=%.5f,%.5f", p.lat, p.lon) + "\n")
 	}
 	a.envoyerAuxAmisDuDebut(n, dests, sansCompte, nom, email, l, sujet, s.String(),
@@ -841,4 +857,109 @@ func (a *app) routesSos(mux *http.ServeMux, v string) {
 		w.WriteHeader(http.StatusNoContent)
 		return nil
 	}))
+}
+
+// ------------------------------------------------------------------ position choisie sur la carte (RG-WEB-05)
+
+// positionChoisieSos : position choisie sur la carte après un SOS de
+// l'Application web parti sans position du navigateur Internet (RG-WEB-05,
+// D-212, D-217, D-218) : l'alerte la reprend comme dernière position
+// connue, marquée « choisie sur la carte » ; pendant une navigation en
+// cours, elle entre aussi au journal comme position manuelle ; les amis
+// alertés reçoivent un second e-mail « Position du SOS », avec copie au
+// navigateur.
+func (a *app) positionChoisieSos(ctx context.Context, adresse, utilisateur, id string, p positionJSON) error {
+	var auteur, nature string
+	var navigation *string
+	err := a.b.pool.QueryRow(ctx, "SELECT navigateur_id::text, nature_position, navigation_id::text FROM alertes_sos WHERE id = $1", id).
+		Scan(&auteur, &nature, &navigation)
+	if errors.Is(err, pgx.ErrNoRows) || err == nil && auteur != utilisateur {
+		return errIntrouvable()
+	}
+	if err != nil {
+		return err
+	}
+	if nature == "actuelle" {
+		return &erreurAPI{http.StatusConflict, "position_actuelle", "Cette alerte a déjà la position donnée par votre navigateur Internet.", 0}
+	}
+	p.ChoisieSurCarte, p.PrecisionMetres = true, nil
+	if err := p.valider(); err != nil {
+		return err
+	}
+	if _, err := a.b.pool.Exec(ctx, `UPDATE alertes_sos SET latitude = $2, longitude = $3, precision_metres = NULL, heure_position = $4,
+		nature_position = 'derniere_connue', position_choisie = true WHERE id = $1`, id, p.Latitude, p.Longitude, p.HeureAcquisition); err != nil {
+		return err
+	}
+	if navigation != nil {
+		if n, err := a.navigationConduite(ctx, utilisateur, *navigation); err == nil {
+			e := evenementJSON{ID: nouvelUUID(), Type: "position_manuelle", Origine: "web", HeureAcquisition: p.HeureAcquisition.In(zoneDe(n.decalage)), Position: &p}
+			if _, _, err := a.envoyerEvenement(ctx, utilisateur, n.id, e); err != nil {
+				return err
+			}
+		}
+	}
+	envoi := func() {
+		if err := a.emailPositionSos(context.Background(), adresse, id); err != nil {
+			log.Printf("alerte SOS %s : e-mail « Position du SOS » : %v", id, err)
+		}
+	}
+	if a.mailSynchrone {
+		envoi()
+	} else {
+		go envoi()
+	}
+	return nil
+}
+
+// emailPositionSos : second e-mail « Position du SOS » (D-218), par la file
+// des e-mails (relancée, RG-NOT-08).
+func (a *app) emailPositionSos(ctx context.Context, adresse, id string) error {
+	d, dests, err := a.donneesEtDestinatairesSos(ctx, id)
+	if err != nil || d.al.Position == nil {
+		return err
+	}
+	sujet, texte := textePositionSos(d, adresse)
+	for _, x := range dests {
+		a.courriel(x, sujet, texte)
+	}
+	if d.emailNav != "" {
+		cs, ct := copieSos(d, dests, sujet, texte)
+		a.courriel(d.emailNav, cs, ct)
+	}
+	return nil
+}
+
+// textePositionSos : contenu de l'e-mail « Position du SOS », procédure en
+// tête comme l'e-mail SOS (RG-SOS-17).
+func textePositionSos(d donneesSos, adresse string) (string, string) {
+	l, al, b, p := d.lng, d.al, d.bateau, d.al.Position
+	sujet := enLangue(l, "Position du SOS — "+b.Nom+" : alerte de "+d.navigateur, "SOS position — "+b.Nom+": distress alert from "+d.navigateur)
+	var s strings.Builder
+	s.WriteString(procedureSos(l, d.navigateur, d.telNav) + "\n\n")
+	s.WriteString(enLangue(l, "Position de l'alerte SOS envoyée par ", "Position of the SOS alert sent by ") + d.navigateur +
+		enLangue(l, " depuis le bateau ", " from the boat ") + b.Nom + enLangue(l, ", le ", ", on ") + heureEnvoyee(al.HeureDeclenchement, d.decalage, true) + ".\n\n")
+	s.WriteString(enLangue(l, "Position choisie sur la carte par "+d.navigateur+", pas une position GPS :\n",
+		"Position picked on the map by "+d.navigateur+", not a GPS position:\n"))
+	s.WriteString(fmt.Sprintf("%.5f, %.5f", p.Latitude, p.Longitude) + enLangue(l, " (choisie le ", " (picked on ") +
+		heureEnvoyee(p.HeureAcquisition, d.decalage, true) + ")\n" + fmt.Sprintf("https://www.google.com/maps?q=%.5f,%.5f", p.Latitude, p.Longitude) + "\n")
+	if al.NavigationID != nil && adresse != "" {
+		s.WriteString("\n" + enLangue(l, "Navigation « ", "Trip “") + d.nomNavigation + enLangue(l, " » : ", "”: ") +
+			adresse + "/navigations/" + *al.NavigationID + "\n")
+	}
+	s.WriteString("\nNautiLink — " + enLangue(l, "Version bêta", "Beta version") + "\n")
+	return sujet, s.String()
+}
+
+// marqueChoisie : marque d'une position choisie sur la carte (RG-WEB-05).
+func marqueChoisie(l string) string {
+	return enLangue(l, "position choisie sur la carte", "position picked on the map")
+}
+
+// suffixeChoisie : « (position choisie sur la carte) » après une position
+// choisie, rien sinon.
+func suffixeChoisie(l string, choisie bool) string {
+	if !choisie {
+		return ""
+	}
+	return " (" + marqueChoisie(l) + ")"
 }

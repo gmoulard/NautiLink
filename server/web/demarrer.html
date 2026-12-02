@@ -10,7 +10,7 @@
 <div class="carte alertes"><p>{{.QuotaEpuise}}</p>
 <p><a class="bouton" href="{{$.Base}}/quota">Quota et abonnement</a></p></div>
 {{else}}
-<form class="avec-position" method="post" action="{{$.Base}}/demarrer">
+<form class="avec-position" method="post" action="{{$.Base}}/demarrer" data-choix="debut">
 {{template "champs-position"}}
 <section class="carte" aria-labelledby="titre-navigation">
 <h2 id="titre-navigation">Navigation</h2>
@@ -46,6 +46,12 @@
 <p class="aide">Au démarrage, votre navigateur Internet vous demande d'indiquer votre position : acceptez pour la joindre au début de la navigation et aux envois suivants. Les positions automatiques partent à la fréquence choisie tant que la page de la navigation reste ouverte ; elles s'arrêtent si vous la fermez ou si l'écran se met en veille. Le téléphone associé au bateau reprend la navigation s'il s'y connecte.</p>
 <p class="aide">Aucun SMS ne part de l'Application web : les réglages des SMS n'ont pas d'effet pour cette navigation.</p>
 <p class="aide" data-etat-position aria-live="polite"></p>
+<div class="choix-position" id="choix-debut" hidden>
+<p class="erreur" data-cause></p>
+<p>Choisissez la position du début sur la carte, ou démarrez sans position.</p>
+{{template "choix-carte" (choixCarte nil false)}}
+<p class="choix"><button type="button" data-avec-carte>Démarrer avec cette position</button> <button type="button" class="secondaire" data-sans-position>Démarrer sans position</button></p>
+</div>
 <button type="submit">Début de navigation</button>
 </section>
 </form>
@@ -55,4 +61,4 @@
 <script src="{{$.Base}}/static/conduite.js"></script>
 {{template "bas" .}}
 
-{{define "champs-position"}}<input type="hidden" name="latitude"><input type="hidden" name="longitude"><input type="hidden" name="precision"><input type="hidden" name="decalage">{{end}}
+{{define "champs-position"}}<input type="hidden" name="latitude"><input type="hidden" name="longitude"><input type="hidden" name="precision"><input type="hidden" name="decalage"><input type="hidden" name="cause"><input type="hidden" name="choisie">{{end}}

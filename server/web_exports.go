@@ -168,6 +168,9 @@ func exportYAML(d donneesNavigation) []byte {
 			if p := al.A.Position; p != nil {
 				y.champ(2, "latitude", coordonnee(p.Latitude))
 				y.champ(2, "longitude", coordonnee(p.Longitude))
+				if p.ChoisieSurCarte { // RG-WEB-05, D-212
+					y.champ(2, "positionChoisieSurCarte", "true")
+				}
 			}
 			y.texte(2, "probleme", texteDe(al.A.ProblemeRencontre))
 			if al.A.PersonnesABord != nil {
@@ -190,6 +193,9 @@ func exportYAML(d donneesNavigation) []byte {
 			if p := j.E.Position; p != nil {
 				y.champ(2, "latitude", coordonnee(p.Latitude))
 				y.champ(2, "longitude", coordonnee(p.Longitude))
+				if p.ChoisieSurCarte { // RG-WEB-05, D-212
+					y.champ(2, "positionChoisieSurCarte", "true")
+				}
 			}
 			y.texte(2, "lieu", texteDe(j.E.Lieu))
 			y.texte(2, "texte", texteDe(j.E.Texte))

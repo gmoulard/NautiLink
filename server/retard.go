@@ -65,15 +65,16 @@ func (a *app) alertesDeRetard(ctx context.Context) error {
 type derniereConnue struct {
 	lat, lon float64
 	heure    time.Time
+	choisie  bool // choisie sur la carte (RG-WEB-05, D-212)
 }
 
 // derniereDe : dernière position connue de la navigation ; nulle sans
 // position.
 func (a *app) derniereDe(ctx context.Context, navigation string) (*derniereConnue, error) {
 	var p derniereConnue
-	err := a.b.pool.QueryRow(ctx, `SELECT latitude, longitude, coalesce(heure_position, heure_acquisition) FROM evenements
+	err := a.b.pool.QueryRow(ctx, `SELECT latitude, longitude, coalesce(heure_position, heure_acquisition), position_choisie FROM evenements
 		WHERE navigation_id = $1 AND latitude IS NOT NULL AND longitude IS NOT NULL AND supprime_le IS NULL
-		ORDER BY coalesce(heure_position, heure_acquisition) DESC LIMIT 1`, navigation).Scan(&p.lat, &p.lon, &p.heure)
+		ORDER BY coalesce(heure_position, heure_acquisition) DESC LIMIT 1`, navigation).Scan(&p.lat, &p.lon, &p.heure, &p.choisie)
 	if err == pgx.ErrNoRows {
 		return nil, nil
 	}
@@ -159,7 +160,7 @@ func texteRetard(d donneesSos, n navLigne, derniere time.Time, pos *derniereConn
 	} else {
 		s.WriteString(enLangue(l, "Dernière position connue :\n", "Last known position:\n"))
 		s.WriteString(fmt.Sprintf("%.5f, %.5f", pos.lat, pos.lon) + enLangue(l, " (acquise le ", " (acquired on ") +
-			heureEnvoyee(pos.heure, d.decalage, true) + ")\n" + fmt.Sprintf("https://www.google.com/maps?q=%.5f,%.5f", pos.lat, pos.lon) + "\n")
+			heureEnvoyee(pos.heure, d.decalage, true) + ")" + suffixeChoisie(l, pos.choisie) + "\n" + fmt.Sprintf("https://www.google.com/maps?q=%.5f,%.5f", pos.lat, pos.lon) + "\n")
 	}
 	if adresse != "" {
 		s.WriteString("\n" + enLangue(l, "Navigation « ", "Trip “") + d.nomNavigation + enLangue(l, " » : ", "”: ") +

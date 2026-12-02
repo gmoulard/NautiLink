@@ -161,6 +161,18 @@ svg.carte .point.arrivee, svg.carte .point.derniere { fill: #0E2A47; }
 svg.carte .point.evenement { fill: #F2C14E; }
 svg.carte .point.sos { fill: #D94343; }
 svg.carte .point.incident { fill: #E8833A; }
+/* Carte du choix de position (RG-WEB-05, D-212), dessinée par
+   static/conduite.js ; au doigt (RG-WEB-04). */
+.choix-carte-vue { position: relative; overflow: hidden; height: 320px; border-radius: 12px; border: 1px solid var(--filet);
+  background: #AAD3DF; touch-action: none; cursor: crosshair; user-select: none; }
+.choix-carte-vue .couche { position: absolute; inset: 0; }
+.choix-carte-vue img { position: absolute; width: 256px; height: 256px; max-width: none; pointer-events: none; }
+.choix-carte-vue .marque { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%;
+  background: #D94343; border: 3px solid #FFFFFF; box-shadow: 0 2px 6px rgba(11,42,85,.45); pointer-events: none; }
+.choix-carte-zoom { display: flex; gap: 8px; margin: 8px 0 0; }
+.choix-carte-zoom button { min-width: 44px; min-height: 44px; font-size: 1.3rem; padding: 0 12px; }
+details.choix-position { margin: 8px 0 16px; }
+details.choix-position summary { color: var(--action); font-weight: 600; cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; }
 
 /* Page d'une navigation (TODO-6.2). */
 .etat { font-weight: 600; margin: 0 0 8px; }

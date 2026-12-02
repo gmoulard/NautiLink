@@ -87,8 +87,10 @@ func TestConduiteWeb(t *testing.T) {
 		t.Fatalf("boîte du SOS : %s", page)
 	}
 	n0 := e.courrier.nombre()
+	// Sans position du navigateur Internet : la page « Position du SOS »
+	// suit (RG-WEB-05, D-217).
 	if rec := web.envoyer("POST", "/nautilink/sos", map[string]string{"navigationId": id, "probleme": "Voie d'eau"}); rec.Code != 303 ||
-		rec.Header().Get("Location") != "/nautilink/alertes-sos?ok=sos" {
+		!strings.HasPrefix(rec.Header().Get("Location"), "/nautilink/alertes-sos/") || !strings.Contains(rec.Header().Get("Location"), "/position?cause=") {
 		t.Fatalf("SOS : %d %s", rec.Code, rec.Body.String())
 	}
 	if e.courrier.nombre() == n0 || !strings.Contains(e.courrier.dernier(t, "lea@exemple.org"), "Voie d'eau") {
@@ -139,5 +141,99 @@ func TestConduiteWeb(t *testing.T) {
 	}
 	if page := webLea.envoyer("GET", "/nautilink/sos", nil).Body.String(); !strings.Contains(page, "Aucun bateau dans votre compte") {
 		t.Fatalf("SOS sans bateau : %s", page)
+	}
+}
+
+// TestPositionChoisieSurCarte : avec PostgreSQL : TS-WEB-16, TS-WEB-17 : cause de
+// l'absence de position, position choisie sur la carte pour « Envoyer
+// position » et après un SOS, marquée dans le journal, les exports, l'API et
+// le second e-mail « Position du SOS » (RG-WEB-05, D-212, D-217, D-218).
+func TestPositionChoisieSurCarte(t *testing.T) {
+	e := nouvelEssai(t)
+	nav, bateau, tel := e.marin("nav@exemple.org", "Navigateur", "Alizé")
+	t0 := time.Date(2026, 11, 20, 8, 0, 0, 0, time.FixedZone("", 3600))
+	horloge(e, t0.Add(time.Hour))
+	id, code, _ := e.naviguer(nav, bateau, tel, t0, nil)
+	if code != 201 {
+		t.Fatalf("démarrage : %d", code)
+	}
+	lea := e.compte("lea@exemple.org", "Léa")
+	e.suivre(nav, lea, "lea@exemple.org", "navigateur", "")
+	web, webLea := e.webConnecte("nav@exemple.org"), e.webConnecte("lea@exemple.org")
+	base := "/nautilink/navigations/" + id
+
+	page := web.envoyer("GET", base, nil).Body.String()
+	for _, m := range []string{`data-choix="position"`, "Choisir la position sur la carte", `name="choisie" value="carte"`, `data-latitude="47"`} {
+		if !strings.Contains(page, m) {
+			t.Fatalf("page de la navigation sans %q", m)
+		}
+	}
+	if rec := web.envoyer("POST", base+"/position", map[string]string{"cause": "delai"}); rec.Code != 422 ||
+		!strings.Contains(rec.Body.String(), "Délai dépassé") {
+		t.Fatalf("position sans position : %d", rec.Code)
+	}
+	if rec := web.envoyer("POST", base+"/position", map[string]string{"latitude": "47.5", "longitude": "-3.1", "choisie": "carte"}); rec.Code != 303 {
+		t.Fatalf("position choisie : %d %s", rec.Code, rec.Body.String())
+	}
+	_, j := e.appel("GET", "/navigations/"+id+"/evenements", nav, nil)
+	choisies := 0
+	for _, x := range j["evenements"].([]any) {
+		ev := x.(map[string]any)
+		if p, ok := ev["position"].(map[string]any); ok && p["choisieSurCarte"] == true {
+			choisies++
+			if ev["type"] != "position_manuelle" || p["precisionMetres"] != nil {
+				t.Fatalf("position choisie : %v", ev)
+			}
+		}
+	}
+	if choisies != 1 {
+		t.Fatalf("journal : %d position choisie : %v", choisies, j)
+	}
+	if page := web.envoyer("GET", base, nil).Body.String(); !strings.Contains(page, "(position choisie sur la carte)") {
+		t.Fatal("journal de la page : marque absente")
+	}
+	if csv := web.envoyer("GET", base+"/csv", nil).Body.String(); !strings.Contains(csv, "position choisie sur la carte") {
+		t.Fatal("CSV : marque absente")
+	}
+	if y := web.envoyer("GET", base+"/yaml", nil).Body.String(); !strings.Contains(y, "positionChoisieSurCarte: true") {
+		t.Fatal("YAML : marque absente")
+	}
+
+	// SOS sans position du navigateur Internet : l'alerte part, avec la
+	// dernière position connue, puis la position choisie suit.
+	rec := web.envoyer("POST", "/nautilink/sos", map[string]string{"navigationId": id, "cause": "refusee"})
+	lieu := rec.Header().Get("Location")
+	if rec.Code != 303 || !strings.HasSuffix(lieu, "/position?cause=refusee") {
+		t.Fatalf("SOS : %d %s", rec.Code, lieu)
+	}
+	if !strings.Contains(e.courrier.dernier(t, "lea@exemple.org"), "SOS") {
+		t.Fatal("SOS : e-mail absent")
+	}
+	if page := web.envoyer("GET", lieu, nil).Body.String(); !strings.Contains(page, "Localisation refusée pour ce site") ||
+		!strings.Contains(page, `name="choisie" value="carte"`) || !strings.Contains(page, "Envoyer cette position") {
+		t.Fatalf("page « Position du SOS » : %s", page)
+	}
+	adresse := strings.TrimSuffix(lieu, "?cause=refusee")
+	if rec := webLea.envoyer("GET", adresse, nil); rec.Code != 404 {
+		t.Fatalf("page « Position du SOS » d'un ami : %d", rec.Code)
+	}
+	if rec := web.envoyer("POST", adresse, map[string]string{"choisie": "carte"}); rec.Code != 422 {
+		t.Fatalf("position du SOS vide : %d", rec.Code)
+	}
+	if rec := web.envoyer("POST", adresse, map[string]string{"latitude": "47.6", "longitude": "-3.2", "choisie": "carte"}); rec.Code != 303 ||
+		rec.Header().Get("Location") != "/nautilink/alertes-sos?ok=position-sos" {
+		t.Fatalf("position du SOS : %d %s", rec.Code, rec.Body.String())
+	}
+	if m := e.courrier.dernier(t, "lea@exemple.org"); !strings.Contains(m, "Position choisie sur la carte par Navigateur") || !strings.Contains(m, "47.60000, -3.20000") ||
+		!strings.Contains(m, "Appelez d'abord Navigateur") {
+		t.Fatalf("e-mail « Position du SOS » : %s", m)
+	}
+	_, l := e.liste("GET", "/alertes-sos?navigationId="+id, nav, nil)
+	p, _ := l[0]["position"].(map[string]any)
+	if len(l) != 1 || l[0]["naturePosition"] != "derniere_connue" || p["choisieSurCarte"] != true || p["latitude"] != 47.6 {
+		t.Fatalf("alerte : %v", l)
+	}
+	if page := web.envoyer("GET", "/nautilink/alertes-sos", nil).Body.String(); !strings.Contains(page, "position choisie sur la carte, pas une position GPS") {
+		t.Fatal("alertes SOS : marque absente")
 	}
 }

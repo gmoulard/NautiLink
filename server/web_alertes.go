@@ -92,10 +92,12 @@ func (a *app) historiqueSos(ctx context.Context, utilisateur string) ([]ligneHis
 		}
 		h.Mienne = navigateur == utilisateur
 		h.Heure = heureWeb(al.HeureDeclenchement, decalage)
-		switch al.NaturePosition {
-		case "actuelle":
+		switch {
+		case al.Position != nil && al.Position.ChoisieSurCarte: // RG-WEB-05, D-212
+			h.Nature = "position choisie sur la carte, pas une position GPS"
+		case al.NaturePosition == "actuelle":
 			h.Nature = "position actuelle"
-		case "derniere_connue":
+		case al.NaturePosition == "derniere_connue":
 			h.Nature = "dernière position connue, pas nécessairement la position actuelle"
 		default:
 			h.Nature = "GPS indisponible, aucune position connue"

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"io"
 	"net/http"
+	"net/url"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -60,10 +61,10 @@ func (a *app) navigationConduite(ctx context.Context, utilisateur, id string) (n
 func (a *app) dernierePosition(ctx context.Context, navigation string) (*positionJSON, error) {
 	var p positionJSON
 	var hp *time.Time
-	err := a.b.pool.QueryRow(ctx, `SELECT latitude, longitude, precision_metres, heure_position, heure_acquisition FROM evenements
+	err := a.b.pool.QueryRow(ctx, `SELECT latitude, longitude, precision_metres, heure_position, heure_acquisition, position_choisie FROM evenements
 		WHERE navigation_id = $1 AND latitude IS NOT NULL AND longitude IS NOT NULL AND supprime_le IS NULL
 		ORDER BY heure_acquisition DESC, numero_ordre DESC NULLS LAST LIMIT 1`, navigation).
-		Scan(&p.Latitude, &p.Longitude, &p.PrecisionMetres, &hp, &p.HeureAcquisition)
+		Scan(&p.Latitude, &p.Longitude, &p.PrecisionMetres, &hp, &p.HeureAcquisition, &p.ChoisieSurCarte)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, nil
 	}
@@ -183,7 +184,7 @@ func (a *app) routesWebConduite(mux *http.ServeMux, c string) {
 			e.Type = "position_automatique"
 		}
 		if e.Position == nil {
-			err = errInvalide("Position indisponible : autorisez la localisation pour ce site dans votre navigateur Internet, puis réessayez.")
+			err = errInvalide(messageSansPosition(r.FormValue("cause")))
 		} else {
 			_, _, err = a.envoyerEvenement(r.Context(), s.utilisateur, id, e)
 		}
@@ -250,14 +251,133 @@ func (a *app) routesWebConduite(mux *http.ServeMux, c string) {
 		} else {
 			al.BateauID = r.FormValue("bateauId")
 		}
-		if _, _, err := a.envoyerAlerte(r.Context(), r, s.utilisateur, nouvelUUID(), al); err != nil {
+		_, res, err := a.envoyerAlerte(r.Context(), r, s.utilisateur, nouvelUUID(), al)
+		if err != nil {
 			if d.Erreur, err = messageErreur(err); err != nil {
 				return err
 			}
 			w.WriteHeader(http.StatusUnprocessableEntity)
 			return sos(w, r, s, d, r.FormValue("navigationId"))
 		}
+		if res.NaturePosition != "actuelle" {
+			// RG-WEB-05, D-217 : l'alerte est partie ; la position
+			// choisie sur la carte peut suivre.
+			http.Redirect(w, r, c+"/alertes-sos/"+res.ID+"/position?cause="+url.QueryEscape(r.FormValue("cause")), http.StatusSeeOther)
+			return nil
+		}
 		http.Redirect(w, r, c+"/alertes-sos?ok=sos", http.StatusSeeOther)
 		return nil
 	}))
+
+	// Position du SOS choisie sur la carte (RG-WEB-05, D-217, D-218).
+	pagePositionSos := func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
+		id := r.PathValue("id")
+		var p donneesPositionSos
+		var nature string
+		var lat, lon *float64
+		var navigation *string
+		err := a.b.pool.QueryRow(r.Context(), `SELECT al.nature_position, al.latitude, al.longitude, al.navigation_id::text, b.nom FROM alertes_sos al
+			JOIN bateaux b ON b.id = al.bateau_id WHERE al.id = $1 AND al.navigateur_id = $2`, id, s.utilisateur).
+			Scan(&nature, &lat, &lon, &navigation, &p.Bateau)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return errIntrouvable()
+		}
+		if err != nil {
+			return err
+		}
+		if nature == "actuelle" {
+			http.Redirect(w, r, c+"/alertes-sos", http.StatusSeeOther)
+			return nil
+		}
+		p.ID, p.Cause, p.Choix = id, messageCause(r.FormValue("cause")), choixCarte{Latitude: 46.5, Longitude: -2.5, Zoom: 5, Champs: true}
+		if lat != nil && lon != nil {
+			p.Choix = choixCarte{Latitude: *lat, Longitude: *lon, Zoom: 12, Champs: true}
+		}
+		if navigation != nil {
+			p.Navigation = *navigation
+		}
+		if d.Message == "" {
+			d.Message = messages["sos"]
+		}
+		d.Titre, d.D = "Position du SOS", p
+		origineSeulement(w)
+		a.rendre(w, "position-sos.html", d)
+		return nil
+	}
+	mux.HandleFunc("GET "+c+"/alertes-sos/{id}/position", a.web(true, pagePositionSos))
+	mux.HandleFunc("POST "+c+"/alertes-sos/{id}/position", a.web(true, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
+		h := a.heureWebMaintenant(decalageWeb(r.FormValue("decalage")))
+		p := positionWeb(r, h)
+		if p == nil {
+			d.Erreur = "Touchez la carte ou indiquez la latitude et la longitude de votre position."
+			w.WriteHeader(http.StatusUnprocessableEntity)
+			return pagePositionSos(w, r, s, d)
+		}
+		if err := a.positionChoisieSos(r.Context(), a.adressePublique(r), s.utilisateur, r.PathValue("id"), *p); err != nil {
+			if enErreurAPI(err).statut == http.StatusNotFound {
+				return err
+			}
+			if d.Erreur, err = messageErreur(err); err != nil {
+				return err
+			}
+			w.WriteHeader(enErreurAPI(err).statut)
+			return pagePositionSos(w, r, s, d)
+		}
+		http.Redirect(w, r, c+"/alertes-sos?ok=position-sos", http.StatusSeeOther)
+		return nil
+	}))
+}
+
+// donneesPositionSos : page « Position du SOS » (position-sos.html).
+type donneesPositionSos struct {
+	ID, Bateau, Navigation, Cause string
+	Choix                         choixCarte
+}
+
+// choixCarte : centre de départ de la carte où choisir une position
+// (RG-WEB-05, static/conduite.js).
+type choixCarte struct {
+	Latitude, Longitude float64
+	Zoom                int
+	Champs              bool // champs nommés, pour un formulaire propre
+}
+
+// choixCarteDe : carte centrée sur la dernière position connue, sinon sur
+// la France.
+func choixCarteDe(l *lieuJSON, champs bool) choixCarte {
+	if l != nil && l.Position != nil {
+		return choixCarte{Latitude: l.Position.Latitude, Longitude: l.Position.Longitude, Zoom: 12, Champs: champs}
+	}
+	return choixCarte{Latitude: 46.5, Longitude: -2.5, Zoom: 5, Champs: champs}
+}
+
+// messageCause : cause réelle de l'absence de position, donnée par
+// static/conduite.js (RG-WEB-05, D-212) ; vide si inconnue (JavaScript
+// désactivé).
+func messageCause(cause string) string {
+	switch cause {
+	case "refusee":
+		return "Localisation refusée pour ce site : autorisez-la dans les réglages du site de votre navigateur Internet."
+	case "systeme":
+		return "Position introuvable : la localisation de votre téléphone ou de votre ordinateur est sans doute coupée ; activez-la dans ses réglages."
+	case "delai":
+		return "Délai dépassé : votre position n'a pas été trouvée à temps."
+	case "http":
+		return "Page ouverte en http non sécurisé : le navigateur Internet ne donne pas la position. Ouvrez l'adresse en https."
+	case "absente":
+		return "Votre navigateur Internet ne donne pas de position."
+	}
+	return ""
+}
+
+// messageSansPosition : refus de « Envoyer position » sans position.
+func messageSansPosition(cause string) string {
+	if m := messageCause(cause); m != "" {
+		return "Position indisponible. " + m + " Vous pouvez aussi choisir la position sur la carte."
+	}
+	return "Position indisponible : autorisez la localisation pour ce site dans votre navigateur Internet (JavaScript activé), puis réessayez."
+}
+
+func init() {
+	messages["position-sos"] = "Position du SOS envoyée : vos amis alertés reçoivent un second e-mail « Position du SOS »."
 }

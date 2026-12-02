@@ -436,6 +436,10 @@ var migrations = []string{
 	// navigations en cours quand l'une y est rattachée par « Paramètres
 	// navigation » ; le démarrage le vérifie lui-même.
 	`DROP INDEX navigations_bateau_en_cours;`,
+	// 26 — RG-WEB-05, D-212 : position choisie sur la carte de
+	// l'Application web, marquée dans le journal et l'alerte SOS.
+	`ALTER TABLE evenements ADD COLUMN position_choisie boolean NOT NULL DEFAULT false;
+	ALTER TABLE alertes_sos ADD COLUMN position_choisie boolean NOT NULL DEFAULT false;`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de

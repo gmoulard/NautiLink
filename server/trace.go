@@ -41,12 +41,15 @@ func nomTypeTrace(l, typ string) string {
 
 // ligneTrace : une ligne du journal, avec l'heure, la position ou « GPS non
 // disponible », le lieu et le texte.
-func ligneTrace(l, typ string, h time.Time, decalage *int, lat, lon *float64, lieu, texte *string) string {
+func ligneTrace(l, typ string, h time.Time, decalage *int, lat, lon *float64, choisie bool, lieu, texte *string) string {
 	var s strings.Builder
 	s.WriteString(heureEnvoyee(h, decalage, true) + " · " + nomTypeTrace(l, typ)) // RG-PRM-07
 	switch {
 	case lat != nil && lon != nil:
 		fmt.Fprintf(&s, " · %.5f, %.5f (https://maps.google.com/?q=%.5f,%.5f)", *lat, *lon, *lat, *lon)
+		if choisie { // RG-WEB-05, D-212
+			s.WriteString(" · " + marqueChoisie(l))
+		}
 	case typ == "debut" || typ == "position_automatique" || typ == "position_manuelle" || typ == "fin":
 		s.WriteString(" · " + enLangue(l, "GPS non disponible", "GPS unavailable"))
 	}
@@ -90,13 +93,14 @@ func (a *app) traceEvenement(ctx context.Context, navigation string, e evenement
 		return
 	}
 	var lat, lon *float64
+	choisie := false
 	if e.Position != nil {
-		lat, lon = &e.Position.Latitude, &e.Position.Longitude
+		lat, lon, choisie = &e.Position.Latitude, &e.Position.Longitude, e.Position.ChoisieSurCarte
 	}
 	l := i.langue
 	var s strings.Builder
 	s.WriteString(enLangue(l, "Trace de votre navigation « ", "Trace of your trip “") + i.nom + enLangue(l, " » (", "” (") + i.bateau + ") :\n\n")
-	s.WriteString(ligneTrace(l, e.Type, e.HeureAcquisition, i.decalage, lat, lon, e.Lieu, e.Texte) + "\n")
+	s.WriteString(ligneTrace(l, e.Type, e.HeureAcquisition, i.decalage, lat, lon, choisie, e.Lieu, e.Texte) + "\n")
 	if lien := a.lienNavigation(navigation); lien != "" {
 		s.WriteString("\n" + enLangue(l, "Page de la navigation : ", "Trip page: ") + lien + "\n")
 	}
@@ -114,7 +118,7 @@ func (a *app) recapitulatifNavigation(ctx context.Context, navigation string) {
 		}
 		return
 	}
-	lignes, err := a.b.pool.Query(ctx, `SELECT type, heure_acquisition, latitude, longitude, lieu, texte FROM evenements
+	lignes, err := a.b.pool.Query(ctx, `SELECT type, heure_acquisition, latitude, longitude, position_choisie, lieu, texte FROM evenements
 		WHERE navigation_id = $1 AND supprime_le IS NULL ORDER BY heure_acquisition, numero_ordre NULLS LAST`, navigation)
 	if err != nil {
 		log.Printf("récapitulatif %s : %v", navigation, err)
@@ -125,11 +129,12 @@ func (a *app) recapitulatifNavigation(ctx context.Context, navigation string) {
 		var typ string
 		var h time.Time
 		var lat, lon *float64
+		var choisie bool
 		var lieu, texte *string
-		if err := r.Scan(&typ, &h, &lat, &lon, &lieu, &texte); err != nil {
+		if err := r.Scan(&typ, &h, &lat, &lon, &choisie, &lieu, &texte); err != nil {
 			return "", err
 		}
-		return ligneTrace(l, typ, h, i.decalage, lat, lon, lieu, texte), nil
+		return ligneTrace(l, typ, h, i.decalage, lat, lon, choisie, lieu, texte), nil
 	})
 	if err != nil {
 		log.Printf("récapitulatif %s : %v", navigation, err)

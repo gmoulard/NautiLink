@@ -1,0 +1,35 @@
+{{template "haut" .}}
+<h1>Position du SOS</h1>
+{{with .D}}
+<div class="carte alertes">
+<p>Votre alerte SOS est partie sans la position de votre navigateur Internet{{if .Navigation}}, avec la dernière position connue de la navigation s'il y en a une{{end}}. Choisissez votre position sur la carte : vos amis alertés recevront un second e-mail « Position du SOS », où elle est marquée « choisie sur la carte ».</p>
+{{if .Cause}}<p class="erreur">{{.Cause}}</p>{{end}}
+<form method="post" action="{{$.Base}}/alertes-sos/{{.ID}}/position">
+  <input type="hidden" name="decalage">
+  <p>Bateau : <strong>{{.Bateau}}</strong></p>
+  {{template "choix-carte" .Choix}}
+  <button class="sos" type="submit">Envoyer cette position</button>
+</form>
+<p><a class="lien" href="{{$.Base}}/alertes-sos">Plus tard</a></p>
+</div>
+{{end}}
+<script src="{{$.Base}}/static/conduite.js"></script>
+{{template "bas" .}}
+
+{{/* Carte où choisir une position quand le navigateur Internet n'en donne
+   pas (RG-WEB-05, D-212) : fond de RG-NAV-29, dessinée par
+   static/conduite.js ; sans JavaScript, latitude et longitude se saisissent.
+   Champs : avec les noms « latitude », « longitude » et « choisie » d'un
+   formulaire propre ; sinon (démarrage), static/conduite.js recopie les
+   valeurs dans le formulaire. */}}
+{{define "choix-carte"}}<div class="choix-carte" data-latitude="{{.Latitude}}" data-longitude="{{.Longitude}}" data-zoom="{{.Zoom}}">
+<p class="aide">Touchez la carte à l'endroit où vous êtes ; faites-la glisser pour la déplacer, « + » et « − » pour la rapprocher ou l'éloigner.</p>
+<div class="choix-carte-vue" role="application" aria-label="Carte : touchez l'endroit où vous êtes" hidden></div>
+<p class="choix-carte-zoom" hidden><button type="button" class="secondaire" data-zoom="1" aria-label="Rapprocher">+</button> <button type="button" class="secondaire" data-zoom="-1" aria-label="Éloigner">−</button></p>
+<p class="aide source">Fond de carte © <a href="https://www.openstreetmap.org/copyright">les contributeurs d'OpenStreetMap</a> · balisage © <a href="https://www.openseamap.org">OpenSeaMap</a></p>
+<div class="grille">
+<div><label>Latitude (degrés décimaux)<input {{if .Champs}}name="latitude" required{{end}} data-champ="latitude" type="number" step="any" min="-90" max="90" inputmode="decimal"></label></div>
+<div><label>Longitude (degrés décimaux)<input {{if .Champs}}name="longitude" required{{end}} data-champ="longitude" type="number" step="any" min="-180" max="180" inputmode="decimal"></label></div>
+</div>
+{{if .Champs}}<input type="hidden" name="choisie" value="carte">{{end}}
+</div>{{end}}

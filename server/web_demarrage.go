@@ -70,6 +70,10 @@ func positionWeb(r *http.Request, h time.Time) *positionJSON {
 		return nil
 	}
 	p := &positionJSON{Latitude: lat, Longitude: lon, HeureAcquisition: h}
+	if r.FormValue("choisie") == "carte" { // RG-WEB-05, D-212 : sans précision
+		p.ChoisieSurCarte = true
+		return p
+	}
 	if prec, err := strconv.ParseFloat(r.FormValue("precision"), 64); err == nil && prec >= 0 {
 		p.PrecisionMetres = &prec
 	}
@@ -195,6 +199,7 @@ func (a *app) routesWebDemarrage(mux *http.ServeMux, c string) {
 			return err
 		}
 		d.Titre, d.D = "Démarrer navigation", dd
+		origineSeulement(w) // dalles de la carte du choix de position (RG-WEB-05)
 		a.rendre(w, "demarrer.html", d)
 		return nil
 	}

@@ -26,10 +26,21 @@
 <p><a class="bouton" href="{{previsionArome .N.DernierePosition}}">Prévision AROME</a> <span class="aide">(modèle AROME de Météo-France, sur Windy)</span></p>
 {{if .AvecTelephone}}<p class="aide">Le téléphone associé au bateau envoie les positions automatiques de cette navigation.</p>
 {{else}}<p class="aide" id="positions-auto" data-adresse="{{$.Base}}/navigations/{{.N.ID}}/position" data-frequence="{{.N.FrequenceMinutes}}" aria-live="polite">Positions automatiques à la fréquence de la navigation ({{.Frequence}}) tant que cette page reste ouverte : elles s'arrêtent si vous la fermez ou si l'écran se met en veille.</p>{{end}}
-<form class="avec-position" method="post" action="{{$.Base}}/navigations/{{.N.ID}}/position">
+<form class="avec-position" method="post" action="{{$.Base}}/navigations/{{.N.ID}}/position" data-choix="position">
   {{template "champs-position"}}
   <button type="submit">Envoyer position</button>
+  <p class="aide" data-etat-position aria-live="polite"></p>
 </form>
+<details class="choix-position" id="choix-position">
+<summary>Choisir la position sur la carte</summary>
+<p class="erreur" data-cause hidden></p>
+<form method="post" action="{{$.Base}}/navigations/{{.N.ID}}/position">
+  <input type="hidden" name="decalage">
+  {{template "choix-carte" (choixCarte .N.DernierePosition true)}}
+  <p class="aide">La position part comme une position manuelle, marquée « choisie sur la carte » dans le journal de bord et les e-mails.</p>
+  <button type="submit">Envoyer cette position</button>
+</form>
+</details>
 <form class="avec-position" method="post" action="{{$.Base}}/navigations/{{.N.ID}}/conduite" enctype="multipart/form-data">
   {{template "champs-position"}}
   <label for="conduite-type">Type</label>
