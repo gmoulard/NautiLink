@@ -43,7 +43,7 @@ Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo-lot` (un
 | LOT-31 | Demandes du 2026-12-02 : mêmes boutons turquoise partout, étapes et version sur le site vitrine | TODO-3.25, TODO-3.26, TODO-6.28, TODO-5.20, TODO-5.21 | aucun | [~] |
 | LOT-32 | Demandes du 2026-12-02 (2) : serveur et e-mails (relance des e-mails refusés, invitations, « Alerte seulement », alerte de retard, procédure SOS, logo) | TODO-4.25, TODO-4.22, TODO-4.26, TODO-4.28, TODO-4.27, TODO-4.29, TODO-4.30 | aucun | [~] |
 | LOT-33 | Demandes du 2026-12-02 (2) : Application web (position choisie sur la carte, textes modèles, page de la navigation, pied de page, « Paramètres navigation ») | TODO-6.29, TODO-6.30, TODO-6.31, TODO-6.32, TODO-6.33 | LOT-32 (TODO-4.30) pour TODO-6.33 seulement | [ ] |
-| LOT-34 | Demandes du 2026-12-02 (2) : application mobile (« Alerte seulement », menus déroulants, boutons de portée, textes modèles, procédure SOS, « Invitation non envoyée », « Paramètres navigation ») | TODO-5.22, TODO-5.23, TODO-5.24, TODO-5.25, TODO-5.26 | LOT-32 (TODO-4.25, TODO-4.26, TODO-4.30) | [ ] |
+| LOT-34 | Demandes du 2026-12-02 (2) : application mobile (« Alerte seulement », menus déroulants, boutons de portée, textes modèles, procédure SOS, « Invitation non envoyée », « Paramètres navigation ») | TODO-5.22, TODO-5.23, TODO-5.24, TODO-5.25, TODO-5.26, TODO-5.27 | LOT-32 (TODO-4.25, TODO-4.26, TODO-4.30) | [ ] |
 | LOT-35 | Demandes du 2026-12-02 (2) : administration (dernière connexion, page de détail d'un utilisateur) | TODO-7.7, TODO-7.8 | aucun | [ ] |
 | LOT-36 | Demandes du 2026-12-02 (2) : workflows GitHub et noms des fichiers de l'application | TODO-3.27, TODO-3.28 | aucun | [ ] |
 
@@ -356,6 +356,8 @@ Tout est réalisé : voir [Actions réalisées](Todo-done.md).
   - Critères d'acceptation : état lu de l'API, à jour à la relecture ; essais Flutter ; `flutter analyze` et `flutter test` sans erreur ; écran regardé sur un téléphone.
 - [ ] **TODO-5.26**: Demande du 2026-12-02 (conversation, [D-216](../07-decisions.md#d-216), [RG-NAV-42](../02-regles-metier.md#rg-nav-42)) : « Paramètres navigation » sous le journal de bord de l'écran de navigation en cours de l'application mobile (Android, iPhone) : bateau, destination, personnes à bord, fréquence, personnes alertées avec leurs cases ; changements envoyés au serveur et repris des autres téléphones ; positions automatiques à la nouvelle fréquence ; SMS de début (avec la position actuelle) à un ami ajouté coché « SMS », sur Android. Dépend de : TODO-4.30, TODO-5.22.
   - Critères d'acceptation : changement gardé sur le téléphone hors connexion et envoyé au retour (RG-COM-05) ; changement fait sur l'Application web ou un autre téléphone repris à la relecture ; minuterie des positions automatiques recalée ; essais Flutter ; `flutter analyze` et `flutter test` sans erreur ; écran regardé sur un téléphone Android et un iPhone.
+- [ ] **TODO-5.27**: Question rendue par LOT-32 ([D-219](../07-decisions.md#d-219), point 3) : retirer de « Mon compte » de l'application mobile le réglage de notification « Position en retard », sans effet depuis l'alerte de retard ([RG-NOT-09](../02-regles-metier.md#rg-not-09), [D-217](../07-decisions.md#d-217)). Dépend de : TODO-4.27.
+  - Critères d'acceptation : réglage absent de « Mon compte » (textes français et anglais retirés) ; aucun envoi au serveur de ce réglage ; essais Flutter ; `flutter analyze` et `flutter test` sans erreur ; écran regardé sur un téléphone.
 
 ## 6. Étape 3 — Application web
 
