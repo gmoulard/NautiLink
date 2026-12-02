@@ -1,0 +1,1 @@
+- dans https://vdl.moulard.org/nautilink/admin/utilisateurs ajouté date dernier connection, un liens vers une page de detail des connection de l'utilisateur, avec un graph historique du nombre de hits par semaine sur 1 ans, un graph historique du nombre de nav par semaine sur 1 ans, et un historique des actions dans les 30 derniers jours. 

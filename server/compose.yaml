@@ -9,7 +9,8 @@
 #     « base » de ce fichier (D-130), données dans le volume nautilink-base ;
 #   - cocher « Envoi d'e-mails » : la console pose PI_SMTP_HOST
 #     (pi-appliance-mail, l'adresse du Pi vue des conteneurs) et PI_SMTP_PORT
-#     (2525) ; 60 e-mails par heure au plus pour tout le Pi ; sans elles, ce
+#     (2525) ; le service « nautilink » a sa propre limite de 10 e-mails
+#     par minute, hors de celle de 60 par heure du Pi ; sans elles, ce
 #     fichier prend pi-appliance-mail:2525 ;
 #   - « Domaines renvoyés vers le service » : laisser VIDE. app.nautilink.org
 #     est servi directement par les labels Traefik ci-dessous (D-204) : un
