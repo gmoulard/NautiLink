@@ -412,6 +412,22 @@ var migrations = []string{
 	WHERE (NOT c.invite OR c.supprime_le IS NOT NULL) AND c.utilisateur_id IS NOT NULL
 		AND EXISTS (SELECT 1 FROM invitations i WHERE i.contact_id = c.id AND i.etat = 'acceptee')
 		AND NOT EXISTS (SELECT 1 FROM acces a WHERE a.navigateur_id = c.navigateur_id AND a.ami_id = c.utilisateur_id);`,
+	// 23 — RG-NOT-08, D-209 : file des e-mails à envoyer, réessayés chaque
+	// minute pendant 24 heures ; invitation dont l'e-mail est parti
+	// (invitations par e-mail passées : réputées parties).
+	`CREATE TABLE emails_a_envoyer (
+		id bigserial PRIMARY KEY,
+		destinataire text NOT NULL,
+		sujet text NOT NULL,
+		texte text NOT NULL,
+		invitation_id uuid REFERENCES invitations ON DELETE CASCADE,
+		cree_le timestamptz NOT NULL,
+		essai_le timestamptz,
+		essais integer NOT NULL DEFAULT 0,
+		erreur text
+	);
+	ALTER TABLE invitations ADD COLUMN email_parti_le timestamptz;
+	UPDATE invitations SET email_parti_le = creee_le WHERE canal = 'email';`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de

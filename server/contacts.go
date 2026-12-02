@@ -29,6 +29,10 @@ type contactJSON struct {
 	// RecevoirSms : faux quand l'ami a refusé les SMS dans son profil
 	// (« Recevoir les SMS », RG-SMS-01) ; vrai sans compte rattaché.
 	RecevoirSms bool `json:"recevoirSms"`
+	// InvitationNonEnvoyee : l'e-mail de l'invitation en attente n'est pas
+	// encore accepté par le serveur d'envoi (RG-NOT-08, D-209) : « Invitation
+	// non envoyée » au lieu de « Invitation envoyée ».
+	InvitationNonEnvoyee bool `json:"invitationNonEnvoyee"`
 	// Invite : colonne `invite` de la base, gardée pour le serveur seul
 	// (D-186) : faux quand l'ami a été ajouté sans invitation
 	// (`inviter: false`) ou que ses accès ont été retirés (RG-PAR-06) ;
@@ -57,6 +61,9 @@ type invitationJSON struct {
 	Etat         string    `json:"etat"`
 	CreeeLe      time.Time `json:"creeeLe"`
 	ExpireLe     time.Time `json:"expireLe"`
+	// NonEnvoyee : invitation par e-mail dont l'e-mail n'est pas encore
+	// accepté par le serveur d'envoi (RG-NOT-08).
+	NonEnvoyee bool `json:"nonEnvoyee"`
 }
 
 // etatInvitationI : état de l'invitation « i », « expiree » pour une
@@ -78,7 +85,9 @@ const colonnesContact = `c.id, c.navigateur_id, c.nom, c.telephone, c.email, c.i
 	c.navigation_id, c.version, c.utilisateur_id, c.modifie_le, c.supprime_le IS NOT NULL,
 	CASE WHEN c.invite THEN coalesce((SELECT ` + etatInvitationI + ` FROM invitations i WHERE i.contact_id = c.id ORDER BY i.creee_le DESC LIMIT 1), 'aucune')
 		ELSE 'aucune' END,
-	coalesce((SELECT u.telephone IS NULL OR u.recevoir_sms FROM utilisateurs u WHERE u.id = c.utilisateur_id), true)`
+	coalesce((SELECT u.telephone IS NULL OR u.recevoir_sms FROM utilisateurs u WHERE u.id = c.utilisateur_id), true),
+	c.invite AND coalesce((SELECT i.etat = 'envoyee' AND i.canal = 'email' AND i.email_parti_le IS NULL
+		FROM invitations i WHERE i.contact_id = c.id ORDER BY i.creee_le DESC LIMIT 1), false)`
 
 // compteDeLAdresse : une adresse e-mail désigne une seule personne : un ami
 // ajouté avec l'adresse d'un compte existant est rattaché à ce compte
@@ -92,7 +101,7 @@ func compteDeLAdresse(parametre string) string {
 func lireContact(l pgx.Row) (contactJSON, error) {
 	var c contactJSON
 	err := l.Scan(&c.ID, &c.navigateur, &c.Nom, &c.Telephone, &c.Email, &c.Invite, &c.Perimetre,
-		&c.NavigationID, &c.Version, &c.UtilisateurID, &c.ModifieLe, &c.supprime, &c.EtatInvitation, &c.RecevoirSms)
+		&c.NavigationID, &c.Version, &c.UtilisateurID, &c.ModifieLe, &c.supprime, &c.EtatInvitation, &c.RecevoirSms, &c.InvitationNonEnvoyee)
 	return c, err
 }
 
@@ -367,12 +376,13 @@ func (a *app) lienInvitation(r *http.Request, jeton string) string {
 }
 
 const colonnesInvitation = `id, contact_id, canal, email, telephone, perimetre, navigation_id, jeton,
-	CASE WHEN etat = 'envoyee' AND expire_le <= now() THEN 'expiree' ELSE etat END, creee_le, expire_le`
+	CASE WHEN etat = 'envoyee' AND expire_le <= now() THEN 'expiree' ELSE etat END, creee_le, expire_le,
+	canal = 'email' AND email_parti_le IS NULL`
 
 func (a *app) lireInvitation(r *http.Request, l pgx.Row) (invitationJSON, error) {
 	var i invitationJSON
 	var jeton string
-	err := l.Scan(&i.ID, &i.ContactID, &i.Canal, &i.Email, &i.Telephone, &i.Perimetre, &i.NavigationID, &jeton, &i.Etat, &i.CreeeLe, &i.ExpireLe)
+	err := l.Scan(&i.ID, &i.ContactID, &i.Canal, &i.Email, &i.Telephone, &i.Perimetre, &i.NavigationID, &jeton, &i.Etat, &i.CreeeLe, &i.ExpireLe, &i.NonEnvoyee)
 	i.Lien = a.lienInvitation(r, jeton)
 	return i, err
 }
@@ -444,11 +454,11 @@ func (a *app) inviter(ctx context.Context, tx pgx.Tx, r *http.Request, navigateu
 		if *k.Perimetre == "navigation" {
 			portee = "une de ses navigations"
 		}
-		a.courriel(*k.Email, "NautiLink : "+p.Nom+" vous invite à suivre ses navigations",
+		a.mettreEnFile(*k.Email, "NautiLink : "+p.Nom+" vous invite à suivre ses navigations",
 			"Bonjour,\n\n"+p.Nom+" vous invite à suivre "+portee+" sur NautiLink : position, journal de bord et alertes.\n\n"+
 				"Pour accepter, ouvrez ce lien puis connectez-vous ou créez votre compte NautiLink :\n\n"+i.Lien+"\n\n"+
 				"Ce lien est valable un mois.\n\n"+
-				"Si vous ne connaissez pas cette personne, ignorez cet e-mail.\n\nNautiLink — Version bêta\n")
+				"Si vous ne connaissez pas cette personne, ignorez cet e-mail.\n\nNautiLink — Version bêta\n", &i.ID)
 		a.courriel(p.Email, "NautiLink : copie de votre invitation à "+k.Nom,
 			"Bonjour "+p.Nom+",\n\nCopie de l'invitation envoyée à "+k.Nom+" ("+*k.Email+") pour suivre "+portee+".\n\n"+
 				"NautiLink — Version bêta\n")

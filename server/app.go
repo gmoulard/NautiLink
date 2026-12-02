@@ -79,23 +79,12 @@ func nouvelleApp(cfg config, b *base) *app {
 	return a
 }
 
-// courriel : envoie un e-mail sans faire attendre la réponse. Chaque envoi
-// est inscrit dans les journaux techniques, réussi ou refusé avec la réponse
-// du relais (TODO-4.22) : « docker compose logs nautilink » dit ainsi si une
-// invitation est partie ; seul le domaine du destinataire y figure.
+// courriel : envoie un e-mail sans faire attendre la réponse, par la file
+// des e-mails (file_emails.go) : réessayé chaque minute pendant 24 heures
+// si le serveur d'envoi refuse ou ne répond pas (RG-NOT-08). Chaque envoi
+// est inscrit dans les journaux techniques (TODO-4.22).
 func (a *app) courriel(dest, sujet, texte string) {
-	envoi := func() {
-		if err := a.envoyer(dest, sujet, texte); err != nil {
-			log.Printf("e-mail « %s » (@%s) non envoyé : %v", sujet, domaineEmail(dest), err)
-			return
-		}
-		log.Printf("e-mail « %s » (@%s) remis au relais", sujet, domaineEmail(dest)) // serveur d'envoi en service
-	}
-	if a.mailSynchrone {
-		envoi()
-	} else {
-		go envoi()
-	}
+	a.mettreEnFile(dest, sujet, texte, nil)
 }
 
 // adressePublique : base des liens envoyés par e-mail (chemin compris).

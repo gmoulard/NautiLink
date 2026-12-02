@@ -10,7 +10,7 @@
   {{range .Contacts}}
   <tr><td data-label="Nom"><a class="lien" href="{{$.Base}}/contacts/{{.ID}}">{{.Nom}}</a></td>
       <td data-label="Téléphone">{{deref .Telephone}}</td><td data-label="E-mail">{{deref .Email}}</td>
-      <td data-label="Suivi">{{if .Invite}}{{if eq .EtatInvitation "envoyee"}}Invitation envoyée{{else if eq .EtatInvitation "expiree"}}Invitation expirée{{else}}Suit vos navigations{{end}}{{else}}Accès retiré{{end}}</td>
+      <td data-label="Suivi">{{if .Invite}}{{if eq .EtatInvitation "envoyee"}}{{if .InvitationNonEnvoyee}}Invitation non envoyée{{else}}Invitation envoyée{{end}}{{else if eq .EtatInvitation "expiree"}}Invitation expirée{{else}}Suit vos navigations{{end}}{{else}}Accès retiré{{end}}</td>
       <td>{{if and .Invite (not .UtilisateurID) (or (eq .EtatInvitation "envoyee") (eq .EtatInvitation "expiree"))}}<form class="enligne" method="post" action="{{$.Base}}/contacts/{{.ID}}/renvoi"><button class="secondaire" type="submit">Renvoyer l'invitation</button></form>{{end}}</td></tr>
   {{end}}
   </tbody>
