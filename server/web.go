@@ -213,14 +213,43 @@ func (a *app) routesWebComptes(mux *http.ServeMux, c string) {
 	}))
 	mux.HandleFunc("POST "+c+"/inscription", a.web(false, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
 		d.Titre, d.Retour = "Créer un compte", r.FormValue("retour")
-		d.F["nom"], d.F["email"] = r.FormValue("nom"), r.FormValue("email")
-		id, err := a.creerCompte(r.Context(), r, r.FormValue("email"), r.FormValue("motdepasse"), r.FormValue("nom"), "", r.FormValue("avertissement"))
+		d.F["nom"], d.F["email"], d.F["telephone"] = r.FormValue("nom"), r.FormValue("email"), r.FormValue("telephone")
+		// Création ouverte par un lien d'invitation : téléphone facultatif, et
+		// l'invitation suivie est acceptée même si l'e-mail a changé
+		// (RG-PAR-13, D-207).
+		invitation := r.FormValue("invitation")
+		var err error
+		if invitation != "" {
+			var nomNavigateur string
+			if _, _, nomNavigateur, _, _, err = a.invitationParJeton(r.Context(), invitation); err != nil {
+				return err
+			}
+			d.D = map[string]string{"Navigateur": nomNavigateur, "Invitation": invitation}
+			if t := strings.TrimSpace(d.F["telephone"]); t != "" {
+				_, err = normaliserTelephone(t)
+			}
+		}
+		var id string
+		if err == nil {
+			id, err = a.creerCompte(r.Context(), r, r.FormValue("email"), r.FormValue("motdepasse"), r.FormValue("nom"), "", r.FormValue("avertissement"))
+		}
+		if err == nil && invitation != "" && strings.TrimSpace(d.F["telephone"]) != "" {
+			_, err = a.modifierProfil(r.Context(), id, champs{"telephone": enJSON(d.F["telephone"])})
+		}
 		if err == nil {
 			var jeton string
 			// Pas de case à l'inscription : comme « Rester connecté », coché par défaut (D-160).
 			if jeton, _, err = a.ouvrirSession(r.Context(), id, "web", true); err == nil {
 				a.poserCookie(w, jeton, true)
-				http.Redirect(w, r, ajouterOK(a.retourSur(d.Retour), "inscrit"), http.StatusSeeOther)
+				retour := a.retourSur(d.Retour)
+				if invitation != "" {
+					if _, e := a.accepterInvitation(r.Context(), id, invitation); e != nil {
+						log.Printf("invitation suivie à la création du compte %s : %v", id, e)
+					} else {
+						retour = a.retourSur("")
+					}
+				}
+				http.Redirect(w, r, ajouterOK(retour, "inscrit"), http.StatusSeeOther)
 				return nil
 			}
 		}

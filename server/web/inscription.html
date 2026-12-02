@@ -1,15 +1,21 @@
 {{template "haut" .}}
 {{template "acces-haut" .}}
 <h1 id="titre-acces">Créer un compte</h1>
-<p class="acces-sous-titre">Créez votre compte NautiLink</p>
+{{with .D}}{{if .Invitation}}<p class="acces-sous-titre"><strong>{{.Navigateur}}</strong> vous invite à suivre ses navigations : créez votre compte NautiLink pour accepter.</p>{{end}}{{else}}<p class="acces-sous-titre">Créez votre compte NautiLink</p>{{end}}
 {{template "fournisseurs" .}}
 <form method="post" action="{{.Base}}/inscription">
   <input type="hidden" name="retour" value="{{.Retour}}">
+  {{with .D}}{{if .Invitation}}<input type="hidden" name="invitation" value="{{.Invitation}}">{{end}}{{end}}
   <label class="masque" for="nom">Nom</label>
   <div class="champ-icone">
     <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c1.2-3.6 4-5 7-5s5.8 1.4 7 5"/></svg>
     <input id="nom" name="nom" type="text" autocomplete="name" required maxlength="100" placeholder="Nom" value="{{.F.nom}}">
   </div>
+  {{with .D}}{{if .Invitation}}<label class="masque" for="telephone">Téléphone</label>
+  <div class="champ-icone">
+    <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 3.5h8v17H8z M11 17.5h2"/></svg>
+    <input id="telephone" name="telephone" type="tel" autocomplete="tel" placeholder="Téléphone (facultatif)" value="{{$.F.telephone}}">
+  </div>{{end}}{{end}}
   {{template "champ-email" .}}
   {{template "champ-mot-de-passe" "new-password"}}
   <p class="aide">8 caractères au moins.</p>

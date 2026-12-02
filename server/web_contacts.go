@@ -147,15 +147,28 @@ func (a *app) routesWebContacts(mux *http.ServeMux, c string) {
 	}))
 
 	// Page du lien d'invitation : connexion ou création d'un compte, puis
-	// acceptation (RG-PAR-05) ; aucun accès sans compte (RG-PAR-01).
+	// acceptation (RG-PAR-05) ; aucun accès sans compte (RG-PAR-01). Sans
+	// session, le lien ouvre « Créer un compte » prérempli avec ce que
+	// l'invitant a saisi pour l'ami, tout modifiable (RG-PAR-13, D-207).
 	mux.HandleFunc("GET "+c+"/invitation", a.web(false, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
 		jeton := r.URL.Query().Get("jeton")
-		_, _, nom, _, _, err := a.invitationParJeton(r.Context(), jeton)
+		_, _, nom, etat, _, err := a.invitationParJeton(r.Context(), jeton)
 		if err != nil {
 			return err
 		}
+		if s == nil {
+			d.Titre, d.Retour = "Créer un compte", c+"/invitation?jeton="+url.QueryEscape(jeton)
+			d.D = map[string]string{"Navigateur": nom, "Invitation": jeton}
+			if etat == "envoyee" {
+				if d.F["nom"], d.F["telephone"], d.F["email"], err = a.inviteDeLInvitation(r.Context(), jeton); err != nil {
+					return err
+				}
+			}
+			a.rendre(w, "inscription.html", d)
+			return nil
+		}
 		d.Titre = "Invitation"
-		d.D = map[string]string{"Navigateur": nom, "Jeton": jeton, "Retour": c + "/invitation?jeton=" + url.QueryEscape(jeton)}
+		d.D = map[string]string{"Navigateur": nom, "Jeton": jeton}
 		a.rendre(w, "invitation.html", d)
 		return nil
 	}))
