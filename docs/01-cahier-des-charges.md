@@ -78,7 +78,7 @@ Trois boutons, de la même couleur ([D-178](07-decisions.md#d-178)) :
 - **Reprendre la dernière navigation** : ouvre l'écran de la navigation en cours (RG-NAV-12) ;
 - **Navigations enregistrées** : liste récupérée depuis le serveur, au format du log de nav de l'Application web (§6.1, [D-156](07-decisions.md#d-156)) : « Log de nav de <bateau> », une ligne par navigation précédée de son numéro ([RG-NAV-40](02-regles-metier.md#rg-nav-40)), en cours d'abord ; la sélection ouvre l'écran de détail de la navigation, en lecture seule, avec le lien « Modification » vers l'écran « Modification » ([RG-NAV-41](02-regles-metier.md#rg-nav-41)).
 
-L'accueil affiche aussi le bouton rouge **Envoyer un SOS** (RG-SOS-15).
+L'accueil affiche aussi le bouton rouge **SOS - Mayday** (RG-SOS-15, RG-SOS-01) ; « PAN - Incident » n'y figure pas (RG-JRN-11).
 
 L'accueil donne aussi accès aux paramètres généraux, aux contacts (les amis, D-176), au quota et à l'abonnement, à l'historique des alertes SOS et à l'assistance.
 
@@ -101,10 +101,11 @@ Si le quota est épuisé sans abonnement, le démarrage est refusé avec l'expli
 - deux chronomètres : « Depuis le début », « Depuis le dernier envoi position » (RG-NAV-10) ;
 - lien « Météo marine » vers la recherche de Météo-France sur la commune la plus proche (RG-NAV-37) ;
 - **Envoyer position** : position manuelle, SMS si prévu, envoi au serveur, résultat affiché (RG-COM-03, RG-SMS-04) ;
-- **NOTE** : note écrite, ou « Incident - avarie » (RG-JRN-11) ;
+- **NOTE** : note écrite (RG-JRN-02) ;
 - **Photo** : prise ou sélection d'une photo (RG-SMS-05) ;
 - **Vocal** : enregistrement de la voix, sans transcription (RG-JRN-04, RG-SMS-06) ;
-- **Envoyer un SOS** : bouton rouge, confirmation (RG-SOS-01 à RG-SOS-14) ;
+- **SOS - Mayday** : bouton rouge, confirmation (RG-SOS-01 à RG-SOS-14), puis l'écran « Que faire maintenant » (RG-SOS-24) ;
+- **PAN - Incident** : bouton rouge à côté de « SOS - Mayday », saisie de l'incident ou de l'avarie (RG-JRN-11) ;
 - **Terminer la navigation** : confirmation puis clôture (RG-NAV-13, RG-NAV-14) ;
 - **Paramètres navigation**, sous le journal de bord : bateau, destination, personnes à bord, fréquence, personnes alertées, changés en cours de navigation (RG-NAV-42).
 

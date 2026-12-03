@@ -69,7 +69,7 @@ flowchart TD
     E -- non --> F["Service de premier plan location<br/>démarré : navigation en cours"]
     F --> G["Appui sur « Photo »"] --> G1["Appareil photo du téléphone,<br/>sans demande CAMERA (RG-AND-06)"]
     F --> H["Premier appui sur « Vocal »"] --> H1["Demande RECORD_AUDIO"]
-    F --> I["« Envoyer un SOS »"] --> I1{"SEND_SMS accordée ?"}
+    F --> I["« SOS - Mayday »"] --> I1{"SEND_SMS accordée ?"}
     I1 -- oui --> I2["SMS SOS envoyés automatiquement<br/>(RG-SOS-16)"]
     I1 -- non --> I3["SOS par Internet et<br/>SMS SOS prérempli (RG-AND-04)"]
 ```

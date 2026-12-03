@@ -23,7 +23,7 @@ Ces termes ont le même sens dans tous les documents du dépôt. Un document qui
 | **Fréquence** | Intervalle entre deux positions automatiques : 1 minute, 15 minutes, 30 minutes, 1 heure, 2 heures, 3 heures, 6 heures, 12 heures, 1 jour, 2 jours, 10 jours ([RG-NAV-05](02-regles-metier.md#rg-nav-05)). |
 | **Journal de bord** | Liste chronologique des événements d'une navigation. |
 | **Événement** | Entrée du journal de bord : début, position, note, photo, note vocale, alerte SOS, incident ou avarie, fin, ajout complémentaire. |
-| **Incident - avarie** | Événement du journal de bord qui consigne un incident ou une avarie : texte, avec photo et note vocale facultatives ([RG-JRN-11](02-regles-metier.md#rg-jrn-11)). |
+| **Incident - avarie** | Événement du journal de bord qui consigne un incident ou une avarie : texte, avec photo et note vocale facultatives ; il se crée par le bouton « PAN - Incident » ([RG-JRN-11](02-regles-metier.md#rg-jrn-11)). |
 | **Texte modèle** | Texte prérempli, modifiable, d'un champ de saisie : « Détresse sur <bateau> : » pour le SOS, « Avarie sur <bateau> : » pour un incident ou une avarie ; laissé tel quel, il compte comme vide ([RG-SOS-02](02-regles-metier.md#rg-sos-02), [RG-JRN-11](02-regles-metier.md#rg-jrn-11)). |
 | **Chef de bord** | Personne responsable du bateau pendant la navigation, choisie sur l'écran de démarrage, par défaut le navigateur ; texte libre, modifiable ensuite ([RG-NAV-35](02-regles-metier.md#rg-nav-35), [RG-NAV-36](02-regles-metier.md#rg-nav-36)). |
 | **Note vocale** | Enregistrement de la voix, conservé sur le serveur et réécoutable, sans transcription ([D-71](07-decisions.md#d-71)). |

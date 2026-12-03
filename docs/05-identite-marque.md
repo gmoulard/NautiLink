@@ -201,7 +201,7 @@ Choisie le 2026-11-26 ([D-157](07-decisions.md#d-157)) d'après l'étude [Nautil
 |--------|-------------|--------------|--------------------|
 | Action (« Démarrer navigation », « Enregistrer »…) et bouton choisi (page ouverte d'un menu, choix sélectionné) | turquoise foncé `#0B7F86`, texte blanc | `#2BC0C6`, texte `#08172A` | 4,8:1 ; 8,1:1 |
 | Non choisi (autres entrées d'un menu, choix non sélectionné) | turquoise clair `#D9F2F3`, texte bleu marine `#0B2A55` | `#1B4A73`, texte `#E3EEF7` | 12,2:1 ; 7,9:1 |
-| SOS (« Envoyer un SOS ») et détresse (« Copier le message » du MAYDAY) ; suppressions (« Supprimer le compte »…) | rouge `#D94343` ; sur turquoise clair, texte rouge foncé `#B3261E` | `#E35D5D` ; texte `#FFB4AB` | — ; 5,6:1 ; 5,4:1 |
+| SOS (« SOS - Mayday »), incident (« PAN - Incident ») et détresse (« Copier le message » du MAYDAY) ; suppressions (« Supprimer le compte »…) | rouge `#D94343` ; sur turquoise clair, texte rouge foncé `#B3261E` | `#E35D5D` ; texte `#FFB4AB` | — ; 5,6:1 ; 5,4:1 |
 
 Le bleu `#1565C0` (sombre `#5AAEE6`) ne sert qu'aux liens, jamais à un bouton. Contrastes au niveau AA (au moins 4,5:1 pour le texte).
 

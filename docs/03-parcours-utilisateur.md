@@ -40,7 +40,9 @@ L'écran affiche le temps depuis le début et le temps depuis le dernier envoi (
 
 **Envoyer une position** : « Envoyer position » → position acquise → SMS aux destinataires si prévu → envoi au serveur → résultat affiché, par exemple « Position envoyée » (RG-COM-03).
 
-**Note écrite** : « NOTE » → saisie (ou choix « Incident - avarie », RG-JRN-11) → validation → journal, serveur, SMS si prévu.
+**Note écrite** : « NOTE » → saisie → validation → journal, serveur, SMS si prévu.
+
+**Incident ou avarie** : bouton rouge « PAN - Incident », à côté de « SOS - Mayday » → saisie (texte prérempli, photo ou note vocale facultative) → validation → journal, serveur, SMS et e-mail aux amis (RG-JRN-11).
 
 **Photo** : « Photo » → prise ou sélection → validation → serveur et journal ; MMS si prévu (RG-SMS-05).
 
@@ -48,14 +50,15 @@ L'écran affiche le temps depuis le début et le temps depuis le dernier envoi (
 
 ### 3.3 Déclencher un SOS
 
-1. Bouton rouge « Envoyer un SOS », sur l'écran de navigation ou sur l'écran d'accueil (RG-SOS-15).
-2. Boîte de confirmation (RG-SOS-02).
+1. Bouton rouge « SOS - Mayday », sur l'écran de navigation ou sur l'écran d'accueil (RG-SOS-01, RG-SOS-15).
+2. Boîte de confirmation « Envoyer un SOS - Mayday ? » (RG-SOS-02).
 3. Confirmation.
 4. Position acquise (RG-SOS-09 à RG-SOS-11).
 5. SMS SOS aux amis, même sans Internet (RG-SOS-05, RG-SOS-07, RG-SOS-08).
 6. Alerte envoyée au serveur, qui prévient les amis par e-mail (RG-SOS-06).
 7. Événement ajouté au journal.
 8. Résultat affiché pour chaque circuit et chaque contact (RG-SOS-12).
+9. Écran « Que faire maintenant » : conduite à tenir, jusqu'à ce que le navigateur le ferme (RG-SOS-24).
 
 ### 3.4 Terminer la navigation
 
