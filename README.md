@@ -2,8 +2,8 @@
 
 *Your sea, your safety, your story.*
 
-**Site : <https://nautilink.org/>**
-**TechDoc : https://gmoulard.github.io/NautiLink-techDoc/**
+- **Site : <https://nautilink.org/>**
+- **TechDoc : https://gmoulard.github.io/NautiLink-techDoc/**
 
 NautiLink est une solution connectée pour les plaisanciers : une application Android pour le navigateur à bord (positions, journal de bord, SOS par SMS), une application iPhone équivalente sans SMS, et une Application web pour suivre, consulter et gérer les navigations avec ses proches.
 
