@@ -4,7 +4,7 @@ Texte de l'écran « Que faire maintenant », affiché après chaque SOS sur And
 
 **Statut : version 1 du 2026-12-03, texte français validé par l'utilisateur le 2026-12-03.** Rédigé en nos propres mots d'après la page d'Ocean Signal sur les appels de détresse et le Mayday en mer (TODO-5.33). Il doit rester d'accord avec le mémo sécurité en mer ([RG-SOS-22](../02-regles-metier.md#rg-sos-22)) et avec la procédure des messages SOS ([RG-SOS-07](../02-regles-metier.md#rg-sos-07)) : toute modification se fait ici d'abord et se vérifie contre eux.
 
-`<bateau>` : nom du bateau de l'alerte.
+`<bateau>` : nom du bateau de l'alerte ; sans bateau connu, « le nom de votre bateau » (en anglais « the name of your boat »). L'écran se ferme par le bouton « J'ai compris » (en anglais « Got it »), qui ramène à l'écran d'où le SOS est parti ([D-227](../07-decisions.md#d-227)).
 
 ---
 
