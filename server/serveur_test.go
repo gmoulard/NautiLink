@@ -73,6 +73,9 @@ func TestSanteSansBase(t *testing.T) {
 	if rec.Code != 200 || corps["etat"] != "ok" || corps["base"] != "absente" {
 		t.Fatalf("santé : %d %v", rec.Code, corps)
 	}
+	if got := rec.Header().Get("Access-Control-Allow-Origin"); got != "*" {
+		t.Fatalf("santé : Access-Control-Allow-Origin = %q, attendu *", got)
+	}
 }
 
 func TestBaseMalReglee(t *testing.T) {

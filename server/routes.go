@@ -31,6 +31,9 @@ func (a *app) routeur() http.Handler {
 	mux.HandleFunc("GET "+c+"/api/sante", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.Header().Set("Cache-Control", "no-store")
+		// Lecture publique depuis une autre page (onglet « Versions » de la
+		// documentation technique) : rien de personnel, pas de cookie.
+		w.Header().Set("Access-Control-Allow-Origin", "*")
 		_ = json.NewEncoder(w).Encode(map[string]string{
 			"etat":    "ok",
 			"version": version,

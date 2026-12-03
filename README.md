@@ -36,7 +36,7 @@ Pas de publication sur Google Play ; l'application iPhone est en préparation po
 
 | Composant | Version | Modifications majeures |
 |-----------|---------|------------------------|
-| Serveur (API, Application web, espace administrateur) | 0.2.48 (API 0.2.14) | Application web : boutons « SOS - Mayday » et « PAN - Incident » (page de l'incident), page « Que faire maintenant » après un SOS ; avant : e-mails en HTML de RG-NOT-10, titres « Nautilink - <bateau> - <date> », e-mail d'incident aux amis |
+| Serveur (API, Application web, espace administrateur) | 0.2.49 (API 0.2.14) | `api/sante` lisible depuis une autre page (onglet « Versions » de la documentation technique) ; avant : Application web : boutons « SOS - Mayday » et « PAN - Incident » (page de l'incident), page « Que faire maintenant » après un SOS ; avant : e-mails en HTML de RG-NOT-10, titres « Nautilink - <bateau> - <date> », e-mail d'incident aux amis |
 | Application mobile (Android, iPhone) | 0.5.22 | Écran « Que faire maintenant » après chaque SOS ; avant : bouton « PAN - Incident » à côté de « SOS - Mayday », choix « Incident - avarie » retiré de « NOTE » |
 | Site de présentation | 0.0.15 | Offre bêta : 20 abonnements de 10 ans offerts ; avant : domaine `nautilink.org` |
 | Démonstration V0 | 0.0.1 (figée) | Première démonstration, figée au commit `8ac9c1a` |
