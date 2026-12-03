@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Page introuvable · NautiLink</title>
+<!-- Page d'erreur de GitHub Pages, servie pour toute adresse inconnue (adresses absolues : elle
+     peut s'afficher sous n'importe quel dossier). Anciennes adresses des fichiers de l'application
+     (downloads/…, D-228) : renvoi vers les Releases GitHub, GitHub Pages ne faisant pas de
+     redirection côté serveur ; noms stables vers le fichier de la dernière release, autres
+     fichiers (noms qui portent la version, démonstration retirée) vers la liste des releases. -->
+<meta name="robots" content="noindex">
+<script>
+(function () {
+  var releases = "https://github.com/gmoulard/nautilink/releases";
+  var m = location.pathname.match(/\/downloads\/([^\/]+)$/);
+  if (!m) return;
+  var fichier = decodeURIComponent(m[1]);
+  var stables = ["nautilink.apk", "nautilink-ios-non-signe.ipa", "SHA256SUMS.txt"];
+  location.replace(stables.indexOf(fichier) >= 0 ? releases + "/latest/download/" + fichier
+    : fichier === "COMMITS.txt" ? releases + "/latest" : releases);
+})();
+</script>
+<link rel="icon" href="/assets/logo-nautilink.png">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main class="wrap narrow renvoi">
+  <p>Cette page n'existe pas : <a href="/index.html">accueil de NautiLink</a>.</p>
+  <p>Les fichiers de l'application (Android et iPhone) sont sur <a href="https://github.com/gmoulard/nautilink/releases/latest">GitHub</a>.</p>
+</main>
+</body>
+</html>
