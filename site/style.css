@@ -190,7 +190,7 @@ ol.steps { margin: 0; padding-left: 1.3rem; display: grid; gap: .45rem; }
 code { font-size: .9em; background: var(--page); border: 1px solid var(--line); border-radius: 4px; padding: 0 .25rem; }
 .note { background: var(--page); border-left: 4px solid var(--teal); border-radius: 12px; padding: 1rem 1.2rem; }
 .note.danger { background: var(--alert-bg); border-left-color: var(--alert); color: var(--alert-text); font-weight: 600; }
-.commit { font-size: .85rem; }
+.commit { font-size: .85rem; overflow-wrap: anywhere; }
 /* Pages de renvoi des anciennes adresses (D-192) */
 .renvoi { padding-block: 3rem; }
 
