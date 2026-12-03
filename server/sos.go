@@ -381,7 +381,8 @@ type donneesSos struct {
 	decalage                  *int
 	bateau                    bateauJSON
 	nomNavigation             string
-	chef                      string // chef de bord, pendant une navigation (RG-NAV-36)
+	chef                      string     // chef de bord, pendant une navigation (RG-NAV-36)
+	debut                     *time.Time // début de la navigation, pour le titre (RG-NOT-10) ; nul hors navigation
 }
 
 // destinatairesSos : amis qui suivent la navigation, ou de périmètre
@@ -459,26 +460,26 @@ func (a *app) donneesEtDestinatairesSos(ctx context.Context, id string) (donnees
 		if err != nil {
 			return d, nil, err
 		}
-		alertees, d.nomNavigation, d.chef = n.alertees, n.nom, chefDeBord(n, d.navigateur)
+		alertees, d.nomNavigation, d.chef, d.debut = n.alertees, n.nom, chefDeBord(n, d.navigateur), &n.debut
 	}
 	dests, err := a.destinatairesSos(ctx, navigateur, al.NavigationID, alertees)
 	return d, dests, err
 }
 
-// emailsSosSuite : suite de emailsSos, une fois les données lues.
+// emailsSosSuite : suite de emailsSos, une fois les données lues ; chaque
+// ami dans la langue de son compte, sinon celle du navigateur (D-227).
 func (a *app) emailsSosSuite(ctx context.Context, adresse, id string, d donneesSos, dests []string) error {
 	al := d.al
 	deja := map[string]bool{}
 	for _, x := range al.EmailsEnvoyesA {
 		deja[strings.ToLower(x)] = true
 	}
-	sujet, texte := texteSos(d, adresse)
 	var premiere error
-	envoyer := func(dest, sujet, texte string) {
+	envoyer := func(dest, sujet string, m messageNL) {
 		if deja[strings.ToLower(dest)] {
 			return
 		}
-		if err := a.envoyer(dest, sujet, texte); err != nil {
+		if err := a.envoyer(dest, sujet, m.texte(), m.html()); err != nil {
 			if premiere == nil {
 				premiere = fmt.Errorf("%s : %w", dest, err)
 			}
@@ -491,11 +492,15 @@ func (a *app) emailsSosSuite(ctx context.Context, adresse, id string, d donneesS
 		}
 	}
 	for _, x := range dests {
-		envoyer(x, sujet, texte)
+		if deja[strings.ToLower(x)] {
+			continue
+		}
+		sujet, m := mailSos(d, a.langueCompte(ctx, x, d.lng), adresse)
+		envoyer(x, sujet, m)
 	}
 	if d.emailNav != "" {
-		cs, ct := copieSos(d, dests, sujet, texte)
-		envoyer(d.emailNav, cs, ct)
+		sujet, m := copieSos(d, dests, adresse)
+		envoyer(d.emailNav, sujet, m)
 	}
 	return premiere
 }
@@ -570,61 +575,49 @@ func nombreTexte(v *float64, unite string) string {
 	return strings.TrimSuffix(strings.TrimRight(fmt.Sprintf("%.2f", *v), "0"), ".") + " " + unite
 }
 
-// texteSos : contenu des deux SMS SOS (RG-SOS-07, RG-SOS-08, RG-SOS-09 à
-// RG-SOS-11) dans la langue du navigateur (RG-PRM-04), avec le lien vers la
-// page de la navigation (RG-SOS-17).
+// texteSos : sujet et texte brut de l'e-mail SOS dans la langue du
+// navigateur (mailSos).
 func texteSos(d donneesSos, adresse string) (string, string) {
-	l, al, b := d.lng, d.al, d.bateau
-	sujet := enLangue(l, "SOS — "+b.Nom+" : alerte de "+d.navigateur, "SOS — "+b.Nom+": distress alert from "+d.navigateur)
-	var s strings.Builder
-	s.WriteString(procedureSos(l, d.navigateur, d.telNav) + "\n\n") // en tête (RG-SOS-17, D-210)
-	s.WriteString(enLangue(l, "ALERTE SOS envoyée par ", "SOS ALERT sent by ") + d.navigateur +
-		enLangue(l, " depuis le bateau ", " from the boat ") + b.Nom + enLangue(l, ", le ", ", on ") + heureEnvoyee(al.HeureDeclenchement, d.decalage, true) + ".\n\n")
-	ligne := func(fr, en, v string) {
-		if strings.TrimSpace(v) != "" {
-			s.WriteString(enLangue(l, fr, en) + " : " + v + "\n")
-		}
+	sujet, m := mailSos(d, d.lng, adresse)
+	return sujet, m.texte()
+}
+
+// mailSos : e-mail SOS (RG-SOS-17, RG-NOT-10) dans la langue [l] : titre
+// « SOS SOS SOS », fond rouge ; en gras le texte du message (alerte,
+// problème rencontré, état de la position) puis la procédure à suivre
+// (RG-SOS-07, D-210, D-217, D-227) ; tableau du bateau avec le contenu des
+// deux SMS SOS (RG-SOS-07, RG-SOS-08, RG-SOS-09 à RG-SOS-11) ; lien vers
+// la page de la navigation.
+func mailSos(d donneesSos, l, adresse string) (string, messageNL) {
+	al, b := d.al, d.bateau
+	gras := []string{enLangue(l, "ALERTE SOS envoyée par ", "SOS ALERT sent by ") + d.navigateur +
+		enLangue(l, " depuis le bateau ", " from the boat ") + b.Nom + enLangue(l, ", le ", ", on ") + heureEnvoyee(al.HeureDeclenchement, d.decalage, true) + "."}
+	if al.ProblemeRencontre != nil && strings.TrimSpace(*al.ProblemeRencontre) != "" {
+		gras = append(gras, enLangue(l, "Problème rencontré : ", "Problem: ")+*al.ProblemeRencontre)
 	}
-	ligne("Bateau", "Boat", b.Nom)
-	ligne("Type", "Type", b.Type)
-	ligne("Longueur", "Length", nombreTexte(b.LongueurMetres, "m"))
-	ligne("Immatriculation", "Registration", b.Immatriculation)
-	if al.PersonnesABord != nil {
-		ligne("Personnes à bord", "People on board", fmt.Sprint(*al.PersonnesABord))
-	}
-	ligne("Chef de bord", "Skipper", d.chef) // RG-NAV-36 ; vide hors navigation
-	if al.ProblemeRencontre != nil {
-		ligne("Problème rencontré", "Problem", *al.ProblemeRencontre)
-	}
-	s.WriteString("\n")
+	var pos *positionMail
+	nomPos := enLangue(l, "Position", "Position")
 	if p := al.Position; p == nil {
-		s.WriteString(enLangue(l, "GPS indisponible : aucune position connue.\n", "GPS unavailable: no known position.\n"))
+		gras = append(gras, enLangue(l, "GPS indisponible : aucune position connue.", "GPS unavailable: no known position."))
 	} else {
+		pos = &positionMail{lat: p.Latitude, lon: p.Longitude, heure: p.HeureAcquisition, choisie: p.ChoisieSurCarte}
 		if p.ChoisieSurCarte { // RG-WEB-05, D-212
-			s.WriteString(enLangue(l, "GPS indisponible. Dernière position connue, choisie sur la carte par "+d.navigateur+" : pas une position GPS, pas nécessairement la position actuelle :\n",
-				"GPS unavailable. Last known position, picked on the map by "+d.navigateur+": not a GPS position, not necessarily the current position:\n"))
+			nomPos = enLangue(l, "Dernière position connue", "Last known position")
+			gras = append(gras, enLangue(l, "GPS indisponible. Dernière position connue, choisie sur la carte par "+d.navigateur+" : pas une position GPS, pas nécessairement la position actuelle.",
+				"GPS unavailable. Last known position, picked on the map by "+d.navigateur+": not a GPS position, not necessarily the current position."))
 		} else if al.NaturePosition == "derniere_connue" {
-			s.WriteString(enLangue(l, "GPS indisponible. Dernière position connue, pas nécessairement la position actuelle :\n",
-				"GPS unavailable. Last known position, not necessarily the current position:\n"))
-		} else {
-			s.WriteString(enLangue(l, "Position :\n", "Position:\n"))
+			nomPos = enLangue(l, "Dernière position connue", "Last known position")
+			gras = append(gras, enLangue(l, "GPS indisponible. Dernière position connue, pas nécessairement la position actuelle.",
+				"GPS unavailable. Last known position, not necessarily the current position."))
 		}
-		s.WriteString(fmt.Sprintf("%.5f, %.5f", p.Latitude, p.Longitude) + enLangue(l, " (acquise le ", " (acquired on ") +
-			heureEnvoyee(p.HeureAcquisition, d.decalage, true) + ")\n" + fmt.Sprintf("https://www.google.com/maps?q=%.5f,%.5f", p.Latitude, p.Longitude) + "\n")
 	}
-	s.WriteString("\n")
-	ligne("Port d'attache", "Home port", b.PortAttache)
-	ligne("Moteur", "Engine", b.Moteur)
-	ligne("Autonomie", "Range", b.Autonomie)
-	ligne("Capacité en carburant", "Fuel capacity", nombreTexte(b.CapaciteCarburantLitres, "l"))
-	ligne("Vitesse", "Speed", nombreTexte(b.VitesseNoeuds, enLangue(l, "nœuds", "knots")))
-	ligne("Tirant d'eau", "Draught", nombreTexte(b.TirantEauMetres, "m"))
+	gras = append(gras, procedureSos(l, d.navigateur, d.telNav))
+	m := messageNL{langue: l, rouge: true, gras: gras, champs: champsBateau(l, b, al.PersonnesABord, d.chef, pos, nomPos, d.decalage),
+		desabonnement: lienDesabonnement(adresse, l)}
 	if al.NavigationID != nil && adresse != "" {
-		s.WriteString("\n" + enLangue(l, "Navigation « ", "Trip “") + d.nomNavigation + enLangue(l, " » : ", "”: ") +
-			adresse + "/navigations/" + *al.NavigationID + "\n")
+		m.lien = adresse + "/navigations/" + *al.NavigationID
 	}
-	s.WriteString("\nNautiLink — " + enLangue(l, "Version bêta", "Beta version") + "\n")
-	return sujet, s.String()
+	return titreNavigation(l, false, b.Nom, d.debut, d.decalage, "SOS SOS SOS"), m
 }
 
 // procedureSos : procédure à suivre en tête de l'e-mail SOS et de l'alerte
@@ -640,16 +633,24 @@ func procedureSos(l, navigateur, telephone string) string {
 		"First call "+navigateur+" on "+telephone+", then, if there is no answer, alert the rescue services: VHF channel 16 or 196 (CROSS).")
 }
 
-// copieSos : copie au navigateur (RG-NOT-03), avec la liste des adresses
-// prévenues.
-func copieSos(d donneesSos, dests []string, sujet, texte string) (string, string) {
+// copieSos : copie au navigateur (RG-NOT-03), dans sa langue, titre
+// « COPIE », avec en tête la liste des adresses prévenues (RG-SOS-17).
+func copieSos(d donneesSos, dests []string, adresse string) (string, messageNL) {
 	l := d.lng
+	_, m := mailSos(d, l, adresse)
+	m = avecListe(m, enLangue(l, "Copie de votre alerte SOS, envoyée par e-mail à : ", "Copy of your SOS alert, sent by e-mail to: "), dests)
+	return titreNavigation(l, true, d.bateau.Nom, d.debut, d.decalage, "SOS SOS SOS"), m
+}
+
+// avecListe : copie au navigateur : en tête, la liste des adresses
+// prévenues (RG-NOT-03).
+func avecListe(m messageNL, intro string, dests []string) messageNL {
 	liste := strings.Join(dests, ", ")
 	if liste == "" {
-		liste = enLangue(l, "aucun ami avec e-mail", "no friend with an e-mail address")
+		liste = enLangue(m.langue, "aucun ami avec e-mail", "no friend with an e-mail address")
 	}
-	return enLangue(l, "Copie — ", "Copy — ") + sujet,
-		enLangue(l, "Copie de votre alerte SOS, envoyée par e-mail à : ", "Copy of your SOS alert, sent by e-mail to: ") + liste + "\n\n" + texte
+	m.gras = append([]string{intro + liste}, m.gras...)
+	return m
 }
 
 // ------------------------------------------------------------------ e-mail de début (RG-NOT-02)
@@ -657,11 +658,40 @@ func copieSos(d donneesSos, dests []string, sujet, texte string) (string, string
 // emailsDebut : e-mail de début de navigation aux amis qui suivent la
 // navigation et ne s'en sont pas désinscrits (RG-NOT-02, RG-NOT-04), et aux
 // amis sans compte (ou rattachés à un compte, RG-CTC-06, sans avoir encore
-// accepté d'invitation), à l'adresse de leur fiche, avec « demandez à
-// <navigateur> de vous décocher » (D-182) ; sauf les personnes décochées au
-// démarrage (RG-NAV-25) ; copie au navigateur (RG-NOT-03).
+// accepté d'invitation), à l'adresse de leur fiche ; sauf les personnes
+// décochées au démarrage (RG-NAV-25) ; copie au navigateur (RG-NOT-03).
 func (a *app) emailsDebut(ctx context.Context, n navLigne) error {
 	return a.emailsDebutA(ctx, n, nil, nil)
+}
+
+// infosDebut : navigateur et bateau des e-mails du début.
+type infosDebut struct {
+	nom, email, l string
+	bateau        bateauJSON
+	chef          string
+	pos           *positionMail
+}
+
+func (a *app) infosDebut(ctx context.Context, n navLigne, actuelle *derniereConnue) (infosDebut, error) {
+	var i infosDebut
+	if err := a.b.pool.QueryRow(ctx, "SELECT nom, email, langue FROM utilisateurs WHERE id = $1", n.navigateur).Scan(&i.nom, &i.email, &i.l); err != nil {
+		return i, err
+	}
+	var err error
+	if i.bateau, err = lireBateau(a.b.pool.QueryRow(ctx, "SELECT "+colonnesBateau+" FROM bateaux WHERE id = $1", n.bateau)); err != nil {
+		return i, err
+	}
+	i.chef = chefDeBord(n, i.nom)
+	p := actuelle
+	if p == nil {
+		if p, err = a.derniereDe(ctx, n.id); err != nil {
+			return i, err
+		}
+	}
+	if p != nil {
+		i.pos = &positionMail{lat: p.lat, lon: p.lon, heure: p.heure, choisie: p.choisie}
+	}
+	return i, nil
 }
 
 // emailsDebutA : e-mail de début aux seules adresses absentes de « deja »
@@ -681,53 +711,60 @@ func (a *app) emailsDebutA(ctx context.Context, n navLigne, deja []string, actue
 			return nil
 		}
 	}
-	var nom, email, l, bateau string
-	if err := a.b.pool.QueryRow(ctx, "SELECT u.nom, u.email, u.langue, b.nom FROM utilisateurs u, bateaux b WHERE u.id = $1 AND b.id = $2",
-		n.navigateur, n.bateau).Scan(&nom, &email, &l, &bateau); err != nil {
+	i, err := a.infosDebut(ctx, n, actuelle)
+	if err != nil {
 		return err
 	}
-	sujet := enLangue(l, "NautiLink : "+nom+" a démarré une navigation", "NautiLink: "+nom+" has started a trip")
-	var s strings.Builder
-	s.WriteString(enLangue(l, "Bonjour,\n\n"+nom+" a démarré la navigation « "+n.nom+" » avec le bateau "+bateau+", le ",
-		"Hello,\n\n"+nom+" has started the trip “"+n.nom+"” on the boat "+bateau+", on ") + heureEnvoyee(n.debutEnr, n.decalage, true) + ".\n")
-	if n.destination != nil && n.destination.Texte != "" {
-		s.WriteString(enLangue(l, "Destination : ", "Destination: ") + n.destination.Texte + "\n")
+	fabriquer := func(l string) messageNL {
+		gras := []string{enLangue(l, "Bonjour,", "Hello,"),
+			enLangue(l, i.nom+" a démarré la navigation « "+n.nom+" » avec le bateau "+i.bateau.Nom+", le ",
+				i.nom+" has started the trip “"+n.nom+"” on the boat "+i.bateau.Nom+", on ") + heureEnvoyee(n.debutEnr, n.decalage, true) + "."}
+		if n.destination != nil && n.destination.Texte != "" {
+			gras = append(gras, enLangue(l, "Destination : ", "Destination: ")+n.destination.Texte)
+		}
+		nomPos := ""
+		if actuelle != nil {
+			nomPos = enLangue(l, "Position actuelle", "Current position")
+		}
+		return messageNL{langue: l, gras: gras, champs: champsBateau(l, i.bateau, &n.personnes, i.chef, i.pos, nomPos, n.decalage)}
 	}
-	if p := actuelle; p != nil {
-		s.WriteString(enLangue(l, "Position actuelle : ", "Current position: ") + fmt.Sprintf("%.5f, %.5f", p.lat, p.lon) +
-			enLangue(l, " (acquise le ", " (acquired on ") + heureEnvoyee(p.heure, n.decalage, true) + ")" + suffixeChoisie(l, p.choisie) + "\n" +
-			fmt.Sprintf("https://www.google.com/maps?q=%.5f,%.5f", p.lat, p.lon) + "\n")
-	}
-	a.envoyerAuxAmisDuDebut(n, dests, sansCompte, nom, email, l, sujet, s.String(),
-		enLangue(l, "Copie de l'e-mail de début envoyé à : ", "Copy of the start e-mail sent to: "))
+	a.envoyerAuxAmisDuDebut(ctx, n, dests, sansCompte, i, fabriquer,
+		func(l string) string {
+			return enLangue(l, "Copie de l'e-mail de début envoyé à : ", "Copy of the start e-mail sent to: ")
+		})
 	return nil
 }
 
-// envoyerAuxAmisDuDebut : e-mail aux amis de l'e-mail de début, avec le lien
-// vers la navigation et la façon de se désinscrire (RG-NOT-02, RG-NOT-05),
-// puis copie au navigateur avec la liste des adresses (RG-NOT-03).
-func (a *app) envoyerAuxAmisDuDebut(n navLigne, dests, sansCompte []string, nom, email, l, sujet, corps, copie string) {
-	if a.cfg.AdressePublique != "" {
-		corps += "\n" + enLangue(l, "Suivre la navigation : ", "Follow the trip: ") + a.cfg.AdressePublique + "/navigations/" + n.id + "\n"
-	}
-	signature := "\nNautiLink — " + enLangue(l, "Version bêta", "Beta version") + "\n"
-	avecCompte := corps + enLangue(l, "\nPour ne plus recevoir ces e-mails, décochez « E-mail au début d'une navigation » dans votre compte NautiLink.\n",
-		"\nTo stop receiving these e-mails, untick “E-mail at the start of a trip” in your NautiLink account.\n") + signature
-	for _, x := range dests {
-		a.courriel(x, sujet, avecCompte)
-	}
-	sansCompteTexte := corps + enLangue(l, "\nPour ne plus recevoir ces e-mails, demandez à "+nom+" de vous décocher.\n",
-		"\nTo stop receiving these e-mails, ask "+nom+" to untick you.\n") + signature
-	for _, x := range sansCompte {
-		a.courriel(x, sujet, sansCompteTexte)
-	}
-	tous := append(slices.Clone(dests), sansCompte...)
-	if email != "" {
-		liste := strings.Join(tous, ", ")
-		if liste == "" {
-			liste = enLangue(l, "aucun ami", "no friend")
+// envoyerAuxAmisDuDebut : e-mail aux amis de l'e-mail de début (RG-NOT-02,
+// RG-NOT-05, RG-NOT-10), chacun dans la langue de son compte, sinon celle
+// du navigateur (D-227), avec le lien vers la navigation, la façon de se
+// désinscrire pour un ami qui a un compte et le lien « Comment se
+// désabonner » ; puis copie au navigateur avec la liste des adresses
+// (RG-NOT-03).
+func (a *app) envoyerAuxAmisDuDebut(ctx context.Context, n navLigne, dests, sansCompte []string, i infosDebut,
+	fabriquer func(l string) messageNL, introCopie func(l string) string) {
+	finir := func(m messageNL, avecCompte bool) messageNL {
+		m.lien = a.lienNavigation(n.id)
+		if avecCompte {
+			m.suite = append(m.suite, enLangue(m.langue, "Pour ne plus recevoir ces e-mails, décochez « E-mail au début d'une navigation » dans votre compte NautiLink.",
+				"To stop receiving these e-mails, untick “E-mail at the start of a trip” in your NautiLink account."))
 		}
-		a.courriel(email, enLangue(l, "Copie — ", "Copy — ")+sujet, copie+liste+"\n\n"+avecCompte)
+		return m
+	}
+	sujet := func(l string, copie bool) string {
+		return titreNavigation(l, copie, i.bateau.Nom, &n.debut, n.decalage, "")
+	}
+	for _, x := range dests {
+		l := a.langueCompte(ctx, x, i.l)
+		a.envoyerMessage(x, sujet(l, false), finir(fabriquer(l), true))
+	}
+	for _, x := range sansCompte {
+		l := a.langueCompte(ctx, x, i.l)
+		a.envoyerMessage(x, sujet(l, false), finir(fabriquer(l), false))
+	}
+	if i.email != "" {
+		m := avecListe(finir(fabriquer(i.l), true), introCopie(i.l), append(slices.Clone(dests), sansCompte...))
+		a.envoyerMessage(i.email, sujet(i.l, true), m)
 	}
 }
 
@@ -758,20 +795,23 @@ func (a *app) emailMeteoDebut(ctx context.Context, id string, m meteoJSON) error
 	if err != nil {
 		return err
 	}
-	var nom, email, l, bateau string
-	if err := a.b.pool.QueryRow(ctx, "SELECT u.nom, u.email, u.langue, b.nom FROM utilisateurs u, bateaux b WHERE u.id = $1 AND b.id = $2",
-		n.navigateur, n.bateau).Scan(&nom, &email, &l, &bateau); err != nil {
+	i, err := a.infosDebut(ctx, n, nil)
+	if err != nil {
 		return err
 	}
-	ligne := texteMeteoDebut(l, bateau, m, n.decalage, true)
-	if ligne == "" {
+	if texteMeteoDebut(i.l, i.bateau.Nom, m, n.decalage, true) == "" {
 		return nil
 	}
-	sujet := enLangue(l, "NautiLink : météo au départ de la navigation de "+nom, "NautiLink: weather at the start of "+nom+"'s trip")
-	corps := enLangue(l, "Bonjour,\n\nMétéo au départ de la navigation « "+n.nom+" » de "+nom+" :\n\n",
-		"Hello,\n\nWeather at the start of "+nom+"'s trip “"+n.nom+"”:\n\n") + ligne + "\n"
-	a.envoyerAuxAmisDuDebut(n, dests, sansCompte, nom, email, l, sujet, corps,
-		enLangue(l, "Copie de l'e-mail météo du début envoyé à : ", "Copy of the start weather e-mail sent to: "))
+	fabriquer := func(l string) messageNL {
+		return messageNL{langue: l, gras: []string{enLangue(l, "Bonjour,", "Hello,"),
+			enLangue(l, "Météo au départ de la navigation « "+n.nom+" » de "+i.nom+" :", "Weather at the start of "+i.nom+"'s trip “"+n.nom+"”:"),
+			texteMeteoDebut(l, i.bateau.Nom, m, n.decalage, true)},
+			champs: champsBateau(l, i.bateau, &n.personnes, i.chef, i.pos, "", n.decalage)}
+	}
+	a.envoyerAuxAmisDuDebut(ctx, n, dests, sansCompte, i, fabriquer,
+		func(l string) string {
+			return enLangue(l, "Copie de l'e-mail météo du début envoyé à : ", "Copy of the start weather e-mail sent to: ")
+		})
 	return nil
 }
 
@@ -920,42 +960,49 @@ func (a *app) positionChoisieSos(ctx context.Context, adresse, utilisateur, id s
 }
 
 // emailPositionSos : second e-mail « Position du SOS » (D-218), par la file
-// des e-mails (relancée, RG-NOT-08).
+// des e-mails (relancée, RG-NOT-08) ; chaque ami dans sa langue (D-227).
 func (a *app) emailPositionSos(ctx context.Context, adresse, id string) error {
 	d, dests, err := a.donneesEtDestinatairesSos(ctx, id)
 	if err != nil || d.al.Position == nil {
 		return err
 	}
-	sujet, texte := textePositionSos(d, adresse)
 	for _, x := range dests {
-		a.courriel(x, sujet, texte)
+		sujet, m := mailPositionSos(d, a.langueCompte(ctx, x, d.lng), adresse)
+		a.envoyerMessage(x, sujet, m)
 	}
 	if d.emailNav != "" {
-		cs, ct := copieSos(d, dests, sujet, texte)
-		a.courriel(d.emailNav, cs, ct)
+		l := d.lng
+		_, m := mailPositionSos(d, l, adresse)
+		m = avecListe(m, enLangue(l, "Copie de la position de votre alerte SOS, envoyée par e-mail à : ", "Copy of the position of your SOS alert, sent by e-mail to: "), dests)
+		a.envoyerMessage(d.emailNav, titreNavigation(l, true, d.bateau.Nom, d.debut, d.decalage, "SOS SOS SOS"), m)
 	}
 	return nil
 }
 
-// textePositionSos : contenu de l'e-mail « Position du SOS », procédure en
-// tête comme l'e-mail SOS (RG-SOS-17).
+// textePositionSos : sujet et texte brut de l'e-mail « Position du SOS »
+// dans la langue du navigateur.
 func textePositionSos(d donneesSos, adresse string) (string, string) {
-	l, al, b, p := d.lng, d.al, d.bateau, d.al.Position
-	sujet := enLangue(l, "Position du SOS — "+b.Nom+" : alerte de "+d.navigateur, "SOS position — "+b.Nom+": distress alert from "+d.navigateur)
-	var s strings.Builder
-	s.WriteString(procedureSos(l, d.navigateur, d.telNav) + "\n\n")
-	s.WriteString(enLangue(l, "Position de l'alerte SOS envoyée par ", "Position of the SOS alert sent by ") + d.navigateur +
-		enLangue(l, " depuis le bateau ", " from the boat ") + b.Nom + enLangue(l, ", le ", ", on ") + heureEnvoyee(al.HeureDeclenchement, d.decalage, true) + ".\n\n")
-	s.WriteString(enLangue(l, "Position choisie sur la carte par "+d.navigateur+", pas une position GPS :\n",
-		"Position picked on the map by "+d.navigateur+", not a GPS position:\n"))
-	s.WriteString(fmt.Sprintf("%.5f, %.5f", p.Latitude, p.Longitude) + enLangue(l, " (choisie le ", " (picked on ") +
-		heureEnvoyee(p.HeureAcquisition, d.decalage, true) + ")\n" + fmt.Sprintf("https://www.google.com/maps?q=%.5f,%.5f", p.Latitude, p.Longitude) + "\n")
+	sujet, m := mailPositionSos(d, d.lng, adresse)
+	return sujet, m.texte()
+}
+
+// mailPositionSos : e-mail « Position du SOS », présenté comme l'e-mail SOS
+// (RG-SOS-17, RG-NOT-10) : texte et procédure en gras, tableau du bateau
+// avec la position choisie sur la carte.
+func mailPositionSos(d donneesSos, l, adresse string) (string, messageNL) {
+	al, b, p := d.al, d.bateau, d.al.Position
+	gras := []string{enLangue(l, "Position de l'alerte SOS envoyée par ", "Position of the SOS alert sent by ") + d.navigateur +
+		enLangue(l, " depuis le bateau ", " from the boat ") + b.Nom + enLangue(l, ", le ", ", on ") + heureEnvoyee(al.HeureDeclenchement, d.decalage, true) + ".",
+		enLangue(l, "Position choisie sur la carte par "+d.navigateur+", pas une position GPS.", "Position picked on the map by "+d.navigateur+", not a GPS position."),
+		procedureSos(l, d.navigateur, d.telNav)}
+	pos := &positionMail{lat: p.Latitude, lon: p.Longitude, heure: p.HeureAcquisition, choisie: true}
+	m := messageNL{langue: l, rouge: true, gras: gras,
+		champs:        champsBateau(l, b, al.PersonnesABord, d.chef, pos, enLangue(l, "Position choisie", "Picked position"), d.decalage),
+		desabonnement: lienDesabonnement(adresse, l)}
 	if al.NavigationID != nil && adresse != "" {
-		s.WriteString("\n" + enLangue(l, "Navigation « ", "Trip “") + d.nomNavigation + enLangue(l, " » : ", "”: ") +
-			adresse + "/navigations/" + *al.NavigationID + "\n")
+		m.lien = adresse + "/navigations/" + *al.NavigationID
 	}
-	s.WriteString("\nNautiLink — " + enLangue(l, "Version bêta", "Beta version") + "\n")
-	return sujet, s.String()
+	return titreNavigation(l, false, b.Nom, d.debut, d.decalage, "SOS SOS SOS"), m
 }
 
 // marqueChoisie : marque d'une position choisie sur la carte (RG-WEB-05).

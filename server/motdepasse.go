@@ -27,9 +27,9 @@ func (a *app) demanderNouveauMotDePasse(ctx context.Context, r *http.Request, em
 		return errTropDEssais(attente)
 	}
 	a.limInscription.noter(cleIP)
-	var id, nom string
-	err := a.b.pool.QueryRow(ctx, "SELECT id, nom FROM utilisateurs WHERE email = $1 AND mot_de_passe <> ''",
-		email).Scan(&id, &nom)
+	var id, nom, l string
+	err := a.b.pool.QueryRow(ctx, "SELECT id, nom, langue FROM utilisateurs WHERE email = $1 AND mot_de_passe <> ''",
+		email).Scan(&id, &nom, &l)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil
 	}
@@ -46,13 +46,15 @@ func (a *app) demanderNouveauMotDePasse(ctx context.Context, r *http.Request, em
 		VALUES ($1, $2, 'mot_de_passe', $3, $4)`, empreinte(jeton), id, email, time.Now().Add(dureeLienMotDePasse)); err != nil {
 		return err
 	}
-	a.courriel(email, "NautiLink : choisir un nouveau mot de passe",
-		"Bonjour "+nom+",\n\nPour choisir un nouveau mot de passe pour votre compte NautiLink, ouvrez ce lien :\n\n"+
-			a.adressePublique(r)+"/mot-de-passe?jeton="+jeton+"\n\n"+
+	lien := a.adressePublique(r) + "/mot-de-passe?jeton=" + jeton
+	a.courriel(email, l, titreMail(l, false, enLangue(l, "Choisir un nouveau mot de passe", "Choose a new password")),
+		enLangue(l, "Bonjour "+nom+",\n\nPour choisir un nouveau mot de passe pour votre compte NautiLink, ouvrez ce lien :\n\n"+lien+"\n\n"+
 			"Ce lien est valable 1 heure et ne sert qu'une fois. Après le changement, reconnectez-vous "+
 			"sur chacun de vos appareils.\n\n"+
-			"Si vous n'avez rien demandé, ignorez cet e-mail : votre mot de passe ne change pas.\n\n"+
-			"NautiLink — Version bêta\n")
+			"Si vous n'avez rien demandé, ignorez cet e-mail : votre mot de passe ne change pas.",
+			"Hello "+nom+",\n\nTo choose a new password for your NautiLink account, open this link:\n\n"+lien+"\n\n"+
+				"This link is valid for 1 hour and works only once. After the change, sign in again on each of your devices.\n\n"+
+				"If you did not ask for anything, ignore this e-mail: your password does not change."))
 	return nil
 }
 

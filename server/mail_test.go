@@ -151,8 +151,8 @@ func TestEnvoiMailParLeRelais(t *testing.T) {
 		t.Fatalf("texte : %q %q", p.typ, p.corps)
 	}
 	if p := parties[1]; !strings.HasPrefix(p.typ, "text/html") || !strings.Contains(p.corps, `<img src="cid:logo@nautilink.org"`) ||
-		!strings.Contains(p.corps, `<a href="https://nautilink.org">`) ||
-		!strings.Contains(p.corps, `<a href="https://exemple.org/nautilink/invitation?jeton=abc">`) {
+		!strings.Contains(p.corps, `<a href="https://nautilink.org"`) ||
+		!strings.Contains(p.corps, `<a href="https://exemple.org/nautilink/invitation?jeton=abc"`) {
 		t.Fatalf("HTML : %q", p.corps)
 	}
 	if p := parties[2]; p.typ != "image/png; name=\"logo-nautilink.png\"" || p.cid != "<logo@nautilink.org>" || !bytes.Equal([]byte(p.corps), logoMail()) {
@@ -216,8 +216,10 @@ func TestCourrielJournalise(t *testing.T) {
 		r := nouveauRelais(t, c.refus)
 		cfg := r.config()
 		a := &app{cfg: cfg, mailSynchrone: true}
-		a.envoyer = func(dest, sujet, texte string) error { return envoyerMail(cfg, dest, sujet, texte) }
-		a.courriel("lea@exemple.org", "NautiLink : Gaëlle vous invite à suivre ses navigations", "Bonjour\n")
+		a.envoyer = func(dest, sujet, texte, html string) error {
+			return envoyerSMTP(smtpDeConfig(cfg), dest, sujet, texte, html)
+		}
+		a.courriel("lea@exemple.org", "fr", "NautiLink : Gaëlle vous invite à suivre ses navigations", "Bonjour\n")
 		j := journal.String()
 		if !strings.Contains(j, "e-mail « NautiLink : Gaëlle vous invite à suivre ses navigations » (@exemple.org) "+c.attendu) {
 			t.Fatalf("journal : %s", j)
@@ -227,9 +229,11 @@ func TestCourrielJournalise(t *testing.T) {
 		}
 	}
 	a := &app{cfg: config{}, mailSynchrone: true}
-	a.envoyer = func(dest, sujet, texte string) error { return envoyerMail(config{}, dest, sujet, texte) }
+	a.envoyer = func(dest, sujet, texte, html string) error {
+		return envoyerSMTP(smtpDeConfig(config{}), dest, sujet, texte, html)
+	}
 	journal.Reset()
-	a.courriel("lea@exemple.org", "Essai", "Bonjour\n")
+	a.courriel("lea@exemple.org", "fr", "Essai", "Bonjour\n")
 	if !strings.Contains(journal.String(), "non réglé (NAUTILINK_SMTP_HOTE") {
 		t.Fatalf("sans relais : %s", journal.String())
 	}
@@ -246,7 +250,7 @@ func TestEnvoiSMTPIdentifie(t *testing.T) {
 	if err := verifierSMTP(reg); err != nil {
 		t.Fatalf("vérification : %v", err)
 	}
-	if err := envoyerSMTP(reg, "lea@exemple.org", "Essai", "Bonjour\n"); err != nil {
+	if err := envoyerSMTP(reg, "lea@exemple.org", "Essai", "Bonjour\n", ""); err != nil {
 		t.Fatalf("envoi : %v", err)
 	}
 	<-r.rcptTo

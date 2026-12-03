@@ -129,6 +129,16 @@ func (a *app) routesWebAlertes(mux *http.ServeMux, c string) {
 		a.rendre(w, "alertes.html", d)
 		return nil
 	}))
+	// Page « Comment se désabonner » (RG-NOT-10, D-224), ouverte sans
+	// connexion depuis le lien de chaque e-mail ; en anglais avec ?langue=en.
+	mux.HandleFunc("GET "+c+"/desabonnement", a.web(false, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
+		d.Titre, d.D = "Comment se désabonner", "fr"
+		if r.URL.Query().Get("langue") == "en" {
+			d.Titre, d.D = "How to unsubscribe", "en"
+		}
+		a.rendre(w, "desabonnement.html", d)
+		return nil
+	}))
 	mux.HandleFunc("GET "+c+"/assistance", a.web(true, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
 		p, err := a.profil(r.Context(), s.utilisateur)
 		if err != nil {

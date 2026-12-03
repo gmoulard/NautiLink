@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"log"
-	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -104,21 +103,19 @@ func (a *app) alerteDeRetard(ctx context.Context, id string, derniere time.Time)
 	if err != nil {
 		return err
 	}
-	sujet, texte := texteRetard(d, n, derniere, pos, a.cfg.AdressePublique)
 	dests, err := a.destinatairesSos(ctx, n.navigateur, &n.id, n.alertees)
 	if err != nil {
 		return err
 	}
-	for _, x := range dests {
-		a.courriel(x, sujet, texte)
+	d.debut = &n.debut
+	for _, x := range dests { // langue du compte de l'ami, sinon celle du navigateur (D-227)
+		sujet, m := mailRetard(d, n, derniere, pos, a.langueCompte(ctx, x, d.lng), a.cfg.AdressePublique)
+		a.envoyerMessage(x, sujet, m)
 	}
 	if d.emailNav != "" {
-		liste := strings.Join(dests, ", ")
-		if liste == "" {
-			liste = enLangue(d.lng, "aucun ami avec e-mail", "no friend with an e-mail address")
-		}
-		a.courriel(d.emailNav, enLangue(d.lng, "Copie — ", "Copy — ")+sujet,
-			enLangue(d.lng, "Copie de l'alerte de retard, envoyée par e-mail à : ", "Copy of the overdue alert, sent by e-mail to: ")+liste+"\n\n"+texte)
+		_, m := mailRetard(d, n, derniere, pos, d.lng, a.cfg.AdressePublique)
+		m = avecListe(m, enLangue(d.lng, "Copie de l'alerte de retard, envoyée par e-mail à : ", "Copy of the overdue alert, sent by e-mail to: "), dests)
+		a.envoyerMessage(d.emailNav, titreNavigation(d.lng, true, d.bateau.Nom, d.debut, d.decalage, "PAN PAN PAN"), m)
 	}
 	if a.push.actif() {
 		h := heureEnvoyee(derniere, n.decalage, false)
@@ -131,44 +128,41 @@ func (a *app) alerteDeRetard(ctx context.Context, id string, derniere time.Time)
 	return nil
 }
 
-// texteRetard : e-mail de l'alerte de retard, au format adapté de l'e-mail
-// SOS (RG-NOT-09) : procédure en tête, bateau, personnes à bord, chef de
-// bord, dernière position connue avec son heure et son lien Google Maps,
-// lien vers la page de la navigation ; langue du navigateur.
+// texteRetard : sujet et texte brut de l'alerte de retard dans la langue
+// du navigateur (mailRetard).
 func texteRetard(d donneesSos, n navLigne, derniere time.Time, pos *derniereConnue, adresse string) (string, string) {
-	l, b := d.lng, d.bateau
+	sujet, m := mailRetard(d, n, derniere, pos, d.lng, adresse)
+	return sujet, m.texte()
+}
+
+// mailRetard : e-mail de l'alerte de retard, au format adapté de l'e-mail
+// SOS (RG-NOT-09, RG-NOT-10) dans la langue [l] : titre « PAN PAN PAN »,
+// fond rouge ; en gras le texte du message puis la procédure (D-227) ;
+// tableau du bateau avec personnes à bord, chef de bord, dernière position
+// connue avec son heure et son lien Google Maps ; lien vers la page de la
+// navigation.
+func mailRetard(d donneesSos, n navLigne, derniere time.Time, pos *derniereConnue, l, adresse string) (string, messageNL) {
+	b := d.bateau
 	h := heureEnvoyee(derniere, d.decalage, true)
-	sujet := enLangue(l, "Retard — "+b.Nom+" : aucune position de "+d.navigateur+" depuis "+h,
-		"Overdue — "+b.Nom+": no position from "+d.navigateur+" since "+h)
-	var s strings.Builder
-	s.WriteString(procedureSos(l, d.navigateur, d.telNav) + "\n\n")
-	s.WriteString(enLangue(l, "ALERTE DE RETARD : aucune position de ", "OVERDUE ALERT: no position from ") + d.navigateur +
+	gras := []string{enLangue(l, "ALERTE DE RETARD : aucune position de ", "OVERDUE ALERT: no position from ") + d.navigateur +
 		enLangue(l, " reçue depuis ", " received since ") + h + enLangue(l, " (fréquence prévue : ", " (planned frequency: ") +
-		libelleFrequenceLangue(l, n.frequence) + ").\n\n")
-	ligne := func(fr, en, v string) {
-		if strings.TrimSpace(v) != "" {
-			s.WriteString(enLangue(l, fr, en) + " : " + v + "\n")
-		}
-	}
-	ligne("Bateau", "Boat", b.Nom)
-	ligne("Type", "Type", b.Type)
-	ligne("Immatriculation", "Registration", b.Immatriculation)
-	ligne("Personnes à bord", "People on board", fmt.Sprint(n.personnes))
-	ligne("Chef de bord", "Skipper", d.chef)
-	s.WriteString("\n")
+		libelleFrequenceLangue(l, n.frequence) + ")."}
+	var p *positionMail
 	if pos == nil {
-		s.WriteString(enLangue(l, "Aucune position connue.\n", "No known position.\n"))
+		gras = append(gras, enLangue(l, "Aucune position connue.", "No known position."))
 	} else {
-		s.WriteString(enLangue(l, "Dernière position connue :\n", "Last known position:\n"))
-		s.WriteString(fmt.Sprintf("%.5f, %.5f", pos.lat, pos.lon) + enLangue(l, " (acquise le ", " (acquired on ") +
-			heureEnvoyee(pos.heure, d.decalage, true) + ")" + suffixeChoisie(l, pos.choisie) + "\n" + fmt.Sprintf("https://www.google.com/maps?q=%.5f,%.5f", pos.lat, pos.lon) + "\n")
+		p = &positionMail{lat: pos.lat, lon: pos.lon, heure: pos.heure, choisie: pos.choisie}
 	}
+	gras = append(gras, procedureSos(l, d.navigateur, d.telNav))
+	personnes := n.personnes
+	m := messageNL{langue: l, rouge: true, gras: gras,
+		champs:        champsBateau(l, b, &personnes, d.chef, p, enLangue(l, "Dernière position connue", "Last known position"), d.decalage),
+		desabonnement: lienDesabonnement(adresse, l)}
 	if adresse != "" {
-		s.WriteString("\n" + enLangue(l, "Navigation « ", "Trip “") + d.nomNavigation + enLangue(l, " » : ", "”: ") +
-			adresse + "/navigations/" + n.id + "\n")
+		m.lien = adresse + "/navigations/" + n.id
 	}
-	s.WriteString("\nNautiLink — " + enLangue(l, "Version bêta", "Beta version") + "\n")
-	return sujet, s.String()
+	debut := n.debut
+	return titreNavigation(l, false, b.Nom, &debut, d.decalage, "PAN PAN PAN"), m
 }
 
 // libelleFrequenceLangue : fréquence en clair, en français (RG-NAV-05) ou

@@ -31,6 +31,8 @@ func nomTypeTrace(l, typ string) string {
 		return enLangue(l, "Note vocale", "Voice note")
 	case "sos":
 		return "SOS"
+	case "incident":
+		return enLangue(l, "Incident - avarie", "Incident or damage")
 	case "fin":
 		return enLangue(l, "Fin de navigation", "Trip end")
 	case "parametres":
@@ -65,14 +67,40 @@ func ligneTrace(l, typ string, h time.Time, decalage *int, lat, lon *float64, ch
 type infosTrace struct {
 	email, langue, nom, bateau string
 	decalage                   *int
+	n                          navLigne
+	navigateur                 string // nom du navigateur
+	b                          bateauJSON
+	chef                       string
 }
 
 func (a *app) infosTrace(ctx context.Context, navigation string) (infosTrace, error) {
 	var i infosTrace
-	err := a.b.pool.QueryRow(ctx, `SELECT u.email, u.langue, n.nom, b.nom, n.decalage_minutes FROM navigations n
-		JOIN utilisateurs u ON u.id = n.navigateur_id JOIN bateaux b ON b.id = n.bateau_id WHERE n.id = $1`, navigation).
-		Scan(&i.email, &i.langue, &i.nom, &i.bateau, &i.decalage)
-	return i, err
+	n, err := a.navigation(ctx, a.b.pool, navigation)
+	if err != nil {
+		return i, err
+	}
+	i.n, i.nom, i.decalage = n, n.nom, n.decalage
+	if err := a.b.pool.QueryRow(ctx, "SELECT email, langue, nom FROM utilisateurs WHERE id = $1", n.navigateur).
+		Scan(&i.email, &i.langue, &i.navigateur); err != nil {
+		return i, err
+	}
+	if i.b, err = lireBateau(a.b.pool.QueryRow(ctx, "SELECT "+colonnesBateau+" FROM bateaux WHERE id = $1", n.bateau)); err != nil {
+		return i, err
+	}
+	i.bateau, i.chef = i.b.Nom, chefDeBord(n, i.navigateur)
+	return i, nil
+}
+
+// titre : titre des e-mails de la navigation (RG-NOT-10).
+func (i infosTrace) titre(l string, copie bool, fin string) string {
+	debut := i.n.debut
+	return titreNavigation(l, copie, i.bateau, &debut, i.decalage, fin)
+}
+
+// champs : tableau du bateau, avec la position donnée.
+func (i infosTrace) champs(l string, pos *positionMail, nomPos string) []champMail {
+	personnes := i.n.personnes
+	return champsBateau(l, i.b, &personnes, i.chef, pos, nomPos, i.decalage)
 }
 
 func (a *app) lienNavigation(navigation string) string {
@@ -82,8 +110,16 @@ func (a *app) lienNavigation(navigation string) string {
 	return a.cfg.AdressePublique + "/navigations/" + navigation
 }
 
-// traceEvenement : e-mail au navigateur pour un élément reçu (début,
-// position, note, photo, note vocale).
+// positionDe : position d'un élément du journal, pour le tableau du bateau.
+func positionDe(e evenementJSON) *positionMail {
+	if e.Position == nil {
+		return nil
+	}
+	return &positionMail{lat: e.Position.Latitude, lon: e.Position.Longitude, heure: e.HeureAcquisition, choisie: e.Position.ChoisieSurCarte}
+}
+
+// traceEvenement : e-mail au navigateur pour un élément reçu (position,
+// note, photo, note vocale), titre « COPIE » (RG-NOT-06, RG-NOT-10).
 func (a *app) traceEvenement(ctx context.Context, navigation string, e evenementJSON) {
 	i, err := a.infosTrace(ctx, navigation)
 	if err != nil || i.email == "" {
@@ -98,14 +134,11 @@ func (a *app) traceEvenement(ctx context.Context, navigation string, e evenement
 		lat, lon, choisie = &e.Position.Latitude, &e.Position.Longitude, e.Position.ChoisieSurCarte
 	}
 	l := i.langue
-	var s strings.Builder
-	s.WriteString(enLangue(l, "Trace de votre navigation « ", "Trace of your trip “") + i.nom + enLangue(l, " » (", "” (") + i.bateau + ") :\n\n")
-	s.WriteString(ligneTrace(l, e.Type, e.HeureAcquisition, i.decalage, lat, lon, choisie, e.Lieu, e.Texte) + "\n")
-	if lien := a.lienNavigation(navigation); lien != "" {
-		s.WriteString("\n" + enLangue(l, "Page de la navigation : ", "Trip page: ") + lien + "\n")
-	}
-	s.WriteString("\nNautiLink — " + enLangue(l, "Version bêta", "Beta version") + "\n")
-	a.courriel(i.email, "NautiLink — "+nomTypeTrace(l, e.Type)+" · "+i.nom, s.String())
+	m := messageNL{langue: l, gras: []string{
+		enLangue(l, "Trace de votre navigation « ", "Trace of your trip “") + i.nom + enLangue(l, " » (", "” (") + i.bateau + ") :",
+		ligneTrace(l, e.Type, e.HeureAcquisition, i.decalage, lat, lon, choisie, e.Lieu, e.Texte)},
+		champs: i.champs(l, positionDe(e), ""), lien: a.lienNavigation(navigation)}
+	a.envoyerMessage(i.email, i.titre(l, true, ""), m)
 }
 
 // recapitulatifNavigation : à la fin de la navigation, e-mail au navigateur
@@ -140,14 +173,72 @@ func (a *app) recapitulatifNavigation(ctx context.Context, navigation string) {
 		log.Printf("récapitulatif %s : %v", navigation, err)
 		return
 	}
-	var s strings.Builder
-	s.WriteString(enLangue(l, "Journal de bord de votre navigation « ", "Logbook of your trip “") + i.nom + enLangue(l, " » (", "” (") + i.bateau + ") :\n\n")
-	for _, x := range journal {
-		s.WriteString(x + "\n")
+	var pos *positionMail
+	if p, err := a.derniereDe(ctx, navigation); err == nil && p != nil {
+		pos = &positionMail{lat: p.lat, lon: p.lon, heure: p.heure, choisie: p.choisie}
 	}
-	if lien := a.lienNavigation(navigation); lien != "" {
-		s.WriteString("\n" + enLangue(l, "Page de la navigation : ", "Trip page: ") + lien + "\n")
+	m := messageNL{langue: l, gras: []string{enLangue(l, "Journal de bord de votre navigation « ", "Logbook of your trip “") + i.nom + enLangue(l, " » (", "” (") + i.bateau + ") :"},
+		champs: i.champs(l, pos, ""), suite: journal, lien: a.lienNavigation(navigation)}
+	a.envoyerMessage(i.email, i.titre(l, true, ""), m)
+}
+
+// emailsIncident : e-mail d'un incident ou d'une avarie (RG-JRN-11,
+// RG-NOT-10, D-224, D-227) aux amis de la navigation selon leur case
+// « E-mail » (RG-NAV-25), comme le SOS : « Alerte seulement » ne le coupe
+// pas, la préférence « Incidents - avaries » ne vaut que pour les SMS ;
+// chacun dans la langue de son compte, sinon celle du navigateur. Titre
+// « PAN PAN PAN », fond rouge ; texte, tableau du bateau, lien vers la
+// navigation où se voient la photo ou la note vocale (pas de pièce jointe),
+// sans procédure. La copie au navigateur (RG-NOT-03, titre « COPIE ») part
+// toujours, même sans ami prévenu, et remplace l'e-mail de trace
+// (RG-NOT-06).
+func (a *app) emailsIncident(ctx context.Context, navigation string, e evenementJSON) {
+	i, err := a.infosTrace(ctx, navigation)
+	if err != nil {
+		log.Printf("incident %s : %v", navigation, err)
+		return
 	}
-	s.WriteString("\nNautiLink — " + enLangue(l, "Version bêta", "Beta version") + "\n")
-	a.courriel(i.email, enLangue(l, "NautiLink — Journal de bord · ", "NautiLink — Logbook · ")+i.nom, s.String())
+	dests, err := a.destinatairesSos(ctx, i.n.navigateur, &navigation, i.n.alertees)
+	if err != nil {
+		log.Printf("incident %s : %v", navigation, err)
+		return
+	}
+	pos, derniere := positionDe(e), false
+	if pos == nil {
+		if p, err := a.derniereDe(ctx, navigation); err == nil && p != nil {
+			pos, derniere = &positionMail{lat: p.lat, lon: p.lon, heure: p.heure, choisie: p.choisie}, true
+		}
+	}
+	texte := ""
+	if e.Texte != nil {
+		texte = strings.TrimSpace(*e.Texte)
+	}
+	fabriquer := func(l string) messageNL {
+		gras := []string{enLangue(l, "INCIDENT - AVARIE signalé par ", "INCIDENT OR DAMAGE reported by ") + i.navigateur +
+			enLangue(l, " sur le bateau ", " on the boat ") + i.bateau + enLangue(l, ", le ", ", on ") +
+			heureEnvoyee(e.HeureAcquisition, i.decalage, true) + enLangue(l, " :\n", ":\n") + texte}
+		var suite []string
+		if e.Fichier != nil {
+			switch e.Fichier.TypeMedia {
+			case "image/jpeg":
+				suite = append(suite, enLangue(l, "Photo jointe à l'incident : à voir sur la page de la navigation.", "Photo attached to the incident: see the trip page."))
+			case "audio/mp4":
+				suite = append(suite, enLangue(l, "Note vocale jointe à l'incident : à écouter sur la page de la navigation.", "Voice note attached to the incident: listen to it on the trip page."))
+			}
+		}
+		nomPos := enLangue(l, "Position", "Position")
+		if derniere {
+			nomPos = ""
+		}
+		return messageNL{langue: l, rouge: true, gras: gras, champs: i.champs(l, pos, nomPos), suite: suite, lien: a.lienNavigation(navigation)}
+	}
+	for _, x := range dests {
+		l := a.langueCompte(ctx, x, i.langue)
+		a.envoyerMessage(x, i.titre(l, false, "PAN PAN PAN"), fabriquer(l))
+	}
+	if i.email != "" {
+		l := i.langue
+		m := avecListe(fabriquer(l), enLangue(l, "Copie de votre incident - avarie, envoyé par e-mail à : ", "Copy of your incident or damage report, sent by e-mail to: "), dests)
+		a.envoyerMessage(i.email, i.titre(l, true, "PAN PAN PAN"), m)
+	}
 }

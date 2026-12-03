@@ -69,7 +69,7 @@ func TestEmailMeteoDebut(t *testing.T) {
 		defer e.courrier.mu.Unlock()
 		var l []string
 		for _, m := range e.courrier.recus[avant:] {
-			if m.A == a && strings.Contains(m.Sujet, "météo au départ") {
+			if m.A == a && strings.Contains(m.Texte, "Météo au départ de la navigation") {
 				l = append(l, m.Texte)
 			}
 		}

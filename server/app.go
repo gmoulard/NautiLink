@@ -18,7 +18,7 @@ import (
 type app struct {
 	cfg           config
 	b             *base
-	envoyer       func(a, sujet, texte string) error
+	envoyer       func(a, sujet, texte, html string) error
 	mailSynchrone bool // tests : e-mails envoyés avant la réponse
 	// verifSMTP : vérification d'un serveur d'envoi (RG-ADM-11) ; remplacée
 	// par les essais.
@@ -72,8 +72,8 @@ func nouvelleApp(cfg config, b *base) *app {
 		hits:              &compteurHits{},
 	}
 	// Serveur d'envoi de l'espace administrateur, sinon les variables (D-205).
-	a.envoyer = func(dest, sujet, texte string) error {
-		return envoyerSMTP(a.reglageSMTPEnService(), dest, sujet, texte)
+	a.envoyer = func(dest, sujet, texte, html string) error {
+		return envoyerSMTP(a.reglageSMTPEnService(), dest, sujet, texte, html)
 	}
 	a.verifSMTP = verifierSMTP
 	a.achats = nouveauxAchats(cfg)
@@ -84,12 +84,15 @@ func nouvelleApp(cfg config, b *base) *app {
 	return a
 }
 
-// courriel : envoie un e-mail sans faire attendre la réponse, par la file
-// des e-mails (file_emails.go) : réessayé chaque minute pendant 24 heures
-// si le serveur d'envoi refuse ou ne répond pas (RG-NOT-08). Chaque envoi
-// est inscrit dans les journaux techniques (TODO-4.22).
-func (a *app) courriel(dest, sujet, texte string) {
-	a.mettreEnFile(dest, sujet, texte, nil)
+// courriel : envoie un e-mail sans bateau (invitation, nouvel accès,
+// confirmation d'adresse, mot de passe oublié…) sans faire attendre la
+// réponse, par la file des e-mails (file_emails.go) : réessayé chaque
+// minute pendant 24 heures si le serveur d'envoi refuse ou ne répond pas
+// (RG-NOT-08). Chaque envoi est inscrit dans les journaux techniques
+// (TODO-4.22). Présentation de RG-NOT-10 : fond bleu, texte en gras, un
+// paragraphe par bloc séparé d'une ligne vide, langue [l].
+func (a *app) courriel(dest, l, sujet, texte string) {
+	a.envoyerMessage(dest, sujet, messageNL{langue: l, gras: strings.Split(strings.TrimSpace(texte), "\n\n")})
 }
 
 // adressePublique : base des liens envoyés par e-mail (chemin compris).

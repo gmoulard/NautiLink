@@ -975,7 +975,11 @@ func (a *app) envoyerEvenement(ctx context.Context, utilisateur, navID string, e
 	if estPhoto(e) && e.Type != "incident" { // incident : sans notification push (RG-JRN-11)
 		a.notifierNavigation(ctx, navID, "photo", e.HeureAcquisition) // RG-IOS-06
 	}
-	if e.Type != "ajout" {
+	switch e.Type {
+	case "ajout":
+	case "incident": // e-mail aux amis et copie, qui remplace la trace (RG-JRN-11, RG-NOT-06, D-224, D-227)
+		a.emailsIncident(ctx, navID, e)
+	default:
 		a.traceEvenement(ctx, navID, e) // RG-NOT-06
 	}
 	if l := actionsEvenement[e.Type]; l != "" {

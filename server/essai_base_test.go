@@ -23,7 +23,7 @@ import (
 
 type courrierEssai struct {
 	mu    sync.Mutex
-	recus []struct{ A, Sujet, Texte string }
+	recus []struct{ A, Sujet, Texte, HTML string }
 }
 
 func (c *courrierEssai) dernier(t *testing.T, a string) string {
@@ -78,10 +78,10 @@ func nouvelEssai(t *testing.T) *essai {
 	a := nouvelleApp(config{Chemin: "/nautilink", AdressePublique: "https://exemple.org/nautilink"}, b)
 	c := &courrierEssai{}
 	a.mailSynchrone = true
-	a.envoyer = func(dest, sujet, texte string) error {
+	a.envoyer = func(dest, sujet, texte, html string) error {
 		c.mu.Lock()
 		defer c.mu.Unlock()
-		c.recus = append(c.recus, struct{ A, Sujet, Texte string }{dest, sujet, texte})
+		c.recus = append(c.recus, struct{ A, Sujet, Texte, HTML string }{dest, sujet, texte, html})
 		return nil
 	}
 	return &essai{t: t, a: a, h: a.routeur(), courrier: c}

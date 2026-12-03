@@ -36,7 +36,7 @@ func smtpDeConfig(cfg config) reglageSMTP {
 
 // envoyerMail : envoi avec le réglage des variables (commande mail-essai).
 func envoyerMail(cfg config, a, sujet, texte string) error {
-	return envoyerSMTP(smtpDeConfig(cfg), a, sujet, texte)
+	return envoyerSMTP(smtpDeConfig(cfg), a, sujet, texte, "")
 }
 
 const delaiSMTP = 20 * time.Second
@@ -139,8 +139,9 @@ func verifierSMTP(r reglageSMTP) error {
 	return c.Quit()
 }
 
-// envoyerSMTP : un e-mail en texte seul (utf-8).
-func envoyerSMTP(r reglageSMTP, a, sujet, texte string) error {
+// envoyerSMTP : un e-mail (utf-8), texte brut et HTML ; html vide : HTML
+// fabriqué depuis le texte.
+func envoyerSMTP(r reglageSMTP, a, sujet, texte, html string) error {
 	if r.Hote == "" {
 		return errors.New("serveur d'envoi des e-mails non réglé (NAUTILINK_SMTP_HOTE ou espace administrateur)")
 	}
@@ -165,7 +166,7 @@ func envoyerSMTP(r reglageSMTP, a, sujet, texte string) error {
 	if err != nil {
 		return err
 	}
-	if _, err := w.Write([]byte(messageMail(r.Expediteur, a, sujet, texte))); err != nil {
+	if _, err := w.Write([]byte(messageMail(r.Expediteur, a, sujet, texte, html))); err != nil {
 		return err
 	}
 	if err := w.Close(); err != nil {
@@ -177,8 +178,12 @@ func envoyerSMTP(r reglageSMTP, a, sujet, texte string) error {
 // messageMail : e-mail du serveur (D-215, TODO-4.29) : texte brut, toujours
 // joint, et version HTML avec le logo NautiLink en image jointe au message
 // (cid, sans téléchargement d'image externe), chacune avec le pied de page
-// et le lien vers le site (mail_html.go).
-func messageMail(de, a, sujet, texte string) string {
+// et le lien vers le site (mail_html.go, RG-NOT-10) ; html vide : HTML
+// fabriqué depuis le texte.
+func messageMail(de, a, sujet, texte, html string) string {
+	if html == "" {
+		html = htmlMail(texte)
+	}
 	id := make([]byte, 12)
 	_, _ = rand.Read(id)
 	alt, rel := frontiereMail(), frontiereMail()
@@ -194,7 +199,7 @@ func messageMail(de, a, sujet, texte string) string {
 	m.WriteString(enQuotedPrintable(texte + piedMailTexte))
 	m.WriteString("\r\n--" + alt + "\r\nContent-Type: multipart/related; boundary=\"" + rel + "\"; type=\"text/html\"\r\n\r\n")
 	m.WriteString("--" + rel + "\r\nContent-Type: text/html; charset=utf-8\r\nContent-Transfer-Encoding: quoted-printable\r\n\r\n")
-	m.WriteString(enQuotedPrintable(htmlMail(texte)))
+	m.WriteString(enQuotedPrintable(html))
 	m.WriteString("\r\n--" + rel + "\r\nContent-Type: image/png; name=\"logo-nautilink.png\"\r\n" +
 		"Content-Transfer-Encoding: base64\r\nContent-ID: <" + cidLogo + ">\r\n" +
 		"Content-Disposition: inline; filename=\"logo-nautilink.png\"\r\n\r\n")

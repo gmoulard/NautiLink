@@ -34,9 +34,9 @@ type confirmationSuppression struct {
 // supprimerCompte : vérifie la confirmation, supprime le compte et envoie un
 // e-mail court à son adresse.
 func (a *app) supprimerCompte(ctx context.Context, r *http.Request, utilisateur string, c confirmationSuppression) error {
-	var email, nom, hache string
-	err := a.b.pool.QueryRow(ctx, "SELECT email, nom, mot_de_passe FROM utilisateurs WHERE id = $1",
-		utilisateur).Scan(&email, &nom, &hache)
+	var email, nom, hache, l string
+	err := a.b.pool.QueryRow(ctx, "SELECT email, nom, mot_de_passe, langue FROM utilisateurs WHERE id = $1",
+		utilisateur).Scan(&email, &nom, &hache, &l)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return errNonAuthentifie()
 	}
@@ -64,12 +64,15 @@ func (a *app) supprimerCompte(ctx context.Context, r *http.Request, utilisateur 
 		return errNonAuthentifie()
 	}
 	a.limConnexionEmail.oublier(cle)
-	a.courriel(email, "NautiLink : votre compte est supprimé",
-		"Bonjour "+nom+",\n\nVotre compte NautiLink et toutes ses données (bateaux, navigations, journaux, "+
+	a.courriel(email, l, titreMail(l, false, enLangue(l, "Compte supprimé", "Account deleted")),
+		enLangue(l, "Bonjour "+nom+",\n\nVotre compte NautiLink et toutes ses données (bateaux, navigations, journaux, "+
 			"photos, notes vocales, amis et accès) ont été supprimés à votre demande. Ils ne peuvent pas être "+
 			"récupérés. Les sauvegardes du serveur s'en vident sous 30 jours.\n\n"+
-			"Si vous n'avez pas demandé cette suppression, écrivez à l'équipe NautiLink : "+adresseEquipe+"\n\n"+
-			"NautiLink — Version bêta\n")
+			"Si vous n'avez pas demandé cette suppression, écrivez à l'équipe NautiLink : "+adresseEquipe,
+			"Hello "+nom+",\n\nYour NautiLink account and all its data (boats, trips, logbooks, "+
+				"photos, voice notes, friends and accesses) have been deleted at your request. They cannot be "+
+				"recovered. The server backups are emptied of them within 30 days.\n\n"+
+				"If you did not ask for this deletion, write to the NautiLink team: "+adresseEquipe))
 	return nil
 }
 

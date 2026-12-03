@@ -11,7 +11,7 @@ func (c *courrierEssai) retards() (n int, dernier string) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	for _, r := range c.recus {
-		if strings.Contains(r.Sujet, "Retard — ") {
+		if strings.Contains(r.Sujet, "PAN PAN PAN") {
 			n++
 			dernier = r.Texte
 		}
@@ -50,7 +50,7 @@ func TestAlerteDeRetard(t *testing.T) {
 		t.Fatalf("alerte : %d e-mails, 2 attendus (ami et copie)", n)
 	}
 	texte := e.courrier.dernier(t, "lea@exemple.org")
-	for _, attendu := range []string{"Appelez d'abord Navigateur", "canal 16 de la VHF ou 196 (CROSS).\n\nALERTE DE RETARD",
+	for _, attendu := range []string{"Appelez d'abord Navigateur", "canal 16 de la VHF ou 196 (CROSS).\n\nBateau : Alizé",
 		"Bateau : Alizé", "Personnes à bord : 2", "Dernière position connue", "https://www.google.com/maps?q=47.00000,-3.00000",
 		"/navigations/" + id} {
 		if !strings.Contains(texte, attendu) {

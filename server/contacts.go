@@ -450,18 +450,30 @@ func (a *app) inviter(ctx context.Context, tx pgx.Tx, r *http.Request, navigateu
 		return i, nil, err
 	}
 	envoi := func() {
-		portee := "toutes ses navigations, présentes et futures"
+		// Langue de l'invité : celle de son compte s'il en a un, sinon
+		// celle du navigateur (D-227).
+		l := a.langueCompte(context.Background(), *k.Email, p.Langue)
+		portee := enLangue(l, "toutes ses navigations, présentes et futures", "all their trips, present and future")
 		if *k.Perimetre == "navigation" {
-			portee = "une de ses navigations"
+			portee = enLangue(l, "une de ses navigations", "one of their trips")
 		}
-		a.mettreEnFile(*k.Email, "NautiLink : "+p.Nom+" vous invite à suivre ses navigations",
-			"Bonjour,\n\n"+p.Nom+" vous invite à suivre "+portee+" sur NautiLink : position, journal de bord et alertes.\n\n"+
-				"Pour accepter, ouvrez ce lien puis connectez-vous ou créez votre compte NautiLink :\n\n"+i.Lien+"\n\n"+
-				"Ce lien est valable un mois.\n\n"+
-				"Si vous ne connaissez pas cette personne, ignorez cet e-mail.\n\nNautiLink — Version bêta\n", &i.ID)
-		a.courriel(p.Email, "NautiLink : copie de votre invitation à "+k.Nom,
-			"Bonjour "+p.Nom+",\n\nCopie de l'invitation envoyée à "+k.Nom+" ("+*k.Email+") pour suivre "+portee+".\n\n"+
-				"NautiLink — Version bêta\n")
+		m := messageNL{langue: l, gras: []string{enLangue(l, "Bonjour,", "Hello,"),
+			enLangue(l, p.Nom+" vous invite à suivre "+portee+" sur NautiLink : position, journal de bord et alertes.",
+				p.Nom+" invites you to follow "+portee+" on NautiLink: position, logbook and alerts."),
+			enLangue(l, "Pour accepter, ouvrez ce lien puis connectez-vous ou créez votre compte NautiLink :\n",
+				"To accept, open this link, then sign in or create your NautiLink account:\n") + i.Lien,
+			enLangue(l, "Ce lien est valable un mois.", "This link is valid for one month."),
+			enLangue(l, "Si vous ne connaissez pas cette personne, ignorez cet e-mail.", "If you do not know this person, ignore this e-mail.")},
+			desabonnement: lienDesabonnement(a.cfg.AdressePublique, l)}
+		a.mettreEnFile(*k.Email, titreMail(l, false, enLangue(l, "Invitation de "+p.Nom, "Invitation from "+p.Nom)), m.texte(), m.html(), &i.ID)
+		ln := p.Langue
+		porteeNav := enLangue(ln, "toutes vos navigations, présentes et futures", "all your trips, present and future")
+		if *k.Perimetre == "navigation" {
+			porteeNav = enLangue(ln, "une de vos navigations", "one of your trips")
+		}
+		a.courriel(p.Email, ln, titreMail(ln, true, enLangue(ln, "Invitation à "+k.Nom, "Invitation to "+k.Nom)),
+			enLangue(ln, "Bonjour "+p.Nom+",\n\nCopie de l'invitation envoyée à "+k.Nom+" ("+*k.Email+") pour suivre "+porteeNav+".",
+				"Hello "+p.Nom+",\n\nCopy of the invitation sent to "+k.Nom+" ("+*k.Email+") to follow "+porteeNav+"."))
 	}
 	return i, envoi, nil
 }
@@ -719,34 +731,47 @@ func (a *app) accepterInvitation(ctx context.Context, ami, jeton string) (accesJ
 	}
 	if retour {
 		// E-mail « nouvel accès » à l'invitant, copie à l'invité (RG-NOT-02,
-		// RG-NOT-03).
+		// RG-NOT-03), chacun dans la langue de son compte (D-227).
 		if r, err := a.accesDeLAmi(ctx, ami, navigateur, nil); err != nil {
 			log.Printf("accès de l'invitant %s : %v", navigateur, err)
 		} else {
 			if r.Ami.Email != nil {
-				a.courriel(*r.Ami.Email, "NautiLink : vous suivez maintenant "+r.Navigateur.Nom,
-					"Bonjour "+r.Ami.Nom+",\n\n"+r.Navigateur.Nom+" a accepté votre invitation : vous êtes maintenant son ami et "+
-						"avez accès à toutes ses navigations, présentes et futures, sur NautiLink.\n\nNautiLink — Version bêta\n")
+				l := a.langueCompte(ctx, *r.Ami.Email, "fr")
+				a.courriel(*r.Ami.Email, l, titreMail(l, false, enLangue(l, "Vous suivez maintenant "+r.Navigateur.Nom, "You now follow "+r.Navigateur.Nom)),
+					enLangue(l, "Bonjour "+r.Ami.Nom+",\n\n"+r.Navigateur.Nom+" a accepté votre invitation : vous êtes maintenant son ami et "+
+						"avez accès à toutes ses navigations, présentes et futures, sur NautiLink.",
+						"Hello "+r.Ami.Nom+",\n\n"+r.Navigateur.Nom+" has accepted your invitation: you are now their friend and "+
+							"have access to all their trips, present and future, on NautiLink."))
 			}
 			if r.Navigateur.Email != nil {
-				a.courriel(*r.Navigateur.Email, "NautiLink : copie — "+r.Ami.Nom+" suit maintenant vos navigations",
-					"Bonjour "+r.Navigateur.Nom+",\n\nCopie : "+r.Ami.Nom+", qui vous a invité, est maintenant votre ami et suit "+
-						"toutes vos navigations, présentes et futures. Vous pouvez lui retirer cet accès dans « Amis ».\n\nNautiLink — Version bêta\n")
+				l := a.langueCompte(ctx, *r.Navigateur.Email, "fr")
+				a.courriel(*r.Navigateur.Email, l, titreMail(l, true, enLangue(l, r.Ami.Nom+" suit maintenant vos navigations", r.Ami.Nom+" now follows your trips")),
+					enLangue(l, "Bonjour "+r.Navigateur.Nom+",\n\nCopie : "+r.Ami.Nom+", qui vous a invité, est maintenant votre ami et suit "+
+						"toutes vos navigations, présentes et futures. Vous pouvez lui retirer cet accès dans « Amis ».",
+						"Hello "+r.Navigateur.Nom+",\n\nCopy: "+r.Ami.Nom+", who invited you, is now your friend and follows "+
+							"all your trips, present and future. You can remove this access in “Friends”."))
 			}
 		}
 	}
-	portee := "toutes ses navigations, présentes et futures"
-	if perimetre == "navigation" {
-		portee = "une de ses navigations"
-	}
 	if ac.Ami.Email != nil {
-		a.courriel(*ac.Ami.Email, "NautiLink : vous suivez maintenant "+ac.Navigateur.Nom,
-			"Bonjour "+ac.Ami.Nom+",\n\n"+ac.Navigateur.Nom+" vous a donné accès à "+portee+" sur NautiLink.\n\nNautiLink — Version bêta\n")
+		l := a.langueCompte(ctx, *ac.Ami.Email, "fr")
+		portee := enLangue(l, "toutes ses navigations, présentes et futures", "all their trips, present and future")
+		if perimetre == "navigation" {
+			portee = enLangue(l, "une de ses navigations", "one of their trips")
+		}
+		a.courriel(*ac.Ami.Email, l, titreMail(l, false, enLangue(l, "Vous suivez maintenant "+ac.Navigateur.Nom, "You now follow "+ac.Navigateur.Nom)),
+			enLangue(l, "Bonjour "+ac.Ami.Nom+",\n\n"+ac.Navigateur.Nom+" vous a donné accès à "+portee+" sur NautiLink.",
+				"Hello "+ac.Ami.Nom+",\n\n"+ac.Navigateur.Nom+" has given you access to "+portee+" on NautiLink."))
 	}
 	if ac.Navigateur.Email != nil {
-		a.courriel(*ac.Navigateur.Email, "NautiLink : copie — "+ac.Ami.Nom+" suit maintenant vos navigations",
-			"Bonjour "+ac.Navigateur.Nom+",\n\nCopie : "+ac.Ami.Nom+" a accepté votre invitation et suit "+
-				strings.Replace(portee, "ses", "vos", 1)+".\n\nNautiLink — Version bêta\n")
+		l := a.langueCompte(ctx, *ac.Navigateur.Email, "fr")
+		portee := enLangue(l, "toutes vos navigations, présentes et futures", "all your trips, present and future")
+		if perimetre == "navigation" {
+			portee = enLangue(l, "une de vos navigations", "one of your trips")
+		}
+		a.courriel(*ac.Navigateur.Email, l, titreMail(l, true, enLangue(l, ac.Ami.Nom+" suit maintenant vos navigations", ac.Ami.Nom+" now follows your trips")),
+			enLangue(l, "Bonjour "+ac.Navigateur.Nom+",\n\nCopie : "+ac.Ami.Nom+" a accepté votre invitation et suit "+portee+".",
+				"Hello "+ac.Navigateur.Nom+",\n\nCopy: "+ac.Ami.Nom+" has accepted your invitation and follows "+portee+"."))
 	}
 	return ac, nil
 }

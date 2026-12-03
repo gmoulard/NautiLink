@@ -8,14 +8,20 @@ import (
 	"time"
 )
 
-// recusPar : adresses qui ont reçu un e-mail dont le sujet contient motif,
-// depuis le rang depuis du courrier d'essai.
+// correspond : vrai si le sujet ou le texte de l'e-mail contient motif,
+// sans tenir compte des majuscules (titres de RG-NOT-10).
+func correspond(sujet, texte, motif string) bool {
+	return strings.Contains(strings.ToLower(sujet+"\n"+texte), strings.ToLower(motif))
+}
+
+// recusPar : adresses qui ont reçu un e-mail dont le sujet ou le texte
+// contient motif, depuis le rang depuis du courrier d'essai.
 func (c *courrierEssai) recusPar(depuis int, motif string) []string {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	var l []string
 	for _, m := range c.recus[depuis:] {
-		if strings.Contains(m.Sujet, motif) {
+		if correspond(m.Sujet, m.Texte, motif) {
 			l = append(l, m.A)
 		}
 	}
@@ -27,7 +33,7 @@ func (c *courrierEssai) texte(depuis int, a, motif string) string {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	for _, m := range c.recus[depuis:] {
-		if m.A == a && strings.Contains(m.Sujet, motif) {
+		if m.A == a && correspond(m.Sujet, m.Texte, motif) {
 			return m.Texte
 		}
 	}
@@ -89,17 +95,18 @@ func TestAlerteSos(t *testing.T) {
 	if code, r := e.appel("PUT", "/navigations/"+id, nav, d); code != 201 {
 		t.Fatalf("démarrage : %d %v", code, r)
 	}
-	// Ami sans compte coché (« Secours ») : à l'adresse de sa fiche, avec
-	// « demandez à … de vous décocher » (D-182) ; « Décoché » ne reçoit rien.
-	memes(t, "e-mails de début", e.courrier.recusPar(n0, "démarré une navigation"), "lea@exemple.org", "nav@exemple.org", "secours@exemple.org")
-	if txt := e.courrier.texte(n0, "secours@exemple.org", "démarré"); !strings.Contains(txt, "demandez à Navigateur de vous décocher") ||
-		strings.Contains(txt, "dans votre compte NautiLink") {
+	// Ami sans compte coché (« Secours ») : à l'adresse de sa fiche, avec le
+	// lien « Comment se désabonner » (la phrase « demandez à … de vous
+	// décocher » est retirée, D-227) ; « Décoché » ne reçoit rien.
+	memes(t, "e-mails de début", e.courrier.recusPar(n0, "a démarré la navigation"), "lea@exemple.org", "nav@exemple.org", "secours@exemple.org")
+	if txt := e.courrier.texte(n0, "secours@exemple.org", "démarré"); strings.Contains(txt, "demandez à") ||
+		!strings.Contains(txt, "Comment se désabonner : https://exemple.org/nautilink/desabonnement") || strings.Contains(txt, "dans votre compte NautiLink") {
 		t.Fatalf("e-mail de début à un ami sans compte : %q", txt)
 	}
 	if txt := e.courrier.texte(n0, "lea@exemple.org", "démarré"); !strings.Contains(txt, "dans votre compte NautiLink") {
 		t.Fatalf("e-mail de début à un ami avec compte : %q", txt)
 	}
-	if c := e.courrier.texte(n0, "nav@exemple.org", "Copie — "); !strings.Contains(c, "secours@exemple.org") {
+	if c := e.courrier.texte(n0, "nav@exemple.org", "Nautilink COPIE - "); !strings.Contains(c, "secours@exemple.org") {
 		t.Fatalf("copie de l'e-mail de début : %q", c)
 	}
 	if txt := e.courrier.texte(n0, "lea@exemple.org", "démarré"); !strings.Contains(txt, "Glénan") ||
@@ -124,7 +131,7 @@ func TestAlerteSos(t *testing.T) {
 		t.Fatalf("SOS : %d %v", code, r)
 	}
 	tous := []string{"lea@exemple.org", "zoe@exemple.org", "paul@exemple.org", "secours@exemple.org", "tardif@exemple.org"}
-	memes(t, "e-mails SOS", e.courrier.recusPar(n0, "SOS — Alizé"), append(tous, "nav@exemple.org")...)
+	memes(t, "e-mails SOS", e.courrier.recusPar(n0, "SOS SOS SOS"), append(tous, "nav@exemple.org")...)
 	envoyes := []string{}
 	for _, x := range r["emailsEnvoyesA"].([]any) {
 		envoyes = append(envoyes, x.(string))
@@ -138,7 +145,7 @@ func TestAlerteSos(t *testing.T) {
 			t.Fatalf("texte de l'e-mail SOS sans %q : %q", attendu, txt)
 		}
 	}
-	if c := e.courrier.texte(n0, "nav@exemple.org", "Copie — SOS"); !strings.Contains(c, "secours@exemple.org") {
+	if c := e.courrier.texte(n0, "nav@exemple.org", "Copie de votre alerte SOS"); !strings.Contains(c, "secours@exemple.org") {
 		t.Fatalf("copie au navigateur : %q", c)
 	}
 	// Rejouable sans doublon ; contenu différent : 409.
@@ -216,7 +223,7 @@ func TestAlerteSos(t *testing.T) {
 	if code != 201 || r["navigationId"] != id || r["naturePosition"] != "aucune" {
 		t.Fatalf("SOS après la fin : %d %v", code, r)
 	}
-	memes(t, "e-mails du SOS après la fin", e.courrier.recusPar(n0, "SOS — Alizé"), append(tous, "nav@exemple.org")...)
+	memes(t, "e-mails du SOS après la fin", e.courrier.recusPar(n0, "SOS SOS SOS"), append(tous, "nav@exemple.org")...)
 	if txt := e.courrier.texte(n0, "lea@exemple.org", "SOS"); !strings.Contains(txt, "aucune position connue") ||
 		!strings.Contains(txt, "https://exemple.org/nautilink/navigations/"+id) {
 		t.Fatalf("SOS après la fin sans position : %q", txt)
@@ -251,7 +258,7 @@ func TestAlerteSos(t *testing.T) {
 	if code != 201 || r["navigationId"] != nil {
 		t.Fatalf("SOS depuis l'accueil : %d %v", code, r)
 	}
-	memes(t, "e-mails du SOS depuis l'accueil", e.courrier.recusPar(n0, "SOS — Alizé"), "lea@exemple.org", "zoe@exemple.org",
+	memes(t, "e-mails du SOS depuis l'accueil", e.courrier.recusPar(n0, "SOS SOS SOS"), "lea@exemple.org", "zoe@exemple.org",
 		"marc@exemple.org", "paul@exemple.org", "secours@exemple.org", "decoche@exemple.org", "tardif@exemple.org", "nav@exemple.org")
 	// Historique du bateau : Marc (périmètre navigateur) voit les trois, Paul
 	// (périmètre navigation) seulement ceux de sa navigation (RG-SOS-20).
@@ -285,7 +292,7 @@ func TestAlerteSos(t *testing.T) {
 	if code != 201 || r["navigationId"] != nil {
 		t.Fatalf("SOS après la clôture automatique : %d %v", code, r)
 	}
-	if l := e.courrier.recusPar(n0, "SOS — Alizé"); !slices.Contains(l, "decoche@exemple.org") {
+	if l := e.courrier.recusPar(n0, "SOS SOS SOS"); !slices.Contains(l, "decoche@exemple.org") {
 		t.Fatalf("e-mails du SOS après la clôture automatique : %v", l)
 	}
 	_, j = e.appel("GET", "/navigations/"+id2+"/evenements", nav, nil)
@@ -316,11 +323,11 @@ func TestAlerteSosRelanceEtLot(t *testing.T) {
 	// Relais en panne pour Léa : l'adresse n'est pas comptée envoyée, puis
 	// la relance de la minute suivante la rattrape (RG-SOS-18).
 	envoyer := e.a.envoyer
-	e.a.envoyer = func(dest, sujet, texte string) error {
+	e.a.envoyer = func(dest, sujet, texte, html string) error {
 		if dest == "lea@exemple.org" {
 			return errors.New("relais indisponible")
 		}
-		return envoyer(dest, sujet, texte)
+		return envoyer(dest, sujet, texte, html)
 	}
 	sos := uuid(t)
 	_, res := e.appel("POST", "/synchronisation", nav, map[string]any{"elements": []map[string]any{
@@ -346,9 +353,10 @@ func TestAlerteSosRelanceEtLot(t *testing.T) {
 		t.Fatal(err)
 	}
 	memes(t, "relance", e.courrier.recusPar(n0, "SOS"), "lea@exemple.org")
-	// E-mail dans la langue du navigateur (RG-PRM-04).
-	if txt := e.courrier.texte(n0, "lea@exemple.org", "SOS"); !strings.Contains(txt, "SOS ALERT sent by Navigateur") {
-		t.Fatalf("e-mail en anglais : %q", txt)
+	// E-mail dans la langue du compte de l'ami (D-227), ici le français ;
+	// navigateur en anglais.
+	if txt := e.courrier.texte(n0, "lea@exemple.org", "Nautilink - Alizé - SOS SOS SOS"); !strings.HasPrefix(txt, "ALERTE SOS envoyée par Navigateur") {
+		t.Fatalf("e-mail en français : %q", txt)
 	}
 	n0 = e.courrier.nombre()
 	if err := e.a.relancerEmailsSos(t.Context()); err != nil || e.courrier.nombre() != n0 {

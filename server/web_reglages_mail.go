@@ -170,8 +170,9 @@ func (a *app) routesReglagesMail(mux *http.ServeMux, ca string,
 		return vers(w, r, "/reglages", "email-retire")
 	}))
 	mux.HandleFunc("POST "+ca+"/reglages/email/essai", a.webAdmin(true, func(w http.ResponseWriter, r *http.Request, s *sessionAdmin, d *donneesAdmin) error {
-		err := a.envoyer(s.email, "NautiLink : e-mail d'essai",
-			"Bonjour,\n\nCet e-mail d'essai a été envoyé depuis l'écran « Réglages » de l'espace administrateur de NautiLink.\nL'envoi des e-mails marche.\n")
+		essai := messageNL{langue: "fr", gras: []string{"Bonjour,", "Cet e-mail d'essai a été envoyé depuis l'écran « Réglages » de l'espace administrateur de NautiLink.\nL'envoi des e-mails marche."},
+			desabonnement: lienDesabonnement(a.adressePublique(r), "fr")}
+		err := a.envoyer(s.email, titreMail("fr", false, "E-mail d'essai"), essai.texte(), essai.html())
 		if e := tracer(r, s, "essai", "reglages", cleSMTP, map[string]bool{"envoye": err == nil}); e != nil {
 			return e
 		}

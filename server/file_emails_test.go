@@ -21,11 +21,11 @@ func TestFileEmails(t *testing.T) {
 
 	envoyer := e.a.envoyer
 	refus := true
-	e.a.envoyer = func(dest, sujet, texte string) error {
+	e.a.envoyer = func(dest, sujet, texte, html string) error {
 		if refus {
 			return errors.New("451 envoi impossible pour le moment")
 		}
-		return envoyer(dest, sujet, texte)
+		return envoyer(dest, sujet, texte, html)
 	}
 	code, k := e.appel("POST", "/contacts", j, map[string]any{"nom": "Léa", "email": "lea@exemple.org", "perimetre": "navigateur"})
 	if code != 201 || k["etatInvitation"] != "envoyee" || k["invitationNonEnvoyee"] != true {
@@ -71,7 +71,7 @@ func TestFileEmails(t *testing.T) {
 	// Refusé pendant 24 heures : abandonné, retiré de la file.
 	refus = true
 	horloge = t0.Add(4 * time.Minute)
-	e.a.courriel("paul@exemple.org", "Essai", "Bonjour\n")
+	e.a.courriel("paul@exemple.org", "fr", "Essai", "Bonjour\n")
 	horloge = t0.Add(4*time.Minute + 24*time.Hour)
 	if err := e.a.relancerEmails(t.Context()); err != nil {
 		t.Fatal(err)

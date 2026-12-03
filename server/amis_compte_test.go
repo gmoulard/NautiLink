@@ -64,7 +64,7 @@ func TestAmiRattacheAuCompte(t *testing.T) {
 	if _, code, r := e.naviguer(nav, bateau, tel, time.Now().Add(-time.Hour), nil); code != 201 {
 		t.Fatalf("démarrage : %d %v", code, r)
 	}
-	if txt := e.courrier.texte(n0, "lea@exemple.org", "démarré"); !strings.Contains(txt, "demandez à Navigateur de vous décocher") {
+	if txt := e.courrier.texte(n0, "lea@exemple.org", "démarré"); strings.Contains(txt, "demandez à") || !strings.Contains(txt, "/desabonnement") {
 		t.Fatalf("e-mail de début à un ami rattaché sans accès : %q", txt)
 	}
 }

@@ -131,10 +131,10 @@ func (a *app) creerCompte(ctx context.Context, r *http.Request, email, mdp, nom,
 
 // envoyerVerification : e-mail portant le lien de vérification de l'adresse.
 func (a *app) envoyerVerification(ctx context.Context, r *http.Request, utilisateur string) error {
-	var email, nom string
+	var email, nom, l string
 	var verifie *time.Time
-	if err := a.b.pool.QueryRow(ctx, "SELECT email, nom, email_verifie_le FROM utilisateurs WHERE id = $1",
-		utilisateur).Scan(&email, &nom, &verifie); err != nil {
+	if err := a.b.pool.QueryRow(ctx, "SELECT email, nom, email_verifie_le, langue FROM utilisateurs WHERE id = $1",
+		utilisateur).Scan(&email, &nom, &verifie, &l); err != nil {
 		return err
 	}
 	if verifie != nil {
@@ -150,11 +150,12 @@ func (a *app) envoyerVerification(ctx context.Context, r *http.Request, utilisat
 		VALUES ($1, $2, 'verification', $3, $4)`, empreinte(jeton), utilisateur, email, time.Now().Add(dureeLienVerification)); err != nil {
 		return err
 	}
-	a.courriel(email, "NautiLink : confirmez votre adresse e-mail",
-		"Bonjour "+nom+",\n\nPour confirmer l'adresse e-mail de votre compte NautiLink, ouvrez ce lien :\n\n"+
-			a.adressePublique(r)+"/verification?jeton="+jeton+"\n\n"+
-			"Ce lien est valable 7 jours. Si vous n'avez pas créé de compte NautiLink, ignorez cet e-mail.\n\n"+
-			"NautiLink — Version bêta\n")
+	lien := a.adressePublique(r) + "/verification?jeton=" + jeton
+	a.courriel(email, l, titreMail(l, false, enLangue(l, "Confirmez votre adresse e-mail", "Confirm your e-mail address")),
+		enLangue(l, "Bonjour "+nom+",\n\nPour confirmer l'adresse e-mail de votre compte NautiLink, ouvrez ce lien :\n\n"+lien+"\n\n"+
+			"Ce lien est valable 7 jours. Si vous n'avez pas créé de compte NautiLink, ignorez cet e-mail.",
+			"Hello "+nom+",\n\nTo confirm the e-mail address of your NautiLink account, open this link:\n\n"+lien+"\n\n"+
+				"This link is valid for 7 days. If you did not create a NautiLink account, ignore this e-mail."))
 	return nil
 }
 
