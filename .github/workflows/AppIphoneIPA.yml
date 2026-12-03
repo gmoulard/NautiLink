@@ -2,13 +2,15 @@ name: AppIphoneIPA
 
 # Construit l'application iPhone de l'application Flutter (app/) (D-214) :
 #   nautilink-ios-non-signe.ipa  vraie application (NAUTILINK_MODE=reel), non signée
-#                                (pas de signature pour le site, D-191) : installée avec
+#                                (pas de signature, D-191) : installée avec
 #                                AltStore ou Sideloadly et un identifiant Apple ;
 #                                plus d'IPA de démonstration (D-191)
 #   nautilink<version>-<commit court>.ipa  la même, au nom qui porte sa version (D-214)
-#   COMMITS.txt                  « fichier commit version build » de l'IPA
-# L'IPA est publiée en artefact « ipa » ; le workflow « vitrine » la reprend pour
-# le site GitHub Pages.
+#   COMMITS.txt                  « fichier commit version build » de l'IPA (artefact seulement)
+# L'IPA est publiée en artefact « ipa » et, sur main, dans la release GitHub de
+# la construction (D-228), créée par le premier des workflows « AppAndroidAPK »
+# et « AppIphoneIPA » du même commit (même build, D-217) et complétée par le
+# second (job « release », voir AppAndroidAPK.yml) ; le site ne la publie plus.
 # App Store (D-194, TODO-10.9) : le job « ios » construit aussi une version
 # signée et l'envoie à App Store Connect quand les secrets APPLE_TEAM_ID,
 # APP_STORE_CONNECT_KEY_ID, APP_STORE_CONNECT_ISSUER_ID et
@@ -24,7 +26,7 @@ name: AppIphoneIPA
 on:
   push:
     branches: [main]
-    paths: ["app/**", "site/index.html", "site/memo.css", ".github/workflows/AppIphoneIPA.yml"]
+    paths: ["app/**", "site/index.html", "site/memo.css", ".github/workflows/AppIphoneIPA.yml", ".github/scripts/publier-release.sh"]
   workflow_dispatch:
 
 permissions:
@@ -60,6 +62,9 @@ jobs:
   ios:
     needs: tests
     runs-on: macos-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      build: ${{ steps.v.outputs.build }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -106,7 +111,7 @@ jobs:
           if-no-files-found: error
           retention-days: 90
       # Version signée pour l'App Store (D-194, TODO-10.9), après l'IPA non
-      # signée, toujours publiée sur le site. Signature automatique gérée par
+      # signée, toujours publiée dans la release (D-228). Signature automatique gérée par
       # Apple (« cloud signing ») avec la clé d'API App Store Connect ; envoi à
       # App Store Connect (TestFlight interne, puis soumission à la main).
       # Un échec ici ne retire pas l'IPA non signée (continue-on-error) :
@@ -188,3 +193,32 @@ jobs:
             --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
           version=$(sed -nE 's/^version: *([^+ ]+).*/\1/p' pubspec.yaml)
           echo "::notice title=App Store::Version $version, build $BUILD envoyée à App Store Connect (traitement par Apple : 10 à 30 minutes, puis TestFlight)"
+
+  # Release GitHub de la construction (D-228), sur main seulement : créée par le
+  # premier des workflows « AppAndroidAPK » et « AppIphoneIPA » d'un commit,
+  # complétée par le second ; un seul job « release » à la fois par étiquette.
+  release:
+    needs: ios
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: app-release-${{ needs.ios.outputs.version }}-${{ needs.ios.outputs.build }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+      - uses: actions/download-artifact@v4
+        with:
+          name: ipa
+          path: livrables
+      - name: Publier dans la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.ios.outputs.version }}
+          BUILD: ${{ needs.ios.outputs.build }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: bash .github/scripts/publier-release.sh livrables

@@ -1,14 +1,18 @@
 name: AppAndroidAPK
 
-# Construit les APK Android de l'application Flutter (app/) (D-214) :
+# Construit l'APK Android de l'application Flutter (app/) (D-214) :
 #   nautilink.apk       vraie application (NAUTILINK_MODE=reel, serveur vdl.moulard.org, D-129)
 #   nautilink<version>-<commit court>.apk  la même, au nom qui porte sa version (D-214,
 #                       exemple nautilink0.5.19-1dd70b7.apk)
-#   nautilink-demo.apk  démonstration V0, figée (D-144) : toujours construite depuis
-#                       le commit DEMO_V0_COMMIT, en version DEMO_V0_VERSION
-#   COMMITS.txt         « fichier commit version build » de chaque APK
-# Les APK sont publiés en artefact « apk » ; le workflow « vitrine » les reprend
-# pour le site GitHub Pages. Aucune publication sur Google Play (D-61).
+#   COMMITS.txt         « fichier commit version build » de chaque APK (artefact seulement)
+# Plus d'APK de démonstration (D-228). Les APK sont publiés en artefact « apk »
+# et, sur main, dans la release GitHub de la construction (D-228) :
+# « Application <version> (build <build>) », étiquette app-v<version>-<build>,
+# marquée « latest », avec SHA256SUMS.txt ; le workflow « AppIphoneIPA » du
+# même commit y ajoute l'IPA (même build, D-217) : le premier des deux crée la
+# release, le second y ajoute son fichier (job « release », un à la fois par
+# étiquette). Le site ne publie plus les fichiers. Aucune publication sur
+# Google Play (D-61).
 # Versions (D-128, docs/09-versions.md) : version de app/pubspec.yaml ; build =
 # nombre de commits de main (git rev-list --count HEAD), le même que l'IPA du
 # même commit (D-217).
@@ -18,7 +22,7 @@ name: AppAndroidAPK
 on:
   push:
     branches: [main]
-    paths: ["app/**", "site/index.html", "site/memo.css", ".github/workflows/AppAndroidAPK.yml"]
+    paths: ["app/**", "site/index.html", "site/memo.css", ".github/workflows/AppAndroidAPK.yml", ".github/scripts/publier-release.sh"]
   workflow_dispatch:
 
 permissions:
@@ -30,16 +34,15 @@ concurrency:
 
 env:
   FLUTTER_VERSION: "3.47.9"
-  APK: nautilink-demo.apk
   # Vraie application (NAUTILINK_MODE=reel, D-129).
   APK_PROD: nautilink.apk
-  # Démonstration V0, figée (D-144).
-  DEMO_V0_COMMIT: 8ac9c1af4f8b6be957ca8854770db6304e039a9a
-  DEMO_V0_VERSION: "0.0.1"
 
 jobs:
   apk:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      build: ${{ steps.v.outputs.build }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -53,13 +56,8 @@ jobs:
           {
             echo "version=$version"; echo "build=$build"
             echo "defines=--build-number=$build --dart-define=NAUTILINK_VERSION=$version --dart-define=NAUTILINK_BUILD=$build --dart-define=NAUTILINK_COMMIT=$GITHUB_SHA"
-            echo "defines_demo=--build-number=$build --dart-define=NAUTILINK_BUILD=$build"
           } >> "$GITHUB_OUTPUT"
           echo "Application V$version, build $build, commit ${GITHUB_SHA::7}"
-      - name: Démonstration V0 figée (D-144)
-        run: |
-          git worktree add demo-v0 "$DEMO_V0_COMMIT"
-          (cd demo-v0/app && ./outils/copier-memo.sh)
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -76,11 +74,10 @@ jobs:
           flutter pub get
           flutter analyze
           flutter test
-      - name: APK Android (vraie application et démonstration)
+      - name: APK Android (vraie application)
         working-directory: app
         env:
           DEFINES: ${{ steps.v.outputs.defines }}
-          DEFINES_DEMO: ${{ steps.v.outputs.defines_demo }}
           VERSION: ${{ steps.v.outputs.version }}
           BUILD: ${{ steps.v.outputs.build }}
           # Clé de signature fixe de la production (D-145) : les mises à jour
@@ -106,14 +103,9 @@ jobs:
           # Même fichier au nom qui porte la version et le commit court (D-214).
           nom="nautilink$VERSION-${GITHUB_SHA::7}.apk"
           cp "../livrables/$APK_PROD" "../livrables/$nom"
-          # Démonstration V0 depuis son commit figé (D-144).
-          (cd ../demo-v0/app && flutter pub get \
-            && flutter build apk --release $DEFINES_DEMO --dart-define=NAUTILINK_VERSION=$DEMO_V0_VERSION --dart-define=NAUTILINK_COMMIT=$DEMO_V0_COMMIT --dart-define=NAUTILINK_MODE=demo \
-            && cp build/app/outputs/flutter-apk/app-release.apk "../../livrables/$APK")
           {
             echo "$APK_PROD $GITHUB_SHA $VERSION $BUILD"
             echo "$nom $GITHUB_SHA $VERSION $BUILD"
-            echo "$APK $DEMO_V0_COMMIT $DEMO_V0_VERSION $BUILD"
           } > ../livrables/COMMITS.txt
           cat ../livrables/COMMITS.txt
       - uses: actions/upload-artifact@v4
@@ -122,3 +114,32 @@ jobs:
           path: livrables
           if-no-files-found: error
           retention-days: 90
+
+  # Release GitHub de la construction (D-228), sur main seulement : créée par le
+  # premier des workflows « AppAndroidAPK » et « AppIphoneIPA » d'un commit,
+  # complétée par le second ; un seul job « release » à la fois par étiquette.
+  release:
+    needs: apk
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: app-release-${{ needs.apk.outputs.version }}-${{ needs.apk.outputs.build }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+      - uses: actions/download-artifact@v4
+        with:
+          name: apk
+          path: livrables
+      - name: Publier dans la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.apk.outputs.version }}
+          BUILD: ${{ needs.apk.outputs.build }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: bash .github/scripts/publier-release.sh livrables
