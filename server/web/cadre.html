@@ -1,5 +1,5 @@
 {{define "haut"}}<!doctype html>
-<html lang="fr">
+<html lang="{{langue}}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -14,23 +14,23 @@
   <div class="ligne">
     <a class="marque" href="{{.Base}}/"><img class="logo" src="{{.Base}}/static/logo-nautilink.png" alt="" width="36" height="36">NautiLink</a>
     <span class="signature">Your sea, your safety, your story.</span>
-    <button class="menu-bouton secondaire" type="button" aria-expanded="false" aria-controls="menu" hidden>Menu</button>
-    <nav id="menu" aria-label="Menu principal">
+    <button class="menu-bouton secondaire" type="button" aria-expanded="false" aria-controls="menu" hidden>{{t "Menu"}}</button>
+    <nav id="menu" aria-label="{{t "Menu principal"}}">
     {{if .Connecte}}
-      <a href="{{.Base}}/"{{if eq .Rubrique "log"}} aria-current="page"{{end}}>Log de nav</a>
-      <a href="{{.Base}}/bateaux"{{if eq .Rubrique "bateaux"}} aria-current="page"{{end}}>Bateaux</a>
-      <a href="{{.Base}}/contacts"{{if eq .Rubrique "contacts"}} aria-current="page"{{end}}>Contacts</a>
-      <a href="{{.Base}}/parametres"{{if eq .Rubrique "parametres"}} aria-current="page"{{end}}>Paramètres</a>
-      <a href="{{.Base}}/quota"{{if eq .Rubrique "quota"}} aria-current="page"{{end}}>Quota et abonnement</a>
-      <a href="{{.Base}}/alertes-sos"{{if eq .Rubrique "alertes-sos"}} aria-current="page"{{end}}>Alertes SOS</a>
-      <a href="{{.Base}}/corbeille"{{if eq .Rubrique "corbeille"}} aria-current="page"{{end}}>Corbeille</a>
-      <a href="{{.Base}}/compte"{{if eq .Rubrique "compte"}} aria-current="page"{{end}}>Mon compte</a>
-      <a href="{{.Base}}/assistance"{{if eq .Rubrique "assistance"}} aria-current="page"{{end}}>Assistance</a>
-      {{if .Admin}}<a href="{{.Base}}/admin/">Administration</a>{{end}}
-      <form class="enligne" method="post" action="{{.Base}}/deconnexion"><button class="menu" type="submit">Se déconnecter</button></form>
+      <a href="{{.Base}}/"{{if eq .Rubrique "log"}} aria-current="page"{{end}}>{{t "Log de nav"}}</a>
+      <a href="{{.Base}}/bateaux"{{if eq .Rubrique "bateaux"}} aria-current="page"{{end}}>{{t "Bateaux"}}</a>
+      <a href="{{.Base}}/contacts"{{if eq .Rubrique "contacts"}} aria-current="page"{{end}}>{{t "Contacts"}}</a>
+      <a href="{{.Base}}/parametres"{{if eq .Rubrique "parametres"}} aria-current="page"{{end}}>{{t "Paramètres"}}</a>
+      <a href="{{.Base}}/quota"{{if eq .Rubrique "quota"}} aria-current="page"{{end}}>{{t "Quota et abonnement"}}</a>
+      <a href="{{.Base}}/alertes-sos"{{if eq .Rubrique "alertes-sos"}} aria-current="page"{{end}}>{{t "Alertes SOS"}}</a>
+      <a href="{{.Base}}/corbeille"{{if eq .Rubrique "corbeille"}} aria-current="page"{{end}}>{{t "Corbeille"}}</a>
+      <a href="{{.Base}}/compte"{{if eq .Rubrique "compte"}} aria-current="page"{{end}}>{{t "Mon compte"}}</a>
+      <a href="{{.Base}}/assistance"{{if eq .Rubrique "assistance"}} aria-current="page"{{end}}>{{t "Assistance"}}</a>
+      {{if .Admin}}<a href="{{.Base}}/admin/">{{t "Administration"}}</a>{{end}}
+      <form class="enligne" method="post" action="{{.Base}}/deconnexion"><button class="menu" type="submit">{{t "Se déconnecter"}}</button></form>
     {{else}}
-      <a href="{{.Base}}/connexion"{{if eq .Rubrique "connexion"}} aria-current="page"{{end}}>Se connecter</a>
-      <a href="{{.Base}}/inscription"{{if eq .Rubrique "inscription"}} aria-current="page"{{end}}>Créer un compte</a>
+      <a href="{{.Base}}/connexion"{{if eq .Rubrique "connexion"}} aria-current="page"{{end}}>{{t "Se connecter"}}</a>
+      <a href="{{.Base}}/inscription"{{if eq .Rubrique "inscription"}} aria-current="page"{{end}}>{{t "Créer un compte"}}</a>
     {{end}}
     </nav>
   </div>
@@ -44,8 +44,8 @@
 {{define "bas"}}
 </main>
 <footer>
-<p><a href="{{.Version.Site}}">NautiLink</a> · <a href="{{.Avertissement}}">Version bêta</a> · <a href="{{.Version.Memo}}">Mémo sécurité en mer</a> · <a href="{{.Version.Confidentialite}}">Confidentialité</a></p>
-<p class="construction">Tous droits réservés · V{{.Version.Numero}} · build {{.Version.Build}} · commit {{if .Version.Commit}}<a href="{{.Version.Depot}}/commit/{{.Version.Commit}}">{{.Version.CommitCourt}}</a>{{else}}local{{end}}</p>
+<p><a href="{{.Version.Site}}">NautiLink</a> · <a href="{{.Avertissement}}">{{t "Version bêta"}}</a> · <a href="{{.Version.Memo}}">{{t "Mémo sécurité en mer"}}</a> · <a href="{{.Version.Confidentialite}}">{{t "Confidentialité"}}</a></p>
+<p class="construction">{{t "Tous droits réservés"}} · V{{.Version.Numero}} · build {{.Version.Build}} · commit {{if .Version.Commit}}<a href="{{.Version.Depot}}/commit/{{.Version.Commit}}">{{.Version.CommitCourt}}</a>{{else}}local{{end}}</p>
 </footer>
 </body>
 </html>

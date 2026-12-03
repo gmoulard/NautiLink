@@ -1,23 +1,23 @@
 {{template "haut" .}}
-<h1>Envoyer un SOS - Mayday ?</h1>
+<h1>{{t "Envoyer un SOS - Mayday ?"}}</h1>
 {{with .D}}
 <div class="carte alertes">
-<p>Vos amis dont l'e-mail est connu recevront un e-mail avec votre position, si votre navigateur Internet la donne, {{if .Navigation}}sinon la dernière position connue de la navigation, {{end}}et la fiche du bateau. Aucun SMS ne part de l'Application web. Alertez aussi les secours : canal 16 de la VHF ou 196.</p>
+<p>{{t "Vos amis dont l'e-mail est connu recevront un e-mail avec votre position, si votre navigateur Internet la donne,"}} {{if .Navigation}}{{t "sinon la dernière position connue de la navigation,"}} {{end}}{{t "et la fiche du bateau. Aucun SMS ne part de l'Application web. Alertez aussi les secours : canal 16 de la VHF ou 196."}}</p>
 {{if or .Navigation .Bateaux}}
 <form class="avec-position" method="post" action="{{$.Base}}/sos">
   {{template "champs-position"}}
   {{if .Navigation}}<input type="hidden" name="navigationId" value="{{.Navigation.ID}}">
-  <p>Navigation : <strong>{{.Navigation.Nom}}</strong></p>
-  {{else}}{{if eq (len .Bateaux) 1}}{{range .Bateaux}}<input type="hidden" name="bateauId" value="{{.ID}}"><p>Bateau : <strong>{{.Nom}}</strong></p>{{end}}
-  {{else}}<label for="bateau">Bateau</label>
+  <p>{{t "Navigation"}}{{t " :"}} <strong>{{.Navigation.Nom}}</strong></p>
+  {{else}}{{if eq (len .Bateaux) 1}}{{range .Bateaux}}<input type="hidden" name="bateauId" value="{{.ID}}"><p>{{t "Bateau"}}{{t " :"}} <strong>{{.Nom}}</strong></p>{{end}}
+  {{else}}<label for="bateau">{{t "Bateau"}}</label>
   <select id="bateau" name="bateauId" required data-modele-pour="probleme">{{range .Bateaux}}<option value="{{.ID}}" data-nom="{{.Nom}}">{{.Nom}}</option>{{end}}</select>{{end}}{{end}}
-  <label for="probleme">Problème rencontré (facultatif)</label>
-  <textarea id="probleme" name="probleme" rows="3" maxlength="1000" data-modele="Détresse sur {bateau} : ">{{if .Navigation}}{{modeleDetresse .Navigation.Bateau.Nom}}{{else}}{{with index .Bateaux 0}}{{modeleDetresse .Nom}}{{end}}{{end}}</textarea>
-  <p class="aide">Laissé tel quel, le texte proposé ne part pas : l'alerte part sans problème rencontré.</p>
-  <button class="sos" type="submit">Confirmer le SOS</button>
+  <label for="probleme">{{t "Problème rencontré (facultatif)"}}</label>
+  <textarea id="probleme" name="probleme" rows="3" maxlength="1000" data-modele="{{t "Détresse sur {bateau} : "}}">{{if .Navigation}}{{t (modeleDetresse .Navigation.Bateau.Nom)}}{{else}}{{with index .Bateaux 0}}{{t (modeleDetresse .Nom)}}{{end}}{{end}}</textarea>
+  <p class="aide">{{t "Laissé tel quel, le texte proposé ne part pas : l'alerte part sans problème rencontré."}}</p>
+  <button class="sos" type="submit">{{t "Confirmer le SOS"}}</button>
 </form>
 {{end}}
-<p><a class="lien" href="{{$.Base}}/{{if .Navigation}}navigations/{{.Navigation.ID}}{{end}}">Annuler</a></p>
+<p><a class="lien" href="{{$.Base}}/{{if .Navigation}}navigations/{{.Navigation.ID}}{{end}}">{{t "Annuler"}}</a></p>
 </div>
 {{end}}
 <script src="{{$.Base}}/static/conduite.js"></script>

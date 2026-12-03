@@ -41,13 +41,13 @@ func (a *app) routesWebQuota(mux *http.ServeMux, c string) {
 		if err != nil {
 			return err
 		}
-		dq := donneesQuota{Q: q, Consomme: dureeTexte(q.ConsommeMinutes), Disponible: dureeTexte(q.DisponibleMinutes),
+		dq := donneesQuota{Q: q, Consomme: dureeDans(d.langue(), q.ConsommeMinutes), Disponible: dureeDans(d.langue(), q.DisponibleMinutes),
 			Info: adresseInfoAbonnement, StripeOuvert: a.stripe.cle != "", Canal: libellesCanal[texteOuVide(q.Abonnement.Canal)]}
 		if q.ClotureAutomatiqueLe != nil {
 			dq.Cloture = heureWeb(*q.ClotureAutomatiqueLe, nil)
 		}
 		if q.Abonnement.Actif && q.Abonnement.Fin != nil {
-			dq.FinAbonnement = dateFrancaise(*q.Abonnement.Fin, nil)
+			dq.FinAbonnement = dateDans(d.langue(), *q.Abonnement.Fin, nil)
 		}
 		d.Titre, d.D = "Quota et abonnement", dq
 		formStripe(w)

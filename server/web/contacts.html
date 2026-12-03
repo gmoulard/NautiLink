@@ -1,56 +1,56 @@
 {{template "haut" .}}
-<h1>Contacts</h1>
+<h1>{{t "Contacts"}}</h1>
 {{with .D}}
 <div class="carte">
-<h2>Mes contacts</h2>
+<h2>{{t "Mes contacts"}}</h2>
 {{if .Contacts}}
 <table class="empilable">
-  <thead><tr><th scope="col">Nom</th><th scope="col">Téléphone</th><th scope="col">E-mail</th><th scope="col">Suivi</th><th scope="col"></th></tr></thead>
+  <thead><tr><th scope="col">{{t "Nom"}}</th><th scope="col">{{t "Téléphone"}}</th><th scope="col">{{t "E-mail"}}</th><th scope="col">{{t "Suivi"}}</th><th scope="col"></th></tr></thead>
   <tbody>
   {{range .Contacts}}
-  <tr><td data-label="Nom"><a class="lien" href="{{$.Base}}/contacts/{{.ID}}">{{.Nom}}</a></td>
-      <td data-label="Téléphone">{{deref .Telephone}}</td><td data-label="E-mail">{{deref .Email}}</td>
-      <td data-label="Suivi">{{if .Invite}}{{if eq .EtatInvitation "envoyee"}}{{if .InvitationNonEnvoyee}}Invitation non envoyée{{else}}Invitation envoyée{{end}}{{else if eq .EtatInvitation "expiree"}}Invitation expirée{{else}}Suit vos navigations{{end}}{{else}}Accès retiré{{end}}</td>
-      <td>{{if and .Invite (not .UtilisateurID) (or (eq .EtatInvitation "envoyee") (eq .EtatInvitation "expiree"))}}<form class="enligne" method="post" action="{{$.Base}}/contacts/{{.ID}}/renvoi"><button class="secondaire" type="submit">Renvoyer l'invitation</button></form>{{end}}</td></tr>
+  <tr><td data-label="{{t "Nom"}}"><a class="lien" href="{{$.Base}}/contacts/{{.ID}}">{{.Nom}}</a></td>
+      <td data-label="{{t "Téléphone"}}">{{deref .Telephone}}</td><td data-label="{{t "E-mail"}}">{{deref .Email}}</td>
+      <td data-label="{{t "Suivi"}}">{{if .Invite}}{{if eq .EtatInvitation "envoyee"}}{{if .InvitationNonEnvoyee}}{{t "Invitation non envoyée"}}{{else}}{{t "Invitation envoyée"}}{{end}}{{else if eq .EtatInvitation "expiree"}}{{t "Invitation expirée"}}{{else}}{{t "Suit vos navigations"}}{{end}}{{else}}{{t "Accès retiré"}}{{end}}</td>
+      <td>{{if and .Invite (not .UtilisateurID) (or (eq .EtatInvitation "envoyee") (eq .EtatInvitation "expiree"))}}<form class="enligne" method="post" action="{{$.Base}}/contacts/{{.ID}}/renvoi"><button class="secondaire" type="submit">{{t "Renvoyer l'invitation"}}</button></form>{{end}}</td></tr>
   {{end}}
   </tbody>
 </table>
 {{else}}
-<p>Aucun contact pour l'instant.</p>
+<p>{{t "Aucun contact pour l'instant."}}</p>
 {{end}}
 </div>
 <div class="carte">
-<h2>Ajouter un contact</h2>
+<h2>{{t "Ajouter un contact"}}</h2>
 <form method="post" action="{{$.Base}}/contacts">
   {{template "champs-contact" .Saisie}}
-  <button type="submit">Ajouter le contact</button>
+  <button type="submit">{{t "Ajouter le contact"}}</button>
 </form>
 </div>
 <div class="carte">
-<h2>Accès à vos navigations</h2>
+<h2>{{t "Accès à vos navigations"}}</h2>
 {{if .Donnes}}
 <table class="empilable">
-  <thead><tr><th scope="col">Ami</th><th scope="col">Voit</th><th scope="col">Depuis</th><th scope="col"></th></tr></thead>
+  <thead><tr><th scope="col">{{t "Ami"}}</th><th scope="col">{{t "Voit"}}</th><th scope="col">{{t "Depuis"}}</th><th scope="col"></th></tr></thead>
   <tbody>
   {{range .Donnes}}
-  <tr><td data-label="Ami">{{.Ami.Nom}}</td>
-      <td data-label="Voit">{{if eq .Perimetre "navigateur"}}Toutes vos navigations{{else}}Une navigation{{end}}</td>
-      <td data-label="Depuis">{{.AccordeLe.Format "02/01/2006"}}</td>
-      <td><form class="enligne" method="post" action="{{$.Base}}/acces/{{.ID}}/retrait"><button class="danger" type="submit">Retirer</button></form></td></tr>
+  <tr><td data-label="{{t "Ami"}}">{{.Ami.Nom}}</td>
+      <td data-label="{{t "Voit"}}">{{if eq .Perimetre "navigateur"}}{{t "Toutes vos navigations"}}{{else}}{{t "Une navigation"}}{{end}}</td>
+      <td data-label="{{t "Depuis"}}">{{dateCourte .AccordeLe}}</td>
+      <td><form class="enligne" method="post" action="{{$.Base}}/acces/{{.ID}}/retrait"><button class="danger" type="submit">{{t "Retirer"}}</button></form></td></tr>
   {{end}}
   </tbody>
 </table>
-<p class="aide">« Retirer » retire à cet ami l'accès à toutes vos navigations, présentes et futures, tout de suite.</p>
+<p class="aide">{{t "« Retirer » retire à cet ami l'accès à toutes vos navigations, présentes et futures, tout de suite."}}</p>
 {{else}}
-<p>Personne ne suit encore vos navigations.</p>
+<p>{{t "Personne ne suit encore vos navigations."}}</p>
 {{end}}
 </div>
 <div class="carte">
-<h2>Les navigateurs que je suis</h2>
+<h2>{{t "Les navigateurs que je suis"}}</h2>
 {{if .Recus}}
-<ul>{{range .Recus}}<li>{{.Navigateur.Nom}} — {{if eq .Perimetre "navigateur"}}toutes ses navigations{{else}}une navigation{{end}}</li>{{end}}</ul>
+<ul>{{range .Recus}}<li>{{.Navigateur.Nom}} — {{if eq .Perimetre "navigateur"}}{{t "toutes ses navigations"}}{{else}}{{t "une navigation"}}{{end}}</li>{{end}}</ul>
 {{else}}
-<p>Vous ne suivez encore personne.</p>
+<p>{{t "Vous ne suivez encore personne."}}</p>
 {{end}}
 </div>
 {{end}}

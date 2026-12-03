@@ -148,7 +148,7 @@ func exportPDF(d donneesNavigation, evts []evenementJSON, photos map[string][]by
 	const largeurCarte, hauteurCarte = largeurA4 - 2*margePDF, 300.0
 	doc.besoin(hauteurCarte + 80) // titre et carte sur la même page
 	titre("Carte")
-	if c := carteDe(evts, d.EnCours, n.decalage, largeurCarte, hauteurCarte, true); c != nil {
+	if c := carteDe(evts, d.EnCours, n.decalage, largeurCarte, hauteurCarte, true, "fr"); c != nil {
 		doc.besoin(hauteurCarte + 40)
 		x0, y0 := margePDF, doc.y+6
 		doc.rectangle(x0, y0, largeurCarte, hauteurCarte, [3]int{170, 211, 223})
@@ -267,7 +267,7 @@ func (a *app) photosDuJournal(ctx context.Context, navID string) (map[string][]b
 
 func (a *app) routesWebPDF(mux *http.ServeMux, c string) {
 	mux.HandleFunc("GET "+c+"/navigations/{id}/pdf", a.web(true, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
-		nav, err := a.donneesDeLaNavigationAvec(r.Context(), s.utilisateur, r.PathValue("id"), heurePDF)
+		nav, err := a.donneesDeLaNavigationAvec(r.Context(), s.utilisateur, r.PathValue("id"), heurePDF, "fr")
 		if err != nil {
 			return err
 		}

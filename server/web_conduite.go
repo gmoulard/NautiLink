@@ -90,7 +90,7 @@ func (a *app) routesWebConduite(mux *http.ServeMux, c string) {
 		if d.Erreur, err = messageErreur(err); err != nil {
 			return err
 		}
-		nav, err := a.donneesDeLaNavigation(r.Context(), s.utilisateur, r.PathValue("id"))
+		nav, err := a.donneesDeLaNavigation(r.Context(), s.utilisateur, r.PathValue("id"), d.langue())
 		if err != nil {
 			return err
 		}
@@ -492,7 +492,7 @@ func casesActuelles(n navLigne, ami string) (seulement, email bool, sms *bool) {
 }
 
 // parametresNavDe : valeurs du formulaire « Paramètres navigation ».
-func (a *app) parametresNavDe(ctx context.Context, utilisateur string, n navLigne) (*parametresNav, error) {
+func (a *app) parametresNavDe(ctx context.Context, utilisateur string, n navLigne, l string) (*parametresNav, error) {
 	p := &parametresNav{BateauID: n.bateau, PersonnesABord: n.personnes}
 	var err error
 	if p.Bateaux, err = a.bateaux(ctx, utilisateur); err != nil {
@@ -513,7 +513,7 @@ func (a *app) parametresNavDe(ctx context.Context, utilisateur string, n navLign
 		p.Nombres = append(p.Nombres, i)
 	}
 	for _, m := range frequences {
-		p.Frequences = append(p.Frequences, optionFrequence{Minutes: m, Libelle: libelleFrequence(m), Choisie: m == n.frequence})
+		p.Frequences = append(p.Frequences, optionFrequence{Minutes: m, Libelle: frequenceDans(l, m), Choisie: m == n.frequence})
 	}
 	contacts, _, _, err := a.contacts(ctx, utilisateur, 0)
 	if err != nil {

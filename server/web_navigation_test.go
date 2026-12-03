@@ -41,7 +41,7 @@ func journalEssai() []evenementJSON {
 // TestCarteDe : tracé sans les positions masquées (RG-NAV-22), SOS toujours
 // marqué (RG-NAV-31), note située marquée, arrivée ou dernière position.
 func TestCarteDe(t *testing.T) {
-	c := carteDe(journalEssai(), false, nil, 800, 500, true)
+	c := carteDe(journalEssai(), false, nil, 800, 500, true, "fr")
 	if n := strings.Count(c.Trace, ","); n != 4 {
 		t.Fatalf("tracé de %d points : %q", n, c.Trace)
 	}
@@ -55,10 +55,10 @@ func TestCarteDe(t *testing.T) {
 	if sortes["sos"] != 1 || sortes["evenement"] != 1 || sortes["depart"] != 1 || sortes["arrivee"] != 1 || sortes["position"] != 4 || sortes["derniere"] != 0 {
 		t.Fatalf("points : %v", sortes)
 	}
-	if en := carteDe(journalEssai(), true, nil, 800, 500, false); en.Points[5].Sorte != "derniere" || len(en.Dalles) != 0 {
+	if en := carteDe(journalEssai(), true, nil, 800, 500, false, "fr"); en.Points[5].Sorte != "derniere" || len(en.Dalles) != 0 {
 		t.Fatalf("navigation en cours : %+v", en.Points)
 	}
-	if carteDe(nil, false, nil, 800, 500, true) != nil {
+	if carteDe(nil, false, nil, 800, 500, true, "fr") != nil {
 		t.Fatal("sans position : pas de carte")
 	}
 }
@@ -98,7 +98,7 @@ func donneesNavEssai(navigateur, enCours bool) *donneesPage {
 	n.PersonnesABord, n.Version = 3, 2
 	evts := journalEssai()
 	d := donneesNavigation{N: n, Navigateur: navigateur, EnCours: enCours, Destination: "Glénan", Frequence: libelleFrequence(60),
-		Journal: journalPresente(evts, nil, navigateur), Carte: carteDe(evts, enCours, nil, 800, 500, true), Curseur: 42,
+		Journal: journalPresente(evts, nil, navigateur), Carte: carteDe(evts, enCours, nil, 800, 500, true, "fr"), Curseur: 42,
 		L: ligneNav{Depart: "2026-11-20 09:00 UTC", Duree: "2 h 05", Distance: distanceTexte(9260)}}
 	probleme := "Voie d'eau"
 	d.Alertes = []ligneAlerte{{A: alerteSosJSON{ProblemeRencontre: &probleme}, Heure: "2026-11-20 15:00 UTC", Lieu: "47,5000 N, 3,2000 O", HorsNavigation: true}}

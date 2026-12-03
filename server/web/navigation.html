@@ -1,58 +1,58 @@
 {{template "haut" .}}
 {{with .D}}
-{{if .Edition}}<h1>Modification de la navigation « {{.N.Nom}} »</h1>
-<p><a class="lien" href="{{$.Base}}/navigations/{{.N.ID}}">Retour à la navigation</a></p>
+{{if .Edition}}<h1>{{t "Modification de la navigation « %s »" .N.Nom}}</h1>
+<p><a class="lien" href="{{$.Base}}/navigations/{{.N.ID}}">{{t "Retour à la navigation"}}</a></p>
 {{else}}<h1>{{.N.Nom}}</h1>
-{{if or .N.SuivanteID .N.PrecedenteID}}<nav class="voisines" aria-label="Autres navigations de {{.N.Bateau.Nom}}">
-  {{if .N.SuivanteID}}<a class="bouton fleche" href="{{$.Base}}/navigations/{{.N.SuivanteID}}" rel="next" title="Navigation suivante"><span aria-hidden="true">←</span> Suivante</a>{{end}}
-  {{if .N.PrecedenteID}}<a class="bouton fleche precedente" href="{{$.Base}}/navigations/{{.N.PrecedenteID}}" rel="prev" title="Navigation précédente">Précédente <span aria-hidden="true">→</span></a>{{end}}
+{{if or .N.SuivanteID .N.PrecedenteID}}<nav class="voisines" aria-label="{{t "Autres navigations de %s" .N.Bateau.Nom}}">
+  {{if .N.SuivanteID}}<a class="bouton fleche" href="{{$.Base}}/navigations/{{.N.SuivanteID}}" rel="next" title="{{t "Navigation suivante"}}"><span aria-hidden="true">←</span> {{t "Suivante"}}</a>{{end}}
+  {{if .N.PrecedenteID}}<a class="bouton fleche precedente" href="{{$.Base}}/navigations/{{.N.PrecedenteID}}" rel="prev" title="{{t "Navigation précédente"}}">{{t "Précédente"}} <span aria-hidden="true">→</span></a>{{end}}
 </nav>{{end}}{{end}}
-{{if not .Navigateur}}<p class="aide suivi">Navigation de {{.N.Navigateur.Nom}} : vous la suivez en lecture seule.</p>{{end}}
-{{if not .Edition}}<p class="exports"><a class="bouton" href="{{$.Base}}/navigations/{{.N.ID}}/pdf" download>Exporter en PDF</a> <a class="bouton" href="{{$.Base}}/navigations/{{.N.ID}}/csv" download>Exporter en CSV</a> <a class="bouton" href="{{$.Base}}/navigations/{{.N.ID}}/yaml" download>Exporter en YAML</a></p>{{end}}
+{{if not .Navigateur}}<p class="aide suivi">{{t "Navigation de %s : vous la suivez en lecture seule." .N.Navigateur.Nom}}</p>{{end}}
+{{if not .Edition}}<p class="exports"><a class="bouton" href="{{$.Base}}/navigations/{{.N.ID}}/pdf" download>{{t "Exporter en PDF"}}</a> <a class="bouton" href="{{$.Base}}/navigations/{{.N.ID}}/csv" download>{{t "Exporter en CSV"}}</a> <a class="bouton" href="{{$.Base}}/navigations/{{.N.ID}}/yaml" download>{{t "Exporter en YAML"}}</a></p>{{end}}
 {{if .Corbeille}}
-<div class="carte"><p>Cette navigation est dans la corbeille : elle sera supprimée définitivement le {{.Suppression}}. Vos amis n'y ont plus accès. <a class="lien" href="{{$.Base}}/corbeille">Corbeille</a></p></div>
+<div class="carte"><p>{{t "Cette navigation est dans la corbeille : elle sera supprimée définitivement le %s. Vos amis n'y ont plus accès." .Suppression}} <a class="lien" href="{{$.Base}}/corbeille">{{t "Corbeille"}}</a></p></div>
 {{end}}
 <div id="direct" data-adresse="{{$.Base}}/navigations/{{.N.ID}}/direct" data-curseur="{{.Curseur}}" data-version="{{.N.Version}}" data-etat="{{.N.Etat}}">
 {{template "navigation-haut" $}}
 </div>
-{{if .EnCours}}{{if not .Edition}}<p class="aide" id="maj" aria-live="polite">La page se met à jour toute seule pendant la navigation.</p>
-<noscript><p class="aide">Rechargez la page pour voir les dernières positions.</p></noscript>{{end}}{{end}}
+{{if .EnCours}}{{if not .Edition}}<p class="aide" id="maj" aria-live="polite">{{t "La page se met à jour toute seule pendant la navigation."}}</p>
+<noscript><p class="aide">{{t "Rechargez la page pour voir les dernières positions."}}</p></noscript>{{end}}{{end}}
 
 {{if .Navigateur}}{{if .EnCours}}{{if not .Edition}}
 <section class="carte" aria-labelledby="titre-conduite">
-<h2 id="titre-conduite">Pendant la navigation</h2>
-<p><a class="bouton sos" href="{{$.Base}}/sos?navigation={{.N.ID}}">SOS - Mayday</a> <a class="bouton sos" href="{{$.Base}}/navigations/{{.N.ID}}/incident">PAN - Incident</a></p>
-<p><a class="bouton" href="{{or .N.MeteoMarine meteoMarine}}">Météo marine</a> <span class="aide">(prévision marine de Météo-France)</span></p>
-<p><a class="bouton" href="{{previsionArome .N.DernierePosition}}">Prévision AROME</a> <span class="aide">(modèle AROME de Météo-France, sur Windy)</span></p>
-{{if .AvecTelephone}}<p class="aide">Le téléphone associé au bateau envoie les positions automatiques de cette navigation.</p>
-{{else}}<p class="aide" id="positions-auto" data-adresse="{{$.Base}}/navigations/{{.N.ID}}/position" data-frequence="{{.N.FrequenceMinutes}}" aria-live="polite">Positions automatiques à la fréquence de la navigation ({{.Frequence}}) tant que cette page reste ouverte : elles s'arrêtent si vous la fermez ou si l'écran se met en veille.</p>{{end}}
+<h2 id="titre-conduite">{{t "Pendant la navigation"}}</h2>
+<p><a class="bouton sos" href="{{$.Base}}/sos?navigation={{.N.ID}}">{{t "SOS - Mayday"}}</a> <a class="bouton sos" href="{{$.Base}}/navigations/{{.N.ID}}/incident">{{t "PAN - Incident"}}</a></p>
+<p><a class="bouton" href="{{or .N.MeteoMarine meteoMarine}}">{{t "Météo marine"}}</a> <span class="aide">{{t "(prévision marine de Météo-France)"}}</span></p>
+<p><a class="bouton" href="{{previsionArome .N.DernierePosition}}">{{t "Prévision AROME"}}</a> <span class="aide">{{t "(modèle AROME de Météo-France, sur Windy)"}}</span></p>
+{{if .AvecTelephone}}<p class="aide">{{t "Le téléphone associé au bateau envoie les positions automatiques de cette navigation."}}</p>
+{{else}}<p class="aide" id="positions-auto" data-adresse="{{$.Base}}/navigations/{{.N.ID}}/position" data-frequence="{{.N.FrequenceMinutes}}" aria-live="polite">{{t "Positions automatiques à la fréquence de la navigation (%s) tant que cette page reste ouverte : elles s'arrêtent si vous la fermez ou si l'écran se met en veille." .Frequence}}</p>{{end}}
 <form class="avec-position" method="post" action="{{$.Base}}/navigations/{{.N.ID}}/position" data-choix="position">
   {{template "champs-position"}}
-  <button type="submit">Envoyer position</button>
+  <button type="submit">{{t "Envoyer position"}}</button>
   <p class="aide" data-etat-position aria-live="polite"></p>
 </form>
 <details class="choix-position" id="choix-position">
-<summary>Choisir la position sur la carte</summary>
+<summary>{{t "Choisir la position sur la carte"}}</summary>
 <p class="erreur" data-cause hidden></p>
 <form method="post" action="{{$.Base}}/navigations/{{.N.ID}}/position">
   <input type="hidden" name="decalage">
   {{template "choix-carte" (choixCarte .N.DernierePosition true)}}
-  <p class="aide">La position part comme une position manuelle, marquée « choisie sur la carte » dans le journal de bord et les e-mails.</p>
-  <button type="submit">Envoyer cette position</button>
+  <p class="aide">{{t "La position part comme une position manuelle, marquée « choisie sur la carte » dans le journal de bord et les e-mails."}}</p>
+  <button type="submit">{{t "Envoyer cette position"}}</button>
 </form>
 </details>
 <form class="avec-position" method="post" action="{{$.Base}}/navigations/{{.N.ID}}/conduite" enctype="multipart/form-data">
   {{template "champs-position"}}
-  <label for="conduite-texte">Note</label>
+  <label for="conduite-texte">{{t "Note"}}</label>
   <textarea id="conduite-texte" name="texte" rows="3" maxlength="4000"></textarea>
-  <label for="conduite-fichier">Photo (JPEG) ou note vocale (AAC .m4a, 1 minute au plus), facultative</label>
+  <label for="conduite-fichier">{{t "Photo (JPEG) ou note vocale (AAC .m4a, 1 minute au plus), facultative"}}</label>
   <input id="conduite-fichier" name="fichier" type="file" accept="image/jpeg,audio/mp4,audio/x-m4a,.m4a">
-  <p class="aide">L'envoi entre au journal de bord à l'heure où vous le faites, avec votre position si votre navigateur Internet la donne. Aucun SMS ne part de l'Application web.</p>
-  <button type="submit">Envoyer</button>
+  <p class="aide">{{t "L'envoi entre au journal de bord à l'heure où vous le faites, avec votre position si votre navigateur Internet la donne. Aucun SMS ne part de l'Application web."}}</p>
+  <button type="submit">{{t "Envoyer"}}</button>
 </form>
 <div id="direct-parametres">{{template "navigation-parametres" $}}</div>
 <form id="terminer" method="post" action="{{$.Base}}/navigations/{{.N.ID}}/fin">
-  <button type="submit" aria-haspopup="dialog">Terminer la navigation</button>
+  <button type="submit" aria-haspopup="dialog">{{t "Terminer la navigation"}}</button>
 </form>
 <dialog id="confirmer-fin" aria-labelledby="titre-confirmer-fin">{{template "confirmer-fin" $}}</dialog>
 </section>
@@ -60,73 +60,73 @@
 
 {{if .Edition}}{{with .Modifier}}
 <section class="carte" aria-labelledby="titre-modifier">
-<h2 id="titre-modifier">Modifier la navigation</h2>
+<h2 id="titre-modifier">{{t "Modifier la navigation"}}</h2>
 <form method="post" action="{{$.Base}}/navigations/{{$.D.N.ID}}/modification">
-  <label for="nom">Nom</label>
+  <label for="nom">{{t "Nom"}}</label>
   <input id="nom" name="nom" type="text" required maxlength="200" value="{{.Nom}}">
-  <label for="chefDeBord">Chef de bord</label>
+  <label for="chefDeBord">{{t "Chef de bord"}}</label>
   <input id="chefDeBord" name="chefDeBord" type="text" maxlength="200" value="{{$.D.N.ChefDeBord}}" aria-describedby="aide-chef">
-  <p class="aide" id="aide-chef">Laissé vide : vous-même.</p>
+  <p class="aide" id="aide-chef">{{t "Laissé vide : vous-même."}}</p>
   {{if .Terminee}}
-  <label for="destination">Destination</label>
+  <label for="destination">{{t "Destination"}}</label>
   <input id="destination" name="destination" type="text" maxlength="200" value="{{.Destination}}">
-  <label for="bateauId">Bateau</label>
+  <label for="bateauId">{{t "Bateau"}}</label>
   <select id="bateauId" name="bateauId">
     {{range .Bateaux}}<option value="{{.ID}}" {{if eq .ID $.D.Modifier.BateauID}}selected{{end}}>{{.Nom}}</option>{{end}}
   </select>
   <div class="grille">
-  <div><label for="debut">Début</label>
+  <div><label for="debut">{{t "Début"}}</label>
   <input id="debut" name="debut" type="datetime-local" required value="{{.Debut}}"></div>
-  <div><label for="fin">Fin</label>
+  <div><label for="fin">{{t "Fin"}}</label>
   <input id="fin" name="fin" type="datetime-local" required value="{{.Fin}}"></div>
   </div>
-  <p class="aide">Heures en {{.Zone}}. Changer les heures ne change pas votre quota ; les positions en dehors des nouvelles heures sont gardées mais n'apparaissent plus sur le tracé.</p>
+  <p class="aide">{{t "Heures en %s. Changer les heures ne change pas votre quota ; les positions en dehors des nouvelles heures sont gardées mais n'apparaissent plus sur le tracé." (t .Zone)}}</p>
   {{else}}
-  <p class="aide">La destination, le bateau et les heures se modifient une fois la navigation terminée.</p>
+  <p class="aide">{{t "La destination, le bateau et les heures se modifient une fois la navigation terminée."}}</p>
   {{end}}
-  <button type="submit">Enregistrer</button>
+  <button type="submit">{{t "Enregistrer"}}</button>
 </form>
 </section>
 {{if .Terminee}}
 <section class="carte" aria-labelledby="titre-ajout">
-<h2 id="titre-ajout">Ajouter au journal</h2>
+<h2 id="titre-ajout">{{t "Ajouter au journal"}}</h2>
 <form method="post" action="{{$.Base}}/navigations/{{$.D.N.ID}}/ajouts" enctype="multipart/form-data">
-  <label for="ajout-texte">Texte ou information</label>
+  <label for="ajout-texte">{{t "Texte ou information"}}</label>
   <textarea id="ajout-texte" name="texte" rows="3" maxlength="4000"></textarea>
-  <label for="ajout-fichier">Photo (JPEG) ou note vocale (AAC .m4a, 1 minute au plus), facultative</label>
+  <label for="ajout-fichier">{{t "Photo (JPEG) ou note vocale (AAC .m4a, 1 minute au plus), facultative"}}</label>
   <input id="ajout-fichier" name="fichier" type="file" accept="image/jpeg,audio/mp4,audio/x-m4a,.m4a">
-  <p class="aide">{{if .PhotosRestantes}}Encore {{.PhotosRestantes}} photo{{if gt .PhotosRestantes 1}}s{{end}} possible{{if gt .PhotosRestantes 1}}s{{end}} (20 par navigation).{{else}}Cette navigation a déjà 20 photos.{{end}} 5 Mo au plus.</p>
-  <p class="aide">L'ajout prend l'heure à laquelle vous le faites et se place à la fin du journal.</p>
-  <button type="submit">Ajouter</button>
+  <p class="aide">{{if .PhotosRestantes}}{{if gt .PhotosRestantes 1}}{{t "Encore %d photos possibles (20 par navigation)." .PhotosRestantes}}{{else}}{{t "Encore 1 photo possible (20 par navigation)."}}{{end}}{{else}}{{t "Cette navigation a déjà 20 photos."}}{{end}} {{t "5 Mo au plus."}}</p>
+  <p class="aide">{{t "L'ajout prend l'heure à laquelle vous le faites et se place à la fin du journal."}}</p>
+  <button type="submit">{{t "Ajouter"}}</button>
 </form>
 </section>
 {{end}}
 {{end}}{{end}}
 
 <section class="carte" aria-labelledby="titre-bateau">
-<h2 id="titre-bateau">Bateau</h2>
+<h2 id="titre-bateau">{{t "Bateau"}}</h2>
 {{with .N.Fiche}}
 <div class="deux">
 <dl class="resume">
-  <dt>Nom</dt><dd>{{.Nom}}</dd>
-  <dt>Type</dt><dd>{{if eq .Type "voilier"}}Voilier{{else}}Bateau à moteur{{end}}</dd>
-  {{if .LongueurMetres}}<dt>Longueur</dt><dd>{{nombre .LongueurMetres}} m</dd>{{end}}
-  {{if .Immatriculation}}<dt>Immatriculation</dt><dd>{{.Immatriculation}}</dd>{{end}}
-  {{if .PortAttache}}<dt>Port d'attache</dt><dd>{{.PortAttache}}</dd>{{end}}
-  {{if .Moteur}}<dt>Moteur</dt><dd>{{.Moteur}}</dd>{{end}}
-  {{if .TirantEauMetres}}<dt>Tirant d'eau</dt><dd>{{nombre .TirantEauMetres}} m</dd>{{end}}
+  <dt>{{t "Nom"}}</dt><dd>{{.Nom}}</dd>
+  <dt>{{t "Type"}}</dt><dd>{{if eq .Type "voilier"}}{{t "Voilier"}}{{else}}{{t "Bateau à moteur"}}{{end}}</dd>
+  {{if .LongueurMetres}}<dt>{{t "Longueur"}}</dt><dd>{{nombre .LongueurMetres}} m</dd>{{end}}
+  {{if .Immatriculation}}<dt>{{t "Immatriculation"}}</dt><dd>{{.Immatriculation}}</dd>{{end}}
+  {{if .PortAttache}}<dt>{{t "Port d'attache"}}</dt><dd>{{.PortAttache}}</dd>{{end}}
+  {{if .Moteur}}<dt>{{t "Moteur"}}</dt><dd>{{.Moteur}}</dd>{{end}}
+  {{if .TirantEauMetres}}<dt>{{t "Tirant d'eau"}}</dt><dd>{{nombre .TirantEauMetres}} m</dd>{{end}}
 </dl>
-{{if .AUnePhoto}}<p><img class="photo-bateau" src="{{$.Base}}/api/v1/bateaux/{{.ID}}/photo" alt="Photo du bateau {{.Nom}}" loading="lazy"></p>{{end}}
+{{if .AUnePhoto}}<p><img class="photo-bateau" src="{{$.Base}}/api/v1/bateaux/{{.ID}}/photo" alt="{{t "Photo du bateau %s" .Nom}}" loading="lazy"></p>{{end}}
 </div>
 {{end}}
 </section>
 
 <section class="carte" aria-labelledby="titre-personnes">
-<h2 id="titre-personnes">Amis</h2>
+<h2 id="titre-personnes">{{t "Amis"}}</h2>
 {{if .N.Amis}}<ul class="personnes">
 {{range .N.Amis}}<li>{{.Nom}}{{if .Suit}}{{if $.D.Edition}}{{if not $.D.Corbeille}}
-  <form class="enligne" method="post" action="{{$.Base}}/navigations/{{$.D.N.ID}}/amis/{{.ID}}/retrait"><button class="secondaire" type="submit">Retirer de cette navigation</button></form>{{end}}{{end}}{{end}}</li>
-{{end}}</ul>{{else}}<p class="aide">Aucun ami.</p>{{end}}
+  <form class="enligne" method="post" action="{{$.Base}}/navigations/{{$.D.N.ID}}/amis/{{.ID}}/retrait"><button class="secondaire" type="submit">{{t "Retirer de cette navigation"}}</button></form>{{end}}{{end}}{{end}}</li>
+{{end}}</ul>{{else}}<p class="aide">{{t "Aucun ami."}}</p>{{end}}
 </section>
 
 <div id="direct-journal">
@@ -135,17 +135,17 @@
 
 {{if .Edition}}{{if not .EnCours}}{{if not .Corbeille}}
 <section class="carte" aria-labelledby="titre-supprimer">
-<h2 id="titre-supprimer">Supprimer la navigation</h2>
+<h2 id="titre-supprimer">{{t "Supprimer la navigation"}}</h2>
 <form method="post" action="{{$.Base}}/navigations/{{.N.ID}}/suppression">
-  <p class="aide">La navigation passe dans la corbeille : vous pouvez la restaurer pendant 30 jours, puis elle est supprimée définitivement. Vos amis n'y ont plus accès. Son temps reste décompté de votre quota.</p>
-  <label class="case"><input type="checkbox" name="confirmation" required><span>Je confirme la suppression de cette navigation</span></label>
-  <button class="danger" type="submit">Supprimer</button>
+  <p class="aide">{{t "La navigation passe dans la corbeille : vous pouvez la restaurer pendant 30 jours, puis elle est supprimée définitivement. Vos amis n'y ont plus accès. Son temps reste décompté de votre quota."}}</p>
+  <label class="case"><input type="checkbox" name="confirmation" required><span>{{t "Je confirme la suppression de cette navigation"}}</span></label>
+  <button class="danger" type="submit">{{t "Supprimer"}}</button>
 </form>
 </section>
 {{end}}{{end}}{{end}}
-{{if .Edition}}<p><a class="lien" href="{{$.Base}}/navigations/{{.N.ID}}">Retour à la navigation</a></p>
-{{else}}{{if .Navigateur}}{{if not .Corbeille}}<p class="modification"><a class="bouton" href="{{$.Base}}/navigations/{{.N.ID}}/modification">Modification</a> <span class="aide">(nom, chef de bord, journal de bord, amis{{if not .EnCours}}, ajout de notes et de photos, suppression de la navigation{{end}})</span></p>{{end}}{{end}}{{end}}
-<p><a class="bouton secondaire" href="{{$.Base}}/">Retour au log de nav</a></p>
+{{if .Edition}}<p><a class="lien" href="{{$.Base}}/navigations/{{.N.ID}}">{{t "Retour à la navigation"}}</a></p>
+{{else}}{{if .Navigateur}}{{if not .Corbeille}}<p class="modification"><a class="bouton" href="{{$.Base}}/navigations/{{.N.ID}}/modification">{{t "Modification"}}</a> <span class="aide">({{t "nom, chef de bord, journal de bord, amis"}}{{if not .EnCours}}{{t ", ajout de notes et de photos, suppression de la navigation"}}{{end}})</span></p>{{end}}{{end}}{{end}}
+<p><a class="bouton secondaire" href="{{$.Base}}/">{{t "Retour au log de nav"}}</a></p>
 {{if .EnCours}}{{if not .Edition}}<script src="{{$.Base}}/static/navigation.js"></script>{{if .Navigateur}}<script src="{{$.Base}}/static/conduite.js"></script>{{end}}{{end}}{{end}}
 {{end}}
 {{template "bas" .}}
@@ -160,68 +160,68 @@
 {{/* « Paramètres navigation » (RG-NAV-42), repris à la mise à jour en
    direct quand un autre support les change (D-220). */}}
 {{define "navigation-parametres"}}{{with .D}}{{with .Parametres}}<details class="parametres" id="parametres-navigation">
-<summary>Paramètres navigation</summary>
-<p class="aide">Chaque changement est inscrit au journal de bord (ancienne et nouvelle valeur), sans e-mail ni SMS ; un ami ajouté aux personnes alertées reçoit l'e-mail de début avec la position actuelle.</p>
+<summary>{{t "Paramètres navigation"}}</summary>
+<p class="aide">{{t "Chaque changement est inscrit au journal de bord (ancienne et nouvelle valeur), sans e-mail ni SMS ; un ami ajouté aux personnes alertées reçoit l'e-mail de début avec la position actuelle."}}</p>
 <form method="post" action="{{$.Base}}/navigations/{{$.D.N.ID}}/parametres">
-  <label for="parametres-bateau">Bateau</label>
+  <label for="parametres-bateau">{{t "Bateau"}}</label>
   <select id="parametres-bateau" name="bateauId">{{range .Bateaux}}<option value="{{.ID}}" {{if eq .ID $.D.Parametres.BateauID}}selected{{end}}>{{.Nom}}</option>{{end}}</select>
-  <label for="parametres-destination">Destination (facultative)</label>
+  <label for="parametres-destination">{{t "Destination (facultative)"}}</label>
   <input id="parametres-destination" name="destination" type="text" maxlength="200" value="{{.Destination}}">
   <div class="grille">
-  <div><label for="parametres-personnes">Personnes à bord</label>
+  <div><label for="parametres-personnes">{{t "Personnes à bord"}}</label>
   <select id="parametres-personnes" name="personnesABord">{{range .Nombres}}<option value="{{.}}" {{if eq . $.D.Parametres.PersonnesABord}}selected{{end}}>{{.}}</option>{{end}}</select></div>
-  <div><label for="parametres-frequence">Fréquence des positions</label>
+  <div><label for="parametres-frequence">{{t "Fréquence des positions"}}</label>
   <select id="parametres-frequence" name="frequence">{{range .Frequences}}<option value="{{.Minutes}}" {{if .Choisie}}selected{{end}}>{{.Libelle}}</option>{{end}}</select></div>
   </div>
-  <h3>Personnes alertées</h3>
-  {{if .Personnes}}<p class="aide">« E-mail » cochée, la personne reçoit les e-mails de cette navigation (début, SOS, alerte de retard). « Alerte seulement » cochée, elle ne reçoit pas les positions automatiques. Aucun SMS ne part de l'Application web.</p>
+  <h3>{{t "Personnes alertées"}}</h3>
+  {{if .Personnes}}<p class="aide">{{t "« E-mail » cochée, la personne reçoit les e-mails de cette navigation (début, SOS, alerte de retard). « Alerte seulement » cochée, elle ne reçoit pas les positions automatiques. Aucun SMS ne part de l'Application web."}}</p>
   <ul class="personnes alertees">
   {{range .Personnes}}<li><span>{{.Nom}}</span><input type="hidden" name="ami" value="{{.ID}}">
-    <label class="case"><input type="checkbox" name="alerteSeulement" value="{{.ID}}" {{if .AlerteSeulement}}checked{{end}}><span>Alerte seulement</span></label>
-    <label class="case"><input type="checkbox" name="email" value="{{.ID}}" {{if .Cochee}}checked{{end}}><span>E-mail{{if .SansEmail}} <span class="aide">(aucune adresse connue)</span>{{end}}</span></label></li>
-  {{end}}</ul>{{else}}<p class="aide">Aucun ami dans votre liste.</p>{{end}}
-  <button type="submit">Enregistrer les paramètres</button>
+    <label class="case"><input type="checkbox" name="alerteSeulement" value="{{.ID}}" {{if .AlerteSeulement}}checked{{end}}><span>{{t "Alerte seulement"}}</span></label>
+    <label class="case"><input type="checkbox" name="email" value="{{.ID}}" {{if .Cochee}}checked{{end}}><span>{{t "E-mail"}}{{if .SansEmail}} <span class="aide">{{t "(aucune adresse connue)"}}</span>{{end}}</span></label></li>
+  {{end}}</ul>{{else}}<p class="aide">{{t "Aucun ami dans votre liste."}}</p>{{end}}
+  <button type="submit">{{t "Enregistrer les paramètres"}}</button>
 </form>
 </details>{{end}}{{end}}{{end}}
 
 {{define "navigation-haut"}}{{with .D}}
 <section class="carte" aria-labelledby="titre-infos">
-<h2 id="titre-infos">Informations</h2>
-<p class="etat {{.N.Etat}}">{{if .EnCours}}Navigation en cours{{else if .Corbeille}}Dans la corbeille{{else}}Navigation terminée{{end}}{{if .N.ClotureAutomatiqueLe}} — clôturée automatiquement, quota épuisé{{end}}</p>
+<h2 id="titre-infos">{{t "Informations"}}</h2>
+<p class="etat {{.N.Etat}}">{{if .EnCours}}{{t "Navigation en cours"}}{{else if .Corbeille}}{{t "Dans la corbeille"}}{{else}}{{t "Navigation terminée"}}{{end}}{{if .N.ClotureAutomatiqueLe}} — {{t "clôturée automatiquement, quota épuisé"}}{{end}}</p>
 <dl class="resume infos">
-  {{if .N.NavigateurAffiche}}<dt>Navigateur</dt><dd>{{.N.Navigateur.Nom}}</dd>{{end}}
-  {{if .N.ChefDeBord}}<dt>Chef de bord</dt><dd>{{.N.ChefDeBord}}</dd>{{end}}
-  <dt>Bateau</dt><dd>{{.N.Bateau.Nom}}</dd>
-  {{if .N.Numero}}<dt>Numéro</dt><dd>{{.N.Numero}}</dd>{{end}}
-  <dt>Début</dt><dd>{{.L.Depart}}</dd>
-  {{if .N.Fin}}<dt>Fin</dt><dd>{{.L.Fin}}</dd>{{end}}
-  {{if .L.LieuDepart}}<dt>Lieu de départ</dt><dd>{{.L.LieuDepart}}</dd>{{end}}
-  {{if .L.LieuArrivee}}<dt>Lieu d'arrivée</dt><dd>{{.L.LieuArrivee}}</dd>{{end}}
-  {{if .L.MeteoDepart}}<dt>Météo au départ</dt><dd>{{.L.MeteoDepart}}</dd>{{end}}
-  {{if .L.MeteoArrivee}}<dt>Météo à l'arrivée</dt><dd>{{.L.MeteoArrivee}}</dd>{{end}}
-  {{if .Destination}}<dt>Destination</dt><dd>{{.Destination}}</dd>{{end}}
-  <dt>Durée</dt><dd>{{.L.Duree}}</dd>
-  <dt>Distance</dt><dd>{{.L.Distance}}</dd>
-  {{if .N.PersonnesABord}}<dt>Personnes à bord</dt><dd>{{.N.PersonnesABord}}</dd>{{end}}
-  <dt>Fréquence des positions</dt><dd>{{.Frequence}}</dd>
-  {{if .EnCours}}{{if .L.Derniere}}<dt>Dernière position</dt><dd>{{.L.Derniere}}, {{.L.HeureD}}</dd>{{end}}{{end}}
+  {{if .N.NavigateurAffiche}}<dt>{{t "Navigateur"}}</dt><dd>{{.N.Navigateur.Nom}}</dd>{{end}}
+  {{if .N.ChefDeBord}}<dt>{{t "Chef de bord"}}</dt><dd>{{.N.ChefDeBord}}</dd>{{end}}
+  <dt>{{t "Bateau"}}</dt><dd>{{.N.Bateau.Nom}}</dd>
+  {{if .N.Numero}}<dt>{{t "Numéro"}}</dt><dd>{{.N.Numero}}</dd>{{end}}
+  <dt>{{t "Début"}}</dt><dd>{{.L.Depart}}</dd>
+  {{if .N.Fin}}<dt>{{t "Fin"}}</dt><dd>{{.L.Fin}}</dd>{{end}}
+  {{if .L.LieuDepart}}<dt>{{t "Lieu de départ"}}</dt><dd>{{.L.LieuDepart}}</dd>{{end}}
+  {{if .L.LieuArrivee}}<dt>{{t "Lieu d'arrivée"}}</dt><dd>{{.L.LieuArrivee}}</dd>{{end}}
+  {{if .L.MeteoDepart}}<dt>{{t "Météo au départ"}}</dt><dd>{{.L.MeteoDepart}}</dd>{{end}}
+  {{if .L.MeteoArrivee}}<dt>{{t "Météo à l'arrivée"}}</dt><dd>{{.L.MeteoArrivee}}</dd>{{end}}
+  {{if .Destination}}<dt>{{t "Destination"}}</dt><dd>{{.Destination}}</dd>{{end}}
+  <dt>{{t "Durée"}}</dt><dd>{{.L.Duree}}</dd>
+  <dt>{{t "Distance"}}</dt><dd>{{.L.Distance}}</dd>
+  {{if .N.PersonnesABord}}<dt>{{t "Personnes à bord"}}</dt><dd>{{.N.PersonnesABord}}</dd>{{end}}
+  <dt>{{t "Fréquence des positions"}}</dt><dd>{{.Frequence}}</dd>
+  {{if .EnCours}}{{if .L.Derniere}}<dt>{{t "Dernière position"}}</dt><dd>{{.L.Derniere}}, {{.L.HeureD}}</dd>{{end}}{{end}}
 </dl>
 </section>
 
 <section class="carte" aria-labelledby="titre-carte">
-<h2 id="titre-carte">Carte</h2>
+<h2 id="titre-carte">{{t "Carte"}}</h2>
 {{if .Carte}}
 {{template "carte" .Carte}}
-<p class="aide legende"><span class="pastille depart"></span> départ · <span class="pastille {{if .EnCours}}derniere{{else}}arrivee{{end}}"></span> {{if .EnCours}}dernière position{{else}}arrivée{{end}} · <span class="pastille evenement"></span> note, photo ou note vocale · <span class="pastille incident"></span> incident ou avarie · <span class="pastille sos"></span> alerte SOS. Survolez un point pour son heure.</p>
-<p class="aide source">Fond de carte © <a href="https://www.openstreetmap.org/copyright">les contributeurs d'OpenStreetMap</a> · balisage © <a href="https://www.openseamap.org">OpenSeaMap</a></p>
-{{else}}<p class="aide">Aucune position reçue pour l'instant.</p>{{end}}
+<p class="aide legende"><span class="pastille depart"></span> {{t "départ"}} · <span class="pastille {{if .EnCours}}derniere{{else}}arrivee{{end}}"></span> {{if .EnCours}}{{t "dernière position"}}{{else}}{{t "arrivée"}}{{end}} · <span class="pastille evenement"></span> {{t "note, photo ou note vocale"}} · <span class="pastille incident"></span> {{t "incident ou avarie"}} · <span class="pastille sos"></span> {{t "alerte SOS. Survolez un point pour son heure."}}</p>
+<p class="aide source">{{t "Fond de carte"}} © <a href="https://www.openstreetmap.org/copyright">{{t "les contributeurs d'OpenStreetMap"}}</a> · {{t "balisage"}} © <a href="https://www.openseamap.org">OpenSeaMap</a></p>
+{{else}}<p class="aide">{{t "Aucune position reçue pour l'instant."}}</p>{{end}}
 </section>
 
 {{if .Alertes}}
 <section class="carte alertes" aria-labelledby="titre-alertes">
-<h2 id="titre-alertes">Alertes SOS</h2>
+<h2 id="titre-alertes">{{t "Alertes SOS"}}</h2>
 <ul>
-{{range .Alertes}}<li><strong>SOS</strong> · {{.Heure}}{{if .Lieu}} · {{.Lieu}}{{else}} · position non disponible{{end}}{{if .A.ProblemeRencontre}} · {{.A.ProblemeRencontre}}{{end}}{{if .A.PersonnesABord}} · {{.A.PersonnesABord}} à bord{{end}}{{if .HorsNavigation}} · en dehors des heures de la navigation{{end}}</li>
+{{range .Alertes}}<li><strong>SOS</strong> · {{.Heure}}{{if .Lieu}} · {{.Lieu}}{{else}} · {{t "position non disponible"}}{{end}}{{if .A.ProblemeRencontre}} · {{.A.ProblemeRencontre}}{{end}}{{if .A.PersonnesABord}} · {{t "%d à bord" (entier .A.PersonnesABord)}}{{end}}{{if .HorsNavigation}} · {{t "en dehors des heures de la navigation"}}{{end}}</li>
 {{end}}</ul>
 </section>
 {{end}}
@@ -230,31 +230,31 @@
 
 {{define "navigation-journal"}}{{with .D}}
 <section class="carte" aria-labelledby="titre-journal">
-<h2 id="titre-journal">Journal de bord</h2>
+<h2 id="titre-journal">{{t "Journal de bord"}}</h2>
 {{if .Journal}}
 <ol class="journal">
 {{range .Journal}}
 <li class="evenement {{.E.Type}}" id="evenement-{{.E.ID}}">
-  <p class="entete"><strong>{{.Libelle}}</strong> · {{.Heure}}{{if .Lieu}} · {{.Lieu}}{{end}}{{if .Masque}} · <span class="aide">en dehors des heures affichées</span>{{end}}</p>
+  <p class="entete"><strong>{{t .Libelle}}</strong> · {{.Heure}}{{if .Lieu}} · {{.Lieu}}{{end}}{{if .Masque}} · <span class="aide">{{t "en dehors des heures affichées"}}</span>{{end}}</p>
   {{if .E.Texte}}<p class="texte">{{.E.Texte}}</p>{{end}}
-  {{if .Photo}}{{if .E.Fichier.Recu}}<p><a href="{{$.Base}}/api/v1/fichiers/{{.E.ID}}"><img class="photo" src="{{$.Base}}/api/v1/fichiers/{{.E.ID}}" alt="Photo du journal, {{.Heure}}" loading="lazy"></a></p>
-  <p class="aide">Touchez la photo pour l'afficher en grand.</p>{{else}}<p class="aide">Photo en cours d'envoi depuis le téléphone.</p>{{end}}{{end}}
-  {{if .Vocal}}{{if .E.Fichier.Recu}}<audio controls preload="none" src="{{$.Base}}/api/v1/fichiers/{{.E.ID}}">Votre navigateur ne lit pas les notes vocales.</audio>{{else}}<p class="aide">Note vocale en cours d'envoi depuis le téléphone.</p>{{end}}{{end}}
-  {{if and .Modifiable $.D.Edition}}<details class="modifier"><summary>Modifier ou supprimer</summary>
+  {{if .Photo}}{{if .E.Fichier.Recu}}<p><a href="{{$.Base}}/api/v1/fichiers/{{.E.ID}}"><img class="photo" src="{{$.Base}}/api/v1/fichiers/{{.E.ID}}" alt="{{t "Photo du journal, %s" .Heure}}" loading="lazy"></a></p>
+  <p class="aide">{{t "Touchez la photo pour l'afficher en grand."}}</p>{{else}}<p class="aide">{{t "Photo en cours d'envoi depuis le téléphone."}}</p>{{end}}{{end}}
+  {{if .Vocal}}{{if .E.Fichier.Recu}}<audio controls preload="none" src="{{$.Base}}/api/v1/fichiers/{{.E.ID}}">{{t "Votre navigateur ne lit pas les notes vocales."}}</audio>{{else}}<p class="aide">{{t "Note vocale en cours d'envoi depuis le téléphone."}}</p>{{end}}{{end}}
+  {{if and .Modifiable $.D.Edition}}<details class="modifier"><summary>{{t "Modifier ou supprimer"}}</summary>
     <form method="post" action="{{$.Base}}/navigations/{{$.D.N.ID}}/evenements/{{.E.ID}}">
-      <label for="texte-{{.E.ID}}">Texte</label>
+      <label for="texte-{{.E.ID}}">{{t "Texte"}}</label>
       <textarea id="texte-{{.E.ID}}" name="texte" rows="3" maxlength="4000">{{if .E.Texte}}{{.E.Texte}}{{end}}</textarea>
-      <button class="secondaire" type="submit">Enregistrer le texte</button>
+      <button class="secondaire" type="submit">{{t "Enregistrer le texte"}}</button>
     </form>
     <form method="post" action="{{$.Base}}/navigations/{{$.D.N.ID}}/evenements/{{.E.ID}}/suppression">
-      <label class="case"><input type="checkbox" name="confirmation" required><span>Je confirme la suppression de cet élément{{if or .Photo .Vocal}} et de son fichier{{end}}</span></label>
-      <button class="danger" type="submit">Supprimer</button>
+      <label class="case"><input type="checkbox" name="confirmation" required><span>{{if or .Photo .Vocal}}{{t "Je confirme la suppression de cet élément et de son fichier"}}{{else}}{{t "Je confirme la suppression de cet élément"}}{{end}}</span></label>
+      <button class="danger" type="submit">{{t "Supprimer"}}</button>
     </form>
   </details>{{end}}
 </li>
 {{end}}
 </ol>
-{{else}}<p class="aide">Le journal est vide.</p>{{end}}
+{{else}}<p class="aide">{{t "Le journal est vide."}}</p>{{end}}
 </section>
 {{end}}{{end}}
 
@@ -262,14 +262,14 @@
    fenêtre ouverte par static/conduite.js, sinon (sans JavaScript) sur la
    page fin.html. */}}
 {{define "confirmer-fin"}}
-<h2 id="titre-confirmer-fin">Terminer la navigation ?</h2>
-<p>La navigation « {{.D.N.Nom}} » sera terminée : plus aucune position ni note ne pourra y être envoyée pendant la sortie.</p>
+<h2 id="titre-confirmer-fin">{{t "Terminer la navigation ?"}}</h2>
+<p>{{t "La navigation « %s » sera terminée : plus aucune position ni note ne pourra y être envoyée pendant la sortie." .D.N.Nom}}</p>
 <form class="avec-position" method="post" action="{{.Base}}/navigations/{{.D.N.ID}}/fin">
   {{template "champs-position"}}
   <input type="hidden" name="confirmation" value="oui">
   <div class="choix">
-  <button type="submit">Terminer la navigation</button>
-  <a class="bouton secondaire" href="{{.Base}}/navigations/{{.D.N.ID}}" data-fermer>Annuler</a>
+  <button type="submit">{{t "Terminer la navigation"}}</button>
+  <a class="bouton secondaire" href="{{.Base}}/navigations/{{.D.N.ID}}" data-fermer>{{t "Annuler"}}</a>
   </div>
 </form>
 {{end}}

@@ -117,7 +117,7 @@ func demarrageWeb(r *http.Request, nomNavigateur string, h time.Time) demarrageJ
 
 // donneesDuDemarrage : écran de démarrage prérempli (RG-NAV-05, RG-NAV-27,
 // RG-NAV-35) ; après une erreur, les valeurs saisies.
-func (a *app) donneesDuDemarrage(ctx context.Context, utilisateur, nom string, saisie *demarrageJSON) (donneesDemarrage, error) {
+func (a *app) donneesDuDemarrage(ctx context.Context, utilisateur, nom string, saisie *demarrageJSON, l string) (donneesDemarrage, error) {
 	var d donneesDemarrage
 	var err error
 	if d.Bateaux, err = a.bateaux(ctx, utilisateur); err != nil {
@@ -159,7 +159,7 @@ func (a *app) donneesDuDemarrage(ctx context.Context, utilisateur, nom string, s
 		return true
 	}
 	for _, m := range frequences {
-		d.Frequences = append(d.Frequences, optionFrequence{Minutes: m, Libelle: libelleFrequence(m), Choisie: m == frequence})
+		d.Frequences = append(d.Frequences, optionFrequence{Minutes: m, Libelle: frequenceDans(l, m), Choisie: m == frequence})
 	}
 	contacts, _, _, err := a.contacts(ctx, utilisateur, 0)
 	if err != nil {
@@ -194,7 +194,7 @@ func texteQuotaEpuise(q *erreurQuota) string {
 
 func (a *app) routesWebDemarrage(mux *http.ServeMux, c string) {
 	page := func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage, saisie *demarrageJSON) error {
-		dd, err := a.donneesDuDemarrage(r.Context(), s.utilisateur, d.Nom, saisie)
+		dd, err := a.donneesDuDemarrage(r.Context(), s.utilisateur, d.Nom, saisie, d.langue())
 		if err != nil {
 			return err
 		}

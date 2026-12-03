@@ -1,11 +1,11 @@
 {{template "haut" .}}
-<h1>Invitation</h1>
+<h1>{{t "Invitation"}}</h1>
 {{with .D}}
 <div class="carte">
-  <p><strong>{{.Navigateur}}</strong> vous invite à suivre ses navigations sur NautiLink.</p>
+  <p><strong>{{.Navigateur}}</strong> {{t "vous invite à suivre ses navigations sur NautiLink."}}</p>
   <form method="post" action="{{$.Base}}/invitation">
     <input type="hidden" name="jeton" value="{{.Jeton}}">
-    <button type="submit">Accepter l'invitation</button>
+    <button type="submit">{{t "Accepter l'invitation"}}</button>
   </form>
 </div>
 {{end}}

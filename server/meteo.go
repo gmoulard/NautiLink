@@ -702,6 +702,37 @@ func meteoTexteAvec(brut json.RawMessage, decalage *int, h formatHeure) string {
 	return strings.Join(parties, ", ") + " — prévision " + sourceMeteo + " pour " + h(m.HeurePrevision, decalage)
 }
 
+// meteoTexteDans : comme meteoTexteAvec, dans la langue [l] (langue.go) :
+// « Wind 12 knots from the north (0°), sea moderate (1.2 m waves),
+// pressure 1015 hPa — Météo-France forecast for … ».
+func meteoTexteDans(l string, brut json.RawMessage, decalage *int, h formatHeure) string {
+	if l != "en" || len(brut) == 0 {
+		return meteoTexteAvec(brut, decalage, h)
+	}
+	var m meteoJSON
+	if err := json.Unmarshal(brut, &m); err != nil {
+		return ""
+	}
+	if m.Indisponible {
+		return "Weather unavailable"
+	}
+	var parties []string
+	if m.VentVitesseNoeuds != nil {
+		v := "Wind " + strconv.FormatFloat(math.Round(*m.VentVitesseNoeuds), 'f', 0, 64) + " knots"
+		if m.VentDirectionDegres != nil {
+			v += " " + directionAnglaise(*m.VentDirectionDegres) + " (" + strconv.Itoa(*m.VentDirectionDegres) + "°)"
+		}
+		parties = append(parties, v)
+	}
+	if m.HauteurVaguesMetres != nil {
+		parties = append(parties, "sea "+etatMerAnglais(m.EtatMer)+" ("+strconv.FormatFloat(*m.HauteurVaguesMetres, 'f', 1, 64)+" m waves)")
+	}
+	if m.PressionHpa != nil {
+		parties = append(parties, "pressure "+strconv.FormatFloat(math.Round(*m.PressionHpa), 'f', 0, 64)+" hPa")
+	}
+	return strings.Join(parties, ", ") + " — " + sourceMeteo + " forecast for " + h(m.HeurePrevision, decalage)
+}
+
 // directionCardinale : d'où vient le vent, rose des vents à 16 directions
 // (« du nord », « d'est »).
 func directionCardinale(deg int) string {

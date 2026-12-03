@@ -1,28 +1,28 @@
 {{template "haut" .}}
 {{template "acces-haut" .}}
-<h1 id="titre-acces">Créer un compte</h1>
-{{with .D}}{{if .Invitation}}<p class="acces-sous-titre"><strong>{{.Navigateur}}</strong> vous invite à suivre ses navigations : créez votre compte NautiLink pour accepter.</p>{{end}}{{else}}<p class="acces-sous-titre">Créez votre compte NautiLink</p>{{end}}
+<h1 id="titre-acces">{{t "Créer un compte"}}</h1>
+{{with .D}}{{if .Invitation}}<p class="acces-sous-titre"><strong>{{.Navigateur}}</strong> {{t "vous invite à suivre ses navigations : créez votre compte NautiLink pour accepter."}}</p>{{end}}{{else}}<p class="acces-sous-titre">{{t "Créez votre compte NautiLink"}}</p>{{end}}
 {{template "fournisseurs" .}}
 <form method="post" action="{{.Base}}/inscription">
   <input type="hidden" name="retour" value="{{.Retour}}">
   {{with .D}}{{if .Invitation}}<input type="hidden" name="invitation" value="{{.Invitation}}">{{end}}{{end}}
-  <label class="masque" for="nom">Nom</label>
+  <label class="masque" for="nom">{{t "Nom"}}</label>
   <div class="champ-icone">
     <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c1.2-3.6 4-5 7-5s5.8 1.4 7 5"/></svg>
-    <input id="nom" name="nom" type="text" autocomplete="name" required maxlength="100" placeholder="Nom" value="{{.F.nom}}">
+    <input id="nom" name="nom" type="text" autocomplete="name" required maxlength="100" placeholder="{{t "Nom"}}" value="{{.F.nom}}">
   </div>
-  {{with .D}}{{if .Invitation}}<label class="masque" for="telephone">Téléphone</label>
+  {{with .D}}{{if .Invitation}}<label class="masque" for="telephone">{{t "Téléphone"}}</label>
   <div class="champ-icone">
     <svg class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 3.5h8v17H8z M11 17.5h2"/></svg>
-    <input id="telephone" name="telephone" type="tel" autocomplete="tel" placeholder="Téléphone (facultatif)" value="{{$.F.telephone}}">
+    <input id="telephone" name="telephone" type="tel" autocomplete="tel" placeholder="{{t "Téléphone (facultatif)"}}" value="{{$.F.telephone}}">
   </div>{{end}}{{end}}
   {{template "champ-email" .}}
   {{template "champ-mot-de-passe" "new-password"}}
-  <p class="aide">8 caractères au moins.</p>
+  <p class="aide">{{t "8 caractères au moins."}}</p>
   <label class="case"><input type="checkbox" name="avertissement" value="{{.VersionAvertissement}}" required>
-    <span>J'ai lu et j'accepte l'<a class="lien" href="{{.Avertissement}}" target="_blank" rel="noopener">avertissement : version bêta et responsabilité</a>.</span></label>
-  <button class="pleine" type="submit">Créer mon compte</button>
+    <span>{{t "J'ai lu et j'accepte l'"}}<a class="lien" href="{{.Avertissement}}" target="_blank" rel="noopener">{{t "avertissement : version bêta et responsabilité"}}</a>.</span></label>
+  <button class="pleine" type="submit">{{t "Créer mon compte"}}</button>
 </form>
-<p class="acces-pied">Déjà inscrit ? <a class="lien" href="{{.Base}}/connexion{{if .Retour}}?retour={{.Retour}}{{end}}">Se connecter</a></p>
+<p class="acces-pied">{{t "Déjà inscrit ?"}} <a class="lien" href="{{.Base}}/connexion{{if .Retour}}?retour={{.Retour}}{{end}}">{{t "Se connecter"}}</a></p>
 {{template "acces-bas" .}}
 {{template "bas" .}}

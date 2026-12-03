@@ -1,7 +1,7 @@
 {{template "haut" .}}
 {{template "acces-haut" .}}
-<h1 id="titre-acces">Se connecter</h1>
-<p class="acces-sous-titre">Accédez à votre compte NautiLink</p>
+<h1 id="titre-acces">{{t "Se connecter"}}</h1>
+<p class="acces-sous-titre">{{t "Accédez à votre compte NautiLink"}}</p>
 {{template "fournisseurs" .}}
 <form method="post" action="{{.Base}}/connexion">
   <input type="hidden" name="retour" value="{{.Retour}}">
@@ -9,13 +9,13 @@
   {{template "champ-mot-de-passe" "current-password"}}
   {{if .DemanderAvertissement}}
   <label class="case"><input type="checkbox" name="avertissement" value="{{.VersionAvertissement}}" required>
-    <span>L'avertissement a changé : j'ai lu et j'accepte la nouvelle version de l'<a class="lien" href="{{.Avertissement}}" target="_blank" rel="noopener">avertissement</a>.</span></label>
+    <span>{{t "L'avertissement a changé : j'ai lu et j'accepte la nouvelle version de l'"}}<a class="lien" href="{{.Avertissement}}" target="_blank" rel="noopener">{{t "avertissement"}}</a>.</span></label>
   {{end}}
   <label class="case"><input type="checkbox" name="rester" value="oui"{{if .F.rester}} checked{{end}}>
-    <span>Rester connecté</span></label>
-  <button class="pleine" type="submit">Se connecter</button>
+    <span>{{t "Rester connecté"}}</span></label>
+  <button class="pleine" type="submit">{{t "Se connecter"}}</button>
 </form>
-<p class="acces-lien"><a class="lien" href="{{.Base}}/mot-de-passe-oublie">Mot de passe oublié ?</a></p>
-<p class="acces-pied">Pas encore de compte ? <a class="lien" href="{{.Base}}/inscription{{if .Retour}}?retour={{.Retour}}{{end}}">Créer un compte</a></p>
+<p class="acces-lien"><a class="lien" href="{{.Base}}/mot-de-passe-oublie">{{t "Mot de passe oublié ?"}}</a></p>
+<p class="acces-pied">{{t "Pas encore de compte ?"}} <a class="lien" href="{{.Base}}/inscription{{if .Retour}}?retour={{.Retour}}{{end}}">{{t "Créer un compte"}}</a></p>
 {{template "acces-bas" .}}
 {{template "bas" .}}

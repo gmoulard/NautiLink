@@ -65,18 +65,20 @@ type donneesNavigation struct {
 // vocales et ajouts, par le navigateur, hors corbeille (RG-JRN-06, RG-JRN-07,
 // RG-NAV-30).
 func journalPresente(evts []evenementJSON, decalage *int, modifiable bool) []ligneJournal {
-	return journalPresenteAvec(evts, decalage, modifiable, heureWeb)
+	return journalPresenteAvec(evts, decalage, modifiable, heureWeb, "fr")
 }
 
-// journalPresenteAvec : comme journalPresente, heures présentées par [h].
-func journalPresenteAvec(evts []evenementJSON, decalage *int, modifiable bool, h formatHeure) []ligneJournal {
+// journalPresenteAvec : comme journalPresente, heures présentées par [h],
+// lieux dans la langue [l] (le libellé du type reste en français : la page
+// le traduit).
+func journalPresenteAvec(evts []evenementJSON, decalage *int, modifiable bool, h formatHeure, lng string) []ligneJournal {
 	l := []ligneJournal{}
 	for _, e := range evts {
 		j := ligneJournal{E: e, Libelle: libellesEvenement[e.Type], Heure: h(e.HeureAcquisition, decalage), Masque: e.Masque}
 		if e.Position != nil {
-			j.Lieu = lieuTexte(&lieuJSON{Nom: e.Lieu, Position: e.Position})
+			j.Lieu = lieuDans(lng, &lieuJSON{Nom: e.Lieu, Position: e.Position})
 			if e.Position.ChoisieSurCarte { // RG-WEB-05, D-212
-				j.Lieu += " (" + marqueChoisie("fr") + ")"
+				j.Lieu += " (" + marqueChoisie(lng) + ")"
 			}
 		}
 		if e.Fichier != nil {
@@ -93,8 +95,9 @@ func journalPresenteAvec(evts []evenementJSON, decalage *int, modifiable bool, h
 
 // carteDe : tracé des positions non masquées (RG-NAV-22) ; départ, arrivée
 // ou dernière position ; notes, photos et notes vocales situées ; alertes
-// SOS, même hors des heures affichées (RG-NAV-31).
-func carteDe(evts []evenementJSON, enCours bool, decalage *int, largeur, hauteur float64, avecDalles bool) *carte {
+// SOS, même hors des heures affichées (RG-NAV-31). Titres des points dans
+// la langue [l].
+func carteDe(evts []evenementJSON, enCours bool, decalage *int, largeur, hauteur float64, avecDalles bool, l string) *carte {
 	var trace, points, marques []pointCarte
 	var heures []string
 	for _, e := range evts {
@@ -102,7 +105,7 @@ func carteDe(evts []evenementJSON, enCours bool, decalage *int, largeur, hauteur
 			continue
 		}
 		h := heureWeb(e.HeureAcquisition, decalage)
-		p := pointCarte{Latitude: e.Position.Latitude, Longitude: e.Position.Longitude, Titre: libellesEvenement[e.Type] + " · " + h}
+		p := pointCarte{Latitude: e.Position.Latitude, Longitude: e.Position.Longitude, Titre: traduire(l, libellesEvenement[e.Type]) + " · " + h}
 		switch {
 		case e.Type == "sos":
 			p.Sorte = "sos"
@@ -123,10 +126,10 @@ func carteDe(evts []evenementJSON, enCours bool, decalage *int, largeur, hauteur
 	}
 	if len(trace) > 0 {
 		dep, der := trace[0], trace[len(trace)-1]
-		dep.Sorte, dep.Titre = "depart", "Départ · "+heures[0]
-		der.Sorte, der.Titre = "arrivee", "Arrivée · "+heures[len(heures)-1]
+		dep.Sorte, dep.Titre = "depart", traduire(l, "Départ")+" · "+heures[0]
+		der.Sorte, der.Titre = "arrivee", traduire(l, "Arrivée")+" · "+heures[len(heures)-1]
 		if enCours {
-			der.Sorte, der.Titre = "derniere", "Dernière position · "+heures[len(heures)-1]
+			der.Sorte, der.Titre = "derniere", traduire(l, "Dernière position")+" · "+heures[len(heures)-1]
 		}
 		points = append(points, dep, der)
 	}
@@ -135,14 +138,15 @@ func carteDe(evts []evenementJSON, enCours bool, decalage *int, largeur, hauteur
 }
 
 // donneesDeLaNavigation : tout ce qu'affichent la page et les exports CSV et
-// YAML, heures de l'Application web (heure locale seule, D-201).
-func (a *app) donneesDeLaNavigation(ctx context.Context, utilisateur, id string) (donneesNavigation, error) {
-	return a.donneesDeLaNavigationAvec(ctx, utilisateur, id, heureWeb)
+// YAML, heures de l'Application web (heure locale seule, D-201), textes
+// dans la langue [l] (« fr » pour les exports).
+func (a *app) donneesDeLaNavigation(ctx context.Context, utilisateur, id, l string) (donneesNavigation, error) {
+	return a.donneesDeLaNavigationAvec(ctx, utilisateur, id, heureWeb, l)
 }
 
 // donneesDeLaNavigationAvec : comme donneesDeLaNavigation, heures présentées
 // par [h] (heurePDF pour le PDF : heure locale puis UTC, D-151).
-func (a *app) donneesDeLaNavigationAvec(ctx context.Context, utilisateur, id string, h formatHeure) (donneesNavigation, error) {
+func (a *app) donneesDeLaNavigationAvec(ctx context.Context, utilisateur, id string, h formatHeure, l string) (donneesNavigation, error) {
 	var d donneesNavigation
 	n, role, err := a.navigationVue(ctx, utilisateur, id)
 	if err != nil {
@@ -157,20 +161,20 @@ func (a *app) donneesDeLaNavigationAvec(ctx context.Context, utilisateur, id str
 	d.Navigateur, d.EnCours, d.Corbeille = role == "navigateur", d.N.Etat == "en_cours", d.N.Etat == "corbeille"
 	d.AvecTelephone = n.appareil != ""
 	if d.Corbeille {
-		d.Suppression = dateFrancaise(*d.N.SupprimeeDefinitivementLe, n.decalage)
+		d.Suppression = dateDans(l, *d.N.SupprimeeDefinitivementLe, n.decalage)
 	}
-	if d.L, err = a.ligneDeAvec(ctx, d.N, h); err != nil {
+	if d.L, err = a.ligneDeAvec(ctx, d.N, h, l); err != nil {
 		return d, err
 	}
 	if n.destination != nil {
 		d.Destination = n.destination.Texte
 		if d.Destination == "" && n.destination.Position != nil {
-			d.Destination = coordonnees(*n.destination.Position)
+			d.Destination = coordonneesDans(l, *n.destination.Position)
 		}
 	}
-	d.Frequence = libelleFrequence(n.frequence)
+	d.Frequence = frequenceDans(l, n.frequence)
 	if d.Navigateur && d.EnCours {
-		if d.Parametres, err = a.parametresNavDe(ctx, utilisateur, n); err != nil {
+		if d.Parametres, err = a.parametresNavDe(ctx, utilisateur, n, l); err != nil {
 			return d, err
 		}
 	}
@@ -179,8 +183,8 @@ func (a *app) donneesDeLaNavigationAvec(ctx context.Context, utilisateur, id str
 		return d, err
 	}
 	d.Curseur = curseur
-	d.Journal = journalPresenteAvec(evts, n.decalage, d.Navigateur && !d.Corbeille, h)
-	d.Carte = carteDe(evts, d.EnCours, n.decalage, 800, 500, true)
+	d.Journal = journalPresenteAvec(evts, n.decalage, d.Navigateur && !d.Corbeille, h, l)
+	d.Carte = carteDe(evts, d.EnCours, n.decalage, 800, 500, true, l)
 	alertes, err := a.alertes(ctx, utilisateur, "", n.id)
 	if err != nil {
 		return d, err
@@ -189,9 +193,9 @@ func (a *app) donneesDeLaNavigationAvec(ctx context.Context, utilisateur, id str
 		al := alertes[i]
 		la := ligneAlerte{A: al, Heure: h(al.HeureDeclenchement, n.decalage), HorsNavigation: n.masque(al.HeureDeclenchement)}
 		if al.Position != nil {
-			la.Lieu = coordonnees(*al.Position)
+			la.Lieu = coordonneesDans(l, *al.Position)
 			if al.Position.ChoisieSurCarte {
-				la.Lieu += " (" + marqueChoisie("fr") + ")"
+				la.Lieu += " (" + marqueChoisie(l) + ")"
 			}
 		}
 		d.Alertes = append(d.Alertes, la)
@@ -217,7 +221,7 @@ func origineSeulement(w http.ResponseWriter) {
 
 func (a *app) routesWebNavigations(mux *http.ServeMux, c string) {
 	mux.HandleFunc("GET "+c+"/navigations/{id}", a.web(true, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
-		n, err := a.donneesDeLaNavigation(r.Context(), s.utilisateur, r.PathValue("id"))
+		n, err := a.donneesDeLaNavigation(r.Context(), s.utilisateur, r.PathValue("id"), d.langue())
 		if err != nil {
 			return err
 		}
@@ -232,7 +236,7 @@ func (a *app) routesWebNavigations(mux *http.ServeMux, c string) {
 		if _, err := a.navigationModifiable(r.Context(), s.utilisateur, r.PathValue("id")); err != nil {
 			return err
 		}
-		n, err := a.donneesDeLaNavigation(r.Context(), s.utilisateur, r.PathValue("id"))
+		n, err := a.donneesDeLaNavigation(r.Context(), s.utilisateur, r.PathValue("id"), d.langue())
 		if err != nil {
 			return err
 		}
@@ -262,7 +266,7 @@ func (a *app) routesWebNavigations(mux *http.ServeMux, c string) {
 			w.WriteHeader(http.StatusNoContent)
 			return nil
 		}
-		nav, err := a.donneesDeLaNavigation(r.Context(), s.utilisateur, n.id)
+		nav, err := a.donneesDeLaNavigation(r.Context(), s.utilisateur, n.id, d.langue())
 		if err != nil {
 			return err
 		}

@@ -37,6 +37,10 @@ func libelleFrequence(m int) string {
 	return pluriel(m, "minute", "minutes")
 }
 
+func init() {
+	messages["langue"] = "Langue enregistrée."
+}
+
 // pageParametres : page « Paramètres », aussi rendue après un fond d'écran
 // refusé.
 func (a *app) pageParametres(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
@@ -46,7 +50,7 @@ func (a *app) pageParametres(w http.ResponseWriter, r *http.Request, s *session,
 	}
 	donnees := donneesParametres{P: p, FondPerso: d.FondPerso}
 	for _, m := range frequences {
-		donnees.Frequences = append(donnees.Frequences, choixFrequence{m, libelleFrequence(m),
+		donnees.Frequences = append(donnees.Frequences, choixFrequence{m, frequenceDans(d.langue(), m),
 			p.FrequenceParDefaut != nil && *p.FrequenceParDefaut == m})
 	}
 	d.Titre, d.D = "Paramètres", donnees
@@ -76,6 +80,19 @@ func (a *app) routesWebParametres(mux *http.ServeMux, c string) {
 			return page(w, r, s, d)
 		}
 		http.Redirect(w, r, c+"/parametres?ok=parametres", http.StatusSeeOther)
+		return nil
+	}))
+	// Choix « Langue » (RG-PRM-03, D-231) : la langue du compte, la même que
+	// dans « Mon compte » ; la page suivante s'affiche dans cette langue.
+	mux.HandleFunc("POST "+c+"/parametres/langue", a.web(true, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
+		if _, err := a.modifierProfil(r.Context(), s.utilisateur, champs{"langue": enJSON(r.FormValue("langue"))}); err != nil {
+			if d.Erreur, err = messageErreur(err); err != nil {
+				return err
+			}
+			w.WriteHeader(http.StatusUnprocessableEntity)
+			return page(w, r, s, d)
+		}
+		http.Redirect(w, r, c+"/parametres?ok=langue", http.StatusSeeOther)
 		return nil
 	}))
 }

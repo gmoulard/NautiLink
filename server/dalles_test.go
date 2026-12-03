@@ -59,7 +59,7 @@ func fauxServeurDalles(t *testing.T) (*fournisseurDalles, *atomic.Int32, *atomic
 // de la carte, gardées en mémoire ; client identifié ; sans serveur, rien.
 func TestComposerFond(t *testing.T) {
 	f, appels, agent := fauxServeurDalles(t)
-	c := carteDe(journalEssai(), false, nil, 499, 300, true)
+	c := carteDe(journalEssai(), false, nil, 499, 300, true, "fr")
 	j := f.composer(context.Background(), c)
 	img, err := jpeg.Decode(bytes.NewReader(j))
 	if err != nil {

@@ -14,7 +14,7 @@ func TestIncidentPresente(t *testing.T) {
 	inc := evenementEssai("i1", "incident", t0.Add(time.Hour), 47.66, -3.43)
 	inc.Texte = &texte
 	evts := []evenementJSON{evenementEssai("e1", "debut", t0, 47.70, -3.40), inc}
-	c := carteDe(evts, true, nil, 800, 500, false)
+	c := carteDe(evts, true, nil, 800, 500, false, "fr")
 	trouve := false
 	for _, p := range c.Points {
 		trouve = trouve || p.Sorte == "incident"

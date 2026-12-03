@@ -14,14 +14,10 @@ import (
 
 // fonctionsPages : petites aides des gabarits.
 var fonctionsPages = template.FuncMap{
-	// nombre : 12.5 → « 12,5 » ; absent → vide.
-	"nombre": func(n *float64) string {
-		if n == nil {
-			return ""
-		}
-		return strings.Replace(strconv.FormatFloat(*n, 'f', -1, 64), ".", ",", 1)
-	},
-	"oui": func(b *bool) bool { return b != nil && *b },
+	// nombre : 12.5 → « 12,5 » ; absent → vide ; remplacé par la version
+	// de la langue des pages (fonctionsLangue).
+	"nombre": func(n *float64) string { return nombreDans("fr", n) },
+	"oui":    func(b *bool) bool { return b != nil && *b },
 	// ligne : une navigation du tableau de bord et le chemin des liens.
 	"ligne": func(base string, l ligneNav) struct {
 		Base string
@@ -45,6 +41,13 @@ var fonctionsPages = template.FuncMap{
 		}
 		return t.In(zoneParis()).Format("02/01/2006 15:04")
 	},
+	// entier : nombre facultatif, 0 s'il est absent.
+	"entier": func(n *int) int {
+		if n == nil {
+			return 0
+		}
+		return *n
+	},
 	"deref": func(s *string) string {
 		if s == nil {
 			return ""
@@ -53,7 +56,8 @@ var fonctionsPages = template.FuncMap{
 	},
 }
 
-// Application web (D-147) : pages servies par le serveur, en français, sans
+// Application web (D-147) : pages servies par le serveur, en français ou en
+// anglais (langue.go, D-231), sans
 // JavaScript sauf la mise à jour en direct de la page d'une navigation
 // (web_navigations.go) : inscription, connexion, compte, tableau de bord.
 // Elle appelle les mêmes fonctions que l'API.
@@ -61,6 +65,7 @@ var fonctionsPages = template.FuncMap{
 // donneesPage : données communes à toutes les pages.
 type donneesPage struct {
 	Titre, Base            string
+	Langue                 string // « fr » ou « en » : langue des pages (langue.go, RG-PRM-03)
 	Version                construction
 	Avertissement          string
 	VersionAvertissement   string
@@ -91,6 +96,19 @@ var messages = map[string]string{
 	"renvoyee":        "Nouvelle invitation envoyée, valable un mois.",
 }
 
+// langue : « fr » ou « en » (français si la page n'en a pas reçu).
+func (d *donneesPage) langue() string {
+	if d.Langue == "en" {
+		return "en"
+	}
+	return "fr"
+}
+
+// T : texte français traduit dans la langue de la page (langue.go).
+func (d *donneesPage) T(texte string, args ...any) string {
+	return traduire(d.langue(), texte, args...)
+}
+
 type pageWeb func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error
 
 // rubriqueDe : entrée du menu à laquelle appartient une page, d'après le
@@ -114,7 +132,7 @@ func rubriqueDe(chemin string) string {
 // cookie de session prolongé.
 func (a *app) web(connecte bool, p pageWeb) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		d := &donneesPage{Base: a.cfg.Chemin, Version: constructionServeur(), Avertissement: adresseAvertissement,
+		d := &donneesPage{Base: a.cfg.Chemin, Langue: langueNavigateur(r), Version: constructionServeur(), Avertissement: adresseAvertissement,
 			VersionAvertissement: versionAvertissement, Message: messages[r.URL.Query().Get("ok")], F: map[string]string{},
 			Rubrique: rubriqueDe(strings.TrimPrefix(r.URL.Path, a.cfg.Chemin))}
 		d.ConnexionGoogle, d.ConnexionApple = a.fournisseursWeb["google"] != nil, a.fournisseursWeb["apple"] != nil
@@ -125,7 +143,7 @@ func (a *app) web(connecte bool, p pageWeb) http.HandlerFunc {
 			return
 		}
 		if r.Method == http.MethodPost && memeOrigine(r) != nil {
-			http.Error(w, "requête refusée", http.StatusForbidden)
+			http.Error(w, traduire(d.Langue, "requête refusée"), http.StatusForbidden)
 			return
 		}
 		r.Body = http.MaxBytesReader(w, r.Body, 12<<20)
@@ -146,6 +164,9 @@ func (a *app) web(connecte bool, p pageWeb) http.HandlerFunc {
 					return
 				}
 				d.Connecte, d.Nom, d.EmailVerifie = true, p.Nom, p.EmailVerifie
+				if p.Langue == "fr" || p.Langue == "en" {
+					d.Langue = p.Langue // langue du compte (RG-PRM-03, D-231)
+				}
 				// Administrateur (RG-ADM-07) : lien vers l'espace administrateur,
 				// qui garde sa propre connexion (RG-WEB-03, RG-ADM-01).
 				d.Admin = p.EmailVerifie && a.estAdmin(p.Email)
@@ -166,10 +187,14 @@ func (a *app) web(connecte bool, p pageWeb) http.HandlerFunc {
 	}
 }
 
+// rendre : page dans la langue de [d] ; titre, message et erreur, composés
+// en français par le serveur, traduits par le catalogue (langue.go).
 func (a *app) rendre(w http.ResponseWriter, nom string, d *donneesPage) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.Header().Set("Content-Language", d.langue())
 	w.Header().Set("Cache-Control", "no-store")
-	if err := pages.ExecuteTemplate(w, nom, d); err != nil {
+	d.Titre, d.Message, d.Erreur = d.T(d.Titre), d.T(d.Message), d.T(d.Erreur)
+	if err := pagesDe(d.langue()).ExecuteTemplate(w, nom, d); err != nil {
 		log.Printf("page %s : %v", nom, err)
 	}
 }
