@@ -18,7 +18,7 @@ import (
 
 // Essais avec PostgreSQL : base désignée par NAUTILINK_BASE_TEST (vidée à
 // chaque essai, jamais une base réelle), par exemple celle de
-// compose.test.yaml ou le service PostgreSQL du workflow « Serveur ».
+// compose.test.yaml ou le service PostgreSQL du workflow « webSite ».
 // Sans cette variable, ces essais sont sautés.
 
 type courrierEssai struct {

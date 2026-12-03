@@ -8,7 +8,7 @@ import "fmt"
 //	-ldflags "-X main.version=0.0.1 -X main.build=12 -X main.commit=<sha>"
 //
 // version vient de server/VERSION ; build est le numéro d'exécution du
-// workflow « Serveur » ; commit est le SHA complet construit.
+// workflow « webSite » ; commit est le SHA complet construit.
 var (
 	version = "dev"
 	build   = "local"

@@ -2,7 +2,7 @@
 ///
 /// - `--dart-define=NAUTILINK_MODE=demo|reel` : démonstration (données
 ///   d'exemple, rien n'est envoyé ; par défaut, pour le site et le workflow
-///   « Site GitHub Pages ») ou vraie application branchée sur le serveur.
+///   « vitrine ») ou vraie application branchée sur le serveur.
 /// - `--dart-define=NAUTILINK_API=<adresse>` : point d'entrée de l'API
 ///   (08-architecture.md §4), sans `/v1` final.
 library;

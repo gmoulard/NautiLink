@@ -625,7 +625,7 @@ class _BoutonRouge extends StatelessWidget {
 }
 
 /// Version, build et commit de l'application (D-128, docs/09-versions.md),
-/// fournis par le workflow « Site GitHub Pages » (`--dart-define=NAUTILINK_VERSION=…`,
+/// fournis par le workflows « AppAndroidAPK » et « AppIphoneIPA » (`--dart-define=NAUTILINK_VERSION=…`,
 /// `NAUTILINK_BUILD`, `NAUTILINK_COMMIT`) ; vides en construction locale.
 const String buildVersion = String.fromEnvironment('NAUTILINK_VERSION');
 const String buildNumber = String.fromEnvironment('NAUTILINK_BUILD');
