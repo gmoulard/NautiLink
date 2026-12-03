@@ -25,7 +25,7 @@ Pendant la bêta, aucun paiement n'est demandé à personne, mais le quota gratu
 ```mermaid
 flowchart TD
   A[Voit l'annonce<br/>réseaux, forum, club, site] --> B[nautilink.org/#offre-beta]
-  B --> C[Installe l'application<br/>#installer]
+  B --> C[Installe l'application<br/>Releases GitHub]
   C --> D[Crée son compte<br/>et confirme son adresse]
   D --> E[Écrit à nautilink@nautilink.org<br/>objet « Offre bêta »]
   E --> F{Places restantes ?}
@@ -107,7 +107,7 @@ Pas d'engagement de durée, pas de paiement.
 
 **Comment participer**
 
-1. Installez l'application depuis https://nautilink.org/#installer
+1. Installez l'application depuis https://github.com/gmoulard/nautilink/releases/latest
 2. Créez votre compte dans l'application et confirmez votre adresse e-mail.
 3. Écrivez à **nautilink@nautilink.org**, objet « Offre bêta », avec l'adresse e-mail de votre compte.
 

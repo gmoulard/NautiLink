@@ -35,7 +35,7 @@ Pas de publication sur Google Play ; l'application iPhone est en préparation po
 
 ## Télécharger et installer l'application mobile
 
-L'application NautiLink pour Android et iPhone n'est pas encore sur Google Play ni sur l'App Store. Chaque construction de la vraie application (branchée sur le serveur de production) est publiée dans les [Releases GitHub](https://github.com/gmoulard/nautilink/releases) du dépôt ([D-228](docs/07-decisions.md#d-228)) ; la plus récente est marquée « Latest ».
+L'application NautiLink pour Android et iPhone n'est pas encore sur Google Play ni sur l'App Store. Chaque nouvelle version du code de la vraie application (branchée sur le serveur de production) est publiée dans les [Releases GitHub](https://github.com/gmoulard/nautilink/releases) du dépôt ([D-228](docs/07-decisions.md#d-228)) ; la plus récente est marquée « Latest ».
 
 | Fichier | Adresse stable (dernière version) |
 |---|---|

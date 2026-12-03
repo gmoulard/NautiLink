@@ -351,7 +351,7 @@ export NAUTILINK_KEYSTORE=/chemin/vers/nautilink-production.jks
 export NAUTILINK_KEYSTORE_PASSWORD='…'   # mot de passe du fichier
 export NAUTILINK_KEY_ALIAS=nautilink
 VERSION=$(sed -n 's/^version: *\([^+]*\).*/\1/p' pubspec.yaml)
-BUILD=1000   # plus grand que tout code de version déjà envoyé à Google Play
+BUILD=$(git rev-list --count HEAD)   # comme les workflows (D-217) ; dépôt cloné en entier
 flutter build appbundle --release --build-number=$BUILD \
   --dart-define=NAUTILINK_MODE=reel \
   --dart-define=NAUTILINK_VERSION=$VERSION \
@@ -359,7 +359,7 @@ flutter build appbundle --release --build-number=$BUILD \
   --dart-define=NAUTILINK_COMMIT=$(git rev-parse HEAD)
 ```
 
-Fichier produit : `app/build/app/outputs/bundle/release/app-release.aab`. Sans la variable `NAUTILINK_KEYSTORE`, l'AAB est signé avec la clé de débogage et la Play Console le refuse. Ce sont les mêmes définitions que l'APK du workflow (`DEFINES` de `.github/workflows/pages.yml`) ; le workflow prend comme numéro de build son numéro d'exécution, d'où la proposition de partir de 1000 pour ne jamais retomber sur un numéro déjà pris.
+Fichier produit : `app/build/app/outputs/bundle/release/app-release.aab`. Sans la variable `NAUTILINK_KEYSTORE`, l'AAB est signé avec la clé de débogage et la Play Console le refuse. Ce sont les mêmes définitions que l'APK du workflow (`DEFINES` de `.github/workflows/AppAndroidAPK.yml`) ; `BUILD` est le build de l'APK du même commit, le nombre de commits de `main` (`git rev-list --count HEAD`, [D-217](../07-decisions.md#d-217)), qui ne fait que croître : un numéro déjà pris ne revient pas.
 
 ## 14. Créer l'application dans la Play Console
 
