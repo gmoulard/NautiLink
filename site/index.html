@@ -6,13 +6,26 @@
 <title>NautiLink</title>
 <meta name="description" content="NautiLink, le compagnon connecté du navigateur : partagez votre position en mer avec vos proches, tenez votre journal de bord, déclenchez une alerte SOS. Version bêta.">
 <link rel="icon" href="assets/logo-nautilink.png">
+<link rel="alternate" hreflang="fr" href="https://nautilink.org/">
+<link rel="alternate" hreflang="en" href="https://nautilink.org/en/">
+<script>
+// Langue (RG-PRM-09, D-231) : à la première visite, navigateur Internet qui n'est pas en français → version anglaise ;
+// ensuite, le choix fait avec le lien « English » / « Français » (gardé dans ce navigateur) l'emporte.
+(() => { try {
+  const choix = localStorage.getItem("nautilink-langue");
+  const nav = (navigator.languages && navigator.languages[0]) || navigator.language || "fr";
+  if (choix === "en" || (!choix && !/^fr/i.test(nav))) location.replace("en/" + location.hash);
+} catch (e) {} })();
+</script>
 <!-- Site vitrine sur une seule page à sections (D-192) : les anciennes pages (telecharger.html, abonnement.html,
      securite.html, faq.html, a-propos.html, avertissement.html) renvoient à leur section.
      Mise en page du site (D-161) : style.css ; mémo sécurité en mer : memo.css.
      Les sections entre les commentaires « memo:debut » et « memo:fin » (mémo et avertissement) sont aussi copiées
      dans l'application mobile par app/outils/copier-memo.sh (RG-SOS-22) : elles ne doivent dépendre
      ni de style.css ni des images du site.
-     Section « Avertissement » : texte copié de docs/textes/avertissement-beta.md (source de référence). -->
+     Section « Avertissement » : texte copié de docs/textes/avertissement-beta.md (source de référence).
+     Version anglaise : site/en/index.html (RG-PRM-09, D-231), mêmes sections et mêmes ancres ; toute modification
+     de cette page se reporte dans la version anglaise dans le même commit. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=JetBrains+Mono:wght@500&display=swap">
@@ -35,6 +48,7 @@
       <a href="#securite">Sécurité en mer</a>
       <a href="#a-propos">À propos</a>
       <a href="#confidentialite">Confidentialité</a>
+      <a href="en/" hreflang="en" lang="en" data-langue="en">English</a>
       <a class="button" href="#installer"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 3h2v9.6l3.3-3.3 1.4 1.4-5.7 5.7-5.7-5.7 1.4-1.4 3.3 3.3zM4 18h16v2H4z"/></svg>Utiliser</a>
     </nav>
   </div>
@@ -770,7 +784,7 @@
 </div>
 <footer>
   <div class="wrap">
-    <p><b>NautiLink</b> · Your sea, your safety, your story. · <a href="#accueil">Accueil</a> · <a href="#avertissement">Avertissement</a> · <a href="#confidentialite">Confidentialité</a> · <a href="https://github.com/gmoulard/NautiLink">Code source sur GitHub</a></p>
+    <p><b>NautiLink</b> · Your sea, your safety, your story. · <a href="#accueil">Accueil</a> · <a href="#avertissement">Avertissement</a> · <a href="#confidentialite">Confidentialité</a> · <a href="en/" hreflang="en" lang="en" data-langue="en">English</a> · <a href="https://github.com/gmoulard/NautiLink">Code source sur GitHub</a></p>
     <p class="commit">Tous droits réservés · <a href="https://github.com/gmoulard/NautiLink">https://github.com/gmoulard/NautiLink</a> · V@VERSION@ · build @BUILD@ · commit <a href="https://github.com/gmoulard/NautiLink/commit/@COMMIT@">@COMMIT_COURT@</a></p>
   </div>
 </footer>
@@ -796,6 +810,10 @@
   window.addEventListener("hashchange", marquer);
   marquer();
 })();
+// Langue choisie avec le lien : gardée dans ce navigateur (RG-PRM-09).
+document.querySelectorAll("a[data-langue]").forEach(a => a.addEventListener("click", () => {
+  try { localStorage.setItem("nautilink-langue", a.dataset.langue); } catch (e) {}
+}));
 </script>
 </body>
 </html>

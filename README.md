@@ -80,7 +80,7 @@ Le fichier `SHA256SUMS.txt` de chaque release donne l'empreinte SHA-256 de chacu
 |-----------|---------|------------------------|
 | Serveur (API, Application web, espace administrateur) | 0.2.49 (API 0.2.14) | `api/sante` lisible depuis une autre page (onglet « Versions » de la documentation technique) ; avant : Application web : boutons « SOS - Mayday » et « PAN - Incident » (page de l'incident), page « Que faire maintenant » après un SOS ; avant : e-mails en HTML de RG-NOT-10, titres « Nautilink - <bateau> - <date> », e-mail d'incident aux amis |
 | Application mobile (Android, iPhone) | 0.5.23 | Écran de navigation : un seul chronomètre, « Dernier envoi hh:mm, prochain prévu hh:mm » ; avant : écran « Que faire maintenant » après chaque SOS |
-| Site de présentation | 0.0.17 | Contact de l'offre bêta : `contact@nautilink.org` (D-230) ; avant : plus de téléchargement de l'APK et de l'IPA ni de démonstration (Releases GitHub, D-228) ; avant : offre bêta : 20 abonnements de 10 ans offerts |
+| Site de présentation | 0.0.18 | Version anglaise sous `/en/`, accueil et mémo (RG-PRM-09, D-231) ; avant : contact de l'offre bêta `contact@nautilink.org` (D-230) de l'APK et de l'IPA ni de démonstration (Releases GitHub, D-228) ; avant : offre bêta : 20 abonnements de 10 ans offerts |
 | Démonstration V0 | 0.0.1 (figée, plus publiée, D-228) | Première démonstration, figée au commit `8ac9c1a` |
 
 Compatibilité entre ces versions et historique : [docs/09-versions.md](docs/09-versions.md).
