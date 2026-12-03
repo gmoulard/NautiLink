@@ -1070,12 +1070,6 @@ abstract class AppLocalizations {
   /// **'Depuis le début'**
   String get sinceStart;
 
-  /// No description provided for @sinceLastSend.
-  ///
-  /// In fr, this message translates to:
-  /// **'Depuis le dernier envoi position'**
-  String get sinceLastSend;
-
   /// No description provided for @sendPosition.
   ///
   /// In fr, this message translates to:
@@ -1957,11 +1951,11 @@ abstract class AppLocalizations {
   /// **'Refusé par le serveur : {message}'**
   String voyageRefused(String message);
 
-  /// No description provided for @nextAutoPosition.
+  /// No description provided for @lastAndNextPosition.
   ///
   /// In fr, this message translates to:
-  /// **'Prochaine position automatique : {time}'**
-  String nextAutoPosition(String time);
+  /// **'Dernier envoi {last}, prochain prévu {next}'**
+  String lastAndNextPosition(String last, String next);
 
   /// No description provided for @sendRefused.
   ///

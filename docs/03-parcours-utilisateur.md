@@ -36,7 +36,7 @@ Le parcours est décrit pour Android. Sur iPhone, il est identique sans aucun SM
 
 ### 3.2 Pendant la navigation
 
-L'écran affiche le temps depuis le début et le temps depuis le dernier envoi (RG-NAV-10).
+L'écran affiche le temps depuis le début, puis l'heure de la dernière position reçue par le serveur et celle de la prochaine position automatique : « Dernier envoi hh:mm, prochain prévu hh:mm » (RG-NAV-10).
 
 **Envoyer une position** : « Envoyer position » → position acquise → SMS aux destinataires si prévu → envoi au serveur → résultat affiché, par exemple « Position envoyée » (RG-COM-03).
 

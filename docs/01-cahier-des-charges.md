@@ -98,7 +98,7 @@ Si le quota est épuisé sans abonnement, le démarrage est refusé avec l'expli
 
 ### 5.4 Écran de navigation en cours
 
-- deux chronomètres : « Depuis le début », « Depuis le dernier envoi position » (RG-NAV-10) ;
+- un chronomètre « Depuis le début », puis « Dernier envoi hh:mm, prochain prévu hh:mm » : dernière position reçue par le serveur et prochaine position automatique (RG-NAV-10) ;
 - lien « Météo marine » vers la recherche de Météo-France sur la commune la plus proche (RG-NAV-37) ;
 - **Envoyer position** : position manuelle, SMS si prévu, envoi au serveur, résultat affiché (RG-COM-03, RG-SMS-04) ;
 - **NOTE** : note écrite (RG-JRN-02) ;

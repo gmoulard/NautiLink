@@ -315,7 +315,6 @@ class NavigationScreen extends StatefulWidget {
 
 class _NavigationScreenState extends State<NavigationScreen> {
   Timer? ticker;
-  DateTime lastSend = DateTime.now();
 
   @override
   void initState() {
@@ -329,10 +328,9 @@ class _NavigationScreenState extends State<NavigationScreen> {
     super.dispose();
   }
 
-  /// Envoi réussi : remet le chronomètre à zéro (RG-NAV-10) et affiche le
-  /// résultat par circuit dans une fenêtre (RG-COM-03).
+  /// Envoi réussi : affiche le résultat par circuit dans une fenêtre
+  /// (RG-COM-03).
   Future<void> sent(String what) async {
-    setState(() => lastSend = DateTime.now());
     final state = AppScope.of(context);
     final l = AppLocalizations.of(context);
     final sms = state.smsEnabled ? l.smsPrefilled : l.smsDisabled;
@@ -432,23 +430,8 @@ class _NavigationScreenState extends State<NavigationScreen> {
               child: ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Chrono(
-                          label: l.sinceStart,
-                          value: fmtClock(v.duration),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Chrono(
-                          label: l.sinceLastSend,
-                          value: fmtClock(DateTime.now().difference(lastSend)),
-                        ),
-                      ),
-                    ],
-                  ),
+                  // RG-NAV-10, D-229 : un seul chronomètre.
+                  Chrono(label: l.sinceStart, value: fmtClock(v.duration)),
                   const SizedBox(height: 16),
                   FilledButton.icon(
                     icon: const Icon(Icons.my_location),

@@ -204,9 +204,20 @@ void main() {
         sms.preremplis.where((p) => p.$1.contains('+33612345678')),
         isEmpty,
       );
-      // Écran de navigation : chronomètres réunis, météo, « Envoyer position ».
+      // Écran de navigation : un seul chronomètre (D-229), dernier envoi et
+      // prochain prévu, météo, « Envoyer position ».
       expect(find.text('Depuis le début'), findsOneWidget);
-      expect(find.text('Depuis le dernier envoi position'), findsOneWidget);
+      expect(find.text('Depuis le dernier envoi position'), findsNothing);
+      expect(
+        find.byWidgetPredicate(
+          (w) =>
+              w is Text &&
+              RegExp(
+                r'^Dernier envoi \d\d:\d\d, prochain prévu \d\d:\d\d$',
+              ).hasMatch(w.data ?? ''),
+        ),
+        findsOneWidget,
+      );
       expect(find.byKey(const Key('weather-link')), findsOneWidget);
       expect(find.text('Envoyer position'), findsOneWidget);
       for (final b in ['NOTE', 'Photo', 'Vocal']) {

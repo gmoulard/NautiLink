@@ -561,9 +561,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get sinceStart => 'Depuis le début';
 
   @override
-  String get sinceLastSend => 'Depuis le dernier envoi position';
-
-  @override
   String get sendPosition => 'Envoyer position';
 
   @override
@@ -1108,8 +1105,8 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String nextAutoPosition(String time) {
-    return 'Prochaine position automatique : $time';
+  String lastAndNextPosition(String last, String next) {
+    return 'Dernier envoi $last, prochain prévu $next';
   }
 
   @override

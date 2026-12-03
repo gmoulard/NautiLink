@@ -82,7 +82,10 @@ void main() {
       expect((debut['position'] as Map)['latitude'], 47.38);
       expect(gps.demandes, 1); // autorisation demandée à l'écran (RG-AND-02)
 
-      expect(n.dernierEnvoi, isNotNull); // chronomètre remis à zéro (RG-NAV-10)
+      // Avant la première position, le début compte comme dernier envoi
+      // (RG-NAV-10, D-229).
+      expect(n.dernierePosition, isNull);
+      expect(n.dernierEnvoi, n.debut);
       expect(d.navigationEnCours?.id, n.id);
       await Future<void>.delayed(Duration.zero);
       await d.actualiser();
@@ -144,7 +147,7 @@ void main() {
       serveur.coupe = true;
       final n = await demarrer(d);
       expect(d.navigationEnCours?.id, n.id);
-      expect(n.dernierEnvoi, isNull);
+      expect(n.dernierEnvoi, n.debut);
       expect(await d.envois.enAttente(), 1);
 
       // Fermeture forcée : la navigation reste en cours (RG-NAV-12).
@@ -157,7 +160,7 @@ void main() {
       await d2.file.relancer();
       expect(serveur.elements.single.$1, 'demarrage');
       expect(await d2.envois.enAttente(), 0);
-      expect(d2.conduite.enCours?.dernierEnvoi, isNotNull);
+      expect(d2.conduite.enCours?.dernierEnvoi, n.debut);
     });
 
     test('démarrage hors connexion refusé à sa réception : message gardé sur l\'écran de navigation (D-140)', () async {
@@ -280,6 +283,7 @@ void main() {
       expect((e['position'] as Map)['heureAcquisition'], heureRfc3339(heure));
       expect(c.enCours!.journal.last.type, 'position_automatique');
       expect(c.prochaineAutomatique, heure.add(const Duration(hours: 1)));
+      expect(c.enCours!.dernierEnvoi, heure); // RG-NAV-10, D-229
     });
 
     test(
@@ -484,6 +488,35 @@ void main() {
       expect(e['type'], 'position_manuelle');
       expect(e['gpsDisponible'], isTrue);
       expect((e['position'] as Map)['longitude'], -2.95);
+    });
+
+    test('« Dernier envoi » : dernière position reçue par le serveur, manuelle comprise ; ni note ni position en file (RG-NAV-10, D-229)', () async {
+      final d = await enNavigation();
+      final n = d.conduite.enCours!;
+      expect(n.dernierEnvoi, n.debut);
+
+      heure = heure.add(const Duration(minutes: 10));
+      expect((await d.conduite.positionManuelle()).recu, isTrue);
+      await Future<void>.delayed(Duration.zero);
+      final manuelle = heure;
+      expect(d.conduite.enCours!.dernierEnvoi, manuelle);
+
+      heure = heure.add(const Duration(minutes: 5));
+      expect((await d.conduite.note('Grain')).recu, isTrue);
+      await Future<void>.delayed(Duration.zero);
+      expect(d.conduite.enCours!.dernierEnvoi, manuelle); // la note ne compte pas
+
+      // Hors connexion : la position gardée en file ne compte pas.
+      serveur.coupe = true;
+      heure = heure.add(const Duration(minutes: 5));
+      expect((await d.conduite.positionManuelle()).recu, isFalse);
+      expect(d.conduite.enCours!.dernierEnvoi, manuelle);
+
+      serveur.coupe = false;
+      await d.file.relancer();
+      await Future<void>.delayed(Duration.zero);
+      expect(d.conduite.enCours!.dernierEnvoi, heure);
+      expect(d.conduite.enCours!.versJson()['dernierePosition'], isNotNull);
     });
 
     test(

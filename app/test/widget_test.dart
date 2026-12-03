@@ -258,17 +258,15 @@ void main() {
         () => Future<void>.delayed(const Duration(milliseconds: 2100)),
       );
       await tester.pump(const Duration(seconds: 1));
-      expect(find.text('00:00:02'), findsNWidgets(2));
+      expect(find.text('00:00:02'), findsOneWidget); // un seul chronomètre (D-229)
 
-      // RG-COM-03 et RG-NAV-10.
+      // RG-COM-03.
       await tester.tap(find.text('NOTE'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'Tout va bien');
       await tester.tap(find.text('Valider l\'envoi'));
       await tester.pumpAndSettle();
       expect(find.text('Note envoyée'), findsOneWidget);
-      expect(find.text('00:00:02'), findsOneWidget);
-      expect(find.text('00:00:00'), findsOneWidget);
       await tester.tap(find.text('OK'));
       await tester.pumpAndSettle();
 

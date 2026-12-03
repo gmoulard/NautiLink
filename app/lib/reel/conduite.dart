@@ -89,7 +89,7 @@ class NavigationLocale {
     this.parametres,
     List<EvenementLocal>? journal,
     this.derniereAutomatique,
-    this.dernierEnvoi,
+    this.dernierePosition,
     this.refus,
     this.continuerLe,
     this.rejointe = false,
@@ -173,8 +173,14 @@ class NavigationLocale {
   /// Heure de la dernière position automatique enregistrée (RG-GPS-03).
   DateTime? derniereAutomatique;
 
-  /// Dernier envoi reçu par le serveur (chronomètre, RG-NAV-10).
-  DateTime? dernierEnvoi;
+  /// Heure d'acquisition de la dernière position (automatique ou
+  /// manuelle) reçue par le serveur ; une position encore en file ne compte
+  /// pas (RG-NAV-10, D-229).
+  DateTime? dernierePosition;
+
+  /// « Dernier envoi » de l'écran de navigation (RG-NAV-10, D-229) : la
+  /// dernière position reçue par le serveur, sinon l'heure du début.
+  DateTime get dernierEnvoi => dernierePosition ?? debut;
 
   /// Message du serveur qui a refusé cette navigation ou ses envois
   /// (démarrage refusé après coup, clôture automatique : D-140, RG-ECO-12).
@@ -201,7 +207,9 @@ class NavigationLocale {
     'derniereAutomatique': derniereAutomatique == null
         ? null
         : heureRfc3339(derniereAutomatique!),
-    'dernierEnvoi': dernierEnvoi == null ? null : heureRfc3339(dernierEnvoi!),
+    'dernierePosition': dernierePosition == null
+        ? null
+        : heureRfc3339(dernierePosition!),
     'refus': refus,
     'continuerLe': continuerLe == null ? null : heureRfc3339(continuerLe!),
     if (rejointe) 'rejointe': true,
@@ -249,7 +257,7 @@ class NavigationLocale {
           ?EvenementLocal.depuisJson(e),
       ],
       derniereAutomatique: _h(j['derniereAutomatique']),
-      dernierEnvoi: _h(j['dernierEnvoi']),
+      dernierePosition: _h(j['dernierePosition']),
       refus: j['refus'] as String?,
       continuerLe: _h(j['continuerLe']),
       rejointe: j['rejointe'] == true,
@@ -752,32 +760,57 @@ class ConduiteNavigation extends ChangeNotifier {
       'fichier': ?fichier,
       'origine': origine,
     });
-    n.journal.add(
-      EvenementLocal(
-        id: e['id'] as String,
-        type: type,
-        heure: heure,
-        position: position,
-        texte: texte,
-        dureeSecondes: dureeSecondes,
-      ),
+    final local = EvenementLocal(
+      id: e['id'] as String,
+      type: type,
+      heure: heure,
+      position: position,
+      texte: texte,
+      dureeSecondes: dureeSecondes,
     );
+    n.journal.add(local);
+    // Reçu par le serveur avant d'être inscrit au journal du téléphone.
+    if (_recusAvantJournal.remove(local.id)) _positionRecue(n, local);
     await _garder();
     _notifier();
     return 'evenement:${e['id']}';
   }
 
-  /// Chronomètre du dernier envoi : remis à zéro par tout envoi de cette
-  /// navigation reçu par le serveur (RG-NAV-10).
+  /// Événements reçus par le serveur avant leur inscription au journal.
+  final _recusAvantJournal = <String>{};
+
+  /// « Dernier envoi » (RG-NAV-10, D-229) : position automatique ou
+  /// manuelle de cette navigation reçue par le serveur. Les notes, photos,
+  /// notes vocales et SMS ne comptent pas.
   void _envoiReussi(EnvoiReussi e) {
     final n = _nav;
-    // « Rejoindre » n'est pas un envoi de la navigation (RG-NAV-39).
-    if (n == null || e.navigationId != n.id || e.operation == 'rejoindre') {
+    if (n == null || e.navigationId != n.id || e.operation != 'evenement') {
       return;
     }
-    n.dernierEnvoi = maintenant;
-    unawaited(_garder());
-    _notifier();
+    EvenementLocal? local;
+    for (final j in n.journal) {
+      if (j.id == e.id) local = j;
+    }
+    if (local == null) {
+      _recusAvantJournal.add(e.id);
+      return;
+    }
+    if (_positionRecue(n, local)) {
+      unawaited(_garder());
+      _notifier();
+    }
+  }
+
+  /// Retient l'heure de [e] si c'est une position plus récente que la
+  /// dernière reçue ; rend vrai si elle change.
+  bool _positionRecue(NavigationLocale n, EvenementLocal e) {
+    if (e.type != 'position_automatique' && e.type != 'position_manuelle') {
+      return false;
+    }
+    final d = n.dernierePosition;
+    if (d != null && !e.heure.isAfter(d)) return false;
+    n.dernierePosition = e.heure;
+    return true;
   }
 
   /// Démarre une navigation (RG-NAV-08) : heure de début, acquisition d'une
@@ -869,7 +902,6 @@ class ConduiteNavigation extends ChangeNotifier {
           position: position,
         ),
       ],
-      dernierEnvoi: etat.recu ? maintenant : null,
     );
     _nav = n;
     await _garder();

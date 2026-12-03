@@ -1485,20 +1485,17 @@ class _NavigationReelScreenState extends State<NavigationReelScreen> {
                             title: Text(l.voyageRefused(refus)),
                           ),
                         ),
-                      // RG-NAV-10, Q-102 : les deux chronomètres dans la même
-                      // zone ; le second remis à zéro par tout envoi reçu.
-                      Chronos(
-                        depuisDebut: maintenant.difference(n.debut),
-                        depuisDernierEnvoi: maintenant.difference(
-                          n.dernierEnvoi ?? n.debut,
-                        ),
-                      ),
+                      // RG-NAV-10, D-229 : un seul chronomètre.
+                      Chronos(depuisDebut: maintenant.difference(n.debut)),
                       if (refus == null &&
                           depot.conduite.prochaineAutomatique != null) ...[
                         const SizedBox(height: 8),
-                        // RG-GPS-03 : positions automatiques à la fréquence choisie.
+                        // RG-NAV-10, D-229 : dernière position reçue par le
+                        // serveur (sinon le début) et prochaine position
+                        // automatique (RG-GPS-03), en heure locale.
                         Text(
-                          l.nextAutoPosition(
+                          l.lastAndNextPosition(
+                            fmtTime(n.dernierEnvoi),
                             fmtTime(depot.conduite.prochaineAutomatique!),
                           ),
                           key: const Key('next-auto-position'),
@@ -1658,18 +1655,12 @@ class BoutonCompact extends StatelessWidget {
   );
 }
 
-/// Les deux chronomètres de l'écran de navigation dans une même zone
-/// (RG-NAV-10, Q-102) : en grand, « Depuis le début » ; dessous, plus petit,
-/// « Depuis le dernier envoi position ».
+/// Le chronomètre de l'écran de navigation (RG-NAV-10, D-229) :
+/// « Depuis le début ».
 class Chronos extends StatelessWidget {
-  const Chronos({
-    super.key,
-    required this.depuisDebut,
-    required this.depuisDernierEnvoi,
-  });
+  const Chronos({super.key, required this.depuisDebut});
 
   final Duration depuisDebut;
-  final Duration depuisDernierEnvoi;
 
   @override
   Widget build(BuildContext context) {
@@ -1688,18 +1679,6 @@ class Chronos extends StatelessWidget {
               style: const TextStyle(
                 fontFamily: kMonoFont,
                 fontSize: 34,
-                fontWeight: FontWeight.w600,
-                fontFeatures: chiffres,
-              ),
-            ),
-            const Divider(height: 16),
-            Text(l.sinceLastSend, style: petit),
-            Text(
-              fmtClock(depuisDernierEnvoi),
-              key: const Key('since-last-send'),
-              style: const TextStyle(
-                fontFamily: kMonoFont,
-                fontSize: 20,
                 fontWeight: FontWeight.w600,
                 fontFeatures: chiffres,
               ),
