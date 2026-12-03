@@ -217,7 +217,7 @@ func (a *app) routesWebJournal(mux *http.ServeMux, c string) {
 		if d.Erreur, err = messageErreur(err); err != nil {
 			return err
 		}
-		nav, err := a.donneesDeLaNavigation(r.Context(), s.utilisateur, r.PathValue("id"))
+		nav, err := a.donneesDeLaNavigation(r.Context(), s.utilisateur, r.PathValue("id"), d.langue())
 		if err != nil {
 			return err
 		}

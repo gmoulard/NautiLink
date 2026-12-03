@@ -44,7 +44,7 @@ func (a *app) routesWebCorbeille(mux *http.ServeMux, c string) {
 		}
 		lignes := []ligneCorbeille{}
 		for _, n := range l {
-			lignes = append(lignes, ligneCorbeille{N: n, Debut: heureWeb(n.Debut, n.decalage), Definitive: dateFrancaise(*n.SupprimeeDefinitivementLe, n.decalage)})
+			lignes = append(lignes, ligneCorbeille{N: n, Debut: heureWeb(n.Debut, n.decalage), Definitive: dateDans(d.langue(), *n.SupprimeeDefinitivementLe, n.decalage)})
 		}
 		d.Titre, d.D = "Corbeille", lignes
 		a.rendre(w, "corbeille.html", d)

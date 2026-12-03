@@ -211,7 +211,7 @@ func exportYAML(d donneesNavigation) []byte {
 func (a *app) routesWebExports(mux *http.ServeMux, c string) {
 	export := func(extension, typeMedia string, produire func(donneesNavigation) []byte) {
 		mux.HandleFunc("GET "+c+"/navigations/{id}/"+extension, a.web(true, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
-			nav, err := a.donneesDeLaNavigation(r.Context(), s.utilisateur, r.PathValue("id"))
+			nav, err := a.donneesDeLaNavigation(r.Context(), s.utilisateur, r.PathValue("id"), "fr")
 			if err != nil {
 				return err
 			}

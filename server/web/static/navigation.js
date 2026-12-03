@@ -71,9 +71,10 @@
         }
         noter(reponse);
         if (annonce) {
+          var anglais = document.documentElement.lang === "en"; // D-231
           annonce.textContent = zone.getAttribute("data-etat") === "en_cours"
-            ? "Page mise à jour à " + heure() + "."
-            : "La navigation est terminée.";
+            ? (anglais ? "Page updated at " : "Page mise à jour à ") + heure() + "."
+            : (anglais ? "The trip is over." : "La navigation est terminée.");
         }
       });
     }).catch(function () { return null; }).then(plusTard);

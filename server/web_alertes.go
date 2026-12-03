@@ -75,7 +75,7 @@ type ligneHistoriqueSos struct {
 
 // historiqueSos : alertes visibles de l'utilisateur, de la plus récente à
 // la plus ancienne, avec le bateau, le navigateur et le fuseau de chacune.
-func (a *app) historiqueSos(ctx context.Context, utilisateur string) ([]ligneHistoriqueSos, error) {
+func (a *app) historiqueSos(ctx context.Context, utilisateur, lng string) ([]ligneHistoriqueSos, error) {
 	l, err := a.alertes(ctx, utilisateur, "", "")
 	if err != nil {
 		return nil, err
@@ -103,7 +103,7 @@ func (a *app) historiqueSos(ctx context.Context, utilisateur string) ([]ligneHis
 			h.Nature = "GPS indisponible, aucune position connue"
 		}
 		if al.Position != nil {
-			h.Position = coordonnees(*al.Position) + ", " + heureWeb(al.Position.HeureAcquisition, decalage)
+			h.Position = coordonneesDans(lng, *al.Position) + ", " + heureWeb(al.Position.HeureAcquisition, decalage)
 		}
 		for _, s := range al.Sms {
 			h.Sms = append(h.Sms, ligneSms{Telephone: s.Telephone, Statut: libellesStatutSms[s.Statut], Second: s.Rang > 1})
@@ -121,7 +121,7 @@ type donneesAssistance struct {
 
 func (a *app) routesWebAlertes(mux *http.ServeMux, c string) {
 	mux.HandleFunc("GET "+c+"/alertes-sos", a.web(true, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
-		l, err := a.historiqueSos(r.Context(), s.utilisateur)
+		l, err := a.historiqueSos(r.Context(), s.utilisateur, d.langue())
 		if err != nil {
 			return err
 		}
@@ -130,12 +130,13 @@ func (a *app) routesWebAlertes(mux *http.ServeMux, c string) {
 		return nil
 	}))
 	// Page « Comment se désabonner » (RG-NOT-10, D-224), ouverte sans
-	// connexion depuis le lien de chaque e-mail ; en anglais avec ?langue=en.
+	// connexion depuis le lien de chaque e-mail : dans la langue de la page,
+	// ou celle de ?langue=en (lien des e-mails en anglais) ou ?langue=fr.
 	mux.HandleFunc("GET "+c+"/desabonnement", a.web(false, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
-		d.Titre, d.D = "Comment se désabonner", "fr"
-		if r.URL.Query().Get("langue") == "en" {
-			d.Titre, d.D = "How to unsubscribe", "en"
+		if l := r.URL.Query().Get("langue"); l == "en" || l == "fr" {
+			d.Langue = l
 		}
+		d.Titre = "Comment se désabonner"
 		a.rendre(w, "desabonnement.html", d)
 		return nil
 	}))
@@ -146,7 +147,7 @@ func (a *app) routesWebAlertes(mux *http.ServeMux, c string) {
 		}
 		d.Titre = "Assistance"
 		d.D = donneesAssistance{Equipe: adresseEquipe, Memo: adresseMemo, Profil: p,
-			AccepteLe: dateFrancaise(p.AvertissementAccepteLe, nil)}
+			AccepteLe: dateDans(d.langue(), p.AvertissementAccepteLe, nil)}
 		a.rendre(w, "assistance.html", d)
 		return nil
 	}))

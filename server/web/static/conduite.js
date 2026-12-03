@@ -25,9 +25,20 @@
     return ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
   }
 
+  // Langue de la page (<html lang>, D-231) : textes en français ou en
+  // anglais.
+  var anglais = document.documentElement.lang === "en";
+  function tr(fr, en) { return anglais ? en : fr; }
+
   // Causes de l'absence de position (RG-WEB-05), mêmes textes que
-  // messageCause de web_conduite.go.
-  var causes = {
+  // messageCause de web_conduite.go (et leur traduction, langue_textes.go).
+  var causes = anglais ? {
+    refusee: "Location denied for this site: allow it in your web browser's site settings.",
+    systeme: "Position not found: the location of your phone or computer is probably turned off; turn it on in its settings.",
+    delai: "Timed out: your position was not found in time.",
+    http: "Page opened over insecure http: the web browser does not give the position. Open the address over https.",
+    absente: "Your web browser does not give a position."
+  } : {
     refusee: "Localisation refusée pour ce site : autorisez-la dans les réglages du site de votre navigateur Internet.",
     systeme: "Position introuvable : la localisation de votre téléphone ou de votre ordinateur est sans doute coupée ; activez-la dans ses réglages.",
     delai: "Délai dépassé : votre position n'a pas été trouvée à temps.",
@@ -176,7 +187,7 @@
     if (!zone) { return; }
     var c = zone.querySelector("[data-cause]");
     if (c) {
-      c.textContent = (causes[erreur] || causes.absente) + " Vous pouvez choisir la position sur la carte.";
+      c.textContent = (causes[erreur] || causes.absente) + tr(" Vous pouvez choisir la position sur la carte.", " You can choose the position on the map.");
       c.hidden = false;
     }
     zone.hidden = false;
@@ -217,7 +228,7 @@
       }
       ev.preventDefault();
       var etat = form.querySelector("[data-etat-position]");
-      if (etat) { etat.textContent = "Recherche de votre position…"; }
+      if (etat) { etat.textContent = tr("Recherche de votre position…", "Finding your position…"); }
       Array.prototype.forEach.call(form.querySelectorAll("button[type=submit]"), function (b) { b.disabled = true; });
       localiser(function (p, erreur) {
         var v = remplir({}, p);
@@ -236,7 +247,7 @@
           return;
         }
         if (etat && erreur) {
-          etat.textContent = causes[erreur] + " Envoi sans position.";
+          etat.textContent = causes[erreur] + tr(" Envoi sans position.", " Sending without a position.");
         }
         form.setAttribute("data-pret", "oui");
         form.submit();
@@ -257,7 +268,8 @@
       var la = debut.querySelector('[data-champ="latitude"]').value, lo = debut.querySelector('[data-champ="longitude"]').value;
       var c = debut.querySelector("[data-cause]");
       if (la === "" || lo === "") {
-        c.textContent = "Touchez la carte ou indiquez la latitude et la longitude de votre position.";
+        c.textContent = tr("Touchez la carte ou indiquez la latitude et la longitude de votre position.",
+          "Touch the map or enter the latitude and longitude of your position.");
         return;
       }
       champ(formDebut, "latitude").value = la;
@@ -336,7 +348,9 @@
   function envoyer() {
     localiser(function (p, erreur) {
       if (!p) {
-        annoncer(causes[erreur] + (erreur === "refusee" || erreur === "http" ? " Aucune position automatique n'est envoyée." : " Nouvel essai au prochain envoi."));
+        annoncer(causes[erreur] + (erreur === "refusee" || erreur === "http"
+          ? tr(" Aucune position automatique n'est envoyée.", " No automatic position is sent.")
+          : tr(" Nouvel essai au prochain envoi.", " New try at the next sending.")));
         return;
       }
       var v = remplir({ type: "position_automatique" }, p);
@@ -344,15 +358,16 @@
       Object.keys(v).forEach(function (nom) { corps.set(nom, v[nom]); });
       window.fetch(auto.getAttribute("data-adresse"), { method: "POST", credentials: "same-origin", body: corps }).then(function (r) {
         if (r.status === 204) {
-          annoncer("Dernière position automatique envoyée à " + heure() + ".");
+          annoncer(tr("Dernière position automatique envoyée à ", "Last automatic position sent at ") + heure() + ".");
         } else if (r.status === 409 || r.status === 403 || r.status === 404) {
           window.clearInterval(minuterie);
-          annoncer("Positions automatiques arrêtées.");
+          annoncer(tr("Positions automatiques arrêtées.", "Automatic positions stopped."));
         } else {
-          annoncer("Position non envoyée à " + heure() + " : nouvel essai au prochain envoi.");
+          annoncer(tr("Position non envoyée à ", "Position not sent at ") + heure() + tr(" : nouvel essai au prochain envoi.", ": new try at the next sending."));
         }
       }).catch(function () {
-        annoncer("Position non envoyée à " + heure() + " (pas de connexion) : nouvel essai au prochain envoi.");
+        annoncer(tr("Position non envoyée à ", "Position not sent at ") + heure() +
+          tr(" (pas de connexion) : nouvel essai au prochain envoi.", " (no connection): new try at the next sending."));
       });
     });
   }
@@ -368,8 +383,10 @@
     minutes = m;
     window.clearInterval(minuterie);
     minuterie = window.setInterval(envoyer, minutes * 60000);
-    var h = m % 1440 === 0 ? m / 1440 + (m === 1440 ? " jour" : " jours") : m % 60 === 0 ? m / 60 + (m === 60 ? " heure" : " heures") : m + (m === 1 ? " minute" : " minutes");
+    var h = m % 1440 === 0 ? m / 1440 + (m === 1440 ? tr(" jour", " day") : tr(" jours", " days"))
+      : m % 60 === 0 ? m / 60 + (m === 60 ? tr(" heure", " hour") : tr(" heures", " hours"))
+      : m + (m === 1 ? " minute" : " minutes");
     texte = texte.replace(/\([^)]*\)/, "(" + h + ")");
-    annoncer("Fréquence changée : " + h + ".");
+    annoncer(tr("Fréquence changée : ", "Frequency changed: ") + h + ".");
   });
 }());

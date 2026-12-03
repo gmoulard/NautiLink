@@ -1031,7 +1031,9 @@ func modeleAvarie(bateau string) string { return "Avarie sur " + bateau + " : " 
 // texte modèle (RG-SOS-02, RG-JRN-11, D-211).
 func sansModele(t *string, modele string) *string {
 	t = texteOuNul(t)
-	if t != nil && *t == strings.TrimSpace(modele) {
+	// Modèle français ou anglais (application mobile ou pages en anglais,
+	// langue.go).
+	if t != nil && (*t == strings.TrimSpace(modele) || *t == strings.TrimSpace(enAnglais(modele))) {
 		return nil
 	}
 	return t

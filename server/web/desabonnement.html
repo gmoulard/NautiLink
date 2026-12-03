@@ -1,5 +1,5 @@
 {{template "haut" .}}
-{{if eq .D "en"}}
+{{if eq .Langue "en"}}
 <h1>How to unsubscribe</h1>
 <div class="carte">
 <h2>You have a NautiLink account</h2>
@@ -15,7 +15,7 @@
   <li>forgotten password.</li>
 </ul>
 <p>The skipper always receives a copy of the e-mails sent about their trips, and the trace of their trips: these e-mails cannot be turned off either.</p>
-<p><a class="lien" href="{{.Base}}/desabonnement">Version française</a></p>
+<p><a class="lien" href="{{.Base}}/desabonnement?langue=fr" lang="fr">Version française</a></p>
 </div>
 {{else}}
 <h1>Comment se désabonner</h1>
@@ -33,7 +33,7 @@
   <li>le mot de passe oublié.</li>
 </ul>
 <p>Le navigateur reçoit toujours la copie des e-mails envoyés pour ses navigations et la trace de ses navigations : ces e-mails ne se coupent pas non plus.</p>
-<p><a class="lien" href="{{.Base}}/desabonnement?langue=en">English version</a></p>
+<p><a class="lien" href="{{.Base}}/desabonnement?langue=en" lang="en">English version</a></p>
 </div>
 {{end}}
 {{template "bas" .}}

@@ -3,15 +3,12 @@ package main
 import (
 	"embed"
 	"encoding/json"
-	"html/template"
 	"io/fs"
 	"net/http"
 )
 
 //go:embed web
 var fichiersWeb embed.FS
-
-var pages = template.Must(template.New("").Funcs(fonctionsPages).ParseFS(fichiersWeb, "web/*.html", "web/admin/*.html"))
 
 // nouveauRouteur : tout est servi sous cfg.Chemin (ex. /nautilink), car
 // pi-appliance publie le service sous https://vdl.moulard.org/nautilink/

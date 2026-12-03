@@ -83,10 +83,7 @@ func langueDe(demandee string, r *http.Request) string {
 	if demandee == "fr" || demandee == "en" {
 		return demandee
 	}
-	if strings.HasPrefix(strings.ToLower(strings.TrimSpace(r.Header.Get("Accept-Language"))), "en") {
-		return "en"
-	}
-	return "fr"
+	return langueNavigateur(r)
 }
 
 func estDoublon(err error) bool {

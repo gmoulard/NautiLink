@@ -1,44 +1,40 @@
 {{template "haut" .}}
-<h1>Mon compte</h1>
+<h1>{{t "Mon compte"}}</h1>
 {{with .D}}
 <div class="carte">
 <form method="post" action="{{$.Base}}/compte">
-  <p>Adresse e-mail : <strong>{{.Email}}</strong>{{if not .EmailVerifie}} (pas encore confirmée){{end}}</p>
-  <label for="nom">Nom</label>
+  <p>{{t "Adresse e-mail"}}{{t " :"}} <strong>{{.Email}}</strong>{{if not .EmailVerifie}} {{t "(pas encore confirmée)"}}{{end}}</p>
+  <label for="nom">{{t "Nom"}}</label>
   <input id="nom" name="nom" type="text" autocomplete="name" required maxlength="100" value="{{.Nom}}">
-  <label for="telephone">Téléphone</label>
+  <label for="telephone">{{t "Téléphone"}}</label>
   <input id="telephone" name="telephone" type="tel" autocomplete="tel" value="{{if .Telephone}}{{.Telephone}}{{end}}">
-  <p class="aide">Au format international, par exemple +33 6 12 34 56 78. Il reçoit la copie de vos SMS.</p>
+  <p class="aide">{{t "Au format international, par exemple +33 6 12 34 56 78. Il reçoit la copie de vos SMS."}}</p>
   <label class="case"><input type="checkbox" name="recevoirSms" {{if .RecevoirSms}}checked{{end}}>
-    <span>Recevoir les SMS des navigations que je suis</span></label>
-  <label for="langue">Langue</label>
-  <select id="langue" name="langue">
-    <option value="fr" {{if eq .Langue "fr"}}selected{{end}}>Français</option>
-    <option value="en" {{if eq .Langue "en"}}selected{{end}}>English</option>
-  </select>
-  <h2 style="margin-top:20px">Quand je suis une navigation</h2>
-  <p class="aide">Ces réglages valent pour tous les navigateurs que vous suivez. Les alertes SOS et les alertes de retard arrivent toujours.</p>
-  <label class="case"><input type="checkbox" name="emailsDebut" {{if .EmailsDebut}}checked{{end}}><span>E-mail au début d'une navigation</span></label>
-  <p class="aide">Notifications sur le téléphone :</p>
-  <label class="case"><input type="checkbox" name="pushDebut" {{if .Push.Debut}}checked{{end}}><span>Début de navigation</span></label>
-  <label class="case"><input type="checkbox" name="pushFin" {{if .Push.Fin}}checked{{end}}><span>Fin de navigation</span></label>
-  <label class="case"><input type="checkbox" name="pushPhoto" {{if .Push.Photo}}checked{{end}}><span>Nouvelle photo</span></label>
-  <button type="submit">Enregistrer</button>
+    <span>{{t "Recevoir les SMS des navigations que je suis"}}</span></label>
+  {{template "choix-langue" .Langue}}
+  <h2 style="margin-top:20px">{{t "Quand je suis une navigation"}}</h2>
+  <p class="aide">{{t "Ces réglages valent pour tous les navigateurs que vous suivez. Les alertes SOS et les alertes de retard arrivent toujours."}}</p>
+  <label class="case"><input type="checkbox" name="emailsDebut" {{if .EmailsDebut}}checked{{end}}><span>{{t "E-mail au début d'une navigation"}}</span></label>
+  <p class="aide">{{t "Notifications sur le téléphone :"}}</p>
+  <label class="case"><input type="checkbox" name="pushDebut" {{if .Push.Debut}}checked{{end}}><span>{{t "Début de navigation"}}</span></label>
+  <label class="case"><input type="checkbox" name="pushFin" {{if .Push.Fin}}checked{{end}}><span>{{t "Fin de navigation"}}</span></label>
+  <label class="case"><input type="checkbox" name="pushPhoto" {{if .Push.Photo}}checked{{end}}><span>{{t "Nouvelle photo"}}</span></label>
+  <button type="submit">{{t "Enregistrer"}}</button>
 </form>
 </div>
 <div class="carte" id="suppression">
-<h2>Supprimer mon compte</h2>
-<p>Votre compte est supprimé tout de suite et définitivement, avec vos bateaux, vos navigations, vos journaux de bord, vos photos, vos notes vocales, vos amis et les accès donnés et reçus. Vos amis ne voient plus vos navigations. Rien ne peut être récupéré.</p>
-<p>Votre abonnement est perdu, sans remboursement. Les sauvegardes du serveur s'en vident sous 30 jours.</p>
+<h2>{{t "Supprimer mon compte"}}</h2>
+<p>{{t "Votre compte est supprimé tout de suite et définitivement, avec vos bateaux, vos navigations, vos journaux de bord, vos photos, vos notes vocales, vos amis et les accès donnés et reçus. Vos amis ne voient plus vos navigations. Rien ne peut être récupéré."}}</p>
+<p>{{t "Votre abonnement est perdu, sans remboursement. Les sauvegardes du serveur s'en vident sous 30 jours."}}</p>
 {{if .AvecMotDePasse}}
 <form method="post" action="{{$.Base}}/compte/suppression">
-  <label for="motdepasse-suppression">Mot de passe</label>
+  <label for="motdepasse-suppression">{{t "Mot de passe"}}</label>
   <input id="motdepasse-suppression" name="motdepasse" type="password" autocomplete="current-password" required>
-  <label class="case"><input type="checkbox" name="confirmation" value="oui" required><span>Je veux supprimer mon compte et toutes ses données</span></label>
-  <button class="danger" type="submit">Supprimer mon compte</button>
+  <label class="case"><input type="checkbox" name="confirmation" value="oui" required><span>{{t "Je veux supprimer mon compte et toutes ses données"}}</span></label>
+  <button class="danger" type="submit">{{t "Supprimer mon compte"}}</button>
 </form>
 {{else}}
-<p class="aide">Votre compte n'a pas de mot de passe : supprimez-le depuis l'application mobile, en confirmant avec Google ou Apple.</p>
+<p class="aide">{{t "Votre compte n'a pas de mot de passe : supprimez-le depuis l'application mobile, en confirmant avec Google ou Apple."}}</p>
 {{end}}
 </div>
 {{end}}

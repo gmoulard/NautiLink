@@ -1,8 +1,8 @@
 {{template "haut" .}}
-<h1>Bienvenue sur NautiLink</h1>
+<h1>{{t "Bienvenue sur NautiLink"}}</h1>
 <div class="carte">
-  <p>Suivez vos navigations, tenez votre journal de bord et prévenez vos proches en cas de besoin.</p>
-  <p><a class="bouton" href="{{.Base}}/inscription">Créer un compte</a></p>
-  <p>Déjà inscrit ? <a class="lien" href="{{.Base}}/connexion">Se connecter</a></p>
+  <p>{{t "Suivez vos navigations, tenez votre journal de bord et prévenez vos proches en cas de besoin."}}</p>
+  <p><a class="bouton" href="{{.Base}}/inscription">{{t "Créer un compte"}}</a></p>
+  <p>{{t "Déjà inscrit ?"}} <a class="lien" href="{{.Base}}/connexion">{{t "Se connecter"}}</a></p>
 </div>
 {{template "bas" .}}

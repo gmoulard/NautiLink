@@ -4,31 +4,31 @@
 <div class="carte">
 <form method="post" action="{{$.Base}}/contacts/{{.Saisie.ID}}">
   {{template "champs-contact" .Saisie}}
-  <button type="submit">Enregistrer</button>
+  <button type="submit">{{t "Enregistrer"}}</button>
 </form>
 </div>
 {{if .Invitations}}
 <div class="carte">
-<h2>Invitation</h2>
+<h2>{{t "Invitation"}}</h2>
 {{range .Invitations}}{{if eq .Etat "envoyee"}}
-  {{if eq .Canal "email"}}{{if .NonEnvoyee}}<p>Invitation non envoyée : l'e-mail à {{deref .Email}} n'est pas encore parti, nouvel essai chaque minute pendant 24 heures.</p>
-  {{else}}<p>Invitation envoyée par e-mail à {{deref .Email}} le {{.CreeeLe.Format "02/01/2006"}}, pas encore acceptée, valable jusqu'au {{.ExpireLe.Format "02/01/2006"}}.</p>{{end}}
-  {{else}}<p>Transmettez ce lien d'invitation à {{deref .Telephone}}, par SMS ou autrement :</p>
+  {{if eq .Canal "email"}}{{if .NonEnvoyee}}<p>{{t "Invitation non envoyée : l'e-mail à %s n'est pas encore parti, nouvel essai chaque minute pendant 24 heures." (deref .Email)}}</p>
+  {{else}}<p>{{t "Invitation envoyée par e-mail à %s le %s, pas encore acceptée, valable jusqu'au %s." (deref .Email) (dateCourte .CreeeLe) (dateCourte .ExpireLe)}}</p>{{end}}
+  {{else}}<p>{{t "Transmettez ce lien d'invitation à %s, par SMS ou autrement :" (deref .Telephone)}}</p>
   <p><code class="lien-invitation">{{.Lien}}</code></p>
-  <p>Lien valable jusqu'au {{.ExpireLe.Format "02/01/2006"}}.</p>{{end}}
-  <form class="enligne" method="post" action="{{$.Base}}/invitations/{{.ID}}/annulation"><button class="secondaire" type="submit">Annuler l'invitation</button></form>
-{{else if eq .Etat "expiree"}}<p>Invitation du {{.CreeeLe.Format "02/01/2006"}} expirée le {{.ExpireLe.Format "02/01/2006"}}, sans avoir été acceptée.</p>
-{{else if eq .Etat "acceptee"}}<p>Invitation acceptée.</p>{{end}}{{end}}
+  <p>{{t "Lien valable jusqu'au %s." (dateCourte .ExpireLe)}}</p>{{end}}
+  <form class="enligne" method="post" action="{{$.Base}}/invitations/{{.ID}}/annulation"><button class="secondaire" type="submit">{{t "Annuler l'invitation"}}</button></form>
+{{else if eq .Etat "expiree"}}<p>{{t "Invitation du %s expirée le %s, sans avoir été acceptée." (dateCourte .CreeeLe) (dateCourte .ExpireLe)}}</p>
+{{else if eq .Etat "acceptee"}}<p>{{t "Invitation acceptée."}}</p>{{end}}{{end}}
   {{if and $.D.Saisie.Invite (not $.D.Saisie.UtilisateurID) (or (eq $.D.Saisie.EtatInvitation "envoyee") (eq $.D.Saisie.EtatInvitation "expiree"))}}
-  <form class="enligne" method="post" action="{{$.Base}}/contacts/{{$.D.Saisie.ID}}/renvoi"><button class="secondaire" type="submit">Renvoyer l'invitation</button></form>{{end}}
+  <form class="enligne" method="post" action="{{$.Base}}/contacts/{{$.D.Saisie.ID}}/renvoi"><button class="secondaire" type="submit">{{t "Renvoyer l'invitation"}}</button></form>{{end}}
 </div>
 {{end}}
 <div class="carte">
 <form method="post" action="{{$.Base}}/contacts/{{.Saisie.ID}}/suppression">
-  <p>Supprimer ce contact lui retire aussi l'accès à vos navigations.</p>
-  <button class="danger" type="submit">Supprimer le contact</button>
+  <p>{{t "Supprimer ce contact lui retire aussi l'accès à vos navigations."}}</p>
+  <button class="danger" type="submit">{{t "Supprimer le contact"}}</button>
 </form>
 </div>
-<p><a class="lien" href="{{$.Base}}/contacts">Retour aux contacts</a></p>
+<p><a class="lien" href="{{$.Base}}/contacts">{{t "Retour aux contacts"}}</a></p>
 {{end}}
 {{template "bas" .}}

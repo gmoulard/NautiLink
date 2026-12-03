@@ -118,7 +118,11 @@ func millesTexte(metres float64) string {
 // (RG-PRM-07), en UTC si son fuseau est inconnu ; « en cours » sans fin ;
 // « vers » la destination, sinon le lieu d'arrivée ; en tête, le numéro de
 // la navigation pour son bateau (« n° 3 · », RG-NAV-40).
-func titreLog(n navigationJSON) string {
+func titreLog(n navigationJSON) string { return titreLogDans("fr", n) }
+
+// titreLogDans : comme titreLog, dans la langue [l] (« 26-Nov-26
+// 14:00-18:00 7 miles to Toulon », langue.go).
+func titreLogDans(l string, n navigationJSON) string {
 	zone, utc := time.UTC, " UTC"
 	if n.decalage != nil {
 		zone, utc = time.FixedZone("", *n.decalage*60), ""
@@ -126,21 +130,25 @@ func titreLog(n navigationJSON) string {
 	d := n.Debut.In(zone)
 	s := ""
 	if n.Numero > 0 {
-		s = "n° " + strconv.Itoa(n.Numero) + " · "
+		s = enLangue(l, "n° ", "No. ") + strconv.Itoa(n.Numero) + " · "
 	}
-	s += deuxChiffres(d.Day()) + "-" + moisCourts[d.Month()-1] + "-" + d.Format("06") + " " + d.Format("15:04") + "-"
+	mois := moisCourts[d.Month()-1]
+	if l == "en" {
+		mois = moisCourtsAnglais[d.Month()-1]
+	}
+	s += deuxChiffres(d.Day()) + "-" + mois + "-" + d.Format("06") + " " + d.Format("15:04") + "-"
 	if n.Fin != nil {
 		s += n.Fin.In(zone).Format("15:04") + utc
 	} else {
-		s += "en cours" + utc
+		s += enLangue(l, "en cours", "in progress") + utc
 	}
-	s += " " + millesTexte(n.DistanceMetres)
+	s += " " + millesDans(l, n.DistanceMetres)
 	vers := strings.TrimSpace(n.destinationTexte)
 	if vers == "" && n.Fin != nil {
-		vers = lieuTexte(n.LieuArrivee)
+		vers = lieuDans(l, n.LieuArrivee)
 	}
 	if vers != "" {
-		s += " vers " + vers
+		s += enLangue(l, " vers ", " to ") + vers
 	}
 	return s
 }
@@ -224,21 +232,21 @@ func (a *app) traceDe(ctx context.Context, n navigationJSON) ([]pointCarte, erro
 
 // ligneDe : présentation d'une navigation, avec l'aperçu sur le fond
 // OpenStreetMap et OpenSeaMap (D-180), heures de l'Application web.
-func (a *app) ligneDe(ctx context.Context, n navigationJSON) (ligneNav, error) {
-	return a.ligneDeAvec(ctx, n, heureWeb)
+func (a *app) ligneDe(ctx context.Context, n navigationJSON, l string) (ligneNav, error) {
+	return a.ligneDeAvec(ctx, n, heureWeb, l)
 }
 
 // ligneDeAvec : comme ligneDe, heures présentées par [h] (heurePDF pour le
-// PDF).
-func (a *app) ligneDeAvec(ctx context.Context, n navigationJSON, h formatHeure) (ligneNav, error) {
-	l := ligneNav{Titre: titreLog(n), N: n, Depart: h(n.Debut, n.decalage), LieuDepart: lieuTexte(n.LieuDepart),
-		LieuArrivee: lieuTexte(n.LieuArrivee), Duree: dureeTexte(n.DureeMinutes), Distance: distanceTexte(n.DistanceMetres)}
+// PDF), textes dans la langue [lng] (langue.go).
+func (a *app) ligneDeAvec(ctx context.Context, n navigationJSON, h formatHeure, lng string) (ligneNav, error) {
+	l := ligneNav{Titre: titreLogDans(lng, n), N: n, Depart: h(n.Debut, n.decalage), LieuDepart: lieuDans(lng, n.LieuDepart),
+		LieuArrivee: lieuDans(lng, n.LieuArrivee), Duree: dureeDans(lng, n.DureeMinutes), Distance: distanceDans(lng, n.DistanceMetres)}
 	if n.Fin != nil {
 		l.Fin = h(*n.Fin, n.decalage)
 	}
-	l.MeteoDepart, l.MeteoArrivee = meteoTexteAvec(n.MeteoDepart, n.decalage, h), meteoTexteAvec(n.MeteoArrivee, n.decalage, h)
+	l.MeteoDepart, l.MeteoArrivee = meteoTexteDans(lng, n.MeteoDepart, n.decalage, h), meteoTexteDans(lng, n.MeteoArrivee, n.decalage, h)
 	if d := n.DernierePosition; d != nil && d.Position != nil {
-		l.Derniere, l.HeureD = lieuTexte(d), h(d.Position.HeureAcquisition, n.decalage)
+		l.Derniere, l.HeureD = lieuDans(lng, d), h(d.Position.HeureAcquisition, n.decalage)
 	}
 	trace, err := a.traceDe(ctx, n)
 	if err != nil {
@@ -246,11 +254,11 @@ func (a *app) ligneDeAvec(ctx context.Context, n navigationJSON, h formatHeure) 
 	}
 	var marques []pointCarte
 	if len(trace) > 0 {
-		marques = append(marques, pointCarte{Latitude: trace[0].Latitude, Longitude: trace[0].Longitude, Sorte: "depart", Titre: "Départ"})
+		marques = append(marques, pointCarte{Latitude: trace[0].Latitude, Longitude: trace[0].Longitude, Sorte: "depart", Titre: traduire(lng, "Départ")})
 		der := trace[len(trace)-1]
-		sorte, titre := "arrivee", "Arrivée"
+		sorte, titre := "arrivee", traduire(lng, "Arrivée")
 		if n.Etat == "en_cours" {
-			sorte, titre = "derniere", "Dernière position"
+			sorte, titre = "derniere", traduire(lng, "Dernière position")
 		}
 		marques = append(marques, pointCarte{Latitude: der.Latitude, Longitude: der.Longitude, Sorte: sorte, Titre: titre})
 	}
@@ -258,10 +266,10 @@ func (a *app) ligneDeAvec(ctx context.Context, n navigationJSON, h formatHeure) 
 	return l, nil
 }
 
-func (a *app) lignesDe(ctx context.Context, navs []navigationJSON) ([]ligneNav, error) {
+func (a *app) lignesDe(ctx context.Context, navs []navigationJSON, lng string) ([]ligneNav, error) {
 	l := []ligneNav{}
 	for _, n := range navs {
-		x, err := a.ligneDe(ctx, n)
+		x, err := a.ligneDe(ctx, n, lng)
 		if err != nil {
 			return nil, err
 		}
@@ -270,8 +278,9 @@ func (a *app) lignesDe(ctx context.Context, navs []navigationJSON) ([]ligneNav, 
 	return l, nil
 }
 
-// tableauDeBord : données de la page d'accueil d'un utilisateur connecté.
-func (a *app) tableauDeBord(ctx context.Context, utilisateur, role string, decalage int) (donneesTableau, error) {
+// tableauDeBord : données de la page d'accueil d'un utilisateur connecté,
+// dans la langue [l].
+func (a *app) tableauDeBord(ctx context.Context, utilisateur, role string, decalage int, l string) (donneesTableau, error) {
 	if role != "navigateur" && role != "ami" {
 		role = ""
 	}
@@ -282,7 +291,7 @@ func (a *app) tableauDeBord(ctx context.Context, utilisateur, role string, decal
 		if err != nil {
 			return d, err
 		}
-		if d.EnCours, err = a.lignesDe(ctx, enCours); err != nil {
+		if d.EnCours, err = a.lignesDe(ctx, enCours, l); err != nil {
 			return d, err
 		}
 	}
@@ -291,7 +300,7 @@ func (a *app) tableauDeBord(ctx context.Context, utilisateur, role string, decal
 		return d, err
 	}
 	d.Suivant = suivant
-	if d.Historique, err = a.lignesDe(ctx, hist); err != nil {
+	if d.Historique, err = a.lignesDe(ctx, hist, l); err != nil {
 		return d, err
 	}
 	d.Bateaux = parBateau(d.EnCours, d.Historique)
@@ -304,7 +313,7 @@ func (a *app) pageTableau(w http.ResponseWriter, r *http.Request, s *session, d 
 		return err
 	}
 	decalage, _ := strconv.Atoi(r.URL.Query().Get("curseur"))
-	t, err := a.tableauDeBord(r.Context(), s.utilisateur, r.URL.Query().Get("role"), max(0, decalage))
+	t, err := a.tableauDeBord(r.Context(), s.utilisateur, r.URL.Query().Get("role"), max(0, decalage), d.langue())
 	if err != nil {
 		return err
 	}
@@ -312,7 +321,7 @@ func (a *app) pageTableau(w http.ResponseWriter, r *http.Request, s *session, d 
 	if err != nil {
 		return err
 	}
-	t.Quota, t.Disponible = &q, dureeTexte(q.DisponibleMinutes)
+	t.Quota, t.Disponible = &q, dureeDans(d.langue(), q.DisponibleMinutes)
 	d.Titre, d.D = "Log de nav", t
 	origineSeulement(w) // dalles des aperçus (D-180)
 	a.rendre(w, "tableau.html", d)
