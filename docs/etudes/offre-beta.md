@@ -161,8 +161,8 @@ L'équipe NautiLink
 | Point | Risque | Parade |
 |-------|--------|--------|
 | Boîte `nautilink@nautilink.org` | n'existe pas encore : les demandes seraient perdues | la créer chez OVH avant de publier ([domaine-nautilink.md](domaine-nautilink.md) § 6, TODO-7.6) ; envoyer un e-mail d'essai depuis une autre boîte |
-| Installation sur iPhone | sans l'App Store, à refaire tous les 7 jours avec un identifiant Apple gratuit (`#iphone` du site) ; testeurs iPhone découragés | prévenir dans la réponse ; publication sur l'App Store ([app-store.md](app-store.md)) |
-| Installation sur Android | fichier APK hors Google Play, autorisation « sources inconnues » | le site l'explique (`#android`) |
+| Installation sur iPhone | sans l'App Store, à refaire tous les 7 jours avec un identifiant Apple gratuit (`README.md` du dépôt, D-228) ; testeurs iPhone découragés | prévenir dans la réponse ; publication sur l'App Store ([app-store.md](app-store.md)) |
+| Installation sur Android | fichier APK hors Google Play, autorisation « sources inconnues » | le `README.md` du dépôt l'explique, section « Télécharger et installer l'application mobile » ([D-228](../07-decisions.md#d-228)) |
 | Sécurité | un testeur pourrait compter sur NautiLink comme équipement de sécurité | rappel de l'avertissement bêta dans la section et dans le message long ; acceptation de l'avertissement à la création du compte ([RG-CPT-06](../02-regles-metier.md#rg-cpt-06)) |
 | Données personnelles | e-mails des participants | gardés dans la boîte e-mail et le compte, jamais dans le dépôt ; politique de confidentialité du site (`#confidentialite`) |
 | Plus de 20 demandes le même jour | contestation de l'ordre | ordre d'arrivée des e-mails (heure de réception), dit dans l'annonce |

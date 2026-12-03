@@ -6,7 +6,7 @@ Le prototype devient la vraie application, dans le même projet ([D-127](../docs
 
 | Mode | Construction | Données |
 |------|--------------|---------|
-| Démonstration (par défaut) | `flutter build …` ou `--dart-define=NAUTILINK_MODE=demo` | données d'exemple, aucun serveur, rien n'est réellement envoyé (ni SMS, ni e-mail, ni position) ; publiée sur le site (`nautilink-demo.apk`, IPA, démonstration Web) ; sur Android : `fr.nautilink.nautilink.demo`, « NautiLink démo » |
+| Démonstration (par défaut) | `flutter build …` ou `--dart-define=NAUTILINK_MODE=demo` | données d'exemple, aucun serveur, rien n'est réellement envoyé (ni SMS, ni e-mail, ni position) ; plus publiée ([D-228](../docs/07-decisions.md#d-228)) ; sur Android : `fr.nautilink.nautilink.demo`, « NautiLink démo » |
 | Vraie application | `--dart-define=NAUTILINK_MODE=reel` | serveur central, adresse `--dart-define=NAUTILINK_API=…` (par défaut `https://vdl.moulard.org/nautilink/api`) ; publiée sur le site (`nautilink.apk`, `nautilink-ios-non-signe.ipa`, D-129) ; sur Android : `fr.nautilink.nautilink`, « NautiLink » ; sur iPhone : `org.moulard.nautilink` (D-194), aussi envoyée à App Store Connect quand les secrets Apple sont posés ([guide](../docs/etudes/app-store.md)) |
 
 La spécification fait foi : [`docs/02-regles-metier.md`](../docs/02-regles-metier.md).
@@ -35,7 +35,7 @@ La spécification fait foi : [`docs/02-regles-metier.md`](../docs/02-regles-meti
 - menu de l'accueil (TODO-5.7) : « Contacts » : une seule liste d'amis, sans case de rôle ; ajout, modification, suppression, périmètre *navigateur* ou *navigation*, invitation par e-mail ou par téléphone (lien affiché, « Envoyer par SMS » prérempli sur Android, « Copier le lien » sur iPhone : D-137), annulation, changement de périmètre, retrait ; liste gardée sur le téléphone et modifiable hors connexion, envoyée au retour (D-136) ;
 - « Paramètres » : fréquence par défaut, SMS, types de SMS, photo en MMS, synchronisés champ par champ avec le Web ; sur iPhone, mention que les SMS sont sans effet (D-137) ;
 - « Alertes SOS » (historique, statuts des SMS, e-mails ; alertes encore en file hors connexion), « Assistance » (« Écrire à l'équipe NautiLink » vers la page de suivi du projet en attendant une adresse : D-138 ; avertissement bêta ; mémo), « Quota et abonnement » (« Souscrire l'abonnement » : achat Google Play et App Store pas encore ouvert, TODO-5.8, TODO-10.6) ;
-- mémo sécurité en mer : page autonome `assets/memo/securite.html`, tirée des sections `#securite` et `#avertissement` de `site/index.html` (entre les commentaires `memo:debut` et `memo:fin`) et de `site/memo.css` par `outils/copier-memo.sh` (D-192), qui écrit la même page dans `site/memo.html`, ouverte par les liens « Mémo sécurité en mer » (D-193) (lancé par le workflow avant les essais et les constructions ; `test/memo_test.dart` échoue si la copie est périmée) ; ouvert dans l'application sur Android et iPhone, dans les deux modes, et sur le site depuis la démonstration Web (RG-SOS-22).
+- mémo sécurité en mer : page autonome `assets/memo/securite.html`, tirée des sections `#securite` et `#avertissement` de `site/index.html` (entre les commentaires `memo:debut` et `memo:fin`) et de `site/memo.css` par `outils/copier-memo.sh` (D-192), qui écrit la même page dans `site/memo.html`, ouverte par les liens « Mémo sécurité en mer » (D-193) (lancé par le workflow avant les essais et les constructions ; `test/memo_test.dart` échoue si la copie est périmée) ; ouvert dans l'application sur Android et iPhone, dans les deux modes (RG-SOS-22).
 
 ## Services externes : réglages de construction
 
@@ -52,7 +52,7 @@ Sans ces réglages : boutons Google et Apple désactivés, aucune notification p
 
 ## Ce que montre la démonstration
 
-La démonstration V0 est terminée ([D-144](../docs/07-decisions.md#d-144)) : le site la publie toujours telle qu'au commit `8ac9c1a` (version 0.0.1), reconstruite depuis ce commit par les workflows « AppAndroidAPK » (APK) et « vitrine » (Web). Le mode démonstration reste dans le code, mais ce qui est publié ne suit plus `app/`.
+La démonstration V0 est terminée ([D-144](../docs/07-decisions.md#d-144)), figée au commit `8ac9c1a` (version 0.0.1) ; elle n'est plus construite ni publiée depuis le 2026-12-03 ([D-228](../docs/07-decisions.md#d-228)). Le mode démonstration reste dans le code.
 
 - avertissement bêta à accepter (RG-CPT-06) et rappel avant la première navigation (RG-NAV-23) ;
 - accueil mobile : « Démarrer navigation », « Reprendre la dernière navigation », « Navigations enregistrées », bouton SOS ;
@@ -62,7 +62,7 @@ La démonstration V0 est terminée ([D-144](../docs/07-decisions.md#d-144)) : le
 - navigation en cours : deux chronomètres (le second remis à zéro par chaque envoi), position, NOTE, Photo, Vocal, SOS avec confirmation, fin ; résultat de chaque envoi dans une fenêtre « OK » fermée au bout d'une minute ;
 - proposition de terminer une navigation immobile depuis 2 heures (menu « Démo : simuler 2 h sans bouger ») ;
 - lien « Version gratuite » (« Version abonné » avec un abonnement) en bas de l'accueil, entre le guidon de la SRT et le mémo sécurité (D-131), puis lien vers la page d'information sur l'abonnement du site ;
-- lien « Mémo sécurité en mer » sur l'accueil : mémo intégré, lisible hors connexion, sur Android et iPhone ; page du site depuis la démonstration Web (TODO-3.12, RG-SOS-22) ;
+- lien « Mémo sécurité en mer » sur l'accueil : mémo intégré, lisible hors connexion, sur Android et iPhone  (TODO-3.12, RG-SOS-22) ;
 - sous le bandeau du sponsor, petit lien « Site de NautiLink » vers le site de présentation (TODO-3.13) ;
 - contacts (amis), paramètres SMS, quota ;
 - tableau de bord Web : navigations en cours et historique, filtre navigateur / ami, carte du tracé, journal.
@@ -79,7 +79,7 @@ L'APK de production (`nautilink.apk`) est signé par le workflow « AppAndroidAP
 
 ## Commandes
 
-Flutter 3.47.9 (version fixée aussi dans `.github/workflows/AppAndroidAPK.yml`, `AppIphoneIPA.yml` et `vitrine.yml`).
+Flutter 3.47.9 (version fixée aussi dans `.github/workflows/AppAndroidAPK.yml` et `AppIphoneIPA.yml`).
 
 ```bash
 ./outils/copier-memo.sh                       # après une modification du mémo (site/index.html, site/memo.css)
@@ -98,6 +98,6 @@ NAUTILINK_BASE_ESSAI='postgres://nautilink@127.0.0.1:5432/nautilink' \
   flutter test test/essai_serveur_test.dart
 ```
 
-Les workflows « AppAndroidAPK », « AppIphoneIPA » et « vitrine » ([D-214](../docs/07-decisions.md#d-214)) construisent et publient sur le site, sans passer par les stores : la démonstration Web V0 figée (`app/`, D-144), l'APK Android de la vraie application (`downloads/nautilink.apk`) et de la démonstration (`downloads/nautilink-demo.apk`), l'IPA iPhone non signée de la vraie application (`downloads/nautilink-ios-non-signe.ipa`, construite sur macOS, D-191 ; plus d'IPA de démonstration) et `downloads/SHA256SUMS.txt`. Mode d'emploi : section « Installer » de `site/index.html` (`#installer`).
+Les workflows « AppAndroidAPK » et « AppIphoneIPA » ([D-214](../docs/07-decisions.md#d-214)) construisent l'application et la publient dans les [Releases GitHub](https://github.com/gmoulard/nautilink/releases) ([D-228](../docs/07-decisions.md#d-228)), sans passer par les stores : une release par construction de `main` (« Application <version> (build <build>) », étiquette `app-v<version>-<build>`, marquée « latest »), avec l'APK Android (`nautilink.apk`), l'IPA iPhone non signée (`nautilink-ios-non-signe.ipa`, construite sur macOS, D-191), leurs copies au nom qui porte la version (`nautilink<version>-<commit court>.apk` et `.ipa`) et `SHA256SUMS.txt`. Le premier des deux workflows d'un commit crée la release, le second y ajoute son fichier. Mode d'emploi : section « Télécharger et installer l'application mobile » du [README](../README.md). Le site ne propose plus les fichiers.
 
-Déclenchement : « AppAndroidAPK » et « AppIphoneIPA » sur un push dans `main` qui touche `app/`, le mémo (`site/index.html`, `site/memo.css`, intégré aux applications) ou leur fichier, et en lancement manuel ; chacun lance `flutter analyze` et `flutter test` avant de construire et publie ses fichiers en artefact (`apk`, `ipa`, conservés 90 jours). « vitrine » publie le site sur un push qui touche `site/`, à la fin réussie de « AppAndroidAPK », « AppIphoneIPA » ou « webSite », et en lancement manuel (case « website ») ; il reprend l'APK et l'IPA de la dernière exécution réussie des workflows d'application, ou, artefact expiré, le fichier déjà publié avec son commit (`downloads/COMMITS.txt`) ; un site non reconstruit reprend l'artefact `site-source` de la dernière exécution réussie. Versions ([docs/09-versions.md](../docs/09-versions.md), D-128) : application selon `version:` de `pubspec.yaml`, site selon `site/VERSION` ; build de l'APK et de l'IPA = nombre de commits de `main` (D-217), build du site = numéro d'exécution de « vitrine ». Le pied de page de tous les écrans de l'application (`AppFrame` dans `lib/theme.dart`) et de chaque page du site donne : « Tous droits réservés · https://github.com/gmoulard/NautiLink · V0.0.1 · build n · commit abcdef0 » (`--dart-define=NAUTILINK_VERSION`, `NAUTILINK_BUILD`, `NAUTILINK_COMMIT` ; « version locale » en local) ; sur `telecharger.html`, la version, le build et le commit de chaque application sont sous son bouton.
+Déclenchement : « AppAndroidAPK » et « AppIphoneIPA » sur un push dans `main` qui touche `app/`, le mémo (`site/index.html`, `site/memo.css`, intégré aux applications) ou leur fichier, et en lancement manuel ; chacun lance `flutter analyze` et `flutter test` avant de construire et publie ses fichiers en artefact (`apk`, `ipa`, conservés 90 jours) et dans la release (sur `main` seulement). « vitrine » publie le site sur un push qui touche `site/`, à la fin réussie de « webSite » (version du serveur de production) et en lancement manuel ; il ne reprend plus l'APK ni l'IPA. Versions ([docs/09-versions.md](../docs/09-versions.md), D-128) : application selon `version:` de `pubspec.yaml`, site selon `site/VERSION` ; build de l'APK et de l'IPA = nombre de commits de `main` (D-217), build du site = nombre de commits de `main` (D-223). Le pied de page de tous les écrans de l'application (`AppFrame` dans `lib/theme.dart`) et de chaque page du site donne : « Tous droits réservés · https://github.com/gmoulard/NautiLink · V0.0.1 · build n · commit abcdef0 » (`--dart-define=NAUTILINK_VERSION`, `NAUTILINK_BUILD`, `NAUTILINK_COMMIT` ; « version locale » en local) .

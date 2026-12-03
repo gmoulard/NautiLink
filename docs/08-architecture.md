@@ -43,7 +43,7 @@ flowchart LR
 
 | Pièce | Choix | Fondement |
 |-------|-------|-----------|
-| Applications mobiles | Flutter, un seul code pour Android et iPhone, dans `app/` : le prototype évolue en vraie application ; un mode « démonstration » choisi à la construction donne la démonstration Web et l'APK de démonstration du site. | [D-58](07-decisions.md#d-58), [D-127](07-decisions.md#d-127) |
+| Applications mobiles | Flutter, un seul code pour Android et iPhone, dans `app/` : le prototype évolue en vraie application ; un mode « démonstration » choisi à la construction donnait la démonstration V0, plus publiée depuis [D-228](07-decisions.md#d-228). | [D-58](07-decisions.md#d-58), [D-127](07-decisions.md#d-127) |
 | Application iPhone | Même code Flutter ; publication quand le compte développeur Apple sera ouvert. | [D-60](07-decisions.md#d-60) |
 | Serveur | Serveur maison, pas de service tout fait ; écrit en Go ; un seul exemplaire qui porte l'API, l'Application web et l'espace administrateur sous un chemin réservé. Squelette dans [`server/`](../server/README.md) (TODO-3.7). | [D-59](07-decisions.md#d-59), [D-62](07-decisions.md#d-62) |
 | Hébergement pendant la bêta | Raspberry Pi 4 de `vdl.moulard.org` sous pi-appliance, installé par « Docker Compose libre » ; Application web servie directement à `https://app.nautilink.org/nautilink/` par des labels Traefik de `server/compose.yaml` ([D-204](07-decisions.md#d-204)) et toujours à `https://vdl.moulard.org/nautilink/` ; API de l'application mobile sur `https://vdl.moulard.org/nautilink/api` ; site de présentation sur GitHub Pages à `https://nautilink.org`. | [D-62](07-decisions.md#d-62), [D-203](07-decisions.md#d-203), [D-204](07-decisions.md#d-204) |
@@ -145,7 +145,7 @@ Les propositions ont été validées ([D-96](07-decisions.md#d-96)) ; ce qui res
 | E-mails | Mailpit de `compose.test.yaml` (`http://127.0.0.1:8025`) | Mailpit : capturés, aucun e-mail réel | Relais de pi-appliance, puis celui de l'hébergeur (SPF, DKIM, DMARC) |
 | Notifications push, paiements | Aucun envoi réel ; Stripe en mode test | Aucun envoi réel ; Stripe en mode test | APNs, FCM, Stripe, Google Play et App Store réels |
 | SMS | Téléphone d'essai, vers des numéros de l'équipe | Téléphone d'essai, vers des numéros de l'équipe | Téléphones des navigateurs |
-| Applications mobiles | Prototype de démonstration sans serveur (`app/`, [D-57](07-decisions.md#d-57)) ; plus tard, adresse du serveur de développement | Version de test pointée sur le serveur de test | Bêta : dernière construction de la vraie application publiée sur le site (APK, IPA, [D-145](07-decisions.md#d-145)) ; puis versions publiées sur Google Play et l'App Store |
+| Applications mobiles | Prototype de démonstration sans serveur (`app/`, [D-57](07-decisions.md#d-57)) ; plus tard, adresse du serveur de développement | Version de test pointée sur le serveur de test | Bêta : dernière construction de la vraie application publiée dans les Releases GitHub (APK, IPA, [D-145](07-decisions.md#d-145), [D-228](07-decisions.md#d-228)) ; puis versions publiées sur Google Play et l'App Store |
 | Données | D'essai seulement | D'essai seulement, jamais copiées de la production | Réelles |
 | Secrets | Aucun dans le dépôt | Mots de passe d'essai de `compose.test.yaml`, sans valeur | Posés dans le `.env` du service sur le Pi jamais dans le dépôt, sauf le mot de passe par défaut de la base, joignable par le seul serveur (D-130) |
 

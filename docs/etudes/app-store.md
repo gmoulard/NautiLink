@@ -49,7 +49,7 @@ Deux modes d'emploi pour l'utilisateur : la partie 1 pour l'iPhone (App Store, e
 
 Mode d'emploi pour l'utilisateur ([D-194](../07-decisions.md#d-194), TODO-10.9, TODO-10.7). Il suit l'ordre à respecter : chaque étape a besoin de la précédente. Compter une à deux heures pour la première fois, sans la relecture d'Apple (un à trois jours en général).
 
-Ce qui est automatique : à chaque changement de `app/` poussé sur `main`, le workflow « AppIphoneIPA » (`.github/workflows/AppIphoneIPA.yml`, job « ios » sur macOS, après les essais Flutter) construit l'IPA non signée du site (toujours publiée, pour Sideloadly et AltStore), puis, si les quatre secrets de l'étape 4 sont posés, une version signée pour l'App Store qu'il envoie à App Store Connect. Ce qui reste à la main : tout ce qui se passe dans les sites d'Apple (identifiant, application, clé, fiche, soumission), et la pose des secrets dans GitHub.
+Ce qui est automatique : à chaque changement de `app/` poussé sur `main`, le workflow « AppIphoneIPA » (`.github/workflows/AppIphoneIPA.yml`, job « ios » sur macOS, après les essais Flutter) construit l'IPA non signée (toujours publiée dans la release GitHub de la construction, pour Sideloadly et AltStore, [D-228](../07-decisions.md#d-228)), puis, si les quatre secrets de l'étape 4 sont posés, une version signée pour l'App Store qu'il envoie à App Store Connect. Ce qui reste à la main : tout ce qui se passe dans les sites d'Apple (identifiant, application, clé, fiche, soumission), et la pose des secrets dans GitHub.
 
 Rien de secret ne va dans le dépôt ni dans une conversation : la clé `.p8` n'est collée que dans le formulaire des secrets de GitHub.
 
@@ -128,7 +128,7 @@ Le workflow écrit la clé dans `~/.appstoreconnect/private_keys/AuthKey_<Key ID
 2. Dans l'exécution, job « ios », étape « App Store (version signée envoyée à App Store Connect, D-194) » : elle se termine par « Version …, build … envoyée à App Store Connect ». Compter 10 à 20 minutes pour le job.
 3. App Store Connect, « Apps », NautiLink, onglet « TestFlight » : le build apparaît « En traitement », puis prêt après **10 à 30 minutes** ; Apple envoie un e-mail. Pour l'essayer avant la soumission, l'ajouter à un groupe de testeurs internes (vous) et l'installer avec l'application TestFlight : c'est un essai privé, pas un TestFlight public ([D-194](../07-decisions.md#d-194)).
 
-Un échec de cette étape ne bloque pas le site : l'IPA non signée est publiée quand même, et l'étape est marquée en échec dans le résumé de l'exécution. Messages courants :
+Un échec de cette étape ne bloque pas la release : l'IPA non signée est publiée quand même, et l'étape est marquée en échec dans le résumé de l'exécution. Messages courants :
 
 | Message | Cause et remède |
 |---------|-----------------|
@@ -255,7 +255,7 @@ Les versions suivantes : changer la version dans `app/pubspec.yaml`, pousser, pu
 1. Relever l'adresse de l'App Store : App Store Connect, NautiLink, « Distribution », lien « Voir sur l'App Store » ; forme `https://apps.apple.com/fr/app/nautilink/id1234567890` (les chiffres après `id` sont l'« Apple ID » de l'application, dans « Informations sur l'app »).
 2. La donner pour mettre à jour le site (TODO-10.7) : elle s'écrit seule sur une ligne de `site/app-store.txt` (les lignes qui commencent par `#` sont des commentaires). Au prochain passage du workflow, les blocs « Télécharger dans l'App Store » de `site/index.html` (marqués `<!-- app-store:debut -->` et `<!-- app-store:fin -->`, dans « Install iPhone » et dans `#iphone`) sont montrés avec ce lien ; tant que le fichier ne donne pas d'adresse, ils sont retirés des pages publiées et rien ne change à l'écran. Une adresse qui ne commence pas par `https://apps.apple.com/` fait échouer la publication du site, pour éviter un lien faux.
 3. Le lien est aujourd'hui un bouton texte « Télécharger dans l'App Store ». Pour le badge officiel « Télécharger dans l'App Store », le prendre sur le [site des outils marketing d'Apple](https://tools.applemarketingtools.com/) (badge français, noir), le copier tel quel dans `site/` (Apple interdit de le modifier) et l'utiliser comme image du lien.
-4. Ensuite, à décider : garder ou retirer l'IPA non signée et la section Sideloadly du site ([D-194](../07-decisions.md#d-194) : le lien de l'App Store la remplace).
+4. Ensuite, à décider : garder ou retirer l'IPA non signée des Releases GitHub et la partie Sideloadly du `README.md` ([D-194](../07-decisions.md#d-194) : le lien de l'App Store la remplace ; [D-228](../07-decisions.md#d-228)).
 
 ## 9. Risques de refus connus
 
@@ -336,7 +336,7 @@ La signature des applications par Google Play (« Play App Signing ») est oblig
 
 Point propre à NautiLink : les téléphones qui ont installé `nautilink.apk` depuis le site ont une application signée avec la clé fixe du workflow. Android n'accepte une mise à jour que si elle est signée avec la même clé. Donc :
 
-- si Google crée une nouvelle clé de signature (choix par défaut), l'application de Google Play **ne pourra pas remplacer** celle du site : il faudra la désinstaller (les données gardées sur le téléphone sont perdues, celles du serveur restent) ;
+- si Google crée une nouvelle clé de signature (choix par défaut), l'application de Google Play **ne pourra pas remplacer** celle des Releases GitHub (D-228) : il faudra la désinstaller (les données gardées sur le téléphone sont perdues, celles du serveur restent) ;
 - pour garder la continuité, à la création de la première version, choisir **« Utiliser une autre clé de signature »** et envoyer la clé fixe actuelle à Google avec l'outil PEPK proposé par la Play Console (la page donne la commande et une clé de chiffrement). La clé fixe peut ensuite servir aussi de clé d'importation, ou une clé d'importation séparée peut être créée (`keytool`, comme dans `app/README.md`).
 
 Le choix ne peut plus être changé une fois la première version envoyée : question pour vous (§ 20, question 2).
@@ -467,7 +467,7 @@ Le serveur vérifie et acquitte chaque achat auprès de la Google Play Developer
 2. Importer `app-release.aab` (§ 13.2) ; notes de version en français (`<fr-FR>…</fr-FR>`).
 3. « Testeurs » : une liste d'adresses e-mail (100 au plus), puis le lien d'inscription à ouvrir sur le téléphone. La version est disponible en quelques minutes, sans relecture complète.
 
-Installée depuis Google Play, l'application ne remplace celle du site que si la clé de signature est la même (§ 13.1).
+Installée depuis Google Play, l'application ne remplace celle des Releases GitHub que si la clé de signature est la même (§ 13.1).
 
 ### 18.2 Test fermé (compte personnel)
 
@@ -500,7 +500,7 @@ Messages courants :
 
 1. Adresse de la fiche : `https://play.google.com/store/apps/details?id=fr.nautilink.nautilink`.
 2. Le site n'a pas encore d'emplacement pour ce lien (pas d'équivalent de `site/app-store.txt`) : à ajouter dans « Install Android » (`site/index.html`), avec le badge officiel « Disponible sur Google Play » pris sur la [page des badges de Google Play](https://play.google.com/intl/fr/badges/), sans le modifier.
-3. À décider : garder ou retirer `nautilink.apk` du site ([D-145](../07-decisions.md#d-145)). À noter : Google étend en 2027 à tous les pays la vérification des développeurs pour les applications installées hors Google Play sur les téléphones Android certifiés ; un APK du site devra alors venir d'un développeur vérifié et d'un nom de paquet enregistré (à vérifier à ce moment-là).
+3. À décider : garder ou retirer `nautilink.apk` des Releases GitHub ([D-145](../07-decisions.md#d-145), [D-228](../07-decisions.md#d-228)). À noter : Google étend en 2027 à tous les pays la vérification des développeurs pour les applications installées hors Google Play sur les téléphones Android certifiés ; un APK installé hors Google Play devra alors venir d'un développeur vérifié et d'un nom de paquet enregistré (à vérifier à ce moment-là).
 
 ## 20. Risques et questions à trancher avant Google Play
 
@@ -518,11 +518,11 @@ Risques connus :
 Questions pour vous :
 
 1. Compte développeur **personnel** (essai fermé de 14 jours avec 12 testeurs) ou **organisation** (D-U-N-S) ?
-2. Clé de signature : **garder la clé fixe du site** (mises à jour par-dessus l'APK du site) ou laisser Google en créer une (désinstallation de l'APK du site) ?
+2. Clé de signature : **garder la clé fixe de l'APK des Releases GitHub** (mises à jour par-dessus cet APK) ou laisser Google en créer une (désinstallation de l'APK des Releases) ?
 3. `SEND_SMS` : soumettre la première version avec, au risque d'un refus, ou d'abord une version sans (Q-12, D-91) ?
 4. Envoi à Google Play : à la main (§ 13.2) ou par un job du workflow (AAB construit et envoyé avec un compte de service qui a le droit de publier, secret dans GitHub) ?
 5. Public cible (18 ans et plus ?), catégorie de la fiche, adresse Web de suppression du compte.
-6. Garder l'APK du site après la publication (D-145) ?
+6. Garder l'APK des Releases GitHub après la publication (D-145, D-228) ?
 
 ## 21. Sources (Google Play)
 
