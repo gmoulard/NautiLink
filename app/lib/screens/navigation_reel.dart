@@ -936,7 +936,6 @@ class _NavigationReelScreenState extends State<NavigationReelScreen> {
     String type,
     Future<EtatEnvoi?> Function() f, {
     String? Function()? photo,
-    String Function()? titreFinal,
   }) async {
     if (envoi) return;
     final l = AppLocalizations.of(context);
@@ -953,8 +952,8 @@ class _NavigationReelScreenState extends State<NavigationReelScreen> {
           n.journal.isNotEmpty &&
           depot.canalSms.disponible) {
         final e = n.journal.last;
-        // Type de l'événement créé : « NOTE » crée une note ou un incident
-        // (D-165), chacun avec sa préférence de SMS (RG-SMS-02).
+        // Type de l'événement créé : note (« NOTE ») ou incident
+        // (« PAN - Incident », D-225), chacun avec sa préférence de SMS (RG-SMS-02).
         sms = await depot.sms.ordinaire(
           n,
           e.type,
@@ -976,7 +975,7 @@ class _NavigationReelScreenState extends State<NavigationReelScreen> {
     if (etat == null || !mounted) return;
     await showSendResult(
       context,
-      etat.refuse ? l.sendRefused : (titreFinal?.call() ?? titre),
+      etat.refuse ? l.sendRefused : titre,
       lignesResultat(l, etat, sms: sms),
     );
   }
@@ -1167,52 +1166,32 @@ class _NavigationReelScreenState extends State<NavigationReelScreen> {
     );
   }
 
-  /// Fenêtre de « NOTE » (D-165) : « Note » ou « Incident - avarie » ; pour
-  /// un incident ou une avarie, texte obligatoire et une pièce jointe
-  /// facultative, photo ou note vocale (RG-JRN-11).
+  /// Fenêtre de « NOTE » (note) ou de « PAN - Incident » (incident ou avarie,
+  /// D-225) ; pour un incident, texte obligatoire et une pièce jointe
+  /// facultative, photo ou note vocale (RG-JRN-11, D-165).
   Future<({bool incident, String texte, String piece})?> _saisieNote(
-    bool avecMedias,
-  ) {
-    final c = TextEditingController();
+    bool avecMedias, {
+    bool incident = false,
+  }) {
     final l = AppLocalizations.of(context);
     // RG-JRN-11, D-211 : texte d'un incident prérempli avec « Avarie sur
     // <bateau> : », curseur à la fin ; le modèle seul compte comme vide.
     final bateau = _depot(context).conduite.enCours?.bateauNom.trim() ?? '';
-    final modele = bateau.isEmpty ? null : l.incidentTemplate(bateau);
-    var incident = false;
+    final modele = !incident || bateau.isEmpty
+        ? null
+        : l.incidentTemplate(bateau);
+    final c = modele == null ? TextEditingController() : prerempli(modele);
     var piece = 'aucune';
     return showDialog<({bool incident, String texte, String piece})>(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, majDialogue) => AlertDialog(
-          title: Text(l.noteTitle),
+          title: Text(incident ? l.panButton : l.noteTitle),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SegmentedButton<bool>(
-                  key: const Key('note-kind'),
-                  segments: [
-                    ButtonSegment(value: false, label: Text(l.noteKindNote)),
-                    ButtonSegment(
-                      value: true,
-                      icon: const Icon(Icons.report_problem_outlined),
-                      label: Text(l.noteKindIncident),
-                    ),
-                  ],
-                  selected: {incident},
-                  onSelectionChanged: (v) => majDialogue(() {
-                    incident = v.first;
-                    if (modele == null) return;
-                    if (incident && c.text.trim().isEmpty) {
-                      c.value = prerempli(modele).value;
-                    } else if (!incident && sansModele(c.text, modele).isEmpty) {
-                      c.clear();
-                    }
-                  }),
-                ),
-                const SizedBox(height: 12),
                 TextField(
                   key: const Key('note-text'),
                   controller: c,
@@ -1258,7 +1237,7 @@ class _NavigationReelScreenState extends State<NavigationReelScreen> {
               // RG-JRN-11 : texte obligatoire, pour une note comme pour un
               // incident : sans texte, la fenêtre reste ouverte.
               onPressed: () {
-                final texte = sansModele(c.text, incident ? modele : null);
+                final texte = sansModele(c.text, modele);
                 if (texte.isEmpty) return;
                 Navigator.pop(ctx, (
                   incident: incident,
@@ -1320,6 +1299,17 @@ class _NavigationReelScreenState extends State<NavigationReelScreen> {
     );
   }
 
+  /// « PAN - Incident » : saisie de l'incident ou de l'avarie, envoi et
+  /// résultat (RG-JRN-11, RG-COM-03, D-225).
+  void _pan(DepotReel depot) {
+    final l = AppLocalizations.of(context);
+    _envoyer(l.incidentSent, 'incident', () async {
+      final s = await _saisieNote(depot.medias != null, incident: true);
+      if (s == null) return null;
+      return _incident(depot, s);
+    });
+  }
+
   List<Widget> _boutons(DepotReel depot, AppLocalizations l) {
     final c = depot.conduite;
     final medias = depot.medias;
@@ -1345,14 +1335,11 @@ class _NavigationReelScreenState extends State<NavigationReelScreen> {
               onPressed: envoi
                   ? null
                   : () {
-                      var titre = l.noteSent;
                       _envoyer(l.noteSent, 'note', () async {
                         final s = await _saisieNote(medias != null);
                         if (s == null) return null;
-                        if (!s.incident) return c.note(s.texte);
-                        titre = l.incidentSent;
-                        return _incident(depot, s);
-                      }, titreFinal: () => titre);
+                        return c.note(s.texte);
+                      });
                     },
             ),
           ),
@@ -1557,7 +1544,24 @@ class _NavigationReelScreenState extends State<NavigationReelScreen> {
                       const SizedBox(height: 8),
                       ..._boutons(depot, l),
                       const SizedBox(height: 24),
-                      SosButton(onPressed: () => confirmSosReel(context)),
+                      // RG-SOS-01, RG-JRN-11, D-225 : « PAN - Incident » à
+                      // côté de « SOS - Mayday », seulement en navigation.
+                      Row(
+                        children: [
+                          Expanded(
+                            child: PanButton(
+                              key: const Key('pan-incident'),
+                              onPressed: envoi ? null : () => _pan(depot),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: SosButton(
+                              onPressed: () => confirmSosReel(context),
+                            ),
+                          ),
+                        ],
+                      ),
                       const SizedBox(height: 12),
                       // RG-NAV-39 : la fin reste au téléphone qui a démarré.
                       if (n.rejointe)
@@ -1759,7 +1763,7 @@ Future<void> openNavigationReel(BuildContext context) async {
 Future<bool> Function(Uri) ouvrirLien = (u) =>
     launchUrl(u, mode: LaunchMode.externalApplication);
 
-/// « Envoyer un SOS » de la vraie application, depuis l'accueil ou l'écran
+/// « SOS - Mayday » de la vraie application, depuis l'accueil ou l'écran
 /// de navigation (RG-SOS-01, RG-SOS-15). Pendant la navigation du téléphone,
 /// l'alerte lui est rattachée ; sinon au bateau du téléphone, choisi s'il y
 /// en a plusieurs, avant la confirmation (D-142).

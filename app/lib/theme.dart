@@ -565,10 +565,44 @@ class _VaguesPainter extends CustomPainter {
   bool shouldRepaint(covariant _VaguesPainter oldDelegate) => false;
 }
 
-/// Bouton SOS rouge, réservé à l'alerte (RG-SOS-01).
+/// Bouton SOS rouge « SOS - Mayday », réservé à l'alerte (RG-SOS-01, D-225).
 class SosButton extends StatelessWidget {
   const SosButton({super.key, required this.onPressed});
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => _BoutonRouge(
+    onPressed: onPressed,
+    icon: Icons.sos,
+    label: AppLocalizations.of(context).sosButton,
+  );
+}
+
+/// Bouton rouge « PAN - Incident » de l'écran de navigation, à côté de
+/// « SOS - Mayday » : saisie d'un incident ou d'une avarie (RG-JRN-11, D-225).
+class PanButton extends StatelessWidget {
+  const PanButton({super.key, required this.onPressed});
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => _BoutonRouge(
+    onPressed: onPressed,
+    icon: Icons.report_problem_outlined,
+    label: AppLocalizations.of(context).panButton,
+  );
+}
+
+/// Bouton rouge (`#D94343`) des alertes ; le libellé se réduit pour tenir
+/// quand deux boutons sont côte à côte.
+class _BoutonRouge extends StatelessWidget {
+  const _BoutonRouge({
+    required this.onPressed,
+    required this.icon,
+    required this.label,
+  });
+  final VoidCallback? onPressed;
+  final IconData icon;
+  final String label;
 
   @override
   Widget build(BuildContext context) {
@@ -584,8 +618,8 @@ class SosButton extends StatelessWidget {
         ),
       ),
       onPressed: onPressed,
-      icon: const Icon(Icons.sos, size: 28),
-      label: Text(AppLocalizations.of(context).sosButton),
+      icon: Icon(icon, size: 28),
+      label: FittedBox(fit: BoxFit.scaleDown, child: Text(label)),
     );
   }
 }

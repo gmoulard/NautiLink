@@ -42,7 +42,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get footerSiteLink => 'Site de NautiLink';
 
   @override
-  String get sosButton => 'Envoyer un SOS';
+  String get sosButton => 'SOS - Mayday';
+
+  @override
+  String get panButton => 'PAN - Incident';
 
   @override
   String get cancel => 'Annuler';
@@ -579,12 +582,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get noteSent => 'Note envoyée';
 
   @override
-  String get noteKindNote => 'Note';
-
-  @override
-  String get noteKindIncident => 'Incident - avarie';
-
-  @override
   String get incidentHint => 'Décrivez l\'incident ou l\'avarie';
 
   @override
@@ -644,7 +641,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get sosQuestion => 'Envoyer un SOS ?';
+  String get sosQuestion => 'Envoyer un SOS - Mayday ?';
 
   @override
   String get sosConfirmText =>

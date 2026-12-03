@@ -155,8 +155,14 @@ abstract class AppLocalizations {
   /// No description provided for @sosButton.
   ///
   /// In fr, this message translates to:
-  /// **'Envoyer un SOS'**
+  /// **'SOS - Mayday'**
   String get sosButton;
+
+  /// No description provided for @panButton.
+  ///
+  /// In fr, this message translates to:
+  /// **'PAN - Incident'**
+  String get panButton;
 
   /// No description provided for @cancel.
   ///
@@ -1106,18 +1112,6 @@ abstract class AppLocalizations {
   /// **'Note envoyée'**
   String get noteSent;
 
-  /// No description provided for @noteKindNote.
-  ///
-  /// In fr, this message translates to:
-  /// **'Note'**
-  String get noteKindNote;
-
-  /// No description provided for @noteKindIncident.
-  ///
-  /// In fr, this message translates to:
-  /// **'Incident - avarie'**
-  String get noteKindIncident;
-
   /// No description provided for @incidentHint.
   ///
   /// In fr, this message translates to:
@@ -1229,7 +1223,7 @@ abstract class AppLocalizations {
   /// No description provided for @sosQuestion.
   ///
   /// In fr, this message translates to:
-  /// **'Envoyer un SOS ?'**
+  /// **'Envoyer un SOS - Mayday ?'**
   String get sosQuestion;
 
   /// No description provided for @sosConfirmText.

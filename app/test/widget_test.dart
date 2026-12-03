@@ -155,7 +155,7 @@ void main() {
     await tester.pump();
     await tapText(tester, 'Continue');
     expect(find.text('Start voyage'), findsOneWidget);
-    expect(find.text('Send an SOS'), findsOneWidget);
+    expect(find.text('SOS - Mayday'), findsOneWidget);
   });
 
   testWidgets(
@@ -232,7 +232,7 @@ void main() {
 
       await tapText(tester, 'Début de navigation');
       // SOS avec problème rencontré (RG-SOS-02, RG-SOS-07).
-      await tapText(tester, 'Envoyer un SOS');
+      await tapText(tester, 'SOS - Mayday');
       await tester.enterText(
         find.byKey(const Key('sos-problem')),
         'Avarie de safran',

@@ -919,7 +919,7 @@ class ConduiteNavigation extends ChangeNotifier {
     dureeSecondes: dureeSecondes.clamp(1, 60),
   );
 
-  /// « Incident - avarie » de la fenêtre « NOTE » (RG-JRN-11, D-154,
+  /// Incident ou avarie, bouton « PAN - Incident » (RG-JRN-11, D-154, D-225,
   /// D-165) : texte obligatoire, une photo ou une note vocale facultative.
   Future<EtatEnvoi> incident(
     String texte, {

@@ -96,7 +96,7 @@ void main() {
         scrollable: find.byType(Scrollable).first,
       );
       expect(find.text('Version gratuite'), findsOneWidget);
-      expect(find.text('Envoyer un SOS'), findsOneWidget);
+      expect(find.text('SOS - Mayday'), findsOneWidget);
       expect(find.text('Mémo sécurité en mer'), findsOneWidget);
       // Une navigation est en cours sur le compte, inconnue de ce téléphone :
       // il peut en démarrer une autre, sur un autre bateau (D-177, RG-NAV-39).

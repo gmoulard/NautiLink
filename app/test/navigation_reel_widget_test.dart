@@ -364,11 +364,15 @@ void main() {
   );
 
   testWidgets(
-    '« Incident - avarie » dans la fenêtre de NOTE : texte obligatoire, photo facultative, SMS (TODO-5.11, RG-JRN-11, D-165)',
+    '« PAN - Incident » à côté de « SOS - Mayday » : texte obligatoire, photo facultative, SMS (TODO-5.11, TODO-5.32, RG-JRN-11, D-165, D-225)',
     (tester) async {
       await naviguer(tester);
+      // D-225 : plus de choix « Incident - avarie » dans la fenêtre de NOTE.
       await toucher(tester, 'NOTE');
-      await toucher(tester, 'Incident - avarie');
+      expect(find.text('Incident - avarie'), findsNothing);
+      expect(find.byKey(const Key('incident-piece-photo')), findsNothing);
+      await toucher(tester, 'Annuler');
+      await toucher(tester, 'PAN - Incident');
       // RG-JRN-11, D-211 : texte modèle, curseur à la fin ; laissé seul, il
       // compte comme vide : pas d'envoi, la fenêtre reste ouverte.
       final note = tester.widget<TextField>(find.byKey(const Key('note-text')));
@@ -395,8 +399,7 @@ void main() {
       expect(find.text('Voie d\'eau au presse-étoupe'), findsOneWidget);
 
       // une seule pièce jointe : photo
-      await toucher(tester, 'NOTE');
-      await toucher(tester, 'Incident - avarie');
+      await toucher(tester, 'PAN - Incident');
       await tester.enterText(find.byKey(const Key('note-text')), 'Safran');
       await tester.pump();
       await tester.tap(find.byKey(const Key('incident-piece-photo')));
@@ -430,8 +433,8 @@ void main() {
     'SOS depuis l\'accueil : confirmation, SMS SOS prérempli, alerte au serveur (TODO-5.5, RG-SOS-15, RG-AND-04)',
     (tester) async {
       await connecter(tester);
-      await toucher(tester, 'Envoyer un SOS');
-      expect(find.text('Envoyer un SOS ?'), findsOneWidget);
+      await toucher(tester, 'SOS - Mayday');
+      expect(find.text('Envoyer un SOS - Mayday ?'), findsOneWidget);
       await tester.enterText(
         find.byKey(const Key('sos-problem')),
         'Avarie moteur',
@@ -474,10 +477,10 @@ void main() {
     ouvrirLien = (_) async => true;
     addTearDown(() => ouvrirLien = (_) async => false);
     await naviguer(tester);
-    await toucher(tester, 'Envoyer un SOS');
+    await toucher(tester, 'SOS - Mayday');
     await toucher(tester, 'Annuler');
     expect(serveur.alertesRecues, isEmpty);
-    await toucher(tester, 'Envoyer un SOS');
+    await toucher(tester, 'SOS - Mayday');
     // RG-SOS-02, D-211 : texte modèle, curseur à la fin.
     final champ = tester.widget<TextField>(
       find.byKey(const Key('sos-problem')),
@@ -701,7 +704,7 @@ void main() {
       await toucher(tester, 'OK');
 
       serveur.coupe = true;
-      await toucher(tester, 'Envoyer un SOS');
+      await toucher(tester, 'SOS - Mayday');
       await toucher(tester, 'Confirmer le SOS');
       await attendre(tester);
       expect(
