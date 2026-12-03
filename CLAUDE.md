@@ -33,6 +33,7 @@ Dépôt de spécification fonctionnelle de NautiLink (Android + iPhone + Web + s
 | Disponibilité du nom NautiLink : marques, domaines, réseaux sociaux | `docs/etudes/nom-nautilink.md` |
 | Offre bêta (20 abonnements offerts) : parcours, messages d'annonce, traitement des demandes | `docs/etudes/offre-beta.md` |
 | Domaine `nautilink.org` : enregistrements DNS, réglages, vérification | `docs/etudes/domaine-nautilink.md`, `outils/verifier-domaine.sh`, workflow `.github/workflows/domaine.yml` |
+| Adresses e-mail de `nautilink.org` : rôle de chacune (`contact@` public, `nautilink@` expéditeur du serveur), réglages OVH | `docs/etudes/adresses-email.md` |
 | Cartes et données du SHOM sur la carte du Web : licences, WMTS | `docs/etudes/shom-cartes.md` |
 | Plusieurs versions de l'Application web : déploiement, compatibilité | `docs/etudes/versions-web.md` |
 | Publier l'application sur l'App Store (iPhone : identifiant, secrets du workflow, fiche, relecture) et sur Google Play (Android : compte, clé, AAB, déclarations, achat, essais) | `docs/etudes/app-store.md` |

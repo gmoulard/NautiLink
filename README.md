@@ -80,7 +80,7 @@ Le fichier `SHA256SUMS.txt` de chaque release donne l'empreinte SHA-256 de chacu
 |-----------|---------|------------------------|
 | Serveur (API, Application web, espace administrateur) | 0.2.49 (API 0.2.14) | `api/sante` lisible depuis une autre page (onglet « Versions » de la documentation technique) ; avant : Application web : boutons « SOS - Mayday » et « PAN - Incident » (page de l'incident), page « Que faire maintenant » après un SOS ; avant : e-mails en HTML de RG-NOT-10, titres « Nautilink - <bateau> - <date> », e-mail d'incident aux amis |
 | Application mobile (Android, iPhone) | 0.5.23 | Écran de navigation : un seul chronomètre, « Dernier envoi hh:mm, prochain prévu hh:mm » ; avant : écran « Que faire maintenant » après chaque SOS |
-| Site de présentation | 0.0.16 | Plus de téléchargement de l'APK et de l'IPA ni de démonstration (Releases GitHub, D-228) ; avant : offre bêta : 20 abonnements de 10 ans offerts |
+| Site de présentation | 0.0.17 | Contact de l'offre bêta : `contact@nautilink.org` (D-230) ; avant : plus de téléchargement de l'APK et de l'IPA ni de démonstration (Releases GitHub, D-228) ; avant : offre bêta : 20 abonnements de 10 ans offerts |
 | Démonstration V0 | 0.0.1 (figée, plus publiée, D-228) | Première démonstration, figée au commit `8ac9c1a` |
 
 Compatibilité entre ces versions et historique : [docs/09-versions.md](docs/09-versions.md).
@@ -112,6 +112,7 @@ Compatibilité entre ces versions et historique : [docs/09-versions.md](docs/09-
 | [`docs/etudes/meteofrance-connexion.md`](docs/etudes/meteofrance-connexion.md) | Mode d'emploi : compte et codes d'accès de l'API Météo-France, utilisation par le serveur. |
 | [`docs/etudes/offre-beta.md`](docs/etudes/offre-beta.md) | Étude : offre bêta, 20 abonnements de 10 ans offerts (offre, parcours, annonce sur le site, canaux, traitement des demandes, suivi des places, messages d'annonce et réponses types, fermeture, risques). |
 | [`docs/etudes/domaine-nautilink.md`](docs/etudes/domaine-nautilink.md) | Guide : enregistrements DNS de `nautilink.org`, réglages GitHub Pages et pi-appliance, vérification (workflow « Vérifier le domaine », `outils/verifier-domaine.sh`). |
+| [`docs/etudes/adresses-email.md`](docs/etudes/adresses-email.md) | Notice : adresses e-mail de `nautilink.org` (`contact@`, `nautilink@`, `admin@`, `guillaume@`, `info@`), rôle de chacune, réglages OVH. |
 | [`docs/etudes/nom-nautilink.md`](docs/etudes/nom-nautilink.md) | Étude : disponibilité du nom NautiLink, antériorité, domaines, réseaux sociaux. |
 | [`docs/etudes/shom-cartes.md`](docs/etudes/shom-cartes.md) | Étude : données du SHOM sur la carte de l'Application web, licences, service WMTS. |
 | [`docs/etudes/versions-web.md`](docs/etudes/versions-web.md) | Étude : plusieurs versions de l'Application web, déploiement et compatibilité. |

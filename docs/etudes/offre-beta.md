@@ -2,7 +2,7 @@
 
 Action : [TODO-8.8](../todo/TODO.md) · Décision : [D-206](../07-decisions.md#d-206) · Annonce sur le site : section [`#offre-beta`](https://nautilink.org/#offre-beta) de `site/index.html` (site 0.0.15).
 
-**Statut : offre décidée et annoncée sur le site le 2026-12-01 ; messages prêts, non encore publiés ; boîte `nautilink@nautilink.org` à créer avant toute publication (TODO-7.6).** Les éléments marqués « proposition (non validée) » restent à confirmer par l'utilisateur.
+**Statut : offre décidée et annoncée sur le site le 2026-12-01 ; messages prêts, non encore publiés ; boîte `contact@nautilink.org` qui reçoit les demandes ([D-230](../07-decisions.md#d-230)), à essayer avant toute publication.** Les éléments marqués « proposition (non validée) » restent à confirmer par l'utilisateur.
 
 ## 1. Objectif
 
@@ -14,7 +14,7 @@ Faire tester NautiLink en conditions réelles par des plaisanciers pendant la b�
 |-------|--------------------------------------|
 | Bénéficiaires | Les **20 premiers navigateurs**, dans l'ordre d'arrivée des e-mails ; une offre par compte. |
 | Ce qui est offert | L'**abonnement de 10 ans** ([RG-ECO-06](../02-regles-metier.md#rg-eco-06), 15 € d'ordinaire) : navigation sans limite de temps, gardée après la bêta. |
-| Inscription | Créer son compte dans l'application (adresse confirmée), puis écrire à **`nautilink@nautilink.org`**, objet « Offre bêta », avec l'adresse e-mail du compte. |
+| Inscription | Créer son compte dans l'application (adresse confirmée), puis écrire à **`contact@nautilink.org`**, objet « Offre bêta », avec l'adresse e-mail du compte. |
 | Contrepartie | Naviguer avec l'**application mobile** (Android ou iPhone) et **signaler les problèmes** et idées (e-mail ou [GitHub](https://github.com/gmoulard/NautiLink/issues)) ; pas d'engagement de durée, pas de paiement. |
 | Mise en œuvre | À la main, par un administrateur : « Offrir un abonnement » ([RG-ADM-09](../02-regles-metier.md#rg-adm-09)). Aucune nouvelle règle, aucun code. |
 
@@ -27,7 +27,7 @@ flowchart TD
   A[Voit l'annonce<br/>réseaux, forum, club, site] --> B[nautilink.org/#offre-beta]
   B --> C[Installe l'application<br/>Releases GitHub]
   C --> D[Crée son compte<br/>et confirme son adresse]
-  D --> E[Écrit à nautilink@nautilink.org<br/>objet « Offre bêta »]
+  D --> E[Écrit à contact@nautilink.org<br/>objet « Offre bêta »]
   E --> F{Places restantes ?}
   F -- oui --> G[Administrateur : « Offrir un abonnement »]
   G --> H[Réponse « abonnement activé »]
@@ -109,7 +109,7 @@ Pas d'engagement de durée, pas de paiement.
 
 1. Installez l'application depuis https://github.com/gmoulard/nautilink/releases/latest
 2. Créez votre compte dans l'application et confirmez votre adresse e-mail.
-3. Écrivez à **nautilink@nautilink.org**, objet « Offre bêta », avec l'adresse e-mail de votre compte.
+3. Écrivez à **contact@nautilink.org**, objet « Offre bêta », avec l'adresse e-mail de votre compte.
 
 Les places sont attribuées dans l'ordre d'arrivée des e-mails.
 
@@ -160,7 +160,7 @@ L'équipe NautiLink
 
 | Point | Risque | Parade |
 |-------|--------|--------|
-| Boîte `nautilink@nautilink.org` | n'existe pas encore : les demandes seraient perdues | la créer chez OVH avant de publier ([domaine-nautilink.md](domaine-nautilink.md) § 6, TODO-7.6) ; envoyer un e-mail d'essai depuis une autre boîte |
+| Boîte `contact@nautilink.org` | ne reçoit pas : les demandes seraient perdues | envoyer un e-mail d'essai depuis une autre boîte avant de publier ([adresses-email.md](adresses-email.md), [D-230](../07-decisions.md#d-230)) |
 | Installation sur iPhone | sans l'App Store, à refaire tous les 7 jours avec un identifiant Apple gratuit (`README.md` du dépôt, D-228) ; testeurs iPhone découragés | prévenir dans la réponse ; publication sur l'App Store ([app-store.md](app-store.md)) |
 | Installation sur Android | fichier APK hors Google Play, autorisation « sources inconnues » | le `README.md` du dépôt l'explique, section « Télécharger et installer l'application mobile » ([D-228](../07-decisions.md#d-228)) |
 | Sécurité | un testeur pourrait compter sur NautiLink comme équipement de sécurité | rappel de l'avertissement bêta dans la section et dans le message long ; acceptation de l'avertissement à la création du compte ([RG-CPT-06](../02-regles-metier.md#rg-cpt-06)) |
@@ -173,7 +173,7 @@ Proposition (non validée) : à la fin de la bêta, pour les 20 testeurs : nombr
 
 ## 12. Reste à faire
 
-- [ ] Créer la boîte `nautilink@nautilink.org` chez OVH et la régler dans l'espace administrateur (TODO-7.6).
+- [ ] Vérifier que `contact@nautilink.org` reçoit (e-mail d'essai depuis une autre boîte, [D-230](../07-decisions.md#d-230)) ; créer la boîte d'envoi `nautilink@nautilink.org` chez OVH et la régler dans l'espace administrateur (TODO-7.6).
 - [ ] Relire les messages (§ 8) et remplacer « [votre prénom] ».
 - [ ] Choisir les canaux (§ 5) et publier.
 - [ ] Traiter les demandes au fil de l'eau (§ 6), suivre les places (§ 7).
