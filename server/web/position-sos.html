@@ -10,7 +10,7 @@
   {{template "choix-carte" .Choix}}
   <button class="sos" type="submit">Envoyer cette position</button>
 </form>
-<p><a class="lien" href="{{$.Base}}/alertes-sos">Plus tard</a></p>
+<p><a class="lien" href="{{$.Base}}/alertes-sos/{{.ID}}/que-faire">Plus tard</a></p>
 </div>
 {{end}}
 <script src="{{$.Base}}/static/conduite.js"></script>

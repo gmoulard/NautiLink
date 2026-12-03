@@ -34,7 +34,7 @@ func TestRenduConduite(t *testing.T) {
 		t.Error("navigation terminée : formulaires de conduite affichés")
 	}
 	page := rendu(t, "sos.html", &donneesPage{Base: "/nautilink", Connecte: true, D: donneesPageSos{Bateaux: []bateauJSON{{ID: "b1", Nom: "Alizé"}, {ID: "b2", Nom: "Mistral"}}}})
-	for _, attendu := range []string{"Envoyer un SOS ?", `name="bateauId"`, "Mistral", "Problème rencontré (facultatif)", "Confirmer le SOS", "canal 16"} {
+	for _, attendu := range []string{"Envoyer un SOS - Mayday ?", `name="bateauId"`, "Mistral", "Problème rencontré (facultatif)", "Confirmer le SOS", "canal 16"} {
 		if !strings.Contains(page, attendu) {
 			t.Errorf("boîte du SOS : %q absent", attendu)
 		}
@@ -221,8 +221,20 @@ func TestPositionChoisieSurCarte(t *testing.T) {
 		t.Fatalf("position du SOS vide : %d", rec.Code)
 	}
 	if rec := web.envoyer("POST", adresse, map[string]string{"latitude": "47.6", "longitude": "-3.2", "choisie": "carte"}); rec.Code != 303 ||
-		rec.Header().Get("Location") != "/nautilink/alertes-sos?ok=position-sos" {
-		t.Fatalf("position du SOS : %d %s", rec.Code, rec.Body.String())
+		rec.Header().Get("Location") != strings.TrimSuffix(adresse, "/position")+"/que-faire?ok=position-sos" {
+		t.Fatalf("position du SOS : %d %s %s", rec.Code, rec.Header().Get("Location"), rec.Body.String())
+	}
+	// Page de résultat du SOS : « Que faire maintenant », nom du bateau,
+	// « J'ai compris » vers la navigation (RG-SOS-24, D-226, TS-WEB-02).
+	page = web.envoyer("GET", strings.TrimSuffix(adresse, "/position")+"/que-faire?ok=position-sos", nil).Body.String()
+	for _, attendu := range []string{"<h1>Que faire maintenant</h1>", "Il ne remplace pas les secours.", "« MAYDAY MAYDAY MAYDAY », ici Alizé (3 fois)",
+		"112 si le 196 ne répond pas", `href="/nautilink/navigations/` + id + `">J'ai compris</a>`} {
+		if !strings.Contains(page, attendu) {
+			t.Errorf("« Que faire maintenant » : %q absent", attendu)
+		}
+	}
+	if rec := webLea.envoyer("GET", strings.TrimSuffix(adresse, "/position")+"/que-faire", nil); rec.Code != 404 {
+		t.Fatalf("« Que faire maintenant » d'un ami : %d", rec.Code)
 	}
 	if m := e.courrier.dernier(t, "lea@exemple.org"); !strings.Contains(m, "Position choisie sur la carte par Navigateur") || !strings.Contains(m, "47.60000, -3.20000") ||
 		!strings.Contains(m, "Appelez d'abord Navigateur") {

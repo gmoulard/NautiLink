@@ -36,6 +36,7 @@ var fonctionsPages = template.FuncMap{
 	"previsionArome":  lienPrevisionArome,
 	"choixCarte":      choixCarteDe,
 	"modeleDetresse":  modeleDetresse,
+	"modeleAvarie":    modeleAvarie,
 	"canalAbonnement": func(c *string) string { return libellesCanal[texteOuVide(c)] }, // web_admin_abonnements.go
 	// heureParis : date et heure de Paris, « — » sans date (RG-ADM-12).
 	"heureParis": func(t *time.Time) string {

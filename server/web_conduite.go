@@ -18,7 +18,7 @@ import (
 // Fonctions de l'application mobile dans l'Application web (TODO-6.8,
 // RG-WEB-01, RG-WEB-02, D-150), sans SMS (RG-IOS-02) : pendant une
 // navigation en cours, son navigateur envoie « Envoyer position », une note
-// ou un « Incident - avarie » (RG-JRN-11, D-165), une photo ou une note
+// ou un incident (« PAN - Incident », RG-JRN-11, D-165, D-225), une photo ou une note
 // vocale (fichier choisi, comme les ajouts : RG-JRN-04, RG-JRN-08) et la
 // termine (RG-NAV-13 ; le téléphone l'apprend, RG-NAV-33) ; la page envoie
 // les positions automatiques tant qu'elle reste ouverte (static/conduite.js) ;
@@ -101,7 +101,25 @@ func (a *app) routesWebConduite(mux *http.ServeMux, c string) {
 		return nil
 	}
 
-	// Note, photo ou note vocale pendant la navigation.
+	// « PAN - Incident » (RG-JRN-11, D-225) : page du formulaire de
+	// l'incident, texte prérempli, sans JavaScript nécessaire.
+	pageIncident := func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
+		n, err := a.navigationConduite(r.Context(), s.utilisateur, r.PathValue("id"))
+		if err != nil {
+			return err
+		}
+		res, err := a.resumer(r.Context(), n, "navigateur")
+		if err != nil {
+			return err
+		}
+		d.Titre, d.D = "PAN - Incident", donneesPageSos{Navigation: &res}
+		a.rendre(w, "incident.html", d)
+		return nil
+	}
+	mux.HandleFunc("GET "+c+"/navigations/{id}/incident", a.web(true, pageIncident))
+
+	// Note, photo ou note vocale pendant la navigation, et l'incident de
+	// la page « PAN - Incident » (type « incident »).
 	mux.HandleFunc("POST "+c+"/navigations/{id}/conduite", a.web(true, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
 		id := r.PathValue("id")
 		n, err := a.navigationConduite(r.Context(), s.utilisateur, id)
@@ -133,6 +151,14 @@ func (a *app) routesWebConduite(mux *http.ServeMux, c string) {
 			return echec(w, r, s, d, errInvalide("Écrivez une note ou choisissez une photo ou une note vocale."))
 		}
 		if _, _, err := a.envoyerEvenement(r.Context(), s.utilisateur, id, e); err != nil {
+			if e.Type == "incident" { // erreur montrée sur la page de l'incident
+				if d.Erreur, err = messageErreur(err); err != nil {
+					return err
+				}
+				d.F["texte"] = r.FormValue("texte")
+				w.WriteHeader(http.StatusUnprocessableEntity)
+				return pageIncident(w, r, s, d)
+			}
 			return echec(w, r, s, d, err)
 		}
 		if e.Fichier != nil {
@@ -228,7 +254,7 @@ func (a *app) routesWebConduite(mux *http.ServeMux, c string) {
 	// Boîte de confirmation du SOS (RG-SOS-02) : pendant la navigation en
 	// cours indiquée, sinon hors navigation avec le choix du bateau.
 	sos := func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage, navigation string) error {
-		d.Titre = "Envoyer un SOS ?"
+		d.Titre = "Envoyer un SOS - Mayday ?"
 		var donnees donneesPageSos
 		if navigation != "" {
 			n, err := a.navigationConduite(r.Context(), s.utilisateur, navigation)
@@ -289,7 +315,7 @@ func (a *app) routesWebConduite(mux *http.ServeMux, c string) {
 			http.Redirect(w, r, c+"/alertes-sos/"+res.ID+"/position?cause="+url.QueryEscape(r.FormValue("cause")), http.StatusSeeOther)
 			return nil
 		}
-		http.Redirect(w, r, c+"/alertes-sos?ok=sos", http.StatusSeeOther)
+		http.Redirect(w, r, c+"/alertes-sos/"+res.ID+"/que-faire?ok=sos", http.StatusSeeOther) // RG-SOS-24, D-226
 		return nil
 	}))
 
@@ -347,9 +373,39 @@ func (a *app) routesWebConduite(mux *http.ServeMux, c string) {
 			w.WriteHeader(enErreurAPI(err).statut)
 			return pagePositionSos(w, r, s, d)
 		}
-		http.Redirect(w, r, c+"/alertes-sos?ok=position-sos", http.StatusSeeOther)
+		http.Redirect(w, r, c+"/alertes-sos/"+r.PathValue("id")+"/que-faire?ok=position-sos", http.StatusSeeOther)
 		return nil
 	}))
+
+	// « Que faire maintenant » (RG-SOS-24, D-226, D-227) : page de résultat
+	// du SOS, avec le texte de docs/textes/conduite-apres-sos.md et le nom
+	// du bateau de l'alerte ; « J'ai compris » ramène à la page d'où le SOS
+	// est parti (navigation, sinon tableau de bord).
+	mux.HandleFunc("GET "+c+"/alertes-sos/{id}/que-faire", a.web(true, func(w http.ResponseWriter, r *http.Request, s *session, d *donneesPage) error {
+		var q donneesQueFaire
+		var navigation *string
+		err := a.b.pool.QueryRow(r.Context(), `SELECT b.nom, al.navigation_id::text FROM alertes_sos al
+			JOIN bateaux b ON b.id = al.bateau_id WHERE al.id = $1 AND al.navigateur_id = $2`, r.PathValue("id"), s.utilisateur).
+			Scan(&q.Bateau, &navigation)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return errIntrouvable()
+		}
+		if err != nil {
+			return err
+		}
+		q.Retour = "/"
+		if navigation != nil {
+			q.Retour = "/navigations/" + *navigation
+		}
+		d.Titre, d.D = "Que faire maintenant", q
+		a.rendre(w, "que-faire.html", d)
+		return nil
+	}))
+}
+
+// donneesQueFaire : page « Que faire maintenant » (que-faire.html).
+type donneesQueFaire struct {
+	Bateau, Retour string
 }
 
 // donneesPositionSos : page « Position du SOS » (position-sos.html).

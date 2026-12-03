@@ -79,7 +79,7 @@ func TestRenduDemarrage(t *testing.T) {
 
 	enCours := donneesNavEssai(true, true)
 	page = rendu(t, "navigation.html", enCours)
-	for _, attendu := range []string{">Envoyer position</button>", `<option value="incident" data-nom=`,
+	for _, attendu := range []string{">Envoyer position</button>", ">SOS - Mayday</a>", `/navigations/11111111-0000-4000-8000-000000000001/incident">PAN - Incident</a>`,
 		`id="positions-auto"`, `data-frequence="0"`, "/nautilink/static/conduite.js", "/position"} {
 		if !strings.Contains(page, attendu) {
 			t.Errorf("conduite : %q absent", attendu)
@@ -165,7 +165,15 @@ func TestDemarrageWeb(t *testing.T) {
 	if rec := web.envoyerFichier(base+"/conduite", map[string]string{"type": "incident", "texte": "Safran cassé", "latitude": "47.73", "longitude": "-3.39"}, nil); rec.Code != 303 {
 		t.Fatalf("incident : %d %s", rec.Code, rec.Body.String())
 	}
-	if rec := web.envoyerFichier(base+"/conduite", map[string]string{"type": "incident"}, nil); rec.Code != 422 {
+	// « PAN - Incident » (RG-JRN-11, D-225, TS-WEB-18) : page du
+	// formulaire, texte prérempli ; sans texte (ou modèle seul), l'erreur
+	// est montrée sur la même page.
+	if page := web.envoyer("GET", base+"/incident", nil).Body.String(); !strings.Contains(page, "<h1>PAN - Incident</h1>") ||
+		!strings.Contains(page, `name="type" value="incident"`) || !strings.Contains(page, ">Avarie sur ") || !strings.Contains(page, "Envoyer l'incident") {
+		t.Fatalf("page « PAN - Incident » : %s", page)
+	}
+	if rec := web.envoyerFichier(base+"/conduite", map[string]string{"type": "incident"}, nil); rec.Code != 422 ||
+		!strings.Contains(rec.Body.String(), "<h1>PAN - Incident</h1>") || !strings.Contains(rec.Body.String(), "Décrivez l&#39;incident") {
 		t.Fatalf("incident sans texte : %d", rec.Code)
 	}
 	for typ, nombre := range map[string]int{"position_automatique": 1, "position_manuelle": 1, "incident": 1} {

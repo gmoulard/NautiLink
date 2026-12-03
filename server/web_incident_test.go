@@ -86,9 +86,13 @@ func TestTextesModeles(t *testing.T) {
 	web := e.webConnecte("nav@exemple.org")
 	base := "/nautilink/navigations/" + id
 
-	if page := web.envoyer("GET", base, nil).Body.String(); !strings.Contains(page, `data-modele="Avarie sur {bateau} : "`) ||
-		!strings.Contains(page, `data-nom="Alizé"`) {
-		t.Fatal("formulaire de note : modèle de l'avarie absent")
+	// Texte modèle sur la page « PAN - Incident » ; le formulaire de note
+	// n'a plus de choix « Incident - avarie » (D-225).
+	if page := web.envoyer("GET", base+"/incident", nil).Body.String(); !strings.Contains(page, `data-modele="Avarie sur {bateau} : ">Avarie sur Alizé : </textarea>`) {
+		t.Fatal("page « PAN - Incident » : modèle de l'avarie absent")
+	}
+	if page := web.envoyer("GET", base, nil).Body.String(); strings.Contains(page, `value="incident"`) || !strings.Contains(page, base+`/incident">PAN - Incident</a>`) {
+		t.Fatal("formulaire de note : choix « Incident - avarie » encore présent, ou bouton « PAN - Incident » absent")
 	}
 	if code, _ := e.appel("PUT", "/navigations/"+id+"/evenements/"+uuid(t), nav, map[string]any{"type": "incident", "texte": "Avarie sur Alizé : ",
 		"heureAcquisition": heure(t0.Add(10 * time.Minute)), "origine": "android"}); code != 422 {

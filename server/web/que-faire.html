@@ -1,0 +1,23 @@
+{{template "haut" .}}
+<h1>Que faire maintenant</h1>
+{{with .D}}
+{{template "conduite-sos" .Bateau}}
+<div class="carte">
+<p><a class="bouton" href="{{$.Base}}{{.Retour}}">J'ai compris</a></p>
+</div>
+{{end}}
+{{template "bas" .}}
+
+{{/* Conduite à tenir après un SOS (RG-SOS-24, D-226, D-227) : texte de
+   docs/textes/conduite-apres-sos.md ; argument : nom du bateau de
+   l'alerte, sinon « le nom de votre bateau ». */}}
+{{define "conduite-sos"}}<section class="carte alertes conduite-sos" aria-labelledby="titre-conduite-sos">
+<h2 id="titre-conduite-sos">Votre SOS est parti vers vos amis. Il ne remplace pas les secours.</h2>
+<ol>
+  <li>Alertez les secours maintenant : VHF canal 16 (ou bouton de détresse ASN de la VHF), ou téléphone 196 (CROSS), 112 si le 196 ne répond pas.</li>
+  <li>À la VHF : « MAYDAY MAYDAY MAYDAY », ici {{if .}}{{.}}{{else}}le nom de votre bateau{{end}} (3 fois), votre position, ce qui se passe, nombre de personnes à bord, aide demandée. Répétez sans réponse.</li>
+  <li>Déclenchez la balise de détresse (EPIRB ou PLB) si vous en avez une.</li>
+  <li>Gilets pour tous ; restez avec le bateau tant qu'il flotte ; préparez radeau et feux (fumigène orange de jour, feu rouge à main la nuit).</li>
+  <li>Gardez le téléphone allumé et la VHF en veille sur le canal 16.</li>
+</ol>
+</section>{{end}}

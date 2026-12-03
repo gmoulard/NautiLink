@@ -21,7 +21,7 @@
 {{if .Navigateur}}{{if .EnCours}}{{if not .Edition}}
 <section class="carte" aria-labelledby="titre-conduite">
 <h2 id="titre-conduite">Pendant la navigation</h2>
-<p><a class="bouton sos" href="{{$.Base}}/sos?navigation={{.N.ID}}">Envoyer un SOS</a></p>
+<p><a class="bouton sos" href="{{$.Base}}/sos?navigation={{.N.ID}}">SOS - Mayday</a> <a class="bouton sos" href="{{$.Base}}/navigations/{{.N.ID}}/incident">PAN - Incident</a></p>
 <p><a class="bouton" href="{{or .N.MeteoMarine meteoMarine}}">Météo marine</a> <span class="aide">(prévision marine de Météo-France)</span></p>
 <p><a class="bouton" href="{{previsionArome .N.DernierePosition}}">Prévision AROME</a> <span class="aide">(modèle AROME de Météo-France, sur Windy)</span></p>
 {{if .AvecTelephone}}<p class="aide">Le téléphone associé au bateau envoie les positions automatiques de cette navigation.</p>
@@ -43,10 +43,8 @@
 </details>
 <form class="avec-position" method="post" action="{{$.Base}}/navigations/{{.N.ID}}/conduite" enctype="multipart/form-data">
   {{template "champs-position"}}
-  <label for="conduite-type">Type</label>
-  <select id="conduite-type" name="type" data-modele-pour="conduite-texte"><option value="note">Note</option><option value="incident" data-nom="{{.N.Bateau.Nom}}">Incident - avarie</option></select>
-  <label for="conduite-texte">Texte (obligatoire pour un incident ou une avarie)</label>
-  <textarea id="conduite-texte" name="texte" rows="3" maxlength="4000" data-modele="Avarie sur {bateau} : "></textarea>
+  <label for="conduite-texte">Note</label>
+  <textarea id="conduite-texte" name="texte" rows="3" maxlength="4000"></textarea>
   <label for="conduite-fichier">Photo (JPEG) ou note vocale (AAC .m4a, 1 minute au plus), facultative</label>
   <input id="conduite-fichier" name="fichier" type="file" accept="image/jpeg,audio/mp4,audio/x-m4a,.m4a">
   <p class="aide">L'envoi entre au journal de bord à l'heure où vous le faites, avec votre position si votre navigateur Internet la donne. Aucun SMS ne part de l'Application web.</p>
