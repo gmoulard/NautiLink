@@ -1905,6 +1905,16 @@ class _SosReelScreenState extends State<SosReelScreen> {
     return d.sms.secondSos(b, b?.nom ?? n?.bateauNom ?? '');
   }
 
+  /// Après le résultat : écran « Que faire maintenant » à la place de
+  /// celui-ci, avec le nom du bateau de l'alerte (RG-SOS-24, D-226).
+  void _suite() {
+    final d = _depot(context);
+    final nom = widget.bateau?.nom ?? d.conduite.enCours?.bateauNom;
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(builder: (_) => ConduiteApresSosScreen(bateau: nom)),
+    );
+  }
+
   Future<void> _lancer() async {
     final d = _depot(context);
     final l = AppLocalizations.of(context);
@@ -1996,118 +2006,185 @@ class _SosReelScreenState extends State<SosReelScreen> {
           title: Text(titre),
           subtitle: detail == null ? null : Text(detail),
         );
+    // RG-SOS-24, D-226 : quitter le résultat (bouton, retour du téléphone)
+    // mène toujours à « Que faire maintenant ».
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _suite();
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(l.sosAlert),
+          backgroundColor: NlColors.alert,
+          foregroundColor: NlColors.white,
+        ),
+        body: ListView(
+          padding: const EdgeInsets.all(20),
+          children: [
+            // Les secours d'abord : NautiLink n'est pas un équipement de sécurité.
+            Text(
+              l.homeDistressHint,
+              key: const Key('sos-distress'),
+              style: Theme.of(context).textTheme.titleMedium
+                  ?.copyWith(color: NlColors.alert),
+            ),
+            const SizedBox(height: 12),
+            if (p == null)
+              ligne(Icons.gps_not_fixed, l.sosReelSearching, null)
+            else
+              ligne(
+                p.$2 == NaturePosition.aucune ? Icons.gps_off : Icons.gps_fixed,
+                textePosition!,
+                null,
+                couleur: p.$2 == NaturePosition.actuelle ? null : NlColors.alert,
+              ),
+            ...switch (sms?.$1) {
+              IssueSms.sansDestinataire => [
+                ligne(
+                  Icons.sms_failed_outlined,
+                  l.sosReelSmsNoContact,
+                  null,
+                  couleur: NlColors.alert,
+                ),
+              ],
+              IssueSms.prerempli => [
+                ligne(Icons.sms_outlined, l.sosReelSmsOpened, null),
+              ],
+              IssueSms.echec => [
+                ligne(
+                  Icons.sms_failed_outlined,
+                  l.sosReelSmsFailed,
+                  null,
+                  couleur: NlColors.alert,
+                ),
+              ],
+              IssueSms.automatique => [
+                ListenableBuilder(
+                  listenable: _depot(context).envoisSms,
+                  builder: (context, _) {
+                    final envois = _depot(context).envoisSms;
+                    final g = 'sos:$alerteId';
+                    final liste = envois.groupe(g);
+                    return Column(
+                      children: [
+                        ligne(
+                          Icons.sms_outlined,
+                          l.sosSmsAutoSent(sms!.$2),
+                          null,
+                        ),
+                        for (final s in liste) _ligneSms(l, s),
+                        if (envois.sosRetentes(g)) ...[
+                          ligne(
+                            Icons.autorenew,
+                            l.sosSmsRetrying,
+                            null,
+                            couleur: NlColors.alert,
+                          ),
+                          OutlinedButton(
+                            key: const Key('sos-stop-retry'),
+                            onPressed: () => envois.arreterSos(g),
+                            child: Text(l.sosSmsStopRetry),
+                          ),
+                        ],
+                      ],
+                    );
+                  },
+                ),
+              ],
+              _ => const <Widget>[],
+            },
+            if (a == null)
+              ligne(Icons.cloud_upload_outlined, l.sosReelSending, null)
+            else if (a.etat.refuse)
+              ligne(
+                Icons.cloud_off,
+                l.voyageRefused(a.etat.refus!.message),
+                null,
+                couleur: NlColors.alert,
+              )
+            else if (!a.etat.recu && _depot(context).plateforme == 'ios')
+              // RG-IOS-03 : sans Internet, l'alerte ne part pas de l'iPhone ;
+              // elle part dès le retour de la connexion.
+              ligne(
+                Icons.cloud_off,
+                l.iosSosOffline,
+                null,
+                couleur: NlColors.alert,
+              )
+            else
+              ligne(
+                a.etat.recu ? Icons.cloud_done_outlined : Icons.cloud_queue,
+                a.etat.recu ? l.sosReelServerReceived : l.sosReelServerQueued,
+                null,
+                couleur: a.etat.recu ? null : NlColors.alert,
+              ),
+            const SizedBox(height: 12),
+            FilledButton(
+              key: const Key('sos-after'),
+              onPressed: _suite,
+              child: Text(l.sosAfterTitle),
+            ),
+            const PiedDePage(),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Écran « Que faire maintenant », après le résultat d'un SOS : texte de
+/// docs/textes/conduite-apres-sos.md, inclus dans l'application et lisible
+/// hors connexion ; il ne se ferme pas seul, « J'ai compris » ramène à
+/// l'écran d'où le SOS est parti (RG-SOS-24, RG-COM-03, D-226).
+class ConduiteApresSosScreen extends StatelessWidget {
+  const ConduiteApresSosScreen({super.key, this.bateau});
+
+  /// Nom du bateau de l'alerte ; inconnu : « le nom de votre bateau ».
+  final String? bateau;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final nom = bateau?.trim() ?? '';
+    final etapes = [
+      l.sosAfterStep1,
+      l.sosAfterStep2(nom.isEmpty ? l.sosAfterUnknownBoat : nom),
+      l.sosAfterStep3,
+      l.sosAfterStep4,
+      l.sosAfterStep5,
+    ];
     return Scaffold(
       appBar: AppBar(
-        title: Text(l.sosAlert),
+        title: Text(l.sosAfterTitle),
+        automaticallyImplyLeading: false,
         backgroundColor: NlColors.alert,
         foregroundColor: NlColors.white,
       ),
       body: ListView(
+        key: const Key('sos-after-screen'),
         padding: const EdgeInsets.all(20),
         children: [
-          // Les secours d'abord : NautiLink n'est pas un équipement de sécurité.
           Text(
-            l.homeDistressHint,
-            key: const Key('sos-distress'),
-            style: Theme.of(context).textTheme.titleMedium
-                ?.copyWith(color: NlColors.alert),
+            l.sosAfterIntro,
+            style: theme.textTheme.titleMedium?.copyWith(
+              color: NlColors.alert,
+              fontWeight: FontWeight.w700,
+            ),
           ),
-          const SizedBox(height: 12),
-          if (p == null)
-            ligne(Icons.gps_not_fixed, l.sosReelSearching, null)
-          else
-            ligne(
-              p.$2 == NaturePosition.aucune ? Icons.gps_off : Icons.gps_fixed,
-              textePosition!,
-              null,
-              couleur: p.$2 == NaturePosition.actuelle ? null : NlColors.alert,
+          const SizedBox(height: 16),
+          for (final (i, t) in etapes.indexed)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Text('${i + 1}. $t', style: theme.textTheme.bodyLarge),
             ),
-          ...switch (sms?.$1) {
-            IssueSms.sansDestinataire => [
-              ligne(
-                Icons.sms_failed_outlined,
-                l.sosReelSmsNoContact,
-                null,
-                couleur: NlColors.alert,
-              ),
-            ],
-            IssueSms.prerempli => [
-              ligne(Icons.sms_outlined, l.sosReelSmsOpened, null),
-            ],
-            IssueSms.echec => [
-              ligne(
-                Icons.sms_failed_outlined,
-                l.sosReelSmsFailed,
-                null,
-                couleur: NlColors.alert,
-              ),
-            ],
-            IssueSms.automatique => [
-              ListenableBuilder(
-                listenable: _depot(context).envoisSms,
-                builder: (context, _) {
-                  final envois = _depot(context).envoisSms;
-                  final g = 'sos:$alerteId';
-                  final liste = envois.groupe(g);
-                  return Column(
-                    children: [
-                      ligne(
-                        Icons.sms_outlined,
-                        l.sosSmsAutoSent(sms!.$2),
-                        null,
-                      ),
-                      for (final s in liste) _ligneSms(l, s),
-                      if (envois.sosRetentes(g)) ...[
-                        ligne(
-                          Icons.autorenew,
-                          l.sosSmsRetrying,
-                          null,
-                          couleur: NlColors.alert,
-                        ),
-                        OutlinedButton(
-                          key: const Key('sos-stop-retry'),
-                          onPressed: () => envois.arreterSos(g),
-                          child: Text(l.sosSmsStopRetry),
-                        ),
-                      ],
-                    ],
-                  );
-                },
-              ),
-            ],
-            _ => const <Widget>[],
-          },
-          if (a == null)
-            ligne(Icons.cloud_upload_outlined, l.sosReelSending, null)
-          else if (a.etat.refuse)
-            ligne(
-              Icons.cloud_off,
-              l.voyageRefused(a.etat.refus!.message),
-              null,
-              couleur: NlColors.alert,
-            )
-          else if (!a.etat.recu && _depot(context).plateforme == 'ios')
-            // RG-IOS-03 : sans Internet, l'alerte ne part pas de l'iPhone ;
-            // elle part dès le retour de la connexion.
-            ligne(
-              Icons.cloud_off,
-              l.iosSosOffline,
-              null,
-              couleur: NlColors.alert,
-            )
-          else
-            ligne(
-              a.etat.recu ? Icons.cloud_done_outlined : Icons.cloud_queue,
-              a.etat.recu ? l.sosReelServerReceived : l.sosReelServerQueued,
-              null,
-              couleur: a.etat.recu ? null : NlColors.alert,
-            ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
           FilledButton(
+            key: const Key('sos-after-ok'),
             onPressed: () => Navigator.of(context).pop(),
-            child: Text(l.back),
+            child: Text(l.understood),
           ),
-          const PiedDePage(),
         ],
       ),
     );

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nautilink/l10n/app_localizations.dart';
 import 'package:nautilink/main.dart';
 import 'package:nautilink/screens/dashboard.dart' show SeaMap;
 import 'package:nautilink/screens/navigation_reel.dart';
@@ -468,6 +469,23 @@ void main() {
       final alerte = serveur.alertesRecues.values.single as Map;
       expect(alerte['bateauId'], 'b1');
       expect(alerte['problemeRencontre'], 'Avarie moteur');
+      // RG-SOS-24, D-226 : après le résultat, « Que faire maintenant »,
+      // avec le nom du bateau de l'alerte ; « J'ai compris » ramène à l'accueil.
+      await toucher(tester, 'Que faire maintenant');
+      expect(find.byKey(const Key('sos-after-screen')), findsOneWidget);
+      expect(
+        find.text(
+          'Votre SOS est parti vers vos amis. Il ne remplace pas les secours.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('ici Alizé (3 fois)'), findsOneWidget);
+      // Il ne se ferme pas seul.
+      await tester.pump(const Duration(minutes: 2));
+      expect(find.byKey(const Key('sos-after-screen')), findsOneWidget);
+      await toucher(tester, "J'ai compris");
+      expect(find.byKey(const Key('sos-after-screen')), findsNothing);
+      expect(find.text('Démarrer navigation'), findsOneWidget);
     },
   );
 
@@ -506,7 +524,45 @@ void main() {
         'Appelez d\'abord Marin, puis, sans réponse, prévenez les secours : canal 16 de la VHF ou 196 (CROSS).',
       ),
     );
+    // RG-SOS-24 : le retour du téléphone mène aussi à « Que faire
+    // maintenant » ; « J'ai compris » ramène à l'écran de navigation.
+    await tester.binding.handlePopRoute();
+    await attendre(tester);
+    expect(find.byKey(const Key('sos-after-screen')), findsOneWidget);
+    await toucher(tester, "J'ai compris");
+    expect(find.text('PAN - Incident'), findsOneWidget);
   });
+
+  testWidgets(
+    '« Que faire maintenant » sans bateau connu, et en anglais (RG-SOS-24, D-226)',
+    (tester) async {
+      Future<void> afficher(Locale locale) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            locale: locale,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: const ConduiteApresSosScreen(),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      await afficher(const Locale('fr'));
+      expect(find.text('Que faire maintenant'), findsOneWidget);
+      expect(
+        find.textContaining('ici le nom de votre bateau (3 fois)'),
+        findsOneWidget,
+      );
+      expect(find.text("J'ai compris"), findsOneWidget);
+      await afficher(const Locale('en'));
+      expect(find.text('What to do now'), findsOneWidget);
+      expect(
+        find.textContaining('this is the name of your boat (3 times)'),
+        findsOneWidget,
+      );
+    },
+  );
 
   testWidgets(
     '« Terminer la navigation » : confirmation, résultat, récapitulatif dans l\'application, retour à l\'accueil (TODO-5.16, RG-NAV-13, D-190)',

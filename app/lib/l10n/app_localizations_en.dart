@@ -672,6 +672,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sosConfirm => 'Confirm SOS';
 
   @override
+  String get sosAfterTitle => 'What to do now';
+
+  @override
+  String get sosAfterIntro =>
+      'Your SOS has been sent to your friends. It does not replace the rescue services.';
+
+  @override
+  String get sosAfterStep1 =>
+      'Alert the rescue services now: VHF channel 16 (or the DSC distress button of the VHF), or phone 196 (CROSS), 112 if 196 does not answer.';
+
+  @override
+  String sosAfterStep2(String boat) {
+    return 'On the VHF: \"MAYDAY MAYDAY MAYDAY\", this is $boat (3 times), your position, what is happening, number of people on board, help requested. Repeat if there is no answer.';
+  }
+
+  @override
+  String get sosAfterStep3 =>
+      'Activate the distress beacon (EPIRB or PLB) if you have one.';
+
+  @override
+  String get sosAfterStep4 =>
+      'Life jackets for everyone; stay with the boat as long as it floats; get the life raft and flares ready (orange smoke by day, red hand flare at night).';
+
+  @override
+  String get sosAfterStep5 =>
+      'Keep the phone switched on and the VHF on watch on channel 16.';
+
+  @override
+  String get sosAfterUnknownBoat => 'the name of your boat';
+
+  @override
   String get sosAlert => 'SOS alert';
 
   @override

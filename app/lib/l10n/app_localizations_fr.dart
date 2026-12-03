@@ -677,6 +677,37 @@ class AppLocalizationsFr extends AppLocalizations {
   String get sosConfirm => 'Confirmer le SOS';
 
   @override
+  String get sosAfterTitle => 'Que faire maintenant';
+
+  @override
+  String get sosAfterIntro =>
+      'Votre SOS est parti vers vos amis. Il ne remplace pas les secours.';
+
+  @override
+  String get sosAfterStep1 =>
+      'Alertez les secours maintenant : VHF canal 16 (ou bouton de détresse ASN de la VHF), ou téléphone 196 (CROSS), 112 si le 196 ne répond pas.';
+
+  @override
+  String sosAfterStep2(String boat) {
+    return 'À la VHF : « MAYDAY MAYDAY MAYDAY », ici $boat (3 fois), votre position, ce qui se passe, nombre de personnes à bord, aide demandée. Répétez sans réponse.';
+  }
+
+  @override
+  String get sosAfterStep3 =>
+      'Déclenchez la balise de détresse (EPIRB ou PLB) si vous en avez une.';
+
+  @override
+  String get sosAfterStep4 =>
+      'Gilets pour tous ; restez avec le bateau tant qu\'il flotte ; préparez radeau et feux (fumigène orange de jour, feu rouge à main la nuit).';
+
+  @override
+  String get sosAfterStep5 =>
+      'Gardez le téléphone allumé et la VHF en veille sur le canal 16.';
+
+  @override
+  String get sosAfterUnknownBoat => 'le nom de votre bateau';
+
+  @override
   String get sosAlert => 'Alerte SOS';
 
   @override

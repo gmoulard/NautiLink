@@ -1274,6 +1274,54 @@ abstract class AppLocalizations {
   /// **'Confirmer le SOS'**
   String get sosConfirm;
 
+  /// No description provided for @sosAfterTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Que faire maintenant'**
+  String get sosAfterTitle;
+
+  /// No description provided for @sosAfterIntro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre SOS est parti vers vos amis. Il ne remplace pas les secours.'**
+  String get sosAfterIntro;
+
+  /// No description provided for @sosAfterStep1.
+  ///
+  /// In fr, this message translates to:
+  /// **'Alertez les secours maintenant : VHF canal 16 (ou bouton de détresse ASN de la VHF), ou téléphone 196 (CROSS), 112 si le 196 ne répond pas.'**
+  String get sosAfterStep1;
+
+  /// No description provided for @sosAfterStep2.
+  ///
+  /// In fr, this message translates to:
+  /// **'À la VHF : « MAYDAY MAYDAY MAYDAY », ici {boat} (3 fois), votre position, ce qui se passe, nombre de personnes à bord, aide demandée. Répétez sans réponse.'**
+  String sosAfterStep2(String boat);
+
+  /// No description provided for @sosAfterStep3.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déclenchez la balise de détresse (EPIRB ou PLB) si vous en avez une.'**
+  String get sosAfterStep3;
+
+  /// No description provided for @sosAfterStep4.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gilets pour tous ; restez avec le bateau tant qu\'il flotte ; préparez radeau et feux (fumigène orange de jour, feu rouge à main la nuit).'**
+  String get sosAfterStep4;
+
+  /// No description provided for @sosAfterStep5.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gardez le téléphone allumé et la VHF en veille sur le canal 16.'**
+  String get sosAfterStep5;
+
+  /// No description provided for @sosAfterUnknownBoat.
+  ///
+  /// In fr, this message translates to:
+  /// **'le nom de votre bateau'**
+  String get sosAfterUnknownBoat;
+
   /// No description provided for @sosAlert.
   ///
   /// In fr, this message translates to:

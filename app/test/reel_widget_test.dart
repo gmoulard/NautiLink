@@ -97,6 +97,8 @@ void main() {
       );
       expect(find.text('Version gratuite'), findsOneWidget);
       expect(find.text('SOS - Mayday'), findsOneWidget);
+      // D-225 : « PAN - Incident » seulement pendant une navigation.
+      expect(find.text('PAN - Incident'), findsNothing);
       expect(find.text('Mémo sécurité en mer'), findsOneWidget);
       // Une navigation est en cours sur le compte, inconnue de ce téléphone :
       // il peut en démarrer une autre, sur un autre bateau (D-177, RG-NAV-39).
