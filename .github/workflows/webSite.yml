@@ -7,8 +7,8 @@ name: webSite
 #   :<version>-<build>   immuable, celle à poser dans compose.yaml
 #   :<version>           dernière construction de cette version
 #   :<sha court>, :latest
-# Build = numéro d'exécution de ce workflow (D-128), reparti de 1 avec le
-# nouveau nom (serveur.yml s'est arrêté au build 119).
+# Build = nombre de commits de main (git rev-list --count HEAD, D-223), comme
+# l'application (D-217) ; au-dessus du dernier build de serveur.yml (119).
 # Les pull requests sont seulement testées.
 on:
   push:
@@ -70,6 +70,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # build = nombre de commits (D-223)
       - uses: docker/setup-qemu-action@v3
       - uses: docker/setup-buildx-action@v3
       - uses: docker/login-action@v3
@@ -82,7 +84,9 @@ jobs:
           version=$(tr -d '[:space:]' < server/VERSION)
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "court=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
-          echo "Serveur V$version, build $GITHUB_RUN_NUMBER, commit ${GITHUB_SHA::7}"
+          build=$(git rev-list --count HEAD)
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+          echo "Serveur V$version, build $build, commit ${GITHUB_SHA::7}"
       - uses: docker/build-push-action@v6
         with:
           context: server
@@ -90,12 +94,12 @@ jobs:
           push: true
           build-args: |
             VERSION=${{ steps.v.outputs.version }}
-            BUILD=${{ github.run_number }}
+            BUILD=${{ steps.v.outputs.build }}
             COMMIT=${{ github.sha }}
           tags: |
             ghcr.io/gmoulard/nautilink-serveur:latest
             ghcr.io/gmoulard/nautilink-serveur:${{ steps.v.outputs.court }}
             ghcr.io/gmoulard/nautilink-serveur:${{ steps.v.outputs.version }}
-            ghcr.io/gmoulard/nautilink-serveur:${{ steps.v.outputs.version }}-${{ github.run_number }}
+            ghcr.io/gmoulard/nautilink-serveur:${{ steps.v.outputs.version }}-${{ steps.v.outputs.build }}
           cache-from: type=gha
           cache-to: type=gha,mode=max

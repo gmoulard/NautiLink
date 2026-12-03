@@ -25,7 +25,7 @@ name: vitrine
 # Cadre « Application web » (D-207) : version du serveur de production, celle
 # de la dernière image publiée par le workflow « webSite ».
 # Versions (D-128, docs/09-versions.md) : site/VERSION pour le site ; build du
-# site = numéro d'exécution de ce workflow.
+# site = nombre de commits de main (git rev-list --count HEAD, D-223).
 #
 # Déclenchement :
 #   - push sur main qui touche site/ ou ce fichier : site reconstruit ;
@@ -78,12 +78,15 @@ jobs:
     runs-on: ubuntu-latest
     env:
       COMMIT: ${{ github.sha }}
-      BUILD: ${{ github.run_number }}
-      DEFINES_DEMO: --build-number=${{ github.run_number }} --dart-define=NAUTILINK_BUILD=${{ github.run_number }}
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0   # server/VERSION au commit du serveur de production
+          fetch-depth: 0   # build = nombre de commits (D-223) ; server/VERSION au commit du serveur de production
+      - name: Build du site
+        run: |
+          build=$(git rev-list --count HEAD)
+          { echo "BUILD=$build"; echo "DEFINES_DEMO=--build-number=$build --dart-define=NAUTILINK_BUILD=$build"; } >> "$GITHUB_ENV"
+          echo "Site, build $build, commit ${GITHUB_SHA::7}"
       - name: Trouver le site déjà publié
         id: precedent
         env:
@@ -234,8 +237,10 @@ jobs:
           # de l'image :latest (D-173) publiée par la dernière exécution réussie du
           # workflow « webSite » sur un push de main ; version lue dans server/VERSION à ce commit.
           serveur=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/webSite.yml/runs?branch=main&event=push&status=success&per_page=1" \
-                      --jq '.workflow_runs[0] | "\(.head_sha) \(.run_number)"' 2>/dev/null || true)
-          s_commit=${serveur%% *}; s_build=${serveur##* }
+                      --jq '.workflow_runs[0].head_sha' 2>/dev/null || true)
+          s_commit=$serveur
+          # build du serveur = nombre de commits de main à ce commit (D-223)
+          s_build=$(git rev-list --count "$s_commit" 2>/dev/null || echo inconnu)
           if [ -n "$serveur" ] && [ "$s_commit" != null ] && s_version=$(git show "$s_commit:server/VERSION" 2>/dev/null | tr -d '[:space:]') && [ -n "$s_version" ]; then
             echo "Serveur de production : V$s_version, build $s_build, commit ${s_commit::7}"
           else
