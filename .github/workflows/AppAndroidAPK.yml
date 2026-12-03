@@ -22,7 +22,7 @@ name: AppAndroidAPK
 on:
   push:
     branches: [main]
-    paths: ["app/**", "site/index.html", "site/memo.css", ".github/workflows/AppAndroidAPK.yml", ".github/scripts/publier-release.sh"]
+    paths: ["app/**", "site/index.html", "site/memo.css", ".github/workflows/AppAndroidAPK.yml", ".github/scripts/publier-release.sh", ".github/scripts/release-necessaire.sh"]
   workflow_dispatch:
 
 permissions:
@@ -43,6 +43,7 @@ jobs:
     outputs:
       version: ${{ steps.v.outputs.version }}
       build: ${{ steps.v.outputs.build }}
+      release: ${{ steps.v.outputs.release }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -58,6 +59,8 @@ jobs:
             echo "defines=--build-number=$build --dart-define=NAUTILINK_VERSION=$version --dart-define=NAUTILINK_BUILD=$build --dart-define=NAUTILINK_COMMIT=$GITHUB_SHA"
           } >> "$GITHUB_OUTPUT"
           echo "Application V$version, build $build, commit ${GITHUB_SHA::7}"
+          # Release seulement si app/ a changé depuis la dernière (D-228).
+          echo "release=$(bash .github/scripts/release-necessaire.sh)" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -115,12 +118,13 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
-  # Release GitHub de la construction (D-228), sur main seulement : créée par le
+  # Release GitHub de la construction (D-228), sur main seulement et quand app/
+  # a changé depuis la dernière release (release-necessaire.sh) : créée par le
   # premier des workflows « AppAndroidAPK » et « AppIphoneIPA » d'un commit,
   # complétée par le second ; un seul job « release » à la fois par étiquette.
   release:
     needs: apk
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && needs.apk.outputs.release == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write
