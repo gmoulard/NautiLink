@@ -51,6 +51,7 @@ Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo-lot` (un
 | LOT-39 | Demande du 2026-12-03 : chronomètres et heure des positions sur l'écran de navigation de l'application mobile | TODO-5.34 | aucun (points tranchés le 2026-12-03, D-229) | [~] |
 | LOT-40 | Demandes du 2026-12-03 : site, Application web et application mobile en anglais | TODO-3.30, TODO-5.35, TODO-5.36, TODO-6.35 | aucun (points tranchés le 2026-12-03, D-231) | [~] TODO-3.30 et TODO-6.35 faits |
 | LOT-41 | Demande du 2026-12-04 : nouvel ami choisi dans le répertoire du téléphone | TODO-5.37 | aucun (D-232) | [~] |
+| LOT-42 | Demande du 2026-12-04 : heure de fin d'une navigation immobile | TODO-5.38 | Q-94 | [!] |
 
 ## 0. Ménage du dépôt
 
@@ -321,6 +322,8 @@ Tout est réalisé : voir [Actions réalisées](Todo-done.md).
   - Tranché le 2026-12-04 ([D-232](../07-decisions.md#d-232)) : sélecteur de contacts du système, sans autorisation ; nom et numéro remplis, e-mail à la main. Nouvelle règle [RG-CTC-07](../02-regles-metier.md#rg-ctc-07) ; scénario TS-CTC-06.
   - Fait (2026-12-04, application 0.5.24) : bouton « Choisir dans le répertoire » en haut de la fiche d'ajout d'un ami (`ContactScreen` de `lib/screens/compte.dart`), Android et iPhone ; sélecteur du système par le paquet `flutter_native_contact_picker` (`lib/reel/repertoire.dart`), numéro débarrassé des espaces, points, tirets et parenthèses ; annulation sans effet ; message si le sélecteur ne s'ouvre pas ; français et anglais ; essais Flutter (`test/compte_test.dart`). Reste : essai sur un vrai téléphone Android et un iPhone.
   - Critères d'acceptation : `D-nn` et règle écrite ; bouton sur Android et iPhone, absent de la modification d'un ami ; aucune autorisation de contacts demandée ni déclarée ; libellés français et anglais ; essais Flutter ; `flutter analyze` et `flutter test` sans erreur ; essai sur un téléphone Android et un iPhone (TS-CTC-06).
+- [!] **TODO-5.38**: Demande du 2026-12-04 (conversation) : quand le navigateur n'a pas bougé et que l'application propose de terminer la navigation ([RG-NAV-24](../02-regles-metier.md#rg-nav-24)), demander l'heure de fin de la navigation, depuis le dernier mouvement. Dépend de : [Q-94](../06-questions-ouvertes.md#q-94) (bloqué : heure proposée, bornes, quota, positions après cette heure).
+  - Critères d'acceptation : `D-nn` et règle écrite (RG-NAV-24 modifiée, RG-NAV-13 si besoin) ; heure de fin demandée dans la fenêtre de proposition, préremplie avec l'heure du dernier mouvement ; navigation terminée à cette heure sur le serveur (durée, quota, récapitulatif) ; textes français et anglais ; scénario `TS-NAV-…` ; essais Flutter ; `flutter analyze` et `flutter test` sans erreur ; essai sur un téléphone.
 
 ## 6. Étape 3 — Application web
 
