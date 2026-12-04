@@ -77,6 +77,8 @@
   "menuSosHistory": "SOS alerts",
   "menuAssistance": "Help",
   "contactAdd": "Add a contact",
+  "contactFromPhonebook": "Choose from phone contacts",
+  "contactPhonebookError": "The phone contacts could not be opened.",
   "contactName": "Name",
   "contactPhone": "Phone",
   "contactEmail": "E-mail",

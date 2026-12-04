@@ -238,6 +238,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get contactAdd => 'Add a contact';
 
   @override
+  String get contactFromPhonebook => 'Choose from phone contacts';
+
+  @override
+  String get contactPhonebookError => 'The phone contacts could not be opened.';
+
+  @override
   String get contactName => 'Name';
 
   @override

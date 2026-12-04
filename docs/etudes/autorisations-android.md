@@ -32,6 +32,7 @@ Légende : **normale** = accordée à l'installation, sans boîte de dialogue ; 
 | 10 | `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` (exclusion de l'optimisation de la batterie) | Demande au premier démarrage d'une navigation (RG-GPS-05, D-52) | normale ; la demande ouvre une boîte de dialogue du système (`ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`) | 6.0 et plus (Doze) | Demande directe acceptée par Google Play seulement si Doze empêche la fonction principale ; les applications de sécurité figurent parmi les cas acceptables. Sinon, ouvrir la liste des paramètres (`ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS`), sans autorisation [A4] |
 | 11 | `RECEIVE_BOOT_COMPLETED` (redémarrage) | Afficher, après redémarrage, la notification qui invite à rouvrir la navigation en cours (D-51) ; ne démarre pas le service | normale | toutes ; depuis 15, certains types de service ne peuvent plus être démarrés à cette occasion (pas `location`), sans effet ici puisque seule une notification est affichée. Après « Forcer l'arrêt », rien n'est reçu jusqu'au lancement suivant | Aucune règle propre [A5] |
 | 12 | `INTERNET`, `ACCESS_NETWORK_STATE` | Envois au serveur, file d'attente des envois | normale | toutes | Aucune |
+| 13 | Choix d'un ami dans le répertoire (sélecteur de contacts, `ACTION_PICK`) | « Choisir dans le répertoire » (RG-CTC-07, D-232) | aucune : `READ_CONTACTS` n'est **pas** déclarée, l'application ne lit que le numéro choisi | toutes | Aucune |
 
 ### Points ouverts techniques, liés aux décisions déjà prises
 

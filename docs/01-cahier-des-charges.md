@@ -114,7 +114,7 @@ Chaque note, photo et note vocale est enregistrée dans le journal et transmise 
 ### 5.5 Autres écrans
 
 - **Paramètres généraux** (RG-PRM-01, RG-SMS-02) ;
-- **Contacts** : liste unique des amis, sans rôle à choisir (D-176), invitations, périmètre, retrait (RG-CTC-01 à RG-CTC-05, RG-PAR-02 à RG-PAR-06) ;
+- **Contacts** : liste unique des amis, sans rôle à choisir (D-176), nouvel ami choisi dans le répertoire du téléphone (RG-CTC-07), invitations, périmètre, retrait (RG-CTC-01 à RG-CTC-05, RG-PAR-02 à RG-PAR-06) ;
 - **Quota et abonnement**, souscription Google Play (RG-ECO-07, RG-ECO-09) ;
 - **Historique des alertes SOS** (RG-SOS-13) ;
 - **Assistance** : contact de l'équipe NautiLink ; « Supprimer mon compte » (RG-CPT-14).

@@ -506,6 +506,18 @@ abstract class AppLocalizations {
   /// **'Ajouter un contact'**
   String get contactAdd;
 
+  /// No description provided for @contactFromPhonebook.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir dans le répertoire'**
+  String get contactFromPhonebook;
+
+  /// No description provided for @contactPhonebookError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le répertoire du téléphone ne s\'est pas ouvert.'**
+  String get contactPhonebookError;
+
   /// No description provided for @contactName.
   ///
   /// In fr, this message translates to:

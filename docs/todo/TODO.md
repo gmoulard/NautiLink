@@ -50,6 +50,7 @@ Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo-lot` (un
 | LOT-38 | Demande du 2026-12-03 : applications mobiles dans les Releases GitHub, plus sur le site | TODO-3.29 | aucun (points tranchés le 2026-12-03 : D-228) | [~] |
 | LOT-39 | Demande du 2026-12-03 : chronomètres et heure des positions sur l'écran de navigation de l'application mobile | TODO-5.34 | aucun (points tranchés le 2026-12-03, D-229) | [~] |
 | LOT-40 | Demandes du 2026-12-03 : site, Application web et application mobile en anglais | TODO-3.30, TODO-5.35, TODO-5.36, TODO-6.35 | aucun (points tranchés le 2026-12-03, D-231) | [~] TODO-3.30 et TODO-6.35 faits |
+| LOT-41 | Demande du 2026-12-04 : nouvel ami choisi dans le répertoire du téléphone | TODO-5.37 | aucun (D-232) | [~] |
 
 ## 0. Ménage du dépôt
 
@@ -316,6 +317,10 @@ Tout est réalisé : voir [Actions réalisées](Todo-done.md).
   - Critères d'acceptation : copie hors ligne anglaise (`assets/memo/securite-en.html`) ouverte quand l'application est en anglais, et le lien « Memo » des pieds de page vers `https://nautilink.org/en/memo.html` ; essai `test/memo_test.dart` étendu ; `flutter analyze` et `flutter test` sans erreur.
 - [ ] **TODO-5.36**: Demande du 2026-12-03 (conversation) : l'utilisateur ne voit pas de changement de langue dans l'application mobile. Le choix « Langue » existe depuis le 2026-11-26 (menu ⋮ de l'accueil → « Paramètres », premier champ, `SettingsScreen` de `lib/screens/compte.dart`, vraie application seulement). Dépend de : aucune.
   - Critères d'acceptation : choix constaté par l'utilisateur sur Android et sur iPhone avec la version publiée ; s'il n'y est pas, cause trouvée et corrigée ; s'il est trop caché, `Q-nn` sur son emplacement.
+- [~] **TODO-5.37**: Demande du 2026-12-04 (conversation) : sur l'application mobile, choisir un nouvel ami dans le répertoire du téléphone. Dépend de : aucune.
+  - Tranché le 2026-12-04 ([D-232](../07-decisions.md#d-232)) : sélecteur de contacts du système, sans autorisation ; nom et numéro remplis, e-mail à la main. Nouvelle règle [RG-CTC-07](../02-regles-metier.md#rg-ctc-07) ; scénario TS-CTC-06.
+  - Fait (2026-12-04, application 0.5.24) : bouton « Choisir dans le répertoire » en haut de la fiche d'ajout d'un ami (`ContactScreen` de `lib/screens/compte.dart`), Android et iPhone ; sélecteur du système par le paquet `flutter_native_contact_picker` (`lib/reel/repertoire.dart`), numéro débarrassé des espaces, points, tirets et parenthèses ; annulation sans effet ; message si le sélecteur ne s'ouvre pas ; français et anglais ; essais Flutter (`test/compte_test.dart`). Reste : essai sur un vrai téléphone Android et un iPhone.
+  - Critères d'acceptation : `D-nn` et règle écrite ; bouton sur Android et iPhone, absent de la modification d'un ami ; aucune autorisation de contacts demandée ni déclarée ; libellés français et anglais ; essais Flutter ; `flutter analyze` et `flutter test` sans erreur ; essai sur un téléphone Android et un iPhone (TS-CTC-06).
 
 ## 6. Étape 3 — Application web
 

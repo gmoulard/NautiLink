@@ -241,6 +241,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get contactAdd => 'Ajouter un contact';
 
   @override
+  String get contactFromPhonebook => 'Choisir dans le répertoire';
+
+  @override
+  String get contactPhonebookError =>
+      'Le répertoire du téléphone ne s\'est pas ouvert.';
+
+  @override
   String get contactName => 'Nom';
 
   @override

@@ -81,6 +81,8 @@
   "menuSosHistory": "Alertes SOS",
   "menuAssistance": "Assistance",
   "contactAdd": "Ajouter un contact",
+  "contactFromPhonebook": "Choisir dans le répertoire",
+  "contactPhonebookError": "Le répertoire du téléphone ne s'est pas ouvert.",
   "contactName": "Nom",
   "contactPhone": "Téléphone",
   "contactEmail": "E-mail",

@@ -11,6 +11,7 @@ import 'package:nautilink/reel/base_locale.dart';
 import 'package:nautilink/reel/depot_reel.dart';
 import 'package:nautilink/reel/notifications.dart';
 import 'package:nautilink/reel/file_attente.dart';
+import 'package:nautilink/reel/repertoire.dart';
 import 'package:nautilink/reel/stockage_session.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -499,6 +500,13 @@ void main() {
     });
   });
 
+  test('numéro du répertoire sans les signes d\'affichage (RG-CTC-07)', () {
+    expect(numeroDuRepertoire('+33 6 12 34 56 78'), '+33612345678');
+    expect(numeroDuRepertoire('(06) 12-34.56\u00a078'), '0612345678');
+    expect(numeroDuRepertoire('  '), isNull);
+    expect(numeroDuRepertoire(null), isNull);
+  });
+
   group('écrans', () {
     Future<DepotReel> ouvrir(
       WidgetTester tester, {
@@ -580,6 +588,70 @@ void main() {
         expect(find.byKey(const Key('invitation-link')), findsOneWidget);
         expect(find.byKey(const Key('invitation-sms')), findsOneWidget);
         expect(find.byKey(const Key('invitation-cancel')), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'nouvel ami choisi dans le répertoire du téléphone : nom et numéro remplis (RG-CTC-07, D-232)',
+      (tester) async {
+        final avant = choisirDansRepertoire;
+        addTearDown(() => choisirDansRepertoire = avant);
+        PersonneDuRepertoire? choix = (
+          nom: 'Paul Martin',
+          telephone: '06 98-76.54 32',
+        );
+        choisirDansRepertoire = () async => choix;
+        await ouvrir(tester);
+        await menu(tester, 'Contacts');
+        await tapKey(tester, 'contact-add');
+        expect(find.text('Choisir dans le répertoire'), findsOneWidget);
+
+        // Annulé : rien ne change.
+        choix = null;
+        await tester.enterText(find.byKey(const Key('contact-name')), 'Paul');
+        await tapKey(tester, 'contact-from-phonebook');
+        expect(find.text('Paul'), findsOneWidget);
+
+        choix = (nom: 'Paul Martin', telephone: '06 98-76.54 32');
+        await tapKey(tester, 'contact-from-phonebook');
+        expect(find.text('Paul Martin'), findsOneWidget);
+        expect(find.text('0698765432'), findsOneWidget);
+        await tester.enterText(
+          find.byKey(const Key('contact-email')),
+          'paul@example.org',
+        );
+        await tapKey(tester, 'contact-save');
+        await tapKey(tester, 'scope-navigateur');
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)),
+        );
+        await tester.pumpAndSettle();
+        final post = serveur.corps['POST /v1/contacts'] as Map;
+        expect(post['nom'], 'Paul Martin');
+        expect(post['telephone'], '0698765432');
+        expect(post['email'], 'paul@example.org');
+
+        // Fiche d'un ami existant : pas de bouton du répertoire.
+        await tapText(tester, 'Claire');
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('contact-from-phonebook')), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'répertoire qui ne s\'ouvre pas : message, fiche inchangée (RG-CTC-07)',
+      (tester) async {
+        final avant = choisirDansRepertoire;
+        addTearDown(() => choisirDansRepertoire = avant);
+        choisirDansRepertoire = () async => throw StateError('refus');
+        await ouvrir(tester, plateforme: 'ios');
+        await menu(tester, 'Contacts');
+        await tapKey(tester, 'contact-add');
+        await tapKey(tester, 'contact-from-phonebook');
+        expect(
+          find.text('Le répertoire du téléphone ne s\'est pas ouvert.'),
+          findsOneWidget,
+        );
       },
     );
 

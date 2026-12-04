@@ -8,6 +8,7 @@ import '../l10n/app_localizations.dart';
 import '../reel/api.dart' show ErreurApi, HorsConnexion;
 import '../reel/depot_reel.dart';
 import '../reel/identites.dart';
+import '../reel/repertoire.dart';
 import '../reel/sms_navigation.dart';
 import '../theme.dart';
 import 'pied.dart';
@@ -439,6 +440,34 @@ class _ContactScreenState extends State<ContactScreen> {
     }
   }
 
+  /// Répertoire du téléphone : application Android et iPhone, pas le Web.
+  bool get _repertoireDisponible {
+    final p = _depot.plateforme;
+    return p == 'android' || p == 'ios';
+  }
+
+  /// Remplit le nom et le numéro avec la personne choisie dans le
+  /// répertoire du téléphone (RG-CTC-07) ; le nom saisi est gardé si le
+  /// contact n'en a pas.
+  Future<void> _depuisRepertoire() async {
+    final l = AppLocalizations.of(context);
+    PersonneDuRepertoire? p;
+    try {
+      p = await choisirDansRepertoire();
+    } catch (_) {
+      if (mounted) _message(context, l.contactPhonebookError);
+      return;
+    }
+    if (p == null || !mounted) return;
+    final nom = p.nom?.trim();
+    final tel = numeroDuRepertoire(p.telephone);
+    setState(() {
+      if (nom != null && nom.isNotEmpty) _nom.text = nom;
+      if (tel != null) _tel.text = tel;
+      _erreur = null;
+    });
+  }
+
   String? _texte(TextEditingController c) =>
       c.text.trim().isEmpty ? null : c.text.trim();
 
@@ -584,6 +613,17 @@ class _ContactScreenState extends State<ContactScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          // RG-CTC-07, D-232 : nom et numéro pris dans le répertoire du
+          // téléphone (Android, iPhone), modifiables avant l'enregistrement.
+          if (nouveau && _repertoireDisponible) ...[
+            OutlinedButton.icon(
+              key: const Key('contact-from-phonebook'),
+              icon: const Icon(Icons.contacts_outlined),
+              label: Text(l.contactFromPhonebook),
+              onPressed: _depuisRepertoire,
+            ),
+            const SizedBox(height: 12),
+          ],
           TextField(
             key: const Key('contact-name'),
             controller: _nom,
