@@ -15,13 +15,6 @@ Tout ce qui n'est pas encore décidé est ici, et seulement ici. Chaque question
 - Proposition (non validée) : une première ligne « NautiLink <bateau> — <type d'envoi> à <heure>. », l'heure selon RG-PRM-07 (types : « début de navigation », « position », « note », « photo », « note vocale », « fin de navigation ») ; puis, selon le type : « Destination : <destination>. » au début ; « Position <latitude>, <longitude> : <lien Google Maps> » ou « GPS NON DISPONIBLE » pour le début, les positions et la fin ; « Note : <texte> » ; « Photo : <lien> » ou « Note vocale : <lien> » vers l'élément dans la page de la navigation ; « Suivre la navigation : <lien de la page> » au début. Dans la langue du navigateur (RG-PRM-04). Le second SMS SOS commence par « SOS <bateau> (suite). ».
 - Appliqué en attendant dans l'application (`app/lib/reel/sms_navigation.dart`, textes `sms…` de `app/lib/l10n/`).
 
-### <a id="q-94"></a>Q-94 — Heure de fin d'une navigation immobile
-
-- Priorité : avant TODO-5.38.
-- Cas : demande de l'utilisateur du 2026-12-04 : quand le navigateur n'a pas bougé et que l'application propose de terminer la navigation ([RG-NAV-24](02-regles-metier.md#rg-nav-24)), lui demander l'heure de fin, depuis le dernier mouvement. Aujourd'hui la fin prend l'heure de la confirmation (RG-NAV-13, RG-NAV-14), soit au moins 2 heures après l'arrivée ; l'heure peut seulement être corrigée après coup (RG-NAV-22).
-- Points à trancher : heure proposée (heure de la dernière position à plus de 20 mètres des suivantes, ou de la première position immobile) ; le navigateur peut-il la changer, entre quelles bornes ; ce que deviennent les positions et le journal après cette heure ; temps décompté du quota ([RG-ECO-04](02-regles-metier.md#rg-eco-04)) ; heure des SMS et e-mails de fin ; même question seulement après la proposition, ou aussi pour « Terminer la navigation » tapé à la main.
-- Proposition (non validée) : dans la fenêtre de RG-NAV-24, après « Terminer la navigation », un choix « Heure de fin » prérempli avec l'heure du dernier mouvement (première position du groupe immobile), modifiable entre le début et maintenant ; la navigation se termine à cette heure (durée, quota, récapitulatif, SMS et e-mails de fin) ; positions et éléments du journal postérieurs gardés. « Terminer la navigation » tapé à la main garde l'heure de la confirmation.
-
 ## 2. Études techniques
 
 ### <a id="q-09"></a>Q-09 — GPS en arrière-plan et batterie
