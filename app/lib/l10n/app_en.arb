@@ -170,6 +170,16 @@
   "stationaryText": "You have not moved more than 20 metres in 2 hours.",
   "endVoyage": "End voyage",
   "endVoyageQuestion": "End the voyage?",
+  "endTimeTitle": "End time",
+  "endTimeText": "End time of the voyage, set to the boat's last movement:",
+  "endTimeChange": "Change the time",
+  "endTimeErase": "Positions and log entries after this time will be deleted, except SOS and PAN alerts.",
+  "endTimeOutOfRange": "The end time must be between the start ({debut}) and now.",
+  "@endTimeOutOfRange": {
+    "placeholders": {
+      "debut": {"type": "String"}
+    }
+  },
   "end": "End",
   "validateSend": "Send",
   "demoMenu": "Demo",

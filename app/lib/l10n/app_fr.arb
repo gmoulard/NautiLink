@@ -182,6 +182,16 @@
   "stationaryText": "Vous ne vous êtes pas éloigné de plus de 20 mètres depuis 2 heures.",
   "endVoyage": "Terminer la navigation",
   "endVoyageQuestion": "Terminer la navigation ?",
+  "endTimeTitle": "Heure de fin",
+  "endTimeText": "Heure de la fin de la navigation, proposée au dernier mouvement du bateau :",
+  "endTimeChange": "Changer l'heure",
+  "endTimeErase": "Les positions et les éléments du journal après cette heure seront effacés, sauf les alertes SOS et PAN.",
+  "endTimeOutOfRange": "L'heure de fin doit être entre le début ({debut}) et maintenant.",
+  "@endTimeOutOfRange": {
+    "placeholders": {
+      "debut": {"type": "String"}
+    }
+  },
   "end": "Terminer",
   "validateSend": "Valider l'envoi",
   "demoMenu": "Démonstration",

@@ -792,8 +792,11 @@ func insererEvenement(ctx context.Context, tx pgx.Tx, navigation string, e evene
 // ------------------------------------------------------------------ fin
 
 // terminer : PUT /v1/navigations/{id}/fin (RG-NAV-13, RG-NAV-14) : fin
-// avec son heure réelle, même arrivée tard ; rejouable.
-func (a *app) terminer(ctx context.Context, utilisateur, id string, e evenementJSON) (navigationJSON, error) {
+// avec son heure réelle, même arrivée tard ; rejouable. [effacerApres] : fin
+// à l'heure choisie après la proposition de fin d'une navigation immobile
+// (RG-NAV-24, D-233) ; les événements postérieurs sont effacés, sauf les
+// alertes SOS et PAN (incident), le début et la fin.
+func (a *app) terminer(ctx context.Context, utilisateur, id string, e evenementJSON, effacerApres bool) (navigationJSON, error) {
 	if e.Type == "" {
 		e.Type = "fin"
 	}
@@ -832,6 +835,20 @@ func (a *app) terminer(ctx context.Context, utilisateur, id string, e evenementJ
 	defer tx.Rollback(ctx)
 	if err := insererEvenement(ctx, tx, id, e); err != nil {
 		return navigationJSON{}, err
+	}
+	if effacerApres {
+		// Même effacement que RG-JRN-06 : les amis qui suivent la navigation
+		// reçoivent les identifiants effacés (journal de bord, curseur).
+		if _, err := tx.Exec(ctx, `DELETE FROM fichiers WHERE evenement_id IN (SELECT id FROM evenements
+			WHERE navigation_id = $1 AND heure_acquisition > $2 AND type NOT IN ('debut', 'fin', 'sos', 'incident')
+			AND supprime_le IS NULL)`, id, e.HeureAcquisition); err != nil {
+			return navigationJSON{}, err
+		}
+		if _, err := tx.Exec(ctx, `UPDATE evenements SET supprime_le = now(), texte = NULL, modification = nextval('modifications')
+			WHERE navigation_id = $1 AND heure_acquisition > $2 AND type NOT IN ('debut', 'fin', 'sos', 'incident')
+			AND supprime_le IS NULL`, id, e.HeureAcquisition); err != nil {
+			return navigationJSON{}, err
+		}
 	}
 	if _, err := tx.Exec(ctx, `UPDATE navigations SET fin_enregistree = $2, fin = CASE WHEN fin IS NULL OR fin = fin_enregistree
 		THEN $2 ELSE fin END, epuise_le = NULL, cloture_automatique_le = NULL, version = version + 1, modifiee_le = now()
@@ -1221,10 +1238,14 @@ func (a *app) operations() map[string]operation {
 			if err := json.Unmarshal(contenu, &e); err != nil {
 				return 0, nil, errInvalide("Fin illisible.")
 			}
+			var options struct {
+				EffacerApres bool `json:"effacerApres"`
+			}
+			_ = json.Unmarshal(contenu, &options)
 			if navigation == "" {
 				navigation = id
 			}
-			n, err := a.terminer(ctx, s.utilisateur, navigation, e)
+			n, err := a.terminer(ctx, s.utilisateur, navigation, e, options.EffacerApres)
 			n.AdressePage = a.adressePublique(r) + "/navigations/" + navigation
 			return http.StatusOK, n, err
 		},

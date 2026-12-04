@@ -1052,6 +1052,36 @@ abstract class AppLocalizations {
   /// **'Terminer la navigation ?'**
   String get endVoyageQuestion;
 
+  /// No description provided for @endTimeTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Heure de fin'**
+  String get endTimeTitle;
+
+  /// No description provided for @endTimeText.
+  ///
+  /// In fr, this message translates to:
+  /// **'Heure de la fin de la navigation, proposée au dernier mouvement du bateau :'**
+  String get endTimeText;
+
+  /// No description provided for @endTimeChange.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer l\'heure'**
+  String get endTimeChange;
+
+  /// No description provided for @endTimeErase.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les positions et les éléments du journal après cette heure seront effacés, sauf les alertes SOS et PAN.'**
+  String get endTimeErase;
+
+  /// No description provided for @endTimeOutOfRange.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'heure de fin doit être entre le début ({debut}) et maintenant.'**
+  String endTimeOutOfRange(String debut);
+
   /// No description provided for @end.
   ///
   /// In fr, this message translates to:

@@ -191,7 +191,7 @@ func (a *app) routesWebConduite(mux *http.ServeMux, c string) {
 		}
 		h := a.heureWebMaintenant(fuseauWeb(r, n))
 		fin := evenementJSON{ID: nouvelUUID(), Type: "fin", Origine: "web", HeureAcquisition: h, Position: positionWeb(r, h)}
-		if _, err := a.terminer(r.Context(), s.utilisateur, id, fin); err != nil {
+		if _, err := a.terminer(r.Context(), s.utilisateur, id, fin, false); err != nil {
 			return echec(w, r, s, d, err)
 		}
 		http.Redirect(w, r, page(id, "terminee"), http.StatusSeeOther)

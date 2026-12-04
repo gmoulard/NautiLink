@@ -57,8 +57,9 @@ class EvenementLocal {
 /// Cases `casesAmis` lues du serveur (RG-NAV-25, schéma `CaseAmi`) :
 /// personnes cochées « E-mail », « SMS » (nulle : cochée) et « Alerte
 /// seulement » (absente : cochée) ; `null` sans cases.
-({List<String> email, List<String> sms, List<String> seulement})?
-lireCasesAmis(Object? j) {
+({List<String> email, List<String> sms, List<String> seulement})? lireCasesAmis(
+  Object? j,
+) {
   if (j is! List) return null;
   final email = <String>[], sms = <String>[], seulement = <String>[];
   for (final c in j) {
@@ -395,6 +396,10 @@ class ConduiteNavigation extends ChangeNotifier {
   /// Position de la dernière fin de navigation (SMS de fin, RG-SMS-03).
   PositionGps? derniereFin;
 
+  /// Heure de la dernière fin enregistrée (heure réelle, ou heure choisie
+  /// d'une navigation immobile, D-233) : récapitulatif et SMS de fin.
+  DateTime? heureDerniereFin;
+
   DateTime get maintenant => _maintenant();
 
   void _notifier() {
@@ -688,6 +693,32 @@ class ConduiteNavigation extends ChangeNotifier {
               distanceMetres(e.position!, derniere.position!) <= rayonImmobile,
         );
   }
+
+  /// Heure du dernier mouvement (RG-NAV-24, D-233) : première des dernières
+  /// positions restées à 20 mètres au plus de la dernière ; heure de fin
+  /// proposée après « Terminer la navigation » d'une navigation immobile.
+  DateTime? get dernierMouvement {
+    final n = _nav;
+    if (n == null) return null;
+    final pts = [
+      for (final e in n.journal)
+        if (e.position != null) e,
+    ];
+    if (pts.isEmpty) return null;
+    final derniere = pts.last;
+    var premiere = derniere;
+    for (final e in pts.reversed) {
+      if (distanceMetres(e.position!, derniere.position!) > rayonImmobile) {
+        break;
+      }
+      premiere = e;
+    }
+    return premiere.heure.isBefore(n.debut) ? n.debut : premiere.heure;
+  }
+
+  /// Types gardés après l'heure de fin choisie (D-233) : les alertes SOS et
+  /// PAN (incident), le début et la fin.
+  static const typesGardesApresFin = {'debut', 'fin', 'sos', 'incident'};
 
   /// « Continuer » : la proposition revient après 2 nouvelles heures (RG-NAV-24).
   Future<void> continuer() async {
@@ -1007,20 +1038,37 @@ class ConduiteNavigation extends ChangeNotifier {
   /// automatiques arrêtées, fin envoyée par la file d'attente (transmise plus
   /// tard sans Internet). Rend l'identifiant de la navigation et l'état de
   /// l'envoi de la fin.
-  Future<(String, EtatEnvoi)?> terminer() async {
+  ///
+  /// [heureFin] : heure de fin choisie après la proposition de fin d'une
+  /// navigation immobile (RG-NAV-24, D-233), entre le début et maintenant ;
+  /// les éléments du journal postérieurs sont effacés, sur le téléphone et
+  /// sur le serveur (`effacerApres`), sauf les alertes SOS et PAN.
+  Future<(String, EtatEnvoi)?> terminer({DateTime? heureFin}) async {
     final n = _nav;
     // La fin reste au téléphone qui a démarré la navigation (RG-NAV-39).
     if (n == null || n.rejointe) return null;
-    final heure = maintenant;
+    final now = maintenant;
+    final heure = heureFin == null
+        ? now
+        : (heureFin.isBefore(n.debut)
+              ? n.debut
+              : (heureFin.isAfter(now) ? now : heureFin));
     _arreterAutomatiques();
     final p = await positions.positionActuelle(demander: true);
     derniereFin = p;
+    if (heureFin != null) {
+      n.journal.removeWhere(
+        (e) => e.heure.isAfter(heure) && !typesGardesApresFin.contains(e.type),
+      );
+    }
     await file.fin(n.id, {
       'heureAcquisition': heureRfc3339(heure),
       'position': ?p?.versJson(),
       'gpsDisponible': p != null,
       'origine': origine,
+      if (heureFin != null) 'effacerApres': true,
     });
+    heureDerniereFin = heure;
     _nav = null;
     await _garder();
     _notifier();

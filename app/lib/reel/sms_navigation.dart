@@ -329,6 +329,7 @@ class SmsNavigation {
     String? evenementId,
     String? photo,
     Set<String>? pour,
+    DateTime? heure,
   }) async {
     if (!disponible) return (IssueSms.aucun, 0);
     // [pour] : ces amis seulement, et la copie au navigateur (SMS de début
@@ -351,6 +352,7 @@ class SmsNavigation {
       position: position,
       note: note,
       evenementId: evenementId,
+      heure: heure,
     );
     final mms =
         type == 'photo' &&

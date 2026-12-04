@@ -547,6 +547,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get endVoyageQuestion => 'End the voyage?';
 
   @override
+  String get endTimeTitle => 'End time';
+
+  @override
+  String get endTimeText =>
+      'End time of the voyage, set to the boat\'s last movement:';
+
+  @override
+  String get endTimeChange => 'Change the time';
+
+  @override
+  String get endTimeErase =>
+      'Positions and log entries after this time will be deleted, except SOS and PAN alerts.';
+
+  @override
+  String endTimeOutOfRange(String debut) {
+    return 'The end time must be between the start ($debut) and now.';
+  }
+
+  @override
   String get end => 'End';
 
   @override

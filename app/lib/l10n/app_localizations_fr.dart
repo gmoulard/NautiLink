@@ -553,6 +553,25 @@ class AppLocalizationsFr extends AppLocalizations {
   String get endVoyageQuestion => 'Terminer la navigation ?';
 
   @override
+  String get endTimeTitle => 'Heure de fin';
+
+  @override
+  String get endTimeText =>
+      'Heure de la fin de la navigation, proposée au dernier mouvement du bateau :';
+
+  @override
+  String get endTimeChange => 'Changer l\'heure';
+
+  @override
+  String get endTimeErase =>
+      'Les positions et les éléments du journal après cette heure seront effacés, sauf les alertes SOS et PAN.';
+
+  @override
+  String endTimeOutOfRange(String debut) {
+    return 'L\'heure de fin doit être entre le début ($debut) et maintenant.';
+  }
+
+  @override
   String get end => 'Terminer';
 
   @override

@@ -5,6 +5,8 @@ import 'package:nautilink/main.dart';
 import 'package:nautilink/screens/dashboard.dart' show SeaMap;
 import 'package:nautilink/screens/navigation_reel.dart';
 import 'package:nautilink/reel/base_locale.dart';
+import 'package:nautilink/depot/modeles.dart';
+import 'package:nautilink/reel/depot_reel.dart';
 import 'package:nautilink/reel/stockage_session.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -49,18 +51,21 @@ void main() {
     }
   }
 
-  Future<void> connecter(
+  Future<DepotReel> connecter(
     WidgetTester tester, {
     String plateforme = 'android',
+    DateTime Function()? horloge,
   }) async {
     setPhone(tester);
     final session = await tester.runAsync(StockageSession.ouvrir);
+    late final DepotReel depot;
     await tester.pumpWidget(
       NautiLinkApp(
-        depot: serveur.depot(
+        depot: depot = serveur.depot(
           session!,
           BaseMemoire(),
           positions: gps,
+          horloge: horloge,
           medias: medias,
           // Pas de SMS sur iPhone (RG-IOS-02).
           sms: plateforme == 'ios' ? null : sms,
@@ -79,6 +84,7 @@ void main() {
     );
     await tester.tap(find.text('Se connecter'));
     await tester.pumpAndSettle();
+    return depot;
   }
 
   testWidgets(
@@ -123,7 +129,9 @@ void main() {
           matching: find.byType(DropdownButton<int>),
         ),
       );
-      expect(menu.items!.map((i) => i.value), [for (var i = 1; i <= 100; i++) i]);
+      expect(menu.items!.map((i) => i.value), [
+        for (var i = 1; i <= 100; i++) i,
+      ]);
       expect(menu.value, 2);
       // RG-NAV-05, D-215 : fréquence en menu déroulant des 11 valeurs.
       final freq = tester.widget<DropdownButton<int>>(
@@ -212,9 +220,8 @@ void main() {
         find.byWidgetPredicate(
           (w) =>
               w is Text &&
-              RegExp(
-                r'^Dernier envoi \d\d:\d\d, prochain prévu \d\d:\d\d$',
-              ).hasMatch(w.data ?? ''),
+              RegExp(r'^Dernier envoi \d\d:\d\d, prochain prévu \d\d:\d\d$')
+                  .hasMatch(w.data ?? ''),
         ),
         findsOneWidget,
       );
@@ -298,8 +305,10 @@ void main() {
       await naviguer(tester);
       await reveal(tester, find.byKey(const Key('voyage-params')));
       final y = tester.getTopLeft(find.text('Journal de bord')).dy;
-      expect(tester.getTopLeft(find.byKey(const Key('voyage-params'))).dy,
-          greaterThan(y));
+      expect(
+        tester.getTopLeft(find.byKey(const Key('voyage-params'))).dy,
+        greaterThan(y),
+      );
       await tester.tap(find.byKey(const Key('voyage-params')));
       await attendre(tester);
       expect(find.text('Paramètres navigation'), findsWidgets);
@@ -389,7 +398,10 @@ void main() {
       // compte comme vide : pas d'envoi, la fenêtre reste ouverte.
       final note = tester.widget<TextField>(find.byKey(const Key('note-text')));
       expect(note.controller!.text, 'Avarie sur Alizé : ');
-      expect(note.controller!.selection.baseOffset, 'Avarie sur Alizé : '.length);
+      expect(
+        note.controller!.selection.baseOffset,
+        'Avarie sur Alizé : '.length,
+      );
       await toucher(tester, 'Valider l\'envoi');
       expect(find.byKey(const Key('note-text')), findsOneWidget);
       expect(evenements(), isEmpty);
@@ -515,7 +527,10 @@ void main() {
       find.byKey(const Key('sos-problem')),
     );
     expect(champ.controller!.text, 'Détresse sur Alizé : ');
-    expect(champ.controller!.selection.baseOffset, champ.controller!.text.length);
+    expect(
+      champ.controller!.selection.baseOffset,
+      champ.controller!.text.length,
+    );
     // Modèle laissé tel quel : SOS sans problème rencontré.
     await toucher(tester, 'Confirmer le SOS');
     await attendre(tester);
@@ -903,6 +918,70 @@ void main() {
       );
       expect(sms.envoyes.length, 3);
       expect(sms.preremplis, isEmpty);
+    },
+  );
+
+  testWidgets(
+    'navigation immobile : heure de fin demandée, au dernier mouvement ; « Annuler » revient à la proposition (RG-NAV-24, D-233)',
+    (tester) async {
+      var heure = DateTime(2026, 11, 25, 10);
+      gps.position = positionEssai(heure);
+      final depot = await connecter(tester, horloge: () => heure);
+      await toucher(tester, 'Démarrer navigation');
+      await toucher(tester, 'J\'ai compris');
+      await demarrer(tester);
+      await toucher(tester, 'OK');
+      Future<void> position(double dLat) async {
+        heure = heure.add(const Duration(hours: 1));
+        gps.position = PositionGps(
+          latitude: 47.38 + dLat,
+          longitude: -2.95,
+          heureAcquisition: heure,
+        );
+        await tester.runAsync(depot.conduite.verifierPositionAutomatique);
+        await attendre(tester);
+      }
+
+      await position(0.01); // 11:00 : dernier mouvement
+      await position(0.01005);
+      await position(0.01008); // 13:00 : 2 heures sans éloignement
+      expect(find.byKey(const Key('stationary')), findsOneWidget);
+      Future<void> terminerDepuisProposition() async {
+        await tester.tap(
+          find.descendant(
+            of: find.byType(AlertDialog),
+            matching: find.text('Terminer la navigation'),
+          ),
+        );
+        await attendre(tester);
+      }
+
+      await terminerDepuisProposition();
+      expect(find.text('Heure de fin'), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.byKey(const Key('end-time'))).data,
+        contains('11:00'),
+      );
+      expect(find.byKey(const Key('end-time-change')), findsOneWidget);
+      // « Annuler » : la proposition revient, rien n'est terminé.
+      await toucher(tester, 'Annuler');
+      expect(find.byKey(const Key('stationary')), findsOneWidget);
+      expect(depot.conduite.enCours, isNotNull);
+
+      await terminerDepuisProposition();
+      await tester.tap(find.byKey(const Key('end-time-confirm')));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await attendre(tester);
+      final (op, _, c) = serveur.elements.last;
+      expect(op, 'fin');
+      expect(
+        (c as Map)['heureAcquisition'],
+        heureRfc3339(heure.subtract(const Duration(hours: 2))),
+      );
+      expect(c['effacerApres'], isTrue);
+      expect(find.text('Navigation terminée'), findsOneWidget);
     },
   );
 }

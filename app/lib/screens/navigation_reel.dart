@@ -920,13 +920,139 @@ class _NavigationReelScreenState extends State<NavigationReelScreen> {
       );
       if (!mounted) return;
       if (fin == true) {
+        // D-233 : heure de fin demandée, préremplie avec le dernier
+        // mouvement ; « Annuler » revient à la proposition.
+        final heure = await _demanderHeureFin(depot);
         propositionOuverte = false;
-        await _terminer(depot, confirme: true);
+        if (!mounted) return;
+        if (heure == null) {
+          setState(() {});
+          return;
+        }
+        await _terminer(depot, confirme: true, heureFin: heure);
       } else {
         await depot.conduite.continuer();
         propositionOuverte = false;
       }
     });
+  }
+
+  /// Heure de fin d'une navigation immobile (RG-NAV-24, D-233) : préremplie
+  /// avec l'heure du dernier mouvement, changée librement entre le début et
+  /// l'heure actuelle ; `null` si le navigateur annule.
+  Future<DateTime?> _demanderHeureFin(DepotReel depot) async {
+    final n = depot.conduite.enCours;
+    if (n == null) return null;
+    final debut = n.debut;
+    var heure = depot.conduite.dernierMouvement ?? depot.conduite.maintenant;
+    String? erreur;
+    return showDialog<DateTime>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setD) {
+          final l = AppLocalizations.of(ctx);
+          Future<void> changer() async {
+            final maintenant = depot.conduite.maintenant;
+            var jour = DateTime(heure.year, heure.month, heure.day);
+            final premierJour = DateTime(debut.year, debut.month, debut.day);
+            final dernierJour = DateTime(
+              maintenant.year,
+              maintenant.month,
+              maintenant.day,
+            );
+            if (premierJour != dernierJour) {
+              final d = await showDatePicker(
+                context: ctx,
+                initialDate: jour,
+                firstDate: premierJour,
+                lastDate: dernierJour,
+              );
+              if (d == null) return;
+              jour = d;
+            }
+            if (!ctx.mounted) return;
+            final t = await showTimePicker(
+              context: ctx,
+              initialTime: TimeOfDay.fromDateTime(heure),
+              builder: (c, w) => MediaQuery(
+                data: MediaQuery.of(c).copyWith(alwaysUse24HourFormat: true),
+                child: w!,
+              ),
+            );
+            if (t == null) return;
+            final choisie = DateTime(
+              jour.year,
+              jour.month,
+              jour.day,
+              t.hour,
+              t.minute,
+            );
+            setD(() {
+              if (choisie.isBefore(
+                    DateTime(
+                      debut.year,
+                      debut.month,
+                      debut.day,
+                      debut.hour,
+                      debut.minute,
+                    ),
+                  ) ||
+                  choisie.isAfter(depot.conduite.maintenant)) {
+                erreur = l.endTimeOutOfRange(fmtDate(l, debut));
+              } else {
+                erreur = null;
+                heure = choisie.isBefore(debut) ? debut : choisie;
+              }
+            });
+          }
+
+          return AlertDialog(
+            title: Text(l.endTimeTitle),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l.endTimeText),
+                const SizedBox(height: 12),
+                Text(
+                  fmtDate(l, heure),
+                  key: const Key('end-time'),
+                  style: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                TextButton.icon(
+                  key: const Key('end-time-change'),
+                  icon: const Icon(Icons.schedule),
+                  label: Text(l.endTimeChange),
+                  onPressed: changer,
+                ),
+                if (erreur != null)
+                  Text(
+                    erreur!,
+                    key: const Key('end-time-error'),
+                    style: TextStyle(color: Theme.of(ctx).colorScheme.error),
+                  ),
+                Text(l.endTimeErase, style: Theme.of(ctx).textTheme.bodySmall),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: Text(l.cancel),
+              ),
+              FilledButton(
+                key: const Key('end-time-confirm'),
+                onPressed: () => Navigator.pop(ctx, heure),
+                child: Text(l.endVoyage),
+              ),
+            ],
+          );
+        },
+      ),
+    );
   }
 
   /// Envoi par le navigateur, puis SMS prérempli de ce [type] (RG-SMS-03),
@@ -984,7 +1110,11 @@ class _NavigationReelScreenState extends State<NavigationReelScreen> {
   /// Internet, RG-NAV-14), résultat, puis récapitulatif de la navigation
   /// dans l'application, sans ouvrir l'Application web (RG-NAV-13, D-190) ;
   /// hors connexion, fait avec les données du téléphone.
-  Future<void> _terminer(DepotReel depot, {bool confirme = false}) async {
+  Future<void> _terminer(
+    DepotReel depot, {
+    bool confirme = false,
+    DateTime? heureFin,
+  }) async {
     final l = AppLocalizations.of(context);
     final ok = confirme
         ? true
@@ -1010,7 +1140,7 @@ class _NavigationReelScreenState extends State<NavigationReelScreen> {
       finEnCours = true;
     });
     final avant = depot.conduite.enCours;
-    final r = await depot.terminer();
+    final r = await depot.terminer(heureFin: heureFin);
     if (!mounted) return;
     if (r == null) {
       setState(() {
@@ -1020,7 +1150,7 @@ class _NavigationReelScreenState extends State<NavigationReelScreen> {
       return;
     }
     final (_, etat) = r;
-    final fin = depot.conduite.maintenant;
+    final fin = depot.conduite.heureDerniereFin ?? depot.conduite.maintenant;
     // SMS de fin, prérempli (RG-NAV-13, RG-SMS-03), avec la position de fin.
     final sms = avant != null && depot.canalSms.disponible && !etat.refuse
         ? await depot.sms.ordinaire(
@@ -1028,6 +1158,7 @@ class _NavigationReelScreenState extends State<NavigationReelScreen> {
             'fin',
             defaut: depot.parametres,
             position: depot.conduite.derniereFin,
+            heure: fin,
           )
         : null;
     if (!mounted) return;
@@ -2016,7 +2147,9 @@ class _SosReelScreenState extends State<SosReelScreen> {
                 p.$2 == NaturePosition.aucune ? Icons.gps_off : Icons.gps_fixed,
                 textePosition!,
                 null,
-                couleur: p.$2 == NaturePosition.actuelle ? null : NlColors.alert,
+                couleur: p.$2 == NaturePosition.actuelle
+                    ? null
+                    : NlColors.alert,
               ),
             ...switch (sms?.$1) {
               IssueSms.sansDestinataire => [
@@ -2514,16 +2647,15 @@ class _ParametresNavigationScreenState
     final smsCircuit = depot.canalSms.disponible;
     final petit = Theme.of(context).textTheme.bodySmall;
     if (!frequencies.contains(frequence)) frequence = 60;
-    Widget coche(String cle, Set<String> s, String id, bool possible) =>
-        Center(
-          child: Checkbox(
-            key: Key('params-$cle-$id'),
-            value: s.contains(id),
-            onChanged: possible
-                ? (v) => setState(() => v == true ? s.add(id) : s.remove(id))
-                : null,
-          ),
-        );
+    Widget coche(String cle, Set<String> s, String id, bool possible) => Center(
+      child: Checkbox(
+        key: Key('params-$cle-$id'),
+        value: s.contains(id),
+        onChanged: possible
+            ? (v) => setState(() => v == true ? s.add(id) : s.remove(id))
+            : null,
+      ),
+    );
     return Scaffold(
       appBar: AppBar(title: Text(l.voyageParams)),
       body: ListView(

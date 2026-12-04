@@ -336,10 +336,18 @@ void main() {
       });
       // Minuterie des positions automatiques recalée à la nouvelle fréquence.
       expect(gps.frequenceSuivie, const Duration(minutes: 15));
-      expect(d.conduite.prochaineAutomatique, n.debut.add(const Duration(minutes: 15)));
+      expect(
+        d.conduite.prochaineAutomatique,
+        n.debut.add(const Duration(minutes: 15)),
+      );
 
       // Gardés après une fermeture forcée, envoyés au retour de la connexion.
-      final d2 = serveur.depot(session, base, positions: gps, horloge: () => heure);
+      final d2 = serveur.depot(
+        session,
+        base,
+        positions: gps,
+        horloge: () => heure,
+      );
       await d2.ouvrir();
       expect(d2.conduite.enCours!.parametresEnAttente, isNotNull);
       serveur.coupe = false;
@@ -351,7 +359,12 @@ void main() {
       serveur.demarrees[n.id]!['personnesABord'] = 6;
       serveur.demarrees[n.id]!['frequenceMinutes'] = 120;
       serveur.demarrees[n.id]!['casesAmis'] = [
-        {'contactId': 'c1', 'alerteSeulement': false, 'email': true, 'sms': true},
+        {
+          'contactId': 'c1',
+          'alerteSeulement': false,
+          'email': true,
+          'sms': true,
+        },
       ];
       await d2.actualiser();
       final m = d2.conduite.enCours!;
@@ -400,7 +413,10 @@ void main() {
       expect(j.last.texte, 'Personnes à bord : 3 ; fréquence : 1 heure');
       // Relu une deuxième fois : pas de doublon.
       await d.actualiser();
-      expect(d.conduite.enCours!.journal.where((e) => e.type == 'parametres'), hasLength(1));
+      expect(
+        d.conduite.enCours!.journal.where((e) => e.type == 'parametres'),
+        hasLength(1),
+      );
     });
 
     test('hors connexion : positions gardées sur le téléphone, envoyées au retour dans l\'ordre d\'acquisition (RG-GPS-04)', () async {
@@ -504,7 +520,10 @@ void main() {
       heure = heure.add(const Duration(minutes: 5));
       expect((await d.conduite.note('Grain')).recu, isTrue);
       await Future<void>.delayed(Duration.zero);
-      expect(d.conduite.enCours!.dernierEnvoi, manuelle); // la note ne compte pas
+      expect(
+        d.conduite.enCours!.dernierEnvoi,
+        manuelle,
+      ); // la note ne compte pas
 
       // Hors connexion : la position gardée en file ne compte pas.
       serveur.coupe = true;
@@ -678,6 +697,67 @@ void main() {
       expect(d.conduite.suiviActif, isFalse);
       await d.actualiser();
       expect(d.navigationEnCours, isNull);
+    });
+
+    test('navigation immobile : heure de fin au dernier mouvement, éléments postérieurs effacés sauf SOS et PAN (RG-NAV-24, D-233)', () async {
+      final d = await connecte();
+      final n = await demarrer(d);
+      final c = d.conduite;
+      Future<void> position(double dLat) async {
+        heure = heure.add(const Duration(hours: 1));
+        gps.position = PositionGps(
+          latitude: 47.38 + dLat,
+          longitude: -2.95,
+          heureAcquisition: heure,
+        );
+        await c.verifierPositionAutomatique();
+      }
+
+      await position(0.01); // 11:00, à 1,1 km : dernier mouvement
+      final mouvement = heure;
+      await position(0.01005); // 12:00, 5 m plus loin
+      n.journal.add(
+        EvenementLocal(
+          id: 'pan',
+          type: 'incident',
+          heure: heure.add(const Duration(minutes: 10)),
+        ),
+      );
+      await position(0.01008); // 13:00
+      expect(c.propositionFin, isTrue);
+      expect(c.dernierMouvement, mouvement);
+
+      heure = heure.add(const Duration(minutes: 30));
+      await d.terminer(heureFin: mouvement);
+      final (op, _, contenu) = serveur.elements.last;
+      expect(op, 'fin');
+      expect((contenu as Map)['heureAcquisition'], heureRfc3339(mouvement));
+      expect(contenu['effacerApres'], isTrue);
+      expect(c.heureDerniereFin, mouvement);
+      // Journal local (récapitulatif) : rien après 11:00, sauf l'incident.
+      expect(
+        n.journal.where((e) => e.heure.isAfter(mouvement)).map((e) => e.type),
+        ['incident'],
+      );
+    });
+
+    test('fin touchée à la main : heure de la confirmation, rien d\'effacé (D-233)', () async {
+      final d = await connecte();
+      await demarrer(d);
+      heure = heure.add(const Duration(hours: 1));
+      await d.terminer();
+      final c = serveur.elements.last.$3 as Map;
+      expect(c['heureAcquisition'], heureRfc3339(heure));
+      expect(c.containsKey('effacerApres'), isFalse);
+    });
+
+    test('heure de fin hors du début et de maintenant : ramenée dans ces bornes (D-233)', () async {
+      final d = await connecte();
+      final n = await demarrer(d);
+      heure = heure.add(const Duration(hours: 1));
+      await d.terminer(heureFin: n.debut.subtract(const Duration(hours: 1)));
+      final c = serveur.elements.last.$3 as Map;
+      expect(c['heureAcquisition'], heureRfc3339(n.debut));
     });
 
     test('fin hors connexion : gardée avec son heure réelle, transmise plus tard (RG-NAV-14)', () async {

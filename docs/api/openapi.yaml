@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API NautiLink
-  version: 0.2.14
+  version: 0.2.15
   summary: 'API HTTPS entre les applications mobiles, l''Application web, l''espace administrateur et le serveur NautiLink.'
   description: |
     Description de l'API du serveur NautiLink (TODO-3.2). **Validée** : voir
@@ -82,7 +82,7 @@ x-traitements:
     x-regles: [RG-ECO-06]
 
 # Règles sans échange propre avec le serveur (appliquées par l'application ou l'écran seuls).
-x-regles-sans-serveur: [RG-CPT-03, RG-NAV-09, RG-NAV-12, RG-NAV-23, RG-NAV-24, RG-NAV-29, RG-GPS-01,
+x-regles-sans-serveur: [RG-CPT-03, RG-NAV-09, RG-NAV-12, RG-NAV-23, RG-NAV-29, RG-GPS-01,
   RG-GPS-03, RG-GPS-05, RG-GPS-06, RG-COM-02, RG-COM-03, RG-SMS-03, RG-SMS-04,
   RG-SOS-01, RG-SOS-07, RG-SOS-08, RG-SOS-16, RG-ECO-10, RG-PRM-05, RG-ADM-04, RG-ADM-05,
   RG-IOS-02, RG-IOS-04, RG-IOS-08, RG-IOS-09, RG-AND-01, RG-AND-02, RG-AND-03, RG-AND-04,
@@ -986,13 +986,21 @@ paths:
         l'Application web, que l'application ouvre. Le serveur relève la météo d'arrivée et envoie les
         notifications push de fin. Après une clôture automatique, une fin acquise après l'heure de
         clôture est refusée (`navigation_cloturee`, RG-ECO-12). Acceptée de tout téléphone du compte
-        (D-182 : la navigation appartient au compte).
-      x-regles: [RG-NAV-13, RG-NAV-14, RG-NAV-28, RG-NAV-16, RG-IOS-06, RG-AND-08, RG-ECO-12, RG-NAV-39]
+        (D-182 : la navigation appartient au compte). Avec `effacerApres` (depuis l'API 0.2.15) : fin
+        à l'heure choisie après la proposition de fin d'une navigation immobile ; les événements
+        postérieurs sont effacés comme par RG-JRN-06 (rendus dans `supprimes` du journal), sauf
+        `debut`, `fin`, `sos` et `incident` (RG-NAV-24, D-233).
+      x-regles: [RG-NAV-13, RG-NAV-14, RG-NAV-28, RG-NAV-16, RG-IOS-06, RG-AND-08, RG-ECO-12, RG-NAV-39, RG-NAV-24]
       requestBody:
         required: true
         content:
           application/json:
-            schema: {$ref: '#/components/schemas/Evenement'}
+            schema:
+              allOf:
+                - {$ref: '#/components/schemas/Evenement'}
+                - type: object
+                  properties:
+                    effacerApres: {type: boolean, default: false, description: 'RG-NAV-24, D-233 : effacer les événements postérieurs à heureAcquisition, sauf alertes SOS et PAN.'}
       responses:
         '200':
           description: 'Navigation terminée.'
