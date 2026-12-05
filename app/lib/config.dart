@@ -6,7 +6,7 @@
 /// - `--dart-define=NAUTILINK_API=<adresse>` : point d'entrée de l'API
 ///   (08-architecture.md §4), sans `/v1` final.
 /// - `--dart-define=NAUTILINK_WEB=<adresse>` : adresse de l'Application web,
-///   chemin compris, domaine des liens mis dans les SMS (D-236).
+///   chemin compris, domaine des liens mis dans les SMS (D-237).
 library;
 
 enum ModeApplication { demo, reel }
@@ -29,7 +29,7 @@ const String kApiUrl = String.fromEnvironment(
 
 /// Adresse de l'Application web, chemin compris, sans `/` final : base des
 /// liens des SMS (page d'une navigation), toujours sur `app.nautilink.org`
-/// même quand l'API est appelée ailleurs (D-236).
+/// même quand l'API est appelée ailleurs (D-237).
 const String kWebUrl = String.fromEnvironment(
   'NAUTILINK_WEB',
   defaultValue: 'https://app.nautilink.org/nautilink',

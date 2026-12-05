@@ -147,7 +147,7 @@ class DepotReel extends Depot {
   }
 
   /// Page d'une navigation sur l'Application web, domaine des liens des SMS
-  /// (D-236).
+  /// (D-237).
   static String _pageParDefaut(String id) => '$kWebUrl/navigations/$id';
 
   /// `android` ou `ios` (schéma `Appareil`) ; vide sur le Web, qui n'est pas un téléphone.

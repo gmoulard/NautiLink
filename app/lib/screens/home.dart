@@ -577,7 +577,7 @@ class _SavedVoyagesScreenState extends State<SavedVoyagesScreen> {
 }
 
 /// Page d'une navigation sur la plateforme Web (`<chemin>/navigations/<id>`,
-/// TODO-6.2), sur le domaine de l'Application web (D-236).
+/// TODO-6.2), sur le domaine de l'Application web (D-237).
 String voyagePageUrl(String id) => '$kWebUrl/navigations/$id';
 
 Future<void> openStart(BuildContext context) async {

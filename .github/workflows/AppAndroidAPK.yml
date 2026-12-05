@@ -24,7 +24,7 @@ name: AppAndroidAPK
 on:
   push:
     branches: [main]
-    paths: ["app/**", "site/index.html", "site/memo.css", ".github/workflows/AppAndroidAPK.yml", ".github/scripts/publier-release.sh", ".github/scripts/release-necessaire.sh"]
+    paths: ["app/**", "site/index.html", "site/en/index.html", "site/memo.css", ".github/workflows/AppAndroidAPK.yml", ".github/scripts/publier-release.sh", ".github/scripts/release-necessaire.sh"]
   workflow_dispatch:
 
 permissions:
@@ -75,7 +75,7 @@ jobs:
       - name: Tests
         working-directory: app
         run: |
-          ./outils/copier-memo.sh   # mémo sécurité en mer, tiré de site/index.html (RG-SOS-22, D-192)
+          ./outils/copier-memo.sh   # mémo sécurité en mer, tiré de site/index.html et site/en/index.html (RG-SOS-22, D-192, D-231)
           flutter pub get
           flutter analyze
           flutter test

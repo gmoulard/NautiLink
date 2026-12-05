@@ -68,6 +68,13 @@ Tout ce qui n'est pas encore décidé est ici, et seulement ici. Chaque question
 - Décidé (D-87) : le nom NautiLink est gardé, sous réserve des vérifications ci-dessous.
 - Reste : consulter les bases de marques INPI, EUIPO et OMPI ; obtenir un avis juridique (cas Nauti-Link) ; puis réserver les domaines et les comptes libres.
 
+### <a id="q-103"></a>Q-103 — Emplacement du choix de la langue dans l'application mobile
+
+- Priorité : lancement.
+- Cas : le 2026-12-03, l'utilisateur ne trouve pas comment changer la langue de l'application mobile ([D-231](07-decisions.md#d-231), TODO-5.36). Constat du 2026-12-05 : le choix « Langue » (« Langue du téléphone », « Français », « English ») existe dans la vraie application depuis la version 0.5.19 (2026-12-02 au soir), avant les versions publiées le 2026-12-03 (0.5.22 et suivantes) ; il est le premier champ de « Paramètres », dans le menu ⋮ de l'accueil, seulement une fois connecté ([RG-PRM-03](02-regles-metier.md#rg-prm-03)). Il n'apparaît ni sur l'écran de connexion ni dans « Mon compte » ; l'Application web le propose dans « Paramètres » et dans « Mon compte ». Rien ne prouve un défaut : le choix est sans doute trop caché, ou la version installée sur le téléphone était antérieure à la 0.5.19.
+- Choix possibles : a) le laisser seulement dans « Paramètres » ; b) l'ajouter aussi dans « Mon compte », comme sur l'Application web ; c) l'ajouter aussi sur l'écran de connexion (avant d'avoir un compte) ; d) b et c.
+- Proposition (non validée) : aucune ; à trancher par l'utilisateur.
+
 ### <a id="q-30"></a>Q-30 — Maquettes et accessibilité
 
 - Priorité : bloquant pour le développement des écrans.

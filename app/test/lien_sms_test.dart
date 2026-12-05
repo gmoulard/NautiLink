@@ -3,7 +3,7 @@ import 'package:nautilink/config.dart';
 import 'package:nautilink/screens/home.dart';
 
 void main() {
-  test('les liens des SMS mènent à app.nautilink.org (D-236)', () {
+  test('les liens des SMS mènent à app.nautilink.org (D-237)', () {
     expect(kWebUrl, 'https://app.nautilink.org/nautilink');
     expect(
       voyagePageUrl('n1'),
