@@ -7,7 +7,7 @@ import (
 	"time"
 )
 
-// Lien public d'une navigation (RG-PAR-15, D-232) : une adresse secrète
+// Lien public d'une navigation (RG-PAR-15, D-233) : une adresse secrète
 // propre à chaque navigation, /public/<jeton>, ouvre sa page en lecture
 // seule sans compte, comme un ami la voit, sans la liste des amis ni les
 // coordonnées du navigateur. Le jeton (256 bits) est créé au démarrage si le

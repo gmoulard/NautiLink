@@ -1722,7 +1722,7 @@ components:
         recevoirSms: {type: boolean, description: « Recevoir les SMS » (RG-SMS-01).}
         langue: {$ref: '#/components/schemas/Langue'}
         emailsDebut: {type: boolean, description: E-mails de début de navigation (RG-NOT-02).}
-        lienPublic: {type: boolean, description: '« Lien public pour mes nouvelles navigations » (RG-PAR-15, D-232) ; vrai par défaut. Ajouté par l''API 0.2.15.'}
+        lienPublic: {type: boolean, description: '« Lien public pour mes nouvelles navigations » (RG-PAR-15, D-233) ; vrai par défaut. Ajouté par l''API 0.2.15.'}
         push:
           type: object
           description: 'Types de notifications push de l''ami ; le SOS n''est pas désactivable (RG-IOS-06, RG-AND-08).'
@@ -1999,7 +1999,7 @@ components:
             navigateur: {$ref: '#/components/schemas/Personne'}
             chefDeBord: {type: string, description: 'Chef de bord saisi, sinon le nom du navigateur (RG-NAV-36).'}
             debutEnregistre: {type: string, format: date-time, description: 'Heure enregistrée par le téléphone, base du quota (RG-ECO-02).'}
-            lienPublic: {type: string, format: uri, description: 'Lien public de la navigation, pour son navigateur seulement, tant qu''il est valable (RG-PAR-15, D-232) ; absent sans lien. Ajouté par l''API 0.2.15.'}
+            lienPublic: {type: string, format: uri, description: 'Lien public de la navigation, pour son navigateur seulement, tant qu''il est valable (RG-PAR-15, D-233) ; absent sans lien. Ajouté par l''API 0.2.15.'}
             finEnregistree: {type: [string, 'null'], format: date-time}
             frequenceMinutes: {$ref: '#/components/schemas/FrequenceMinutes'}
             personnesABord: {type: integer}

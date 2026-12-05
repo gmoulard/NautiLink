@@ -385,7 +385,7 @@ var anglais = map[string]string{
 	"Ajouter":                     "Add",
 	"Amis":                        "Friends",
 	"Retirer de cette navigation": "Remove from this trip",
-	// Lien public d'une navigation (RG-PAR-15, D-232)
+	// Lien public d'une navigation (RG-PAR-15, D-233)
 	"Lien public": "Public link",
 	"Toute personne qui a ce lien voit cette page sans compte, en lecture seule, sans la liste des amis.": "Anyone with this link sees this page without an account, read-only, without the list of friends.",
 	"Il est valable jusqu'au %s.":                                      "It is valid until %s.",

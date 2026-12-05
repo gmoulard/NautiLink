@@ -7,7 +7,7 @@ import (
 )
 
 // TestLienPublic : avec PostgreSQL : lien public d'une navigation
-// (RG-PAR-15, D-232) : page, direct et exports sans compte, sans la liste
+// (RG-PAR-15, D-233) : page, direct et exports sans compte, sans la liste
 // des amis ; donné au navigateur seul ; désactivé, recréé ; plus valable
 // trois mois après la fin ; réglage du compte pour les nouvelles
 // navigations.
