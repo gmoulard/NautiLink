@@ -12,6 +12,18 @@ import '../l10n/app_localizations.dart';
 /// construction par `outils/copier-memo.sh`.
 const securityMemoAsset = 'assets/memo/securite.html';
 
+/// Copie anglaise, tirée de `site/en/index.html` (RG-PRM-09, D-231,
+/// TODO-5.35), ouverte quand l'application est en anglais.
+const securityMemoAssetEn = 'assets/memo/securite-en.html';
+
+/// Copie intégrée du mémo dans la langue de l'application.
+String securityMemoAssetFor(Locale locale) =>
+    locale.languageCode == 'en' ? securityMemoAssetEn : securityMemoAsset;
+
+/// Page du mémo sur le site dans la langue de l'application.
+String securityMemoUrlFor(Locale locale) =>
+    locale.languageCode == 'en' ? securityMemoUrlEn : securityMemoUrl;
+
 /// Ouvre le mémo depuis l'accueil, par « Mémo sécurité en mer ». Sur le
 /// téléphone (Android, iPhone), la copie intégrée ; dans la démonstration
 /// Web, qui n'a pas de vue Web intégrée, la page du site.
@@ -22,7 +34,7 @@ Future<void> openSecurityMemo(BuildContext context) async {
           defaultTargetPlatform == TargetPlatform.iOS);
   if (!mobile) {
     await launchUrl(
-      Uri.parse(securityMemoUrl),
+      Uri.parse(securityMemoUrlFor(Localizations.localeOf(context))),
       mode: LaunchMode.externalApplication,
     );
     return;
@@ -62,8 +74,20 @@ class _SecurityMemoScreenState extends State<SecurityMemoScreen> {
           return NavigationDecision.navigate;
         },
       ),
-    )
-    ..loadFlutterAsset(securityMemoAsset);
+    );
+
+  /// Copie chargée, selon la langue de l'application (TODO-5.35).
+  String? _charge;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final asset = securityMemoAssetFor(Localizations.localeOf(context));
+    if (asset != _charge) {
+      _charge = asset;
+      _vue.loadFlutterAsset(asset);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

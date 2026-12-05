@@ -210,6 +210,9 @@ const subscriptionInfoUrl = 'https://nautilink.org/index.html#tarifs';
 /// Mémo sécurité en mer du site, page à part pour les applications, identique à la copie hors ligne (TODO-3.12, RG-SOS-22, D-193).
 const securityMemoUrl = 'https://nautilink.org/memo.html';
 
+/// Mémo en anglais sur le site (RG-PRM-09, D-231, TODO-5.35).
+const securityMemoUrlEn = 'https://nautilink.org/en/memo.html';
+
 /// Site vitrine, cité en pied de page (TODO-3.13 ; lien « NautiLink » : D-149, D-178).
 const siteUrl = 'https://nautilink.org/index.html';
 

@@ -9,12 +9,15 @@
 # et de l'Application web (site/memo.html, D-193) ; les deux sont versionnées.
 # Lancé par les workflows « AppAndroidAPK », « AppIphoneIPA » et « vitrine » avant chaque construction ;
 # l'essai test/memo_test.dart échoue si une copie n'est plus à jour.
-# Sans argument, fabrique aussi site/en/memo.html depuis site/en/index.html (RG-PRM-09, D-231).
-# Usage : outils/copier-memo.sh [fichier de sortie]   (par défaut les deux copies)
+# Sans argument, fabrique aussi site/en/memo.html depuis site/en/index.html (RG-PRM-09, D-231)
+# et sa copie hors ligne pour l'application en anglais (assets/memo/securite-en.html, TODO-5.35).
+# Usage : outils/copier-memo.sh [fichier de sortie [fr|en]]   (par défaut toutes les copies ;
+# avec un fichier, la seule copie de la langue donnée, français par défaut)
 set -eu
 ici=$(cd "$(dirname "$0")/.." && pwd)
 site="$ici/../site"
 sortie=${1:-"$ici/assets/memo/securite.html"}
+langue=${2:-fr}
 mkdir -p "$(dirname "$sortie")"
 # fabriquer <page source> <fichier de sortie> <langue> <titre>
 fabriquer() {
@@ -53,9 +56,15 @@ FIN
 FIN
   } > "$2"
 }
+if [ "$langue" = en ]; then
+  fabriquer "$site/en/index.html" "$sortie" en "Safety at sea memo · NautiLink"
+  exit 0
+fi
 fabriquer "$site/index.html" "$sortie" fr "Mémo sécurité en mer · NautiLink"
 if [ $# -eq 0 ]; then
   cp "$sortie" "$site/memo.html"
-  # Version anglaise du site (RG-PRM-09, D-231) : site/en/memo.html, tirée de site/en/index.html.
+  # Version anglaise du site (RG-PRM-09, D-231) : site/en/memo.html, tirée de site/en/index.html,
+  # et sa copie hors ligne pour l'application en anglais (TODO-5.35).
   fabriquer "$site/en/index.html" "$site/en/memo.html" en "Safety at sea memo · NautiLink"
+  cp "$site/en/memo.html" "$ici/assets/memo/securite-en.html"
 fi

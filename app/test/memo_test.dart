@@ -1,7 +1,9 @@
 import 'dart:io';
 
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nautilink/data.dart';
 import 'package:nautilink/screens/memo.dart';
 
 void main() {
@@ -36,5 +38,38 @@ void main() {
     expect(integre, isNot(contains('href="style.css"')));
     expect(integre, isNot(contains('src="assets/')));
     expect(integre, isNot(contains('class="topnav"')));
+  });
+
+  test('mémo en anglais : copie à jour de site/en/index.html, ouverte quand l\'application est en anglais (RG-PRM-09, D-231, TODO-5.35)', () async {
+    final integre = await rootBundle.loadString(securityMemoAssetEn);
+    final dossier = Directory.systemTemp.createTempSync('memo');
+    final attendu = '${dossier.path}/securite-en.html';
+    final r = Process.runSync('sh', ['outils/copier-memo.sh', attendu, 'en']);
+    expect(r.exitCode, 0, reason: '${r.stderr}');
+    final site = File(attendu).readAsStringSync();
+    dossier.deleteSync(recursive: true);
+    expect(
+      integre == site,
+      isTrue,
+      reason: 'Mémo anglais de l\'application périmé : lancer app/outils/copier-memo.sh',
+    );
+    expect(
+      File('../site/en/memo.html').readAsStringSync() == site,
+      isTrue,
+      reason: 'site/en/memo.html périmé : lancer app/outils/copier-memo.sh',
+    );
+    expect(integre, contains('<html lang="en"'));
+    expect(integre, contains('Safety at sea memo'));
+    expect(integre, contains('id="securite"'));
+    expect(integre, contains('id="avertissement"'));
+    expect(integre, isNot(contains('href="style.css"')));
+    // Copie et lien du site choisis selon la langue de l'application.
+    expect(securityMemoAssetFor(const Locale('en')), securityMemoAssetEn);
+    expect(securityMemoAssetFor(const Locale('fr')), securityMemoAsset);
+    expect(
+      securityMemoUrlFor(const Locale('en')),
+      'https://nautilink.org/en/memo.html',
+    );
+    expect(securityMemoUrlFor(const Locale('fr')), securityMemoUrl);
   });
 }
