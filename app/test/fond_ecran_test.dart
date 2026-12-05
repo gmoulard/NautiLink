@@ -167,4 +167,26 @@ void main() {
     expect(depot.fondEcran.value, isNull);
     expect(find.text('Choisir une image'), findsOneWidget);
   });
+
+  testWidgets(
+    'D-240 : pages presque opaques, rien sous la barre du téléphone',
+    (tester) async {
+      await connecter(tester);
+      tester.view.padding = FakeViewPadding(
+        bottom: 48 * tester.view.devicePixelRatio,
+      );
+      addTearDown(tester.view.resetPadding);
+      await tester.pump();
+      final ecran = tester.getSize(find.byType(MaterialApp));
+      final marge = find.byKey(const Key('marge-barre-telephone'));
+      expect(tester.getSize(marge).height, 48);
+      // Les écrans s'arrêtent au-dessus de la barre.
+      expect(
+        tester.getBottomLeft(find.byType(Navigator).first).dy,
+        ecran.height - 48,
+      );
+      final theme = Theme.of(tester.element(find.byType(Navigator).first));
+      expect(theme.scaffoldBackgroundColor.a, closeTo(.95, .01));
+    },
+  );
 }

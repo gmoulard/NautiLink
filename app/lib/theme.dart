@@ -110,9 +110,11 @@ ThemeData nlTheme(Brightness brightness, {bool reel = false}) {
   );
   const pilule = StadiumBorder();
   final theme = base.copyWith(
-    // Vraie application : fond des pages translucide sur le fond d'eau
-    // ([FondEau], docs/assets/canetteMer.png, 2026-11-30).
-    scaffoldBackgroundColor: reel ? bg.withValues(alpha: .82) : bg,
+    // Vraie application : fond des pages presque opaque sur le fond d'eau
+    // ([FondEau], docs/assets/canetteMer.png, 2026-11-30) : l'image ne se
+    // devine plus que de loin et ses reflets ne passent plus sous le texte
+    // (D-240, au lieu de 82 % de D-178).
+    scaffoldBackgroundColor: reel ? bg.withValues(alpha: kVoilePages) : bg,
     textTheme: base.textTheme.copyWith(
       headlineSmall: displayStyle(24, color: fg),
       titleLarge: displayStyle(20, color: fg),
@@ -734,6 +736,10 @@ class DemoBanner extends StatelessWidget {
 /// (`assets/canette-mer.jpg`, copie réduite de docs/assets/canetteMer.png,
 /// choisi par l'utilisateur le 2026-11-30) ; les pages le laissent voir par
 /// leur fond translucide ([nlTheme]).
+/// Opacité du fond des pages de la vraie application sur l'image de fond
+/// (D-240).
+const kVoilePages = .95;
+
 class FondEau extends StatelessWidget {
   const FondEau({super.key, required this.child});
 
@@ -745,6 +751,26 @@ class FondEau extends StatelessWidget {
         .getInheritedWidgetOfExactType<DepotScope>()
         ?.notifier
         ?.fondEcran;
+    // Écrans au-dessus de la barre de navigation du téléphone (D-240) : le
+    // contenu ne passe plus dessous ; la barre garde le fond des pages.
+    final bas = MediaQuery.paddingOf(context).bottom;
+    final horsBarre = Column(
+      children: [
+        Expanded(
+          child: MediaQuery.removePadding(
+            context: context,
+            removeBottom: true,
+            child: child,
+          ),
+        ),
+        SizedBox(
+          key: const Key('marge-barre-telephone'),
+          height: bas,
+          width: double.infinity,
+          child: ColoredBox(color: Theme.of(context).scaffoldBackgroundColor),
+        ),
+      ],
+    );
     Widget cadre(Uint8List? perso) => DecoratedBox(
       key: Key(perso == null ? 'fond-defaut' : 'fond-perso'),
       decoration: BoxDecoration(
@@ -758,7 +784,7 @@ class FondEau extends StatelessWidget {
           alignment: Alignment.topCenter,
         ),
       ),
-      child: child,
+      child: horsBarre,
     );
     if (fond == null) return cadre(null);
     return ValueListenableBuilder<Uint8List?>(
