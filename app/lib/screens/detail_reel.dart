@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../data.dart';
 import '../depot/depot.dart';
@@ -191,6 +192,9 @@ class _DetailNavigationScreenState extends State<DetailNavigationScreen> {
                 Text(l.logbook, style: Theme.of(context).textTheme.titleMedium),
                 for (final e in s.journal.reversed)
                   EvenementSuiviTile(evenement: e, suivi: s),
+                if (d.brut['role'] == 'navigateur' &&
+                    d.brut['lienPublic'] is String)
+                  _LienPublic(lien: d.brut['lienPublic'] as String),
                 if (modifiable) ...[
                   const SizedBox(height: 16),
                   Align(
@@ -209,6 +213,48 @@ class _DetailNavigationScreenState extends State<DetailNavigationScreen> {
           ),
         );
       },
+    );
+  }
+}
+
+/// Section « Lien public » du navigateur (RG-PAR-15, D-233) : le lien de la
+/// navigation, ouvert sans compte, et « Copier le lien ».
+class _LienPublic extends StatelessWidget {
+  const _LienPublic({required this.lien});
+  final String lien;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Padding(
+      key: const Key('detail-public-link'),
+      padding: const EdgeInsets.only(top: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l.publicLinkTitle,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          Text(l.publicLinkHelp),
+          const SizedBox(height: 4),
+          SelectableText(lien),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              key: const Key('detail-copy-public-link'),
+              icon: const Icon(Icons.copy),
+              label: Text(l.invitationCopyLink),
+              onPressed: () async {
+                await Clipboard.setData(ClipboardData(text: lien));
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context)
+                    .showSnackBar(SnackBar(content: Text(l.linkCopied)));
+              },
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

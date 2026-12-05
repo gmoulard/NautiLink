@@ -724,6 +724,24 @@ void main() {
     );
 
     testWidgets(
+      '« Lien public pour mes nouvelles navigations » enregistré dans le compte (RG-PAR-15)',
+      (tester) async {
+        await ouvrir(tester);
+        await menu(tester, 'Paramètres');
+        final cle = find.byKey(const Key('lien-public'));
+        await reveal(tester, cle);
+        expect(tester.widget<SwitchListTile>(cle).value, isTrue);
+        await tester.tap(cle);
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)),
+        );
+        await tester.pumpAndSettle();
+        expect(serveur.lienPublic, isFalse);
+        expect(tester.widget<SwitchListTile>(cle).value, isFalse);
+      },
+    );
+
+    testWidgets(
       'paramètres : interrupteur et types envoyés au serveur ; iPhone : SMS sans effet (RG-IOS-02)',
       (tester) async {
         await ouvrir(tester, plateforme: 'ios');
