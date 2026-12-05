@@ -1,0 +1,8 @@
+# Application web de NautiLink : seules les pages publiques sont indexées ;
+# l'API, l'espace administrateur et les pages des comptes ne le sont pas.
+User-agent: *
+Allow: /nautilink/$
+Allow: /nautilink/connexion
+Allow: /nautilink/inscription
+Allow: /nautilink/static/
+Disallow: /

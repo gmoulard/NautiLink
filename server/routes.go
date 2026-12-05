@@ -71,6 +71,20 @@ func (a *app) routeur() http.Handler {
 	a.routesAdmin(mux, c+"/api/v1")
 	a.routesWebAdmin(mux, c)
 
+	// Fichiers attendus à la racine du domaine (app.nautilink.org), hors du
+	// chemin du service : robots.txt et security.txt (RFC 9116), contact
+	// contact@nautilink.org. Traefik les envoie au serveur (compose.yaml).
+	racine, _ := fs.Sub(fichiersWeb, "web/racine")
+	texte := func(nom string) http.HandlerFunc {
+		return func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+			w.Header().Set("Cache-Control", "public, max-age=86400")
+			http.ServeFileFS(w, r, racine, nom)
+		}
+	}
+	mux.HandleFunc("GET /robots.txt", texte("robots.txt"))
+	mux.HandleFunc("GET /.well-known/security.txt", texte("security.txt"))
+
 	if c != "" {
 		// Adresse sans chemin (à la maison, ou sans la barre finale) : renvoi
 		// vers la page d'accueil.

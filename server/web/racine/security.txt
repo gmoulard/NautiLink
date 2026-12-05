@@ -1,0 +1,7 @@
+# Signaler une faille de sécurité de NautiLink (RFC 9116).
+# Report a security vulnerability in NautiLink (RFC 9116).
+Contact: mailto:contact@nautilink.org
+Expires: 2027-12-01T00:00:00.000Z
+Preferred-Languages: fr, en
+Canonical: https://app.nautilink.org/.well-known/security.txt
+Policy: https://github.com/gmoulard/NautiLink/issues

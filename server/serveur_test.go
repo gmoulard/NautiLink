@@ -53,6 +53,22 @@ func TestPagesSousChemin(t *testing.T) {
 	}
 }
 
+func TestFichiersDeLaRacine(t *testing.T) {
+	for _, chemin := range []string{"/nautilink", ""} {
+		h := nouveauRouteur(config{Chemin: chemin}, &base{})
+		for adresse, attendu := range map[string]string{
+			"/robots.txt":               "User-agent: *",
+			"/.well-known/security.txt": "Contact: mailto:contact@nautilink.org",
+		} {
+			rec := requete(t, h, adresse)
+			if rec.Code != 200 || !strings.Contains(rec.Body.String(), attendu) ||
+				!strings.HasPrefix(rec.Header().Get("Content-Type"), "text/plain") {
+				t.Fatalf("chemin %q, %s : %d %q %q", chemin, adresse, rec.Code, rec.Header().Get("Content-Type"), rec.Body.String())
+			}
+		}
+	}
+}
+
 func TestPagesALaRacine(t *testing.T) {
 	h := nouveauRouteur(config{}, &base{})
 	if rec := requete(t, h, "/"); rec.Code != 200 {

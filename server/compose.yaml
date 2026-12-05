@@ -96,6 +96,13 @@ services:
       traefik.http.routers.nautilink-pi.priority: "40"
       traefik.http.routers.nautilink-pi.middlewares: "nautilink-barre,pi-appliance-errors@file"
       traefik.http.routers.nautilink-pi.service: "pi-nautilink"
+      # Routeur 4 : robots.txt et .well-known/security.txt de app.nautilink.org,
+      # servis par le serveur à la racine du domaine, sans renvoi.
+      traefik.http.routers.nautilink-app-fichiers.rule: "Host(`app.nautilink.org`) && (Path(`/robots.txt`) || Path(`/.well-known/security.txt`))"
+      traefik.http.routers.nautilink-app-fichiers.entrypoints: "websecure"
+      traefik.http.routers.nautilink-app-fichiers.tls.certresolver: "letsencrypt"
+      traefik.http.routers.nautilink-app-fichiers.priority: "45"
+      traefik.http.routers.nautilink-app-fichiers.service: "pi-nautilink"
       traefik.http.routers.nautilink-app-racine.rule: "Host(`app.nautilink.org`)"
       traefik.http.routers.nautilink-app-racine.entrypoints: "websecure"
       traefik.http.routers.nautilink-app-racine.tls.certresolver: "letsencrypt"
