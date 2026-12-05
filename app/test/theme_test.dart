@@ -34,10 +34,7 @@ void main() {
       expect(contour.backgroundColor!.resolve(rien), choix);
       expect(contour.foregroundColor!.resolve(rien), surChoix);
       expect(t.textButtonTheme.style!.foregroundColor!.resolve(rien), action);
-      expect(
-        t.elevatedButtonTheme.style!.backgroundColor!.resolve(rien),
-        action,
-      );
+      expect(t.elevatedButtonTheme.style!.backgroundColor!.resolve(rien), action);
       final segments = t.segmentedButtonTheme.style!;
       expect(segments.backgroundColor!.resolve(choisi), action);
       expect(segments.foregroundColor!.resolve(choisi), surAction);

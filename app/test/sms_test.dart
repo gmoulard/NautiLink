@@ -21,18 +21,18 @@ void main() {
     ParametresGeneraux? parametres,
     List<String>? alerteSeulement = const [],
   }) => NavigationLocale(
-    id: 'nav1',
-    nom: 'Alizé — Houat',
-    bateauId: 'b1',
-    bateauNom: 'Alizé',
-    debut: DateTime(2026, 11, 26, 9),
-    frequenceMinutes: 60,
-    personnesABord: 2,
-    destination: 'Houat',
-    personnesAlertees: const ['c1', 'c2', 'c3'],
-    alerteSeulement: alerteSeulement,
-    parametres: parametres,
-  );
+        id: 'nav1',
+        nom: 'Alizé — Houat',
+        bateauId: 'b1',
+        bateauNom: 'Alizé',
+        debut: DateTime(2026, 11, 26, 9),
+        frequenceMinutes: 60,
+        personnesABord: 2,
+        destination: 'Houat',
+        personnesAlertees: const ['c1', 'c2', 'c3'],
+        alerteSeulement: alerteSeulement,
+        parametres: parametres,
+      );
 
   const contacts = [
     ContactNl(id: 'c1', nom: 'Claire', telephone: '+33611111111'),

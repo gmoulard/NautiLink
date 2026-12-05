@@ -258,10 +258,7 @@ void main() {
         () => Future<void>.delayed(const Duration(milliseconds: 2100)),
       );
       await tester.pump(const Duration(seconds: 1));
-      expect(
-        find.text('00:00:02'),
-        findsOneWidget,
-      ); // un seul chronomètre (D-229)
+      expect(find.text('00:00:02'), findsOneWidget); // un seul chronomètre (D-229)
 
       // RG-COM-03.
       await tester.tap(find.text('NOTE'));
