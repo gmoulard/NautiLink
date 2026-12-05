@@ -341,7 +341,7 @@ abstract class AppLocalizations {
   /// No description provided for @menuContacts.
   ///
   /// In fr, this message translates to:
-  /// **'Contacts'**
+  /// **'Mes amis'**
   String get menuContacts;
 
   /// No description provided for @menuSettings.
@@ -2365,12 +2365,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Sans Internet, l\'alerte SOS ne peut pas partir de l\'iPhone. Elle partira automatiquement dès le retour de la connexion. Alertez les secours maintenant : canal 16 de la VHF ou 196.'**
   String get iosSosOffline;
-
-  /// No description provided for @menuFollowed.
-  ///
-  /// In fr, this message translates to:
-  /// **'Mes amis en mer'**
-  String get menuFollowed;
 
   /// No description provided for @followNoVoyage.
   ///

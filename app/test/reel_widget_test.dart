@@ -249,7 +249,7 @@ void main() {
     await tester.pumpAndSettle();
     // Autres écrans du cahier des charges §5.5 (TODO-5.7).
     for (final m in [
-      'Contacts',
+      'Mes amis',
       'Paramètres',
       'Quota et abonnement',
       'Alertes SOS',
@@ -257,6 +257,9 @@ void main() {
     ]) {
       expect(find.text(m), findsOneWidget);
     }
+    // Plus de menu « Mes amis en mer » ni « Contacts » (D-234).
+    expect(find.text('Mes amis en mer'), findsNothing);
+    expect(find.text('Contacts'), findsNothing);
     await tapText(tester, 'Se déconnecter');
     expect(find.text('Se connecter'), findsOneWidget);
   });

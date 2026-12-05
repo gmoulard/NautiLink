@@ -28,7 +28,7 @@ void main() {
 
   for (final plateforme in ['android', 'ios']) {
     testWidgets(
-      'mes amis en mer : tableau de bord, page avec carte, journal, alerte SOS, mise à jour ($plateforme)',
+      'navigations des amis dans « Navigations enregistrées », page avec carte, journal, alerte SOS, mise à jour ($plateforme)',
       (tester) async {
         setPhone(tester);
         final session = await tester.runAsync(StockageSession.ouvrir);
@@ -53,14 +53,13 @@ void main() {
         await tester.tap(find.text('Se connecter'));
         await tester.pumpAndSettle();
 
-        await tester.tap(find.byType(PopupMenuButton<String>));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Mes amis en mer'));
+        await tester.tap(find.text('Navigations enregistrées'));
         await attendre(tester);
-        // Navigations en cours d'abord, puis l'historique (D-23).
-        expect(find.text('En cours'), findsOneWidget);
+        // Navigations des amis sous les miennes, filtrables (D-234).
         expect(find.text('Mistral — Glénan'), findsOneWidget);
-        expect(find.text('Historique'), findsOneWidget);
+        await tester.tap(find.widgetWithText(ChoiceChip, 'Mes amis en mer'));
+        await attendre(tester);
+        expect(find.text('Mistral — Glénan'), findsOneWidget);
         // Filtre « Comme navigateur » : la navigation suivie disparaît.
         await tester.tap(find.text('Comme navigateur'));
         await attendre(tester);

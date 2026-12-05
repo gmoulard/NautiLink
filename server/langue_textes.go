@@ -15,7 +15,7 @@ var anglais = map[string]string{
 	"Menu principal":       "Main menu",
 	"Log de nav":           "Log",
 	"Bateaux":              "Boats",
-	"Contacts":             "Contacts",
+	"Mes amis":             "My friends",
 	"Paramètres":           "Settings",
 	"Quota et abonnement":  "Quota and subscription",
 	"Alertes SOS":          "SOS alerts",

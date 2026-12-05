@@ -530,7 +530,7 @@ void main() {
       'contacts : des amis, sans case de rôle, ajout avec le périmètre, invitation par téléphone par SMS (D-176)',
       (tester) async {
         await ouvrir(tester);
-        await menu(tester, 'Contacts');
+        await menu(tester, 'Mes amis');
         expect(find.text('Claire'), findsOneWidget);
         expect(find.text('Invitation acceptée'), findsOneWidget);
         expect(find.byType(CheckboxListTile), findsNothing);
@@ -595,7 +595,7 @@ void main() {
           'invitationNonEnvoyee': true,
         };
         final d = await ouvrir(tester);
-        await menu(tester, 'Contacts');
+        await menu(tester, 'Mes amis');
         Text etat() =>
             tester.widget<Text>(find.byKey(const Key('invitation-state-c2')));
         expect(etat().data, 'Invitation non envoyée');
@@ -648,7 +648,7 @@ void main() {
           },
         ]);
         await ouvrir(tester, plateforme: 'ios');
-        await menu(tester, 'Contacts');
+        await menu(tester, 'Mes amis');
         expect(
           find.text(
             'Invitation expirée : valable un mois, elle n\'a pas été acceptée',
@@ -691,7 +691,7 @@ void main() {
         serveur.coupe = true;
         await tester.runAsync(d.actualiser);
         await tester.pumpAndSettle();
-        await menu(tester, 'Contacts');
+        await menu(tester, 'Mes amis');
         expect(find.byKey(const Key('contacts-offline')), findsOneWidget);
         expect(find.text('Claire'), findsOneWidget);
         serveur.coupe = false;

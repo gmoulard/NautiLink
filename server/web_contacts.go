@@ -43,7 +43,7 @@ func (a *app) routesWebContacts(mux *http.ServeMux, c string) {
 		if err != nil {
 			return err
 		}
-		d.Titre, d.D = "Contacts", donneesContacts{Contacts: l, Saisie: saisie, Donnes: donnes, Recus: recus}
+		d.Titre, d.D = "Mes amis", donneesContacts{Contacts: l, Saisie: saisie, Donnes: donnes, Recus: recus}
 		a.rendre(w, "contacts.html", d)
 		return nil
 	}
