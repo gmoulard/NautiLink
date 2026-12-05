@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NautiLink — Étude du look du 2 décembre : 10 propositions</title>
+<link rel="stylesheet" href="look.css">
+</head>
+<body>
+<div class="page">
+  <h1>Étude du look de l'application mobile</h1>
+  <p class="lead">Point de départ : l'application <b>0.5.23</b> (captures du 2026-12-05). Cette planche montre le look actuel, une <b>proposition 0</b> qui le fait évoluer sans le changer, puis <b>10 propositions</b> de look différentes. Rien n'est décidé : le choix se fait dans l'<a href="atelier.html">atelier du look</a>, puis se trace en décision <code>D-nn</code> (voir <a href="README.md">README.md</a>).</p>
+  <p class="lead">Chaque maquette se fait défiler à la souris ou au doigt. Écrans : accueil, navigation en cours, récapitulatif ; le menu ⋮ et « Démarrer navigation » sont dans l'atelier.</p>
+  <ul class="sommaire" id="sommaire">
+    <li><a href="#captures">Captures 0.5.23</a></li>
+  </ul>
+  <p><a class="btn-page" href="atelier.html">Ouvrir l'atelier du look</a> <a class="btn-page soft" href="evolution-0.5.23.md">Diagnostic de la 0.5.23</a></p>
+
+  <h2 id="captures">L'application 0.5.23 aujourd'hui</h2>
+  <p class="lead">Captures du téléphone de l'utilisateur (Android, 2026-12-05). Touchez une capture pour l'agrandir.</p>
+  <div class="captures">
+    <figure><img src="captures-0.5.23/01-accueil.jpg" alt="Accueil"><figcaption>Accueil</figcaption></figure>
+    <figure><img src="captures-0.5.23/02-accueil-menu.jpg" alt="Menu de l'accueil"><figcaption>Menu ⋮</figcaption></figure>
+    <figure><img src="captures-0.5.23/03-parametres.jpg" alt="Paramètres"><figcaption>Paramètres</figcaption></figure>
+    <figure><img src="captures-0.5.23/04-demarrer-navigation.jpg" alt="Démarrer navigation"><figcaption>Démarrer navigation</figcaption></figure>
+    <figure><img src="captures-0.5.23/05-navigation-en-cours.jpg" alt="Navigation en cours"><figcaption>Navigation en cours</figcaption></figure>
+    <figure><img src="captures-0.5.23/06-note.jpg" alt="Note"><figcaption>Note</figcaption></figure>
+    <figure><img src="captures-0.5.23/08-recapitulatif.jpg" alt="Récapitulatif"><figcaption>Récapitulatif</figcaption></figure>
+  </div>
+
+  <div id="props"></div>
+</div>
+<dialog class="zoom" id="zoom"><img alt=""></dialog>
+<script src="look.js"></script>
+<script>
+const props = document.getElementById("props");
+const sommaire = document.getElementById("sommaire");
+for (const brut of LOOKS) {
+  const L = lookComplet(brut);
+  const sec = document.createElement("section");
+  sec.className = "prop"; sec.id = "look-" + L.id;
+  const pal = ["bg", "surface", "ink", "primary", "soft", "sos"].map((k) => `<span class="swatch"><i style="background:${L.vars[k]}"></i>${k} ${L.vars[k].startsWith("#") ? L.vars[k] : ""}</span>`).join("");
+  const c = contraste(L.vars.primary, L.vars["on-primary"]);
+  const ct = contraste(L.vars.ink, L.vars.bg);
+  sec.innerHTML = `
+    <div class="prop-head"><span class="prop-num">${L.num}</span><h3>${L.nom}</h3></div>
+    <p class="prop-idee">${L.idee}</p>
+    <div class="prop-grid">
+      <div class="prop-fiche">
+        ${L.charte ? `<h4>Charte</h4><div>${L.charte}</div>` : ""}
+        ${L.pour ? `<h4>Pour</h4><ul>${L.pour.map((x) => `<li>${x}</li>`).join("")}</ul>` : ""}
+        ${L.contre ? `<h4>Contre</h4><ul>${L.contre.map((x) => `<li>${x}</li>`).join("")}</ul>` : ""}
+        <h4>Couleurs</h4><div class="swatches">${pal}</div>
+        <h4>Contrastes</h4><div>Texte des boutons : ${c ? c.toFixed(1) + ":1 " + (c >= 4.5 ? "✓ AA" : "✗ sous AA") : "—"} · texte sur le fond : ${L.opt.fond === "photo" ? "sur panneaux" : ct ? ct.toFixed(1) + ":1" : "—"}</div>
+        <p><a class="btn-page soft" href="atelier.html#${L.id}">Retravailler dans l'atelier</a></p>
+      </div>
+      <div class="phones"></div>
+    </div>`;
+  const ph = sec.querySelector(".phones");
+  for (const e of ["accueil", "encours", "recap"]) {
+    const f = document.createElement("figure"); f.className = "phone-wrap"; f.style.margin = 0;
+    f.appendChild(telephone(L, e));
+    f.insertAdjacentHTML("beforeend", `<figcaption>${ECRANS[e].titre}</figcaption>`);
+    ph.appendChild(f);
+  }
+  props.appendChild(sec);
+  sommaire.insertAdjacentHTML("beforeend", `<li><a href="#look-${L.id}">${L.num === "0.5.23" ? "Actuel" : L.num.replace("Proposition ", "") + ". " + L.nom}</a></li>`);
+}
+const zoom = document.getElementById("zoom");
+document.querySelectorAll(".captures img").forEach((i) => i.addEventListener("click", () => { zoom.querySelector("img").src = i.src; zoom.showModal(); }));
+zoom.addEventListener("click", () => zoom.close());
+</script>
+</body>
+</html>

@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NautiLink — Atelier du look de l'application mobile</title>
+<link rel="stylesheet" href="look.css">
+<style>
+  .atelier { display: grid; grid-template-columns: 340px 1fr; gap: 20px; align-items: start; }
+  @media (max-width: 960px) { .atelier { grid-template-columns: 1fr; } }
+  .panneau { background: #fff; border: 1px solid var(--page-line); border-radius: 18px; padding: 14px 16px; position: sticky; top: 10px; max-height: calc(100vh - 20px); overflow: auto; }
+  @media (max-width: 960px) { .panneau { position: static; max-height: none; } }
+  .panneau h3 { font-size: 15px; margin: 16px 0 6px; text-transform: uppercase; letter-spacing: .5px; color: var(--page-ink2); }
+  .panneau h3:first-child { margin-top: 0; }
+  .ligne { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 5px 0; font-size: 14px; }
+  .ligne label { flex: 1; }
+  .ligne input[type=color] { width: 40px; height: 28px; border: 1px solid var(--page-line); border-radius: 8px; padding: 0; background: none; }
+  .ligne input[type=text] { width: 86px; font-family: ui-monospace, monospace; font-size: 12px; border: 1px solid var(--page-line); border-radius: 6px; padding: 3px 5px; }
+  .ligne select, .ligne input[type=range] { width: 150px; }
+  select, textarea, input { font: inherit; }
+  select { border: 1px solid var(--page-line); border-radius: 8px; padding: 4px 6px; background: #fff; color: var(--page-ink); }
+  .contr { font-size: 13px; display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; }
+  .ok { color: #0B7F86; font-weight: 700; } .ko { color: #B3261E; font-weight: 700; }
+  .apercu { display: flex; gap: 16px; overflow-x: auto; padding: 6px 2px 16px; }
+  .zone-notes { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+  .zone-notes label { display: block; font-weight: 700; margin-bottom: 4px; }
+  textarea { width: 100%; min-height: 80px; border: 1px solid var(--page-line); border-radius: 12px; padding: 8px 10px; resize: vertical; background: #fff; color: var(--page-ink); }
+  .avis { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; }
+  .avis .a { background: #fff; border: 1px solid var(--page-line); border-radius: 12px; padding: 8px 10px; font-size: 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+  pre#sortie { white-space: pre-wrap; background: #0B2A55; color: #E3EEF7; padding: 14px; border-radius: 14px; font-size: 13px; max-height: 360px; overflow: auto; }
+  .msg { color: #0B7F86; font-weight: 700; min-height: 1.4em; }
+  .bloc-titre { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Atelier du look de l'application mobile</h1>
+  <p class="lead">Partez du look actuel (0.5.23), de la proposition 0 ou d'une des 10 propositions de la <a href="index.html">planche</a>, changez couleurs, formes et mise en page, et voyez tout de suite les écrans. Notez avec vos mots ce que vous voulez, puis « Copier ma demande » et collez le texte dans la conversation (ou dans <code>docs/todo/Todo-ithem-for-todo.md</code>). Le brouillon reste dans ce navigateur.</p>
+
+  <div class="atelier">
+    <aside class="panneau" id="panneau">
+      <h3>Look de départ</h3>
+      <div class="ligne"><select id="depart" style="width:100%"></select></div>
+      <div class="ligne"><label for="comparer">Comparer avec le look actuel</label><input type="checkbox" id="comparer"></div>
+
+      <h3>Couleurs</h3>
+      <div id="couleurs"></div>
+
+      <h3>Texte et formes</h3>
+      <div class="ligne"><label for="scale">Taille du texte</label><input type="range" id="scale" min="0.85" max="1.12" step="0.01"></div>
+      <div class="ligne"><label for="radius">Arrondi des cartes</label><input type="range" id="radius" min="0" max="32" step="1"></div>
+      <div class="ligne"><label for="btn-radius">Forme des boutons</label><select id="btn-radius"><option value="999px">Pilule</option><option value="16px">Arrondi</option><option value="10px">Peu arrondi</option><option value="4px">Carré</option></select></div>
+      <div class="ligne"><label for="btn-h">Hauteur des boutons</label><input type="range" id="btn-h" min="38" max="64" step="1"></div>
+      <div class="ligne"><label for="title-font">Police des titres</label><select id="title-font"><option value="Inter, system-ui, sans-serif">Inter (charte)</option><option value="Georgia, 'Source Serif 4', serif">À empattements</option><option value="ui-monospace, Menlo, Consolas, monospace">Instrument (chasse fixe)</option></select></div>
+      <div class="ligne"><label for="title-transform">Titres</label><select id="title-transform"><option value="none">Normaux</option><option value="uppercase">En capitales</option></select></div>
+      <div class="ligne"><label for="num-font">Chiffres (durée…)</label><select id="num-font"><option value="Inter, system-ui, sans-serif">Inter</option><option value="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">Instrument</option></select></div>
+      <div class="ligne"><label for="shadow">Ombres</label><select id="shadow"><option value="0 4px 14px rgba(11,42,85,.10)">Douces</option><option value="0 8px 22px rgba(11,42,85,.18)">Marquées</option><option value="none">Aucune</option></select></div>
+
+      <h3>Ambiance et mise en page</h3>
+      <div class="ligne"><label for="fond">Fond des pages</label><select id="fond"><option value="eau">Eau sous un voile (actuel)</option><option value="degrade">Dégradé ciel</option><option value="uni">Uni</option><option value="papier">Papier quadrillé</option><option value="lignes">Papier ligné</option><option value="photo">Photo et panneaux de verre</option></select></div>
+      <div class="ligne"><label for="hero">Bandeau de l'accueil</label><select id="hero"><option value="photo">Photo du bateau</option><option value="aplat">Aplat de couleur</option><option value="carte">Isobathes</option><option value="drapeau">Deux couleurs</option><option value="aucun">Aucun</option></select></div>
+      <div class="ligne"><label for="hero-color">Couleur du bandeau</label><input type="color" id="hero-color"></div>
+      <div class="ligne"><label for="hero-ink">Texte du bandeau</label><input type="color" id="hero-ink"></div>
+      <div class="ligne"><label for="disposition">Navigation en cours</label><select id="disposition"><option value="liste">Liste (actuel)</option><option value="tuiles">Tuiles</option><option value="barre">Tableau de bord et barre du bas</option></select></div>
+      <div class="ligne"><label for="terminer">« Terminer la navigation »</label><select id="terminer"><option value="plein">Plein (actuel, D-185)</option><option value="contour">Contour</option><option value="texte">Lien</option></select></div>
+      <div class="ligne"><label for="pan">« PAN - Incident »</label><select id="pan"><option value="plein">Rouge plein (actuel)</option><option value="contour">Contour rouge</option></select></div>
+      <div class="ligne"><label for="reprendre">« Reprendre la dernière navigation » sans navigation</label><select id="reprendre"><option value="off">Grisé (actuel)</option><option value="cache">Masqué</option></select></div>
+      <div class="ligne"><label for="icones">Icônes dans le menu ⋮</label><select id="icones"><option value="non">Non (actuel)</option><option value="oui">Oui</option></select></div>
+
+      <h3>Contrastes (WCAG AA : 4,5:1)</h3>
+      <div class="contr" id="contrastes"></div>
+      <p><button class="btn-page soft" id="reinit" type="button">Revenir au look de départ</button></p>
+    </aside>
+
+    <main>
+      <div class="bloc-titre"><h2 style="margin-top:0" id="titre-apercu">Aperçu</h2><span class="muted" id="sous-titre" style="color:var(--page-ink2)"></span></div>
+      <div class="apercu" id="apercu"></div>
+      <div id="comparaison" hidden>
+        <h3>Look actuel (0.5.23), pour comparer</h3>
+        <div class="apercu" id="apercu-actuel"></div>
+      </div>
+
+      <h2>Mon avis sur les propositions</h2>
+      <p class="lead">Pour chaque proposition de la <a href="index.html">planche</a> : j'aime, j'aime en partie, je n'aime pas. Le classement part avec la demande.</p>
+      <div class="avis" id="avis"></div>
+
+      <h2>Ce que je veux changer, écran par écran</h2>
+      <p class="lead">Avec vos mots. Les libellés entre guillemets, tels qu'affichés (« Démarrer navigation »).</p>
+      <div class="zone-notes" id="notes"></div>
+
+      <h2>Envoyer</h2>
+      <div class="actions">
+        <button class="btn-page" id="copier" type="button">Copier ma demande</button>
+        <button class="btn-page soft" id="copier-dart" type="button">Copier les couleurs pour theme.dart</button>
+        <button class="btn-page soft" id="copier-json" type="button">Copier les réglages (JSON)</button>
+        <button class="btn-page soft" id="effacer" type="button">Effacer le brouillon</button>
+      </div>
+      <div class="msg" id="msg"></div>
+      <pre id="sortie"></pre>
+    </main>
+  </div>
+</div>
+<script src="look.js"></script>
+<script>
+const VERSION = "0.5.23";
+const CLE = "nautilink-atelier-look-2dec";
+const COULEURS = [
+  ["bg", "Fond des pages"], ["bg2", "Haut du dégradé"], ["surface", "Cartes, champs"], ["ink", "Texte, titres"], ["ink2", "Texte secondaire"],
+  ["primary", "Boutons d'action"], ["on-primary", "Texte des boutons"], ["soft", "Bouton secondaire"], ["on-soft", "Texte du bouton secondaire"],
+  ["sos", "SOS"], ["on-sos", "Texte du SOS"], ["line", "Filets"], ["link", "Liens"],
+];
+const REGLAGES_VARS = ["scale", "radius", "btn-radius", "btn-h", "title-font", "title-transform", "num-font", "shadow", "hero-color", "hero-ink"];
+const REGLAGES_OPT = ["fond", "hero", "disposition", "terminer", "pan", "reprendre", "icones"];
+const NOTES = [
+  ["general", "Général (toute l'application)"], ["accueil", "Accueil"], ["menu", "Menu ⋮"], ["parametres", "Paramètres"],
+  ["demarrer", "Démarrer navigation"], ["encours", "Navigation en cours"], ["note", "Fenêtres (« Note », confirmations)"],
+  ["recap", "Récapitulatif et journal de bord"], ["web", "Application web et site (à aligner ?)"],
+];
+const LIBELLES = Object.fromEntries([...COULEURS, ["scale", "Taille du texte"], ["radius", "Arrondi des cartes"], ["btn-radius", "Forme des boutons"], ["btn-h", "Hauteur des boutons"], ["title-font", "Police des titres"], ["title-transform", "Titres"], ["num-font", "Chiffres"], ["shadow", "Ombres"], ["hero-color", "Couleur du bandeau"], ["hero-ink", "Texte du bandeau"], ["fond", "Fond des pages"], ["hero", "Bandeau de l'accueil"], ["disposition", "Navigation en cours"], ["terminer", "« Terminer la navigation »"], ["pan", "« PAN - Incident »"], ["reprendre", "« Reprendre la dernière navigation » sans navigation"], ["icones", "Icônes dans le menu ⋮"]]);
+
+const $ = (id) => document.getElementById(id);
+let etat = charger() || { depart: "actuel", vars: {}, opt: {}, notes: {}, avis: {}, comparer: false };
+const hash = location.hash.slice(1);
+if (hash && LOOKS.some((l) => l.id === hash)) { etat.depart = hash; etat.vars = {}; etat.opt = {}; }
+
+function charger() { try { return JSON.parse(localStorage.getItem(CLE)); } catch { return null; } }
+function sauver() { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch {} }
+function depart() { return lookComplet(LOOKS.find((l) => l.id === etat.depart) || LOOKS[0]); }
+function courant() { const d = depart(); return { ...d, vars: { ...d.vars, ...etat.vars }, opt: { ...d.opt, ...etat.opt } }; }
+const hex = (v) => (/^#[0-9a-f]{6}$/i.test(v || "") ? v : null);
+
+// Panneau
+for (const l of LOOKS) $("depart").insertAdjacentHTML("beforeend", `<option value="${l.id}">${l.num === "0.5.23" ? "Actuel 0.5.23" : l.num + " — " + l.nom}</option>`);
+for (const [k, t] of COULEURS) $("couleurs").insertAdjacentHTML("beforeend", `<div class="ligne"><label for="c-${k}">${t}</label><input type="text" id="t-${k}" aria-label="${t} (code)"><input type="color" id="c-${k}"></div>`);
+for (const [k, t] of NOTES) $("notes").insertAdjacentHTML("beforeend", `<div><label for="n-${k}">${t}</label><textarea id="n-${k}" placeholder="Ce que je veux changer…"></textarea></div>`);
+for (const l of LOOKS.slice(1)) $("avis").insertAdjacentHTML("beforeend", `<div class="a"><a href="index.html#look-${l.id}">${l.num.replace("Proposition ", "")}. ${l.nom}</a><select id="a-${l.id}"><option value="">—</option><option>J'aime</option><option>En partie</option><option>Non</option></select></div>`);
+
+function remplir() {
+  const L = courant();
+  $("depart").value = etat.depart; $("comparer").checked = !!etat.comparer;
+  for (const [k] of COULEURS) { const v = L.vars[k]; $("t-" + k).value = v; if (hex(v)) $("c-" + k).value = v; }
+  for (const k of REGLAGES_VARS) { const el = $(k); let v = L.vars[k];
+    if (el.tagName === "SELECT") { el.querySelectorAll("option[data-look]").forEach((o) => o.remove()); if (![...el.options].some((o) => o.value === v)) el.insertAdjacentHTML("beforeend", `<option data-look value="${v.replace(/"/g, "&quot;")}">Celle du look de départ</option>`); } if (el.type === "range") v = parseFloat(v); if (el.type === "color" && !hex(v)) continue; el.value = v; }
+  for (const k of REGLAGES_OPT) $(k).value = L.opt[k];
+  for (const [k] of NOTES) $("n-" + k).value = etat.notes[k] || "";
+  for (const l of LOOKS.slice(1)) $("a-" + l.id).value = etat.avis[l.id] || "";
+}
+
+function dessiner() {
+  const L = courant();
+  $("sous-titre").textContent = "départ : " + (L.num === "0.5.23" ? "look actuel 0.5.23" : L.num + " — " + L.nom) + (Object.keys(etat.vars).length + Object.keys(etat.opt).length ? " · retouché" : "");
+  const rendre = (look, cible) => {
+    cible.innerHTML = "";
+    for (const e of ["accueil", "menu", "demarrer", "encours", "recap"]) {
+      const f = document.createElement("figure"); f.className = "phone-wrap"; f.style.margin = 0;
+      f.appendChild(telephone(look, e));
+      f.insertAdjacentHTML("beforeend", `<figcaption>${ECRANS[e].titre}</figcaption>`);
+      cible.appendChild(f);
+    }
+  };
+  rendre(L, $("apercu"));
+  $("comparaison").hidden = !etat.comparer;
+  if (etat.comparer) rendre(lookComplet(LOOKS[0]), $("apercu-actuel"));
+  const v = L.vars, paires = [
+    ["Boutons d'action", v.primary, v["on-primary"]], ["Bouton secondaire", v.soft, v["on-soft"]], ["SOS", v.sos, v["on-sos"]],
+    ["Texte sur le fond", v.bg, v.ink], ["Texte sur les cartes", v.surface, v.ink], ["Texte secondaire", v.surface, v.ink2], ["Liens sur le fond", v.bg, v.link],
+  ];
+  $("contrastes").innerHTML = paires.map(([t, a, b]) => { const c = contraste(a, b); return `<span>${t}</span><span class="${c === null ? "" : c >= 4.5 ? "ok" : "ko"}">${c === null ? "translucide" : c.toFixed(1) + ":1 " + (c >= 4.5 ? "✓" : "✗")}</span>`; }).join("");
+}
+
+function changer(k, v, opt) {
+  const d = depart(); const cible = opt ? etat.opt : etat.vars; const ref = opt ? d.opt : d.vars;
+  if (String(ref[k]).toLowerCase() === String(v).toLowerCase()) delete cible[k]; else cible[k] = v;
+  sauver(); dessiner();
+}
+
+$("depart").addEventListener("change", (e) => {
+  if ((Object.keys(etat.vars).length || Object.keys(etat.opt).length) && !confirm("Changer de look de départ efface vos retouches de couleurs et de formes (pas vos notes). Continuer ?")) { e.target.value = etat.depart; return; }
+  etat.depart = e.target.value; etat.vars = {}; etat.opt = {}; history.replaceState(null, "", "#" + etat.depart); sauver(); remplir(); dessiner();
+});
+$("comparer").addEventListener("change", (e) => { etat.comparer = e.target.checked; sauver(); dessiner(); });
+for (const [k] of COULEURS) {
+  $("c-" + k).addEventListener("input", (e) => { $("t-" + k).value = e.target.value; changer(k, e.target.value); });
+  $("t-" + k).addEventListener("change", (e) => { const v = e.target.value.trim(); if (hex(v)) $("c-" + k).value = v; changer(k, v); });
+}
+for (const k of REGLAGES_VARS) $(k).addEventListener("input", (e) => changer(k, k === "radius" || k === "btn-h" ? e.target.value + "px" : e.target.value));
+for (const k of REGLAGES_OPT) $(k).addEventListener("change", (e) => changer(k, e.target.value, true));
+for (const [k] of NOTES) $("n-" + k).addEventListener("input", (e) => { etat.notes[k] = e.target.value; sauver(); });
+for (const l of LOOKS.slice(1)) $("a-" + l.id).addEventListener("change", (e) => { etat.avis[l.id] = e.target.value; sauver(); });
+$("reinit").addEventListener("click", () => { etat.vars = {}; etat.opt = {}; sauver(); remplir(); dessiner(); });
+$("effacer").addEventListener("click", () => { if (!confirm("Effacer tout le brouillon (retouches, avis, notes) ?")) return; localStorage.removeItem(CLE); etat = { depart: "actuel", vars: {}, opt: {}, notes: {}, avis: {}, comparer: false }; remplir(); dessiner(); $("sortie").textContent = ""; });
+
+// Libellé lisible d'une valeur de réglage
+function lisible(k, v) {
+  const el = $(k) || $("c-" + k);
+  if (el && el.tagName === "SELECT") { const o = [...el.options].find((o) => o.value === v); if (o) return o.textContent; }
+  if (k === "scale") return Math.round(parseFloat(v) * 100) + " %";
+  return v;
+}
+
+function demande() {
+  const d = depart(), L = courant();
+  const lignes = [`Modifier le look de l'application mobile NautiLink ${VERSION} :`, ""];
+  lignes.push(`Look de départ : ${d.num === "0.5.23" ? "look actuel 0.5.23" : d.num + " « " + d.nom + " »"} (docs/etudes/etudeLook2dec/index.html).`);
+  const modifs = [...Object.entries(etat.vars), ...Object.entries(etat.opt)];
+  if (modifs.length) {
+    lignes.push("", "Retouches dans l'atelier :");
+    for (const [k, v] of modifs) {
+      const avant = d.vars[k] ?? d.opt[k];
+      lignes.push(`- ${LIBELLES[k] || k} : ${lisible(k, v)} (au lieu de ${lisible(k, avant)})`);
+    }
+  }
+  const mauvais = [["Boutons d'action", L.vars.primary, L.vars["on-primary"]], ["Bouton secondaire", L.vars.soft, L.vars["on-soft"]], ["Texte sur le fond", L.vars.bg, L.vars.ink]]
+    .filter(([, a, b]) => { const c = contraste(a, b); return c !== null && c < 4.5; });
+  if (mauvais.length) lignes.push("", "Attention, contraste sous le niveau AA (RG-PRM-05) : " + mauvais.map((m) => m[0]).join(", ") + ".");
+  const avis = LOOKS.slice(1).filter((l) => etat.avis[l.id]);
+  if (avis.length) {
+    lignes.push("", "Mon avis sur les propositions :");
+    for (const g of ["J'aime", "En partie", "Non"]) { const x = avis.filter((l) => etat.avis[l.id] === g); if (x.length) lignes.push(`- ${g} : ` + x.map((l) => `${l.num.replace("Proposition ", "")}. ${l.nom}`).join(", ")); }
+  }
+  const notes = NOTES.filter(([k]) => (etat.notes[k] || "").trim());
+  if (notes.length) { lignes.push("", "Écran par écran :"); for (const [k, t] of notes) lignes.push(`- ${t} : ${etat.notes[k].trim()}`); }
+  return lignes.join("\n");
+}
+
+function dart() {
+  const v = courant().vars;
+  const c = (x) => (hex(x) ? "Color(0xFF" + x.slice(1).toUpperCase() + ")" : `/* ${x} : translucide, à convertir */`);
+  return `// Couleurs issues de l'atelier du look (docs/etudes/etudeLook2dec), à reporter
+// dans NlColors (app/lib/theme.dart) après décision D-nn.
+static const sky = ${c(v.bg)}; // fond des écrans
+static const skyTop = ${c(v.bg2)}; // haut du dégradé
+static const ink = ${c(v.ink)}; // titres, texte
+static const ink2 = ${c(v.ink2)}; // texte secondaire
+static const accent = ${c(v.link)}; // liens
+static const button = ${c(v.primary)}; // boutons d'action
+static const onButton = ${c(v["on-primary"])};
+static const choice = ${c(v.soft)}; // bouton non choisi
+static const onChoice = ${c(v["on-soft"])};
+static const line = ${c(v.line)};
+static const surface = ${c(v.surface)}; // cartes, champs
+static const alert = ${c(v.sos)}; // SOS
+// Formes : cartes ${v.radius}, boutons ${v["btn-radius"]}, hauteur ${v["btn-h"]}, texte ${Math.round(parseFloat(v.scale) * 100)} %.`;
+}
+
+async function copier(texte, quoi) {
+  $("sortie").textContent = texte;
+  try { await navigator.clipboard.writeText(texte); $("msg").textContent = quoi + " copiée. Collez-la dans la conversation."; }
+  catch { $("msg").textContent = "Copie impossible ici : sélectionnez le texte ci-dessous."; }
+}
+$("copier").addEventListener("click", () => copier(demande(), "Demande"));
+$("copier-dart").addEventListener("click", () => copier(dart(), "Liste des couleurs"));
+$("copier-json").addEventListener("click", () => copier(JSON.stringify({ version: VERSION, depart: etat.depart, reglages: courant().vars, mise_en_page: courant().opt }, null, 2), "Liste des réglages"));
+
+remplir(); dessiner();
+</script>
+</body>
+</html>

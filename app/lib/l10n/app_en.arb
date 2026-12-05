@@ -505,5 +505,8 @@
   "detailAdded": "Addition saved in the logbook.",
   "detailDelete": "Delete the trip",
   "detailDeleteConfirm": "Delete this trip? It goes to the trash of the web app, where it can be restored for 30 days; your friends no longer have access to it.",
-  "detailDeleted": "Trip moved to the trash."
+  "detailDeleted": "Trip moved to the trash.",
+  "distanceTravelled": "Distance travelled: {distance} nautical miles",
+  "aromeLink": "AROME forecast",
+  "aromeNote": "(Météo-France AROME model, on Windy)"
 }

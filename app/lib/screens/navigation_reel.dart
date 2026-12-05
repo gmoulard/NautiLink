@@ -1501,6 +1501,13 @@ class _NavigationReelScreenState extends State<NavigationReelScreen> {
                           key: const Key('next-auto-position'),
                         ),
                       ],
+                      // RG-NAV-10, D-232 : distance parcourue, avec le
+                      // dernier envoi.
+                      const SizedBox(height: 4),
+                      Text(
+                        l.distanceTravelled(fmtMilles(l, n.distanceParcourue)),
+                        key: const Key('distance-travelled'),
+                      ),
                       // RG-SMS-07 : SMS de position automatique en échec après 3 essais.
                       ListenableBuilder(
                         listenable: depot.envoisSms,
@@ -1536,6 +1543,22 @@ class _NavigationReelScreenState extends State<NavigationReelScreen> {
                           label: Text(l.weatherLink),
                           onPressed: () =>
                               ouvrirLien(Uri.parse(meteoMarineUrl)),
+                        ),
+                      ),
+                      // RG-NAV-37, D-232 : « Prévision AROME » sur Windy,
+                      // centrée sur la dernière position connue.
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: TextButton.icon(
+                          key: const Key('arome-link'),
+                          icon: const Icon(Icons.air),
+                          label: Text('${l.aromeLink} ${l.aromeNote}'),
+                          onPressed: () {
+                            final p = n.dernierePositionConnue;
+                            ouvrirLien(
+                              Uri.parse(aromeUrl(p?.latitude, p?.longitude)),
+                            );
+                          },
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -2016,7 +2039,9 @@ class _SosReelScreenState extends State<SosReelScreen> {
                 p.$2 == NaturePosition.aucune ? Icons.gps_off : Icons.gps_fixed,
                 textePosition!,
                 null,
-                couleur: p.$2 == NaturePosition.actuelle ? null : NlColors.alert,
+                couleur: p.$2 == NaturePosition.actuelle
+                    ? null
+                    : NlColors.alert,
               ),
             ...switch (sms?.$1) {
               IssueSms.sansDestinataire => [
@@ -2514,16 +2539,15 @@ class _ParametresNavigationScreenState
     final smsCircuit = depot.canalSms.disponible;
     final petit = Theme.of(context).textTheme.bodySmall;
     if (!frequencies.contains(frequence)) frequence = 60;
-    Widget coche(String cle, Set<String> s, String id, bool possible) =>
-        Center(
-          child: Checkbox(
-            key: Key('params-$cle-$id'),
-            value: s.contains(id),
-            onChanged: possible
-                ? (v) => setState(() => v == true ? s.add(id) : s.remove(id))
-                : null,
-          ),
-        );
+    Widget coche(String cle, Set<String> s, String id, bool possible) => Center(
+      child: Checkbox(
+        key: Key('params-$cle-$id'),
+        value: s.contains(id),
+        onChanged: possible
+            ? (v) => setState(() => v == true ? s.add(id) : s.remove(id))
+            : null,
+      ),
+    );
     return Scaffold(
       appBar: AppBar(title: Text(l.voyageParams)),
       body: ListView(

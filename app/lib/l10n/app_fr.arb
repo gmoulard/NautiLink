@@ -581,5 +581,9 @@
   "detailAdded": "Ajout enregistré dans le journal.",
   "detailDelete": "Supprimer la navigation",
   "detailDeleteConfirm": "Supprimer cette navigation ? Elle passe dans la corbeille de l'Application web, d'où elle se restaure pendant 30 jours ; vos amis n'y ont plus accès.",
-  "detailDeleted": "Navigation mise dans la corbeille."
+  "detailDeleted": "Navigation mise dans la corbeille.",
+  "distanceTravelled": "Distance parcourue : {distance} milles",
+  "aromeLink": "Prévision AROME",
+  "aromeNote": "(modèle AROME de Météo-France, sur Windy)",
+  "@distanceTravelled": {"placeholders": {"distance": {"type": "String"}}}
 }

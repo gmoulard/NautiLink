@@ -3,8 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nautilink/theme.dart';
 
 /// Palette unique des boutons (D-207, docs/05-identite-marque.md §15
-/// « Boutons ») : action et choisi en turquoise foncé, non choisi en
-/// turquoise clair, en thème clair et sombre ; le bleu reste aux liens.
+/// « Boutons ») : thème clair de D-232 (action et choisi en bleu nuit, non
+/// choisi en violet, texte blanc), thème sombre en turquoise ; le bleu des
+/// liens n'est jamais celui d'un bouton.
 void main() {
   const choisi = {WidgetState.selected};
   const rien = <WidgetState>{};
@@ -12,10 +13,10 @@ void main() {
   for (final (luminosite, action, surAction, choix, surChoix) in [
     (
       Brightness.light,
-      const Color(0xFF0B7F86),
+      const Color(0xFF343A89),
       const Color(0xFFFFFFFF),
-      const Color(0xFFD9F2F3),
-      const Color(0xFF0B2A55),
+      const Color(0xFF4F57C9),
+      const Color(0xFFFFFFFF),
     ),
     (
       Brightness.dark,
@@ -43,7 +44,7 @@ void main() {
       expect(t.chipTheme.color!.resolve(choisi), action);
       expect(t.chipTheme.color!.resolve(rien), choix);
       for (final c in [action, choix]) {
-        expect(c, isNot(const Color(0xFF1565C0)));
+        expect(c, isNot(NlColors.accent));
       }
     });
 
