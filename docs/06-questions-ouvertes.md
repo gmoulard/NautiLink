@@ -74,6 +74,13 @@ Tout ce qui n'est pas encore décidé est ici, et seulement ici. Chaque question
 - Décidé (D-95) : WCAG 2.2 niveau AA (RG-PRM-05).
 - Reste : validation des [maquettes](../site/designs/app.html) des écrans Android et Web.
 
+### <a id="q-94"></a>Q-94 — Look de l'application mobile après la 0.5.23
+
+- Priorité : plus tard (le look actuel, §15 de [05-identite-marque.md](05-identite-marque.md), reste en vigueur).
+- Étude : [etudeLook2dec](etudes/etudeLook2dec/README.md) (2026-12-05) : diagnostic de la 0.5.23, proposition 0 (évolution du look actuel) et 10 propositions de look, atelier interactif (TODO-5.37).
+- Proposition (non validée) : proposition 0, qui garde l'identité et corrige la lisibilité (pas d'eau sous le texte, contenu hors de la barre du téléphone) et la hiérarchie des actions (« PAN - Incident » et « Terminer la navigation » en contour, ce qui revient sur [D-185](07-decisions.md#d-185) et l'aspect du PAN de [D-207](07-decisions.md#d-207)).
+- Reste : atelier avec l'utilisateur ([atelier.md](etudes/etudeLook2dec/atelier.md)), puis décision.
+
 ## 5. Évolutions futures
 
 ### <a id="q-23"></a>Q-23 — Cartes marines du SHOM

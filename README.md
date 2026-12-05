@@ -117,6 +117,7 @@ Compatibilité entre ces versions et historique : [docs/09-versions.md](docs/09-
 | [`docs/etudes/shom-cartes.md`](docs/etudes/shom-cartes.md) | Étude : données du SHOM sur la carte de l'Application web, licences, service WMTS. |
 | [`docs/etudes/versions-web.md`](docs/etudes/versions-web.md) | Étude : plusieurs versions de l'Application web, déploiement et compatibilité. |
 | [`docs/etudes/app-store.md`](docs/etudes/app-store.md) | Mode d'emploi, avec sommaire : publier l'application iPhone sur l'App Store (identifiant, App Store Connect, clé d'API, secrets du workflow, fiche, relecture, lien du site) et l'application Android sur Google Play (compte, clé de signature, AAB, déclarations, achat intégré, essais, production). |
+| [`docs/etudes/etudeLook2dec/`](docs/etudes/etudeLook2dec/README.md) | Étude du look de l'application mobile (2026-12-05) : diagnostic de la 0.5.23, proposition d'évolution, 10 propositions de look, atelier interactif ([Q-94](docs/06-questions-ouvertes.md#q-94)). |
 | [`docs/textes/avertissement-beta.md`](docs/textes/avertissement-beta.md) | Texte de l'avertissement : version bêta et responsabilité. |
 | [`docs/textes/conduite-apres-sos.md`](docs/textes/conduite-apres-sos.md) | Texte de l'écran « Que faire maintenant » : conduite à tenir après un SOS, en français et en anglais (RG-SOS-24). |
 | [`docs/assets/`](docs/assets/) | Logo et images ; fichiers du logo (vectoriels, déclinaisons, icônes) dans [`docs/assets/logo/`](docs/assets/logo/). |

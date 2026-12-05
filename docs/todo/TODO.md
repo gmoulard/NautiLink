@@ -50,6 +50,7 @@ Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo-lot` (un
 | LOT-38 | Demande du 2026-12-03 : applications mobiles dans les Releases GitHub, plus sur le site | TODO-3.29 | aucun (points tranchés le 2026-12-03 : D-228) | [~] |
 | LOT-39 | Demande du 2026-12-03 : chronomètres et heure des positions sur l'écran de navigation de l'application mobile | TODO-5.34 | aucun (points tranchés le 2026-12-03, D-229) | [~] |
 | LOT-40 | Demandes du 2026-12-03 : site, Application web et application mobile en anglais | TODO-3.30, TODO-5.35, TODO-5.36, TODO-6.35 | aucun (points tranchés le 2026-12-03, D-231) | [~] TODO-3.30 et TODO-6.35 faits |
+| LOT-41 | Demande du 2026-12-05 : étude et troisième atelier du look de l'application mobile | TODO-5.37 | aucun | [~] étude faite (`docs/etudes/etudeLook2dec/`) ; reste le choix de l'utilisateur (Q-94) |
 
 ## 0. Ménage du dépôt
 
@@ -316,6 +317,9 @@ Tout est réalisé : voir [Actions réalisées](Todo-done.md).
   - Critères d'acceptation : copie hors ligne anglaise (`assets/memo/securite-en.html`) ouverte quand l'application est en anglais, et le lien « Memo » des pieds de page vers `https://nautilink.org/en/memo.html` ; essai `test/memo_test.dart` étendu ; `flutter analyze` et `flutter test` sans erreur.
 - [ ] **TODO-5.36**: Demande du 2026-12-03 (conversation) : l'utilisateur ne voit pas de changement de langue dans l'application mobile. Le choix « Langue » existe depuis le 2026-11-26 (menu ⋮ de l'accueil → « Paramètres », premier champ, `SettingsScreen` de `lib/screens/compte.dart`, vraie application seulement). Dépend de : aucune.
   - Critères d'acceptation : choix constaté par l'utilisateur sur Android et sur iPhone avec la version publiée ; s'il n'y est pas, cause trouvée et corrigée ; s'il est trop caché, `Q-nn` sur son emplacement.
+- [~] **TODO-5.37**: Demande du 2026-12-05 (conversation, captures de l'application 0.5.23) : dans un répertoire `etudeLook2dec`, 10 propositions de look de l'application, une proposition d'évolution du look actuel et un atelier pour travailler le look ensuite. Dépend de : aucune.
+  - Critères d'acceptation : planche des propositions, diagnostic de la 0.5.23 et atelier ouverts dans Chromium à 1280 et 390 px, sans erreur JavaScript ni défilement horizontal ; « Copier ma demande » compose le texte ; puis choix de l'utilisateur tracé en `D-nn` (Q-94) et action de mise en œuvre ajoutée.
+  - Fait (2026-12-05) : [`docs/etudes/etudeLook2dec/`](../etudes/etudeLook2dec/README.md) : `index.html` (captures 0.5.23, look actuel, proposition 0 et propositions 1 à 10 : Passerelle, Carte marine, Pavillons, Grand large, Ciré jaune, Épure, Tableau de bord, Journal de bord, Lagon, Guidon SRT ; trois écrans chacune, contrastes calculés), `evolution-0.5.23.md` (13 constats et proposition 0), `atelier.html` (réglages, cinq écrans en direct, contrastes, avis, notes, « Copier ma demande », couleurs pour `theme.dart`), `atelier.md` (déroulé et critères). Constaté dans Chromium à 1280 et 390 px. Reste : atelier avec l'utilisateur et décision (Q-94).
 
 ## 6. Étape 3 — Application web
 
