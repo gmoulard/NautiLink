@@ -661,8 +661,10 @@ void main() {
       expect(find.text('Distance : 0,0 milles'), findsOneWidget);
       // Positions du téléphone : la carte reste affichée.
       expect(find.byKey(const Key('follow-map')), findsOneWidget);
-      await reveal(tester, find.text('Retour à l\'accueil'));
-      await toucher(tester, 'Retour à l\'accueil');
+      // Flèche retour de la barre de titre : retour à l'accueil.
+      await tester.tap(find.byKey(const Key('recap-back')));
+      await attendre(tester);
+      expect(find.byKey(const Key('recap')), findsNothing);
       expect(find.text('Démarrer navigation'), findsOneWidget);
     },
   );
