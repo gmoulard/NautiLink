@@ -51,7 +51,7 @@ Groupes d'actions cohérents, réalisés chacun par le sous-agent `todo-lot` (un
 | LOT-39 | Demande du 2026-12-03 : chronomètres et heure des positions sur l'écran de navigation de l'application mobile | TODO-5.34 | aucun (points tranchés le 2026-12-03, D-229) | [~] |
 | LOT-40 | Demandes du 2026-12-03 : site, Application web et application mobile en anglais | TODO-3.30, TODO-5.35, TODO-5.36, TODO-6.35 | aucun (points tranchés le 2026-12-03, D-231) | [~] TODO-3.30 et TODO-6.35 faits |
 | LOT-41 | Demandes du 2026-12-05 : étude et troisième atelier du look de l'application mobile, palette bleue partout | TODO-5.37, TODO-5.38, TODO-5.41 | aucun (D-232, D-235) | [~] TODO-5.37 fait ; TODO-5.38 et TODO-5.41 faits, à regarder sur le téléphone |
-| LOT-42 | Demande du 2026-12-05 : lien public d'une navigation, visible sans compte | TODO-4.32, TODO-5.39 | aucun (points tranchés le 2026-12-05, D-233) | [~] TODO-4.32 fait |
+| LOT-42 | Demande du 2026-12-05 : lien public d'une navigation, visible sans compte | TODO-4.32, TODO-5.39 | aucun (points tranchés le 2026-12-05, D-233) | [~] TODO-4.32 et TODO-5.39 faits, à vérifier en production |
 
 ## 0. Ménage du dépôt
 
