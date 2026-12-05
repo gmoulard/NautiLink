@@ -563,6 +563,8 @@ class ProfilNl {
     this.push = const {},
     this.avecMotDePasse = true,
     this.lienPublic = true,
+    this.recevoirSms = true,
+    this.emailsDebut = true,
   });
   final String email;
   final String nom;
@@ -589,6 +591,12 @@ class ProfilNl {
   /// coché par défaut.
   final bool lienPublic;
 
+  /// « Recevoir les SMS des navigations que je suis » (RG-SMS-01, D-241).
+  final bool recevoirSms;
+
+  /// « E-mail au début d'une navigation » (RG-NOT-02, D-241).
+  final bool emailsDebut;
+
   static ProfilNl? depuisJson(Object? j) {
     if (j is! Map) return null;
     return ProfilNl(
@@ -600,6 +608,8 @@ class ProfilNl {
       id: j['id'] as String?,
       avecMotDePasse: j['avecMotDePasse'] != false,
       lienPublic: j['lienPublic'] != false,
+      recevoirSms: j['recevoirSms'] != false,
+      emailsDebut: j['emailsDebut'] != false,
       push: {
         if (j['push'] is Map)
           for (final e in (j['push'] as Map).entries)

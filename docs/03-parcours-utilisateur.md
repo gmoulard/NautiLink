@@ -125,7 +125,7 @@ Page de la navigation → « Supprimer » → confirmation → corbeille ; resta
 
 ### 5.4 Configurer
 
-Paramètres généraux (interrupteur SMS, préférences par type, fréquence par défaut), sur le Web ou l'application mobile, synchronisés (RG-PRM-01, RG-SMS-02). Nom, langue et lien public : aussi dans « Mon compte », sur le Web comme sur l'application mobile (RG-CPT-15).
+Paramètres généraux (interrupteur SMS, préférences par type, fréquence par défaut), sur le Web ou l'application mobile, synchronisés (RG-PRM-01, RG-SMS-02). Nom, téléphone, « Recevoir les SMS », langue, lien public, e-mail du début et notifications : dans « Mon compte », sur le Web comme sur l'application mobile (RG-CPT-15).
 
 ### 5.5 Quota et abonnement
 

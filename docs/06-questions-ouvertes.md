@@ -68,14 +68,6 @@ Tout ce qui n'est pas encore décidé est ici, et seulement ici. Chaque question
 - Décidé (D-87) : le nom NautiLink est gardé, sous réserve des vérifications ci-dessous.
 - Reste : consulter les bases de marques INPI, EUIPO et OMPI ; obtenir un avis juridique (cas Nauti-Link) ; puis réserver les domaines et les comptes libres.
 
-### <a id="q-104"></a>Q-104 — Autres réglages de « Mon compte » dans l'application mobile
-
-- Priorité : plus tard.
-- Décidé (D-239, 2026-12-05) : écran « Mon compte » dans l'application mobile avec l'adresse e-mail (affichée), le nom, « Langue », la case du lien public et « Supprimer mon compte » ([RG-CPT-15](02-regles-metier.md#rg-cpt-15)).
-- Reste : « Mon compte » de l'Application web a aussi « Téléphone », « Recevoir les SMS des navigations que je suis » et, sous « Quand je suis une navigation », « E-mail au début d'une navigation » et les notifications sur le téléphone (début, fin, nouvelle photo), tous modifiables par l'API (`PATCH /v1/compte`). Dans l'application mobile, les notifications sont dans « Paramètres » ; le téléphone, « Recevoir les SMS » et « E-mail au début d'une navigation » n'y sont nulle part.
-- Choix possibles : a) rien de plus ; b) ajouter à « Mon compte » de l'application mobile « Téléphone », « Recevoir les SMS des navigations que je suis » et « E-mail au début d'une navigation » ; c) b) et aussi les notifications, en les gardant dans « Paramètres ».
-- Proposition (non validée) : aucune ; à trancher par l'utilisateur.
-
 ### <a id="q-30"></a>Q-30 — Maquettes et accessibilité
 
 - Priorité : bloquant pour le développement des écrans.

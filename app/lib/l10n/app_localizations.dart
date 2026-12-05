@@ -3109,6 +3109,36 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'(pas encore confirmée)'**
   String get accountEmailNotVerified;
+
+  /// No description provided for @accountPhoneHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Au format international, par exemple +33 6 12 34 56 78. Il reçoit la copie de vos SMS.'**
+  String get accountPhoneHint;
+
+  /// No description provided for @accountReceiveSms.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recevoir les SMS des navigations que je suis'**
+  String get accountReceiveSms;
+
+  /// No description provided for @accountFollowTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quand je suis une navigation'**
+  String get accountFollowTitle;
+
+  /// No description provided for @accountFollowHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ces réglages valent pour tous les navigateurs que vous suivez. Les alertes SOS et les alertes de retard arrivent toujours.'**
+  String get accountFollowHelp;
+
+  /// No description provided for @accountEmailsStart.
+  ///
+  /// In fr, this message translates to:
+  /// **'E-mail au début d\'une navigation'**
+  String get accountEmailsStart;
 }
 
 class _AppLocalizationsDelegate

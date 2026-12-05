@@ -591,5 +591,10 @@
   "publicLinkSettingHelp": "Chaque navigation reçoit son propre lien : toute personne qui l'a voit la page de la navigation sans compte, jusqu'à trois mois après sa fin. Vous pouvez le désactiver navigation par navigation.",
   "menuAccount": "Mon compte",
   "accountEmail": "Adresse e-mail :",
-  "accountEmailNotVerified": "(pas encore confirmée)"
+  "accountEmailNotVerified": "(pas encore confirmée)",
+  "accountPhoneHint": "Au format international, par exemple +33 6 12 34 56 78. Il reçoit la copie de vos SMS.",
+  "accountReceiveSms": "Recevoir les SMS des navigations que je suis",
+  "accountFollowTitle": "Quand je suis une navigation",
+  "accountFollowHelp": "Ces réglages valent pour tous les navigateurs que vous suivez. Les alertes SOS et les alertes de retard arrivent toujours.",
+  "accountEmailsStart": "E-mail au début d'une navigation"
 }

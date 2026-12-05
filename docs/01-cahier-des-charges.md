@@ -117,7 +117,7 @@ Chaque note, photo et note vocale est enregistrée dans le journal et transmise 
 - **Mes amis** (menu « Mes amis », anciennement « Contacts », [D-234](07-decisions.md#d-234)) : liste unique des amis, sans rôle à choisir (D-176), invitations, périmètre, retrait (RG-CTC-01 à RG-CTC-05, RG-PAR-02 à RG-PAR-06) ;
 - **Quota et abonnement**, souscription Google Play (RG-ECO-07, RG-ECO-09) ;
 - **Historique des alertes SOS** (RG-SOS-13) ;
-- **Mon compte** (menu ⋮, vraie application, [D-239](07-decisions.md#d-239)) : adresse e-mail, nom, langue, lien public, « Supprimer mon compte » (RG-CPT-15, RG-CPT-14) ;
+- **Mon compte** (menu ⋮, vraie application, [D-239](07-decisions.md#d-239)) : adresse e-mail, nom, téléphone, « Recevoir les SMS », langue, lien public, e-mail du début et notifications, « Supprimer mon compte » ([D-241](07-decisions.md#d-241), RG-CPT-15, RG-CPT-14) ;
 - **Assistance** : contact de l'équipe NautiLink ; « Supprimer mon compte » (RG-CPT-14).
 
 ### 5.6 Particularités de l'iPhone

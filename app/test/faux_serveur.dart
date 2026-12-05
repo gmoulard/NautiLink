@@ -39,6 +39,11 @@ class FauxServeurNautiLink {
   /// Nom du compte, modifiable dans « Mon compte » (D-239).
   String nomNavigateur = 'Marin';
 
+  /// Réglages du profil de « Mon compte » (D-241).
+  bool recevoirSms = true;
+  bool emailsDebut = true;
+  final Map<String, bool> push = {};
+
   /// « Supprimer mon compte » (RG-CPT-14) : compte avec mot de passe, et
   /// corps des demandes de suppression reçues.
   bool avecMotDePasse = true;
@@ -544,11 +549,22 @@ class FauxServeurNautiLink {
           'telephone': ?telephoneNavigateur,
           'langue': 'fr',
           'lienPublic': lienPublic,
+          'recevoirSms': recevoirSms,
+          'emailsDebut': emailsDebut,
+          'push': push,
         });
       case ('PATCH', '/v1/compte'):
         final m = c as Map;
         if (m['lienPublic'] is bool) lienPublic = m['lienPublic'] as bool;
         if (m['nom'] is String) nomNavigateur = m['nom'] as String;
+        if (m.containsKey('telephone')) {
+          telephoneNavigateur = m['telephone'] as String?;
+        }
+        if (m['recevoirSms'] is bool) recevoirSms = m['recevoirSms'] as bool;
+        if (m['emailsDebut'] is bool) emailsDebut = m['emailsDebut'] as bool;
+        if (m['push'] is Map) {
+          push.addAll((m['push'] as Map).cast<String, bool>());
+        }
         return reponse(200, {});
       case ('POST', '/v1/compte/verification/envoi'):
         return reponse(204);

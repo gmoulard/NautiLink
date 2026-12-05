@@ -755,10 +755,11 @@ class DepotReel extends Depot {
     await actualiser();
   }
 
-  /// Nom du compte, depuis « Mon compte » (D-239) ; l'adresse e-mail n'est
-  /// pas modifiable par l'API.
-  Future<void> modifierNom(String nom) async {
-    await api.appel('PATCH', '/v1/compte', json: {'nom': nom.trim()});
+  /// Champs du profil changés depuis « Mon compte » (D-239, D-241) : `nom`,
+  /// `telephone`, `recevoirSms`, `emailsDebut` ; l'adresse e-mail n'est pas
+  /// modifiable par l'API.
+  Future<void> modifierCompte(Map<String, Object?> champs) async {
+    await api.appel('PATCH', '/v1/compte', json: champs);
     await actualiser();
   }
 

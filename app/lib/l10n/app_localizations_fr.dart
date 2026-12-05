@@ -1812,4 +1812,22 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get accountEmailNotVerified => '(pas encore confirmée)';
+
+  @override
+  String get accountPhoneHint =>
+      'Au format international, par exemple +33 6 12 34 56 78. Il reçoit la copie de vos SMS.';
+
+  @override
+  String get accountReceiveSms =>
+      'Recevoir les SMS des navigations que je suis';
+
+  @override
+  String get accountFollowTitle => 'Quand je suis une navigation';
+
+  @override
+  String get accountFollowHelp =>
+      'Ces réglages valent pour tous les navigateurs que vous suivez. Les alertes SOS et les alertes de retard arrivent toujours.';
+
+  @override
+  String get accountEmailsStart => 'E-mail au début d\'une navigation';
 }

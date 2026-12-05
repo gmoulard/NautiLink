@@ -1801,4 +1801,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountEmailNotVerified => '(not confirmed yet)';
+
+  @override
+  String get accountPhoneHint =>
+      'In international format, for example +33 6 12 34 56 78. It receives the copy of your text messages.';
+
+  @override
+  String get accountReceiveSms =>
+      'Receive the text messages of the trips I follow';
+
+  @override
+  String get accountFollowTitle => 'When I follow a trip';
+
+  @override
+  String get accountFollowHelp =>
+      'These settings apply to all the skippers you follow. SOS alerts and overdue alerts always arrive.';
+
+  @override
+  String get accountEmailsStart => 'E-mail at the start of a trip';
 }

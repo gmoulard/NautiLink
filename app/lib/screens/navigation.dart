@@ -834,12 +834,13 @@ String sansModele(String saisi, String? modele) {
 }
 
 /// Contrôleur prérempli avec [texte], le curseur posé à la fin (D-211).
-TextEditingController prerempli(String texte) => TextEditingController.fromValue(
-  TextEditingValue(
-    text: texte,
-    selection: TextSelection.collapsed(offset: texte.length),
-  ),
-);
+TextEditingController prerempli(String texte) =>
+    TextEditingController.fromValue(
+      TextEditingValue(
+        text: texte,
+        selection: TextSelection.collapsed(offset: texte.length),
+      ),
+    );
 
 /// Renvoie le problème saisi (chaîne vide si aucun) à la confirmation, null si annulé.
 /// Avec [bateau], « Problème rencontré » est prérempli avec le texte modèle
@@ -863,7 +864,9 @@ class _SosDialogState extends State<SosDialog> {
     super.didChangeDependencies();
     if (modele != null || !mounted) return;
     final b = widget.bateau?.trim() ?? '';
-    modele = b.isEmpty ? '' : AppLocalizations.of(context).sosProblemTemplate(b);
+    modele = b.isEmpty
+        ? ''
+        : AppLocalizations.of(context).sosProblemTemplate(b);
     problem = prerempli(modele!);
   }
 
