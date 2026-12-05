@@ -27,16 +27,18 @@ class NlColors {
   static const surface = Color(0xFFAAE8FD);
   // Bleu clair sous un fond d'écran personnel (RG-PRM-08).
   static const fondPerso = Color(0xFFCFE8F8);
-  // Thème sombre (D-97).
-  static const skyDark = Color(0xFF08172A);
-  static const skyTopDark = Color(0xFF0F2438);
-  static const accentDark = Color(0xFF5AAEE6);
-  static const buttonDark = Color(0xFF2BC0C6);
-  static const choiceDark = Color(0xFF1B4A73);
-  static const onChoiceDark = Color(0xFFE3EEF7);
-  static const inkDark = Color(0xFFE3EEF7);
-  static const surfaceDark = Color(0xFF15314D);
-  static const lineDark = Color(0xFF24476A);
+  // Thème sombre : version sombre de la palette bleue, textes en rouge
+  // (D-233, qui remplace les couleurs de D-97).
+  static const skyDark = Color(0xFF0B2E4F);
+  static const skyTopDark = Color(0xFF0F3A60);
+  static const accentDark = Color(0xFF8FC8FF); // liens
+  static const buttonDark = Color(0xFF7B83FF); // boutons d'action
+  static const choiceDark = Color(0xFF3B428F); // bouton non choisi
+  static const onChoiceDark = Color(0xFFFFFFFF);
+  static const inkDark = Color(0xFFFFB3B3); // titres, texte : rouge
+  static const ink2Dark = Color(0xFFFF9A9A); // texte secondaire : rouge
+  static const surfaceDark = Color(0xFF124A6E);
+  static const lineDark = Color(0xFF24577F);
   static const onAccentDark = Color(0xFF08172A);
   static const alertDark = Color(0xFFE35D5D);
   // Avertissement bêta : rouge sur rose (§15).
@@ -96,6 +98,8 @@ ThemeData nlTheme(Brightness brightness, {bool reel = false}) {
         error: dark ? NlColors.alertDark : NlColors.alert,
         surface: dark ? NlColors.surfaceDark : NlColors.surface,
         onSurface: fg,
+        // Texte secondaire (sous-titres…) ; rouge en thème sombre (D-233).
+        onSurfaceVariant: dark ? NlColors.ink2Dark : NlColors.ink2,
         outline: ligne,
       );
   final base = ThemeData(

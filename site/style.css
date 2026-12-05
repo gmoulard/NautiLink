@@ -39,11 +39,11 @@
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
-  /* Thème sombre (D-97, §15). */
+  /* Thème sombre (D-97, §15) ; couleurs du 2026-12-05 : palette bleue assombrie, textes en rouge (D-233). */
   :root {
-    --navy: #0E2A43; --teal: #2BC0C6; --action: #2BC0C6; --action-hover: #5ED3D8; --action-fg: #08172A; --choice: #1B4A73; --choice-hover: #24578A; --choice-fg: #E3EEF7;
-    --link: #5AAEE6; --icon: #5AAEE6; --alert: #E35D5D; --alert-text: #FFB4AB; --alert-bg: #3A1518; --alert-line: #6B2A30;
-    --sky: #0F2438; --page: #08172A; --voile: linear-gradient(rgba(8,23,42,0) 0, rgba(8,23,42,0) var(--bas-bandeau), rgba(8,23,42,.82) calc(var(--bas-bandeau) + 120px)); --surface: #15314D; --fg: #E3EEF7; --muted: #9BB4C9; --line: #24476A;
+    --navy: #0E2A43; --teal: #2BC0C6; --action: #7B83FF; --action-hover: #959BFF; --action-fg: #08172A; --choice: #3B428F; --choice-hover: #474FA6; --choice-fg: #FFFFFF;
+    --link: #8FC8FF; --icon: #8FC8FF; --alert: #E35D5D; --alert-text: #FFB4AB; --alert-bg: #3A1518; --alert-line: #6B2A30;
+    --sky: #0F3A60; --page: #0B2E4F; --voile: linear-gradient(rgba(11,46,79,0) 0, rgba(11,46,79,0) var(--bas-bandeau), rgba(11,46,79,.82) calc(var(--bas-bandeau) + 120px)); --surface: #124A6E; --fg: #FFB3B3; --muted: #FF9A9A; --line: #24577F;
     --sea-1: #1B5384; --sea-2: #123F68; --sea-3: #0A2A48;
     --wave-1: #1B4A73; --wave-2: #123F68; --footer: #0A2A48; --footer-fg: #E3EEF7;
     --shadow: 0 8px 24px rgba(0, 0, 0, .35);

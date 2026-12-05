@@ -4,7 +4,7 @@ import 'package:nautilink/theme.dart';
 
 /// Palette unique des boutons (D-207, docs/05-identite-marque.md §15
 /// « Boutons ») : thème clair de D-232 (action et choisi en bleu nuit, non
-/// choisi en violet, texte blanc), thème sombre en turquoise ; le bleu des
+/// choisi en violet, texte blanc), thème sombre de D-233 ; le bleu des
 /// liens n'est jamais celui d'un bouton.
 void main() {
   const choisi = {WidgetState.selected};
@@ -20,10 +20,10 @@ void main() {
     ),
     (
       Brightness.dark,
-      const Color(0xFF2BC0C6),
+      const Color(0xFF7B83FF),
       const Color(0xFF08172A),
-      const Color(0xFF1B4A73),
-      const Color(0xFFE3EEF7),
+      const Color(0xFF3B428F),
+      const Color(0xFFFFFFFF),
     ),
   ]) {
     test('boutons de la vraie application, thème $luminosite', () {
@@ -35,7 +35,10 @@ void main() {
       expect(contour.backgroundColor!.resolve(rien), choix);
       expect(contour.foregroundColor!.resolve(rien), surChoix);
       expect(t.textButtonTheme.style!.foregroundColor!.resolve(rien), action);
-      expect(t.elevatedButtonTheme.style!.backgroundColor!.resolve(rien), action);
+      expect(
+        t.elevatedButtonTheme.style!.backgroundColor!.resolve(rien),
+        action,
+      );
       final segments = t.segmentedButtonTheme.style!;
       expect(segments.backgroundColor!.resolve(choisi), action);
       expect(segments.foregroundColor!.resolve(choisi), surAction);

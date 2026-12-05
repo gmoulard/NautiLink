@@ -94,9 +94,9 @@ Choix graphiques, validés avec le redessin ([D-117](07-decisions.md#d-117)) :
 
 - Le bleu marine (mer, confiance, sécurité) domine.
 - Le turquoise (connexion, partage) est réservé aux actions.
-- Le rouge est réservé au SOS et aux alertes ; jamais décoratif.
+- Le rouge est réservé au SOS et aux alertes ; jamais décoratif. Exception : en thème sombre, les textes sont en rouge clair ([D-233](07-decisions.md#d-233)).
 
-Couleurs du thème sombre : §14 ([D-97](07-decisions.md#d-97)). Valeurs en vigueur depuis le 2026-11-26 : §15 ([D-157](07-decisions.md#d-157)). L'orange est réservé au repère GPS du logo ([D-98](07-decisions.md#d-98)).
+Couleurs du thème sombre : §15 ([D-233](07-decisions.md#d-233), qui remplace celles du §14, [D-97](07-decisions.md#d-97)). Valeurs en vigueur depuis le 2026-11-26 : §15 ([D-157](07-decisions.md#d-157)). L'orange est réservé au repère GPS du logo ([D-98](07-decisions.md#d-98)).
 
 ## 7. Typographie
 
@@ -107,7 +107,7 @@ Couleurs du thème sombre : §14 ([D-97](07-decisions.md#d-97)). Valeurs en vigu
 ## 8. Style des interfaces
 
 - Thème clair : fonds blancs ou gris très clair, bleu marine pour titres et zones principales.
-- Thème sombre : couleurs du §14 ([D-97](07-decisions.md#d-97)).
+- Thème sombre : couleurs du §15 ([D-233](07-decisions.md#d-233)).
 - Turquoise pour les actions, rouge pour le SOS.
 - Icônes simples, boutons assez grands pour une utilisation à bord.
 - Cartes et informations GPS clairement présentées (Web).
@@ -162,7 +162,7 @@ Choisi le 2026-11-24 ([D-69](07-decisions.md#d-69)) parmi les [variantes météo
 
 Pas de fausse donnée météo « en direct » sur le site : les échos radar restent un décor.
 
-Thème sombre, validé le 2026-11-25 ([D-97](07-decisions.md#d-97)) :
+Thème sombre, validé le 2026-11-25 ([D-97](07-decisions.md#d-97)), remplacé le 2026-12-05 par celui du §15 ([D-233](07-decisions.md#d-233)) :
 
 | Rôle | Valeur |
 |------|--------|
@@ -182,15 +182,15 @@ Bandeau du sponsor SRT : sur le fond de l'application, en thème clair comme en 
 
 Choisie le 2026-11-26 ([D-157](07-decisions.md#d-157)) d'après l'étude [Nautilinkimages261126.png](etudes/Nautilinkimages261126.png) (source : `Nautilinkimages261126.pptx`). Elle vaut pour tous les supports : site de présentation (`site/style.css`, bloc « Identité graphique du 2026-11-26 »), Application web et espace administrateur (`server/web/static/style.css`), application mobile (`app/lib/theme.dart`, police Inter dans `app/assets/fonts/`, en-tête de marque de l'écran de connexion : application 0.3.0, APK publié le 2026-11-26, TODO-3.20).
 
-| Rôle | Thème clair | Thème sombre (D-97) |
+| Rôle | Thème clair | Thème sombre ([D-233](07-decisions.md#d-233), qui remplace D-97) |
 |------|-------------|---------------------|
-| Titres, texte, marque | bleu marine `#0B2A55` | `#E3EEF7` |
-| Texte secondaire | `#4A6380` | `#9BB4C9` |
-| Fond de page | bleu `#60BDFB` ([D-232](07-decisions.md#d-232) ; avant : dégradé ciel `#DDEFFB` vers `#F4FAFE`) | `#0F2438` vers `#08172A` |
-| Cartes, champs | bleu clair `#AAE8FD` (D-232), coins arrondis (16 à 18 px), ombre douce | `#15314D` |
-| Filets | `#C2E4FF` (D-232) | `#24476A` |
+| Titres, texte, marque | bleu marine `#0B2A55` | rouge clair `#FFB3B3` |
+| Texte secondaire | `#4A6380` | rouge `#FF9A9A` |
+| Fond de page | bleu `#60BDFB` ([D-232](07-decisions.md#d-232) ; avant : dégradé ciel `#DDEFFB` vers `#F4FAFE`) | `#0F3A60` vers `#0B2E4F` |
+| Cartes, champs | bleu clair `#AAE8FD` (D-232), coins arrondis (16 à 18 px), ombre douce | `#124A6E` |
+| Filets | `#C2E4FF` (D-232) | `#24577F` |
 | Boutons | palette unique du tableau « Boutons » ci-dessous ([D-207](07-decisions.md#d-207)) ; le turquoise `#17A2B0` reste pour les traits, soulignés et décors | idem |
-| Liens | bleu `#004FA8` (D-232) | `#5AAEE6` |
+| Liens | bleu `#004FA8` (D-232) | `#8FC8FF` |
 | SOS | rouge `#D94343` | `#E35D5D` |
 | Avertissement bêta | site : texte rouge `#B3261E` sur rose `#FDE8E8`, précédé de ⚠ ; application mobile et Application web : plus de bandeau, lien « Version bêta » du pied de page ([D-178](07-decisions.md#d-178)) | `#FFB4AB` sur `#3A1518` |
 
@@ -199,11 +199,11 @@ Choisie le 2026-11-26 ([D-157](07-decisions.md#d-157)) d'après l'étude [Nautil
 
 | Bouton | Thème clair | Thème sombre | Contraste du texte |
 |--------|-------------|--------------|--------------------|
-| Action (« Démarrer navigation », « Enregistrer »…) et bouton choisi (page ouverte d'un menu, choix sélectionné) | bleu nuit `#343A89`, texte blanc | `#2BC0C6`, texte `#08172A` | 9,9:1 ; 8,1:1 |
-| Non choisi (autres entrées d'un menu, choix non sélectionné) | violet `#4F57C9`, texte blanc | `#1B4A73`, texte `#E3EEF7` | 5,9:1 ; 7,9:1 |
+| Action (« Démarrer navigation », « Enregistrer »…) et bouton choisi (page ouverte d'un menu, choix sélectionné) | bleu nuit `#343A89`, texte blanc | `#7B83FF`, texte `#08172A` | 9,9:1 ; 5,6:1 |
+| Non choisi (autres entrées d'un menu, choix non sélectionné) | violet `#4F57C9`, texte blanc | `#3B428F`, texte blanc | 5,9:1 ; 8,9:1 |
 | SOS (« SOS - Mayday »), incident (« PAN - Incident ») et détresse (« Copier le message » du MAYDAY) ; suppressions (« Supprimer le compte »…) | rouge `#D94343` ; sur turquoise clair, texte rouge foncé `#B3261E` | `#E35D5D` ; texte `#FFB4AB` | — ; 5,6:1 ; 5,4:1 |
 
-Le bleu des liens `#004FA8` (sombre `#5AAEE6`) ne sert qu'aux liens, jamais à un bouton. Contrastes au niveau AA (au moins 4,5:1 pour le texte), sauf l'exception de D-232 sur le fond bleu (texte secondaire, liens, contour du bouton rouge, [RG-PRM-05](02-regles-metier.md#rg-prm-05)).
+Le bleu des liens `#004FA8` (sombre `#8FC8FF`) ne sert qu'aux liens, jamais à un bouton. Contrastes au niveau AA (au moins 4,5:1 pour le texte), sauf l'exception de D-232 sur le fond bleu (texte secondaire, liens, contour du bouton rouge, [RG-PRM-05](02-regles-metier.md#rg-prm-05)).
 
 **Thème clair du 2026-12-05** ([D-232](07-decisions.md#d-232), troisième atelier du look, [étude](etudes/etudeLook2dec/README.md)) : les couleurs ci-dessus valent pour l'application mobile (`app/lib/theme.dart`), l'Application web et l'espace administrateur (`server/web/static/style.css`), le site vitrine (`site/style.css`, `site/memo.css`). Texte du bandeau de l'application et de l'en-tête de l'Application web en blanc sur un voile sombre. Application mobile : texte à 95 %, boutons de 48 px (action) et 46 px (non choisi), une icône par entrée du menu ⋮, filet avant « Se déconnecter ».
 

@@ -18,10 +18,11 @@
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --fond: #08172A; --bandeau: rgba(15,36,56,.9); --surface: #15314D; --texte: #E3EEF7; --texte2: #9BB4C9;
-    --filet: #24476A; --lien: #5AAEE6; --action: #2BC0C6; --bouton: #2BC0C6; --sur-action: #08172A; --sos: #E35D5D;
-    --beta: #3A1518; --sur-beta: #FFB4AB; --ciel: #0F2438; --ombre: 0 6px 20px rgba(0,0,0,.35);
-    --menu: #1B4A73; --sur-menu: #E3EEF7; --menu-actif: #2BC0C6; --sur-menu-actif: #08172A;
+    /* Thème sombre du 2026-12-05 (D-233) : palette bleue assombrie, textes en rouge. */
+    --fond: #0B2E4F; --bandeau: rgba(15,58,96,.9); --surface: #124A6E; --texte: #FFB3B3; --texte2: #FF9A9A;
+    --filet: #24577F; --lien: #8FC8FF; --action: #7B83FF; --bouton: #7B83FF; --sur-action: #08172A; --sos: #E35D5D;
+    --beta: #3A1518; --sur-beta: #FFB4AB; --ciel: #0F3A60; --ombre: 0 6px 20px rgba(0,0,0,.35);
+    --menu: #3B428F; --sur-menu: #FFFFFF; --menu-actif: #7B83FF; --sur-menu-actif: #08172A;
     --pied: #0A2A48; --sur-pied: #E3EEF7;
   }
 }
@@ -270,8 +271,8 @@ button.pleine { display: block; width: 100%; min-height: 48px; font-size: 1.05re
 .separateur::before, .separateur::after { content: ""; flex: 1; border-top: 1px solid var(--filet); }
 @media (prefers-color-scheme: dark) {
   .acces-decor .ciel-haut { stop-color: #1B3F63; }
-  .acces-decor .ciel-bas { stop-color: #15314D; }
-  .acces-nom, .acces-signature { color: #E3EEF7; }
+  .acces-decor .ciel-bas { stop-color: #124A6E; }
+  .acces-nom, .acces-signature { color: #FFB3B3; }
 }
 
 /* Application web sur l'écran d'un téléphone (RG-WEB-04, D-162) : menu
@@ -336,7 +337,7 @@ body:has(.acces) main { margin-top: 0; background: transparent; box-shadow: none
 .acces-ciel { min-height: clamp(20px, calc(16vw - 120px), 300px); }
 .acces-corps { background: var(--surface); border-radius: 24px; box-shadow: var(--ombre); padding-bottom: 20px; }
 @media (prefers-color-scheme: dark) {
-  main { background: rgba(8,23,42,.93); }
+  main { background: rgba(11,46,79,.93); }
   body:has(.acces) main { background: transparent; }
 }
 @media (min-width: 721px) {
