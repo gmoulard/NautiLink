@@ -1,6 +1,6 @@
 # Atelier du look de l'application mobile (après la 0.5.23)
 
-Comment travailler le look de l'application à partir de cette étude, jusqu'à une décision `D-nn` puis au code. Troisième atelier du look, après ceux du 2026-11-27 ([D-178](../../07-decisions.md#d-178)) et du 2026-11-28 ([D-190](../../07-decisions.md#d-190)). Premier résultat : [D-232](../../07-decisions.md#d-232) (2026-12-05).
+Comment travailler le look de l'application à partir de cette étude, jusqu'à une décision `D-nn` puis au code. Troisième atelier du look, après ceux du 2026-11-27 ([D-178](../../07-decisions.md#d-178)) et du 2026-11-28 ([D-190](../../07-decisions.md#d-190)). Premier résultat : [D-232](../../07-decisions.md#d-232) (2026-12-05, thème clair), complété le même jour par [D-235](../../07-decisions.md#d-235) (thème sombre).
 
 ## 1. L'outil : `atelier.html`
 
@@ -35,16 +35,16 @@ Les maquettes sont des dessins HTML, pas l'application : elles montrent les coul
 À noter de 1 à 5 pour chaque favori :
 
 1. **Lisible en plein soleil** sur le pont (contraste, taille, pas d'image sous le texte).
-2. **Lisible la nuit** sans éblouir (thème sombre, [D-97](../../07-decisions.md#d-97)).
+2. **Lisible la nuit** sans éblouir (thème sombre, [D-235](../../07-decisions.md#d-235)).
 3. **SOS évident** et **impossible à confondre** avec une autre action.
 4. **Utilisable au doigt mouillé ou avec des gants** (boutons de 48 px au moins).
 5. **Fidèle à la marque** : bleu marine, turquoise, « Your sea, your safety, your story. » ([05-identite-marque.md](../../05-identite-marque.md)).
-6. **Cohérent avec l'Application web et le site** (même palette depuis D-207), ou prêt à y être reporté.
+6. **Cohérent avec l'Application web et le site** (même palette depuis D-207, reprise partout par D-232 et D-235), ou prêt à y être reporté.
 7. **Coût de développement** : couleurs seules (faible), formes et fond (moyen), nouvelle disposition comme la barre du bas (fort, touche aussi [03-parcours-utilisateur.md](../../03-parcours-utilisateur.md)).
 
 ## 4. Ce que l'atelier ne décide pas
 
 - Le logo et ses couleurs (validés, [D-98](../../07-decisions.md#d-98), [D-117](../../07-decisions.md#d-117)).
 - Le guidon du sponsor, qui ne se recolore pas (§13).
-- Le rouge : toujours réservé au SOS et aux alertes (§6) ; l'orange au repère GPS du logo.
+- Le rouge : réservé au SOS et aux alertes (§6), sauf les textes du thème sombre ([D-235](../../07-decisions.md#d-235)) ; l'orange au repère GPS du logo.
 - Les textes et libellés : un changement de libellé est une règle ou une décision à part.
