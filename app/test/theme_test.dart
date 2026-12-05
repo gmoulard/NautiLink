@@ -4,7 +4,7 @@ import 'package:nautilink/theme.dart';
 
 /// Palette unique des boutons (D-207, docs/05-identite-marque.md §15
 /// « Boutons ») : thème clair de D-232 (action et choisi en bleu nuit, non
-/// choisi en violet, texte blanc), thème sombre de D-233 ; le bleu des
+/// choisi en violet, texte blanc), thème sombre de D-235 ; le bleu des
 /// liens n'est jamais celui d'un bouton.
 void main() {
   const choisi = {WidgetState.selected};

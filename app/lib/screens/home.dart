@@ -186,7 +186,6 @@ class HomeScreen extends StatelessWidget {
           'quota' => const QuotaScreen(),
           'sos' => const SosHistoryScreen(),
           'assistance' => const AssistanceScreen(),
-          'suivi' => const SuiviReelScreen(),
           _ => const DashboardScreen(),
         };
         Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
@@ -199,8 +198,8 @@ class HomeScreen extends StatelessWidget {
         if (demo)
           PopupMenuItem(value: 'web', child: Text(l.menuDashboard))
         else ...[
-          // Vue ami, sur Android et iPhone (RG-IOS-05, RG-AND-09).
-          _entree(false, 'suivi', Icons.sailing_outlined, l.menuFollowed),
+          // Vue ami : navigations des amis dans « Navigations
+          // enregistrées » (RG-IOS-05, RG-AND-09, D-234).
           _entree(
             false,
             'sos',
@@ -417,19 +416,115 @@ List<(String, List<ResumeNavigation>)> logParBateau(
 /// dernière liste reçue, marquée « hors connexion », et l'écran de détail
 /// ne s'ouvre pas (cahier des charges §5.2, RG-COM-06). Une navigation
 /// choisie s'ouvre sur l'écran de détail de l'application (RG-NAV-41).
-class SavedVoyagesScreen extends StatelessWidget {
+/// Les navigations des amis y sont aussi, avec le filtre « Toutes »,
+/// « Comme navigateur », « Mes amis en mer » ; elles s'ouvrent sur la page
+/// en lecture seule de la vue ami (RG-AND-09, RG-IOS-05, D-234).
+class SavedVoyagesScreen extends StatefulWidget {
   const SavedVoyagesScreen({super.key});
+
+  @override
+  State<SavedVoyagesScreen> createState() => _SavedVoyagesScreenState();
+}
+
+class _SavedVoyagesScreenState extends State<SavedVoyagesScreen> {
+  String? role; // vide : toutes
+  List<ResumeNavigation> amis = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final d = DepotScope.of(context);
+      if (d is! DepotReel) return;
+      _chargerAmis();
+      // RG-AND-02 : autorisation des notifications au moment où elle sert.
+      d.preparerNotifications();
+    });
+  }
+
+  /// Navigations des amis, relues du serveur ; hors connexion, aucune.
+  Future<void> _chargerAmis() async {
+    final d = DepotScope.of(context);
+    if (d is! DepotReel || d.horsConnexion) return;
+    try {
+      final r = await d.api.appelObjet(
+        'GET',
+        '/v1/navigations',
+        parametres: {'role': 'ami'},
+      );
+      final l = [
+        for (final n in (r['navigations'] as List?) ?? const [])
+          ?ResumeNavigation.depuisJson(n),
+      ].where((n) => n.commeAmi).toList();
+      if (mounted) setState(() => amis = l);
+    } catch (_) {
+      // Liste des amis laissée telle quelle (connexion perdue, etc.).
+    }
+  }
+
+  Future<void> _actualiser() async {
+    await DepotScope.of(context).actualiser();
+    await _chargerAmis();
+  }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final depot = DepotScope.of(context);
-    final recue = depot is DepotReel ? depot.navigationsRecuesLe : null;
-    final mine = depot.navigations.where((n) => !n.commeAmi).toList();
+    final reel = depot is DepotReel;
+    final recue = reel ? depot.navigationsRecuesLe : null;
+    final mine = role == 'ami'
+        ? const <ResumeNavigation>[]
+        : depot.navigations.where((n) => !n.commeAmi).toList();
+    final suivies = role == 'navigateur' ? const <ResumeNavigation>[] : amis;
+    Widget ligne(ResumeNavigation n) => Card(
+      child: ListTile(
+        title: Text(titreLog(l, n)),
+        subtitle: Text(n.nom),
+        trailing: n.enCours
+            ? Chip(label: Text(l.inProgress))
+            : Icon(reel ? Icons.chevron_right : Icons.open_in_new),
+        onTap: () {
+          if (depot.horsConnexion) {
+            ScaffoldMessenger.of(context)
+                .showSnackBar(SnackBar(content: Text(l.pageOffline)));
+            return;
+          }
+          // Écran de détail dans l'application (RG-NAV-41, D-200) ; page
+          // en lecture seule pour la navigation d'un ami (RG-AND-09).
+          if (reel) {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => n.commeAmi
+                    ? NavigationSuivieScreen(navigationId: n.id)
+                    : DetailNavigationScreen(navigationId: n.id),
+              ),
+            );
+            return;
+          }
+          launchUrl(
+            Uri.parse(voyagePageUrl(n.id)),
+            mode: LaunchMode.externalApplication,
+          );
+        },
+      ),
+    );
+    List<Widget> log(List<ResumeNavigation> liste) => [
+      for (final (bateau, navigations) in logParBateau(liste)) ...[
+        Padding(
+          padding: const EdgeInsets.only(top: 8, bottom: 4),
+          child: Text(
+            l.logOfBoat(bateau),
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+        ),
+        for (final n in navigations) ligne(n),
+      ],
+    ];
     return Scaffold(
       appBar: AppBar(title: Text(l.savedVoyages)),
       body: RefreshIndicator(
-        onRefresh: depot.actualiser,
+        onRefresh: _actualiser,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.all(16),
@@ -442,51 +537,36 @@ class SavedVoyagesScreen extends StatelessWidget {
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
               ),
-            if (mine.isEmpty) Text(l.noSavedVoyages),
-            for (final (bateau, navigations) in logParBateau(mine)) ...[
+            if (reel)
               Padding(
-                padding: const EdgeInsets.only(top: 8, bottom: 4),
-                child: Text(
-                  l.logOfBoat(bateau),
-                  style: Theme.of(context).textTheme.titleMedium,
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Wrap(
+                  spacing: 8,
+                  children: [
+                    for (final (v, t) in [
+                      (null, l.filterAll),
+                      ('navigateur', l.filterNavigator),
+                      ('ami', l.filterFriend),
+                    ])
+                      ChoiceChip(
+                        label: Text(t),
+                        selected: role == v,
+                        onSelected: (_) => setState(() => role = v),
+                      ),
+                  ],
                 ),
               ),
-              for (final n in navigations)
-                Card(
-                  child: ListTile(
-                    title: Text(titreLog(l, n)),
-                    subtitle: Text(n.nom),
-                    trailing: n.enCours
-                        ? Chip(label: Text(l.inProgress))
-                        : Icon(
-                            depot is DepotReel
-                                ? Icons.chevron_right
-                                : Icons.open_in_new,
-                          ),
-                    onTap: () {
-                      if (depot.horsConnexion) {
-                        ScaffoldMessenger.of(
-                          context,
-                        ).showSnackBar(SnackBar(content: Text(l.pageOffline)));
-                        return;
-                      }
-                      // Écran de détail dans l'application (RG-NAV-41, D-200).
-                      if (depot is DepotReel) {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) =>
-                                DetailNavigationScreen(navigationId: n.id),
-                          ),
-                        );
-                        return;
-                      }
-                      launchUrl(
-                        Uri.parse(voyagePageUrl(n.id)),
-                        mode: LaunchMode.externalApplication,
-                      );
-                    },
-                  ),
+            if (mine.isEmpty && suivies.isEmpty) Text(l.noSavedVoyages),
+            ...log(mine),
+            if (suivies.isNotEmpty) ...[
+              Padding(
+                padding: const EdgeInsets.only(top: 16, bottom: 4),
+                child: Text(
+                  l.filterFriend,
+                  style: Theme.of(context).textTheme.titleLarge,
                 ),
+              ),
+              ...log(suivies),
             ],
             const PiedDePage(),
           ],

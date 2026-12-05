@@ -33,6 +33,7 @@ Ces termes ont le même sens dans tous les documents du dépôt. Un document qui
 | **Destinataire SMS** | Ami coché « SMS » pour une navigation et qui a un numéro de téléphone ; reçoit les SMS ordinaires de cette navigation ([RG-SMS-01](02-regles-metier.md#rg-sms-01)). |
 | **Alerte seulement** | Case de l'écran de démarrage, cochée par défaut pour chaque ami : l'ami ne reçoit pas les e-mails ni les SMS des positions automatiques, mais tous les autres messages, SOS et alerte de retard compris ([RG-NAV-25](02-regles-metier.md#rg-nav-25)). |
 | **SMS ordinaire** | Tout SMS ou MMS autre qu'un SMS SOS : début, positions, notes, photos, notes vocales, fin. Sur Android, il s'ouvre prérempli dans l'application SMS et part d'un appui, sauf le SMS de position automatique, qui part automatiquement ([RG-SMS-03](02-regles-metier.md#rg-sms-03)). |
+| **Lien public** | Adresse secrète propre à une navigation, qui ouvre sa page en lecture seule sans compte, jusqu'à trois mois après sa fin ([RG-PAR-15](02-regles-metier.md#rg-par-15)). À ne pas confondre avec un lien d'invitation. |
 | **Invitation** | Message (e-mail ou SMS) contenant un lien qui mène à la connexion ou à la création d'un compte, puis donne un accès. |
 | **Accès** | Droit d'un ami sur les navigations d'un navigateur. Périmètre *navigation* (une seule) ou *navigateur* (toutes, présentes et futures, tous bateaux confondus). |
 | **Paramètres généraux** | Réglages par défaut du navigateur (SMS, fréquence), synchronisés entre les applications mobiles et le Web. |

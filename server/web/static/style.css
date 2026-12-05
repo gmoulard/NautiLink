@@ -18,7 +18,7 @@
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    /* Thème sombre du 2026-12-05 (D-233) : palette bleue assombrie, textes en rouge. */
+    /* Thème sombre du 2026-12-05 (D-235) : palette bleue assombrie, textes en rouge. */
     --fond: #0B2E4F; --bandeau: rgba(15,58,96,.9); --surface: #124A6E; --texte: #FFB3B3; --texte2: #FF9A9A;
     --filet: #24577F; --lien: #8FC8FF; --action: #7B83FF; --bouton: #7B83FF; --sur-action: #08172A; --sos: #E35D5D;
     --beta: #3A1518; --sur-beta: #FFB4AB; --ciel: #0F3A60; --ombre: 0 6px 20px rgba(0,0,0,.35);

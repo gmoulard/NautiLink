@@ -35,7 +35,7 @@ Elle comprend :
 - carte affichée sur l'écran de navigation de l'application mobile (RG-NAV-09) ;
 - envoi de SMS depuis un iPhone (RG-IOS-02) ;
 - prestataire d'envoi de SMS : les SMS partent de la carte SIM du téléphone (RG-COM-01) ;
-- accès anonyme aux navigations (RG-PAR-01) ;
+- accès anonyme aux navigations, hors du lien public d'une navigation (RG-PAR-01, RG-PAR-15) ;
 - gestion de plusieurs versions de l'application Web (RG-ADM-05) ;
 - autres langues que le français et l'anglais.
 
@@ -76,7 +76,7 @@ Trois boutons, de la même couleur ([D-178](07-decisions.md#d-178)) :
 
 - **Démarrer navigation** ;
 - **Reprendre la dernière navigation** : ouvre l'écran de la navigation en cours (RG-NAV-12) ;
-- **Navigations enregistrées** : liste récupérée depuis le serveur, au format du log de nav de l'Application web (§6.1, [D-156](07-decisions.md#d-156)) : « Log de nav de <bateau> », une ligne par navigation précédée de son numéro ([RG-NAV-40](02-regles-metier.md#rg-nav-40)), en cours d'abord ; la sélection ouvre l'écran de détail de la navigation, en lecture seule, avec le lien « Modification » vers l'écran « Modification » ([RG-NAV-41](02-regles-metier.md#rg-nav-41)).
+- **Navigations enregistrées** : liste récupérée depuis le serveur, au format du log de nav de l'Application web (§6.1, [D-156](07-decisions.md#d-156)) : « Log de nav de <bateau> », une ligne par navigation précédée de son numéro ([RG-NAV-40](02-regles-metier.md#rg-nav-40)), en cours d'abord ; la sélection ouvre l'écran de détail de la navigation, en lecture seule, avec le lien « Modification » vers l'écran « Modification » ([RG-NAV-41](02-regles-metier.md#rg-nav-41)). Sous mes navigations, celles de mes amis (« Mes amis en mer »), avec les filtres « Toutes », « Comme navigateur », « Mes amis en mer » ; la sélection d'une navigation d'ami ouvre sa page en lecture seule, carte comprise ([RG-AND-09](02-regles-metier.md#rg-and-09), [D-234](07-decisions.md#d-234)).
 
 L'accueil affiche aussi le bouton rouge **SOS - Mayday** (RG-SOS-15, RG-SOS-01) ; « PAN - Incident » n'y figure pas (RG-JRN-11).
 
@@ -114,7 +114,7 @@ Chaque note, photo et note vocale est enregistrée dans le journal et transmise 
 ### 5.5 Autres écrans
 
 - **Paramètres généraux** (RG-PRM-01, RG-SMS-02) ;
-- **Contacts** : liste unique des amis, sans rôle à choisir (D-176), invitations, périmètre, retrait (RG-CTC-01 à RG-CTC-05, RG-PAR-02 à RG-PAR-06) ;
+- **Mes amis** (menu « Mes amis », anciennement « Contacts », [D-234](07-decisions.md#d-234)) : liste unique des amis, sans rôle à choisir (D-176), invitations, périmètre, retrait (RG-CTC-01 à RG-CTC-05, RG-PAR-02 à RG-PAR-06) ;
 - **Quota et abonnement**, souscription Google Play (RG-ECO-07, RG-ECO-09) ;
 - **Historique des alertes SOS** (RG-SOS-13) ;
 - **Assistance** : contact de l'équipe NautiLink ; « Supprimer mon compte » (RG-CPT-14).
@@ -154,7 +154,7 @@ Pendant une navigation en cours, la page se met à jour à mesure que les positi
 ### 6.3 Gestion du compte
 
 - **Bateaux** : création et modification des fiches (RG-BAT-01), téléphone associé (RG-BAT-02) ;
-- **Contacts** : liste unique des amis, sans rôle à choisir (D-176), invitations, périmètre, retrait (RG-CTC-01 à RG-CTC-05, RG-PAR-02 à RG-PAR-06) ;
+- **Mes amis** (menu « Mes amis », anciennement « Contacts », [D-234](07-decisions.md#d-234)) : liste unique des amis, sans rôle à choisir (D-176), invitations, périmètre, retrait (RG-CTC-01 à RG-CTC-05, RG-PAR-02 à RG-PAR-06) ;
 - **Paramètres généraux** (RG-PRM-01) ;
 - **Quota et abonnement**, souscription Web (RG-ECO-07, RG-ECO-09) ;
 - **Corbeille** : navigations supprimées, restauration (RG-NAV-20) ;

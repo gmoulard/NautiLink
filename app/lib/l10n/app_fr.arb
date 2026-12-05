@@ -48,7 +48,7 @@
   "warningSection4Body": "Dans toute la mesure permise par la loi, l'éditeur de NautiLink ne saurait être tenu responsable des dommages indirects résultant d'un dysfonctionnement, d'une interruption ou d'une indisponibilité du service, ni d'une utilisation de l'application non conforme à sa destination ou au présent avertissement.\n\nCette limitation ne s'applique pas aux dommages corporels, ni en cas de faute lourde ou intentionnelle de l'éditeur. Elle ne prive pas l'utilisateur ayant la qualité de consommateur des droits que lui reconnaît la loi, notamment le Code de la consommation, auquel il ne peut être dérogé.",
   "warningAccept": "J'ai lu et j'accepte cet avertissement",
 
-  "menuContacts": "Contacts",
+  "menuContacts": "Mes amis",
   "menuSettings": "Paramètres",
   "menuQuota": "Quota et abonnement",
   "menuDashboard": "Tableau de bord (Web)",
@@ -453,7 +453,6 @@
   "iosStartNoEmail": "Amis sans e-mail, qui ne seront pas prévenus : {names}",
   "@iosStartNoEmail": {"placeholders": {"names": {"type": "String"}}},
   "iosSosOffline": "Sans Internet, l'alerte SOS ne peut pas partir de l'iPhone. Elle partira automatiquement dès le retour de la connexion. Alertez les secours maintenant : canal 16 de la VHF ou 196.",
-  "menuFollowed": "Mes amis en mer",
   "followNoVoyage": "Aucune navigation à suivre pour le moment.",
   "followFollowers": "Amis",
   "followBoatSheet": "Fiche du bateau",

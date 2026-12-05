@@ -77,7 +77,7 @@ func TestEmailMeteoDebut(t *testing.T) {
 	}
 	l := meteo("ami-ios@exemple.org")
 	if len(l) != 1 || !strings.Contains(l[0], "NautiLink Alizé — météo au départ à ") || !strings.Contains(l[0], "(Météo-France, modèle AROME).") ||
-		!strings.Contains(l[0], "/navigations/"+idIOS) || !strings.Contains(l[0], "Pour ne plus recevoir ces e-mails") {
+		!strings.Contains(l[0], e.lienPublicDe(idIOS)) || !strings.Contains(l[0], "Pour ne plus recevoir ces e-mails") {
 		t.Errorf("e-mail météo de l'ami (iPhone) : %q", l)
 	}
 	if c := meteo("ios@exemple.org"); len(c) != 1 || !strings.Contains(c[0], "ami-ios@exemple.org") {

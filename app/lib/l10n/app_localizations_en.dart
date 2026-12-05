@@ -144,7 +144,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get warningAccept => 'I have read and accept this warning';
 
   @override
-  String get menuContacts => 'Contacts';
+  String get menuContacts => 'My friends';
 
   @override
   String get menuSettings => 'Settings';
@@ -1379,9 +1379,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get iosSosOffline =>
       'Without Internet, the SOS alert cannot leave the iPhone. It will be sent automatically as soon as the connection returns. Alert the rescue services now: VHF channel 16 or 196.';
-
-  @override
-  String get menuFollowed => 'My friends at sea';
 
   @override
   String get followNoVoyage => 'No voyage to follow for now.';

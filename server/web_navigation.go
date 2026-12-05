@@ -59,6 +59,10 @@ type donneesNavigation struct {
 	AvecTelephone      bool             // navigation rattachée à un téléphone, qui envoie ses positions (RG-WEB-06)
 	Edition            bool             // page « Modification » (RG-WEB-12) ; sinon page en lecture seule
 	Parametres         *parametresNav   // « Paramètres navigation » (RG-NAV-42), navigation en cours de son navigateur
+	Public             bool             // page ouverte par le lien public, sans compte (RG-PAR-15)
+	Liens, Fichiers    string           // début des adresses de la page (exports, direct) et des photos et notes vocales, après Base
+	LienPublic         string           // lien public complet, pour son navigateur ; vide sans lien
+	LienPublicFin      string           // fin de validité du lien public d'une navigation terminée
 }
 
 // journalPresente : lignes du journal ; modifiables : notes, photos, notes
@@ -147,16 +151,38 @@ func (a *app) donneesDeLaNavigation(ctx context.Context, utilisateur, id, l stri
 // donneesDeLaNavigationAvec : comme donneesDeLaNavigation, heures présentées
 // par [h] (heurePDF pour le PDF : heure locale puis UTC, D-151).
 func (a *app) donneesDeLaNavigationAvec(ctx context.Context, utilisateur, id string, h formatHeure, l string) (donneesNavigation, error) {
-	var d donneesNavigation
 	n, role, err := a.navigationVue(ctx, utilisateur, id)
 	if err != nil {
-		return d, err
+		return donneesNavigation{}, err
 	}
+	return a.donneesVues(ctx, n, role, utilisateur, h, l)
+}
+
+// donneesVues : données de la page de [n] vue avec le rôle [role]
+// (« navigateur », « ami » ou « public », RG-PAR-15). Vue publique : ni
+// navigations voisines, ni amis, ni coordonnées du navigateur.
+func (a *app) donneesVues(ctx context.Context, n navLigne, role, utilisateur string, h formatHeure, l string) (donneesNavigation, error) {
+	var d donneesNavigation
+	var err error
 	if d.N, err = a.detailler(ctx, n, role); err != nil {
 		return d, err
 	}
-	if d.N.PrecedenteID, d.N.SuivanteID, err = a.voisines(ctx, utilisateur, n); err != nil {
+	d.Liens, d.Fichiers = "/navigations/"+n.id, "/api/v1/fichiers/"
+	if role == "public" {
+		d.Public = true
+		d.N.Amis = nil
+		d.N.Navigateur.Telephone, d.N.Navigateur.Email = nil, nil
+		d.Liens = "/public/" + *n.jetonPublic
+		d.Fichiers = d.Liens + "/fichiers/"
+		utilisateur = n.navigateur // alertes SOS de la navigation
+	} else if d.N.PrecedenteID, d.N.SuivanteID, err = a.voisines(ctx, utilisateur, n); err != nil {
 		return d, err
+	}
+	if n.jetonPublic != nil && role == "navigateur" && n.supprimee == nil {
+		d.LienPublic = a.cfg.AdressePublique + "/public/" + *n.jetonPublic
+		if fin := finLienPublic(n); fin != nil {
+			d.LienPublicFin = dateDans(l, *fin, n.decalage)
+		}
 	}
 	d.Navigateur, d.EnCours, d.Corbeille = role == "navigateur", d.N.Etat == "en_cours", d.N.Etat == "corbeille"
 	d.AvecTelephone = n.appareil != ""

@@ -94,9 +94,9 @@ Choix graphiques, validés avec le redessin ([D-117](07-decisions.md#d-117)) :
 
 - Le bleu marine (mer, confiance, sécurité) domine.
 - Le turquoise (connexion, partage) est réservé aux actions.
-- Le rouge est réservé au SOS et aux alertes ; jamais décoratif. Exception : en thème sombre, les textes sont en rouge clair ([D-233](07-decisions.md#d-233)).
+- Le rouge est réservé au SOS et aux alertes ; jamais décoratif. Exception : en thème sombre, les textes sont en rouge clair ([D-235](07-decisions.md#d-235)).
 
-Couleurs du thème sombre : §15 ([D-233](07-decisions.md#d-233), qui remplace celles du §14, [D-97](07-decisions.md#d-97)). Valeurs en vigueur depuis le 2026-11-26 : §15 ([D-157](07-decisions.md#d-157)). L'orange est réservé au repère GPS du logo ([D-98](07-decisions.md#d-98)).
+Couleurs du thème sombre : §15 ([D-235](07-decisions.md#d-235), qui remplace celles du §14, [D-97](07-decisions.md#d-97)). Valeurs en vigueur depuis le 2026-11-26 : §15 ([D-157](07-decisions.md#d-157)). L'orange est réservé au repère GPS du logo ([D-98](07-decisions.md#d-98)).
 
 ## 7. Typographie
 
@@ -107,7 +107,7 @@ Couleurs du thème sombre : §15 ([D-233](07-decisions.md#d-233), qui remplace c
 ## 8. Style des interfaces
 
 - Thème clair : fonds blancs ou gris très clair, bleu marine pour titres et zones principales.
-- Thème sombre : couleurs du §15 ([D-233](07-decisions.md#d-233)).
+- Thème sombre : couleurs du §15 ([D-235](07-decisions.md#d-235)).
 - Turquoise pour les actions, rouge pour le SOS.
 - Icônes simples, boutons assez grands pour une utilisation à bord.
 - Cartes et informations GPS clairement présentées (Web).
@@ -162,7 +162,7 @@ Choisi le 2026-11-24 ([D-69](07-decisions.md#d-69)) parmi les [variantes météo
 
 Pas de fausse donnée météo « en direct » sur le site : les échos radar restent un décor.
 
-Thème sombre, validé le 2026-11-25 ([D-97](07-decisions.md#d-97)), remplacé le 2026-12-05 par celui du §15 ([D-233](07-decisions.md#d-233)) :
+Thème sombre, validé le 2026-11-25 ([D-97](07-decisions.md#d-97)), remplacé le 2026-12-05 par celui du §15 ([D-235](07-decisions.md#d-235)) :
 
 | Rôle | Valeur |
 |------|--------|
@@ -182,7 +182,7 @@ Bandeau du sponsor SRT : sur le fond de l'application, en thème clair comme en 
 
 Choisie le 2026-11-26 ([D-157](07-decisions.md#d-157)) d'après l'étude [Nautilinkimages261126.png](etudes/Nautilinkimages261126.png) (source : `Nautilinkimages261126.pptx`). Elle vaut pour tous les supports : site de présentation (`site/style.css`, bloc « Identité graphique du 2026-11-26 »), Application web et espace administrateur (`server/web/static/style.css`), application mobile (`app/lib/theme.dart`, police Inter dans `app/assets/fonts/`, en-tête de marque de l'écran de connexion : application 0.3.0, APK publié le 2026-11-26, TODO-3.20).
 
-| Rôle | Thème clair | Thème sombre ([D-233](07-decisions.md#d-233), qui remplace D-97) |
+| Rôle | Thème clair | Thème sombre ([D-235](07-decisions.md#d-235), qui remplace D-97) |
 |------|-------------|---------------------|
 | Titres, texte, marque | bleu marine `#0B2A55` | rouge clair `#FFB3B3` |
 | Texte secondaire | `#4A6380` | rouge `#FF9A9A` |

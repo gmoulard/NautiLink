@@ -430,18 +430,7 @@ func (a *app) routesBateaux(mux *http.ServeMux, v string) {
 		if _, err := a.bateauVisible(r.Context(), s.utilisateur, r.PathValue("bateauId")); err != nil {
 			return err
 		}
-		var photo []byte
-		var modifie time.Time
-		if err := a.b.pool.QueryRow(r.Context(), "SELECT photo, modifie_le FROM bateaux WHERE id = $1 AND photo IS NOT NULL",
-			r.PathValue("bateauId")).Scan(&photo, &modifie); err != nil {
-			return err
-		}
-		w.Header().Set("Content-Type", "image/jpeg")
-		w.Header().Set("Cache-Control", "private, no-cache")
-		w.Header().Set("Content-Length", strconv.Itoa(len(photo)))
-		w.Header().Set("Last-Modified", modifie.UTC().Format(http.TimeFormat))
-		_, _ = w.Write(photo)
-		return nil
+		return a.ecrirePhotoBateau(w, r, r.PathValue("bateauId"))
 	}))
 	mux.HandleFunc("PUT "+v+"/bateaux/{bateauId}/telephone", a.api(true, func(w http.ResponseWriter, r *http.Request, s *session) error {
 		var c struct{ AppareilID string }
@@ -455,4 +444,20 @@ func (a *app) routesBateaux(mux *http.ServeMux, v string) {
 		ecrireJSON(w, http.StatusOK, b)
 		return nil
 	}))
+}
+
+// ecrirePhotoBateau : photo du bateau, droit de la voir déjà vérifié.
+func (a *app) ecrirePhotoBateau(w http.ResponseWriter, r *http.Request, bateau string) error {
+	var photo []byte
+	var modifie time.Time
+	if err := a.b.pool.QueryRow(r.Context(), "SELECT photo, modifie_le FROM bateaux WHERE id = $1 AND photo IS NOT NULL",
+		bateau).Scan(&photo, &modifie); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "image/jpeg")
+	w.Header().Set("Cache-Control", "private, no-cache")
+	w.Header().Set("Content-Length", strconv.Itoa(len(photo)))
+	w.Header().Set("Last-Modified", modifie.UTC().Format(http.TimeFormat))
+	_, _ = w.Write(photo)
+	return nil
 }

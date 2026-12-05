@@ -39,7 +39,7 @@
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
-  /* Thème sombre (D-97, §15) ; couleurs du 2026-12-05 : palette bleue assombrie, textes en rouge (D-233). */
+  /* Thème sombre (D-97, §15) ; couleurs du 2026-12-05 : palette bleue assombrie, textes en rouge (D-235). */
   :root {
     --navy: #0E2A43; --teal: #2BC0C6; --action: #7B83FF; --action-hover: #959BFF; --action-fg: #08172A; --choice: #3B428F; --choice-hover: #474FA6; --choice-fg: #FFFFFF;
     --link: #8FC8FF; --icon: #8FC8FF; --alert: #E35D5D; --alert-text: #FFB4AB; --alert-bg: #3A1518; --alert-line: #6B2A30;

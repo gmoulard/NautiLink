@@ -28,7 +28,7 @@ class NlColors {
   // Bleu clair sous un fond d'écran personnel (RG-PRM-08).
   static const fondPerso = Color(0xFFCFE8F8);
   // Thème sombre : version sombre de la palette bleue, textes en rouge
-  // (D-233, qui remplace les couleurs de D-97).
+  // (D-235, qui remplace les couleurs de D-97).
   static const skyDark = Color(0xFF0B2E4F);
   static const skyTopDark = Color(0xFF0F3A60);
   static const accentDark = Color(0xFF8FC8FF); // liens
@@ -98,7 +98,7 @@ ThemeData nlTheme(Brightness brightness, {bool reel = false}) {
         error: dark ? NlColors.alertDark : NlColors.alert,
         surface: dark ? NlColors.surfaceDark : NlColors.surface,
         onSurface: fg,
-        // Texte secondaire (sous-titres…) ; rouge en thème sombre (D-233).
+        // Texte secondaire (sous-titres…) ; rouge en thème sombre (D-235).
         onSurfaceVariant: dark ? NlColors.ink2Dark : NlColors.ink2,
         outline: ligne,
       );

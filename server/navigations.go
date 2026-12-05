@@ -189,17 +189,18 @@ type navLigne struct {
 	chef                                  *string       // chef de bord saisi ; nul : le navigateur (RG-NAV-36)
 	numero                                int           // numéro de la navigation pour son bateau (RG-NAV-40)
 	casesAmis                             []caseAmiJSON // cases de l'écran de démarrage (RG-NAV-25) ; nulles avant TODO-4.26
+	jetonPublic                           *string       // lien public (RG-PAR-15) ; nul : pas de lien
 }
 
 const colonnesNav = `id, navigateur_id, bateau_id, coalesce(appareil_id::text, ''), nom, destination, frequence_minutes, parametres,
 	personnes_a_bord, personnes_alertees::text[], debut_enregistre, fin_enregistree, debut, fin, meteo_depart, meteo_arrivee,
-	epuise_le, cloture_automatique_le, supprimee_le, empreinte, version, decalage_minutes, chef_de_bord, numero, cases_amis`
+	epuise_le, cloture_automatique_le, supprimee_le, empreinte, version, decalage_minutes, chef_de_bord, numero, cases_amis, jeton_public`
 
 func lireNav(l pgx.Row) (navLigne, error) {
 	var n navLigne
 	err := l.Scan(&n.id, &n.navigateur, &n.bateau, &n.appareil, &n.nom, &n.destination, &n.frequence, &n.parametres,
 		&n.personnes, &n.alertees, &n.debutEnr, &n.finEnr, &n.debut, &n.fin, &n.meteoDepart, &n.meteoArrivee,
-		&n.epuise, &n.cloture, &n.supprimee, &n.empreinte, &n.version, &n.decalage, &n.chef, &n.numero, &n.casesAmis)
+		&n.epuise, &n.cloture, &n.supprimee, &n.empreinte, &n.version, &n.decalage, &n.chef, &n.numero, &n.casesAmis, &n.jetonPublic)
 	return n, err
 }
 
@@ -350,6 +351,7 @@ type navigationJSON struct {
 	Amis                      []amiJSON        `json:"amis,omitempty"`               // RG-PAR-08, D-186
 	CasesAmis                 []caseAmiJSON    `json:"casesAmis,omitempty"`          // cases de l'écran de démarrage (RG-NAV-25), pour son navigateur
 	AdressePage               string           `json:"adressePage,omitempty"`
+	LienPublic                string           `json:"lienPublic,omitempty"`   // lien public valable (RG-PAR-15), pour son navigateur
 	PrecedenteID              string           `json:"precedenteId,omitempty"` // navigation précédente du même bateau (RG-WEB-13), dans le détail
 	SuivanteID                string           `json:"suivanteId,omitempty"`   // navigation suivante du même bateau (RG-WEB-13), dans le détail
 	decalage                  *int             // fuseau du téléphone au début (RG-PRM-07), pour l'affichage Web
@@ -483,6 +485,7 @@ func (a *app) detailler(ctx context.Context, n navLigne, role string) (navigatio
 			return r, err
 		}
 		r.CasesAmis = n.casesAmis // RG-NAV-25 : pour le navigateur seul
+		r.LienPublic = a.lienPublicValable(n)
 	}
 	amis, err := a.amisQuiSuivent(ctx, n)
 	if err != nil {
@@ -719,10 +722,13 @@ func (a *app) demarrer(ctx context.Context, utilisateur, id string, d demarrageJ
 			"Une navigation est déjà en cours sur ce bateau ou sur ce téléphone.", 0}
 	}
 	_, err = tx.Exec(ctx, `INSERT INTO navigations (id, navigateur_id, bateau_id, appareil_id, nom, destination, frequence_minutes,
-		parametres, personnes_a_bord, personnes_alertees, debut_enregistre, debut, empreinte, decalage_minutes, chef_de_bord, numero, cases_amis)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $11, $12, $13, $14, $15, $16)`,
+		parametres, personnes_a_bord, personnes_alertees, debut_enregistre, debut, empreinte, decalage_minutes, chef_de_bord, numero, cases_amis,
+		jeton_public)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $11, $12, $13, $14, $15, $16,
+		CASE WHEN (SELECT lien_public FROM utilisateurs WHERE id = $2) THEN $17 END)`,
 		id, utilisateur, d.BateauID, appareil, nom, d.Destination, d.FrequenceMinutes, jsonOuNul(d.Parametres),
-		d.PersonnesABord, d.PersonnesAlertees, d.Debut.HeureAcquisition, emp, decalageHoraire(d.Debut.HeureAcquisition), d.ChefDeBord, numero, d.CasesAmis)
+		d.PersonnesABord, d.PersonnesAlertees, d.Debut.HeureAcquisition, emp, decalageHoraire(d.Debut.HeureAcquisition), d.ChefDeBord, numero, d.CasesAmis,
+		nouveauJeton()) // RG-PAR-15 : selon le réglage du compte
 	if estDoublon(err) {
 		return 0, navigationJSON{}, &erreurAPI{http.StatusConflict, "navigation_en_cours",
 			"Une navigation est déjà en cours sur ce bateau ou sur ce téléphone.", 0}

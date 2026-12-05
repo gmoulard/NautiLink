@@ -230,7 +230,11 @@ func (a *app) emailsIncident(ctx context.Context, navigation string, e evenement
 		if derniere {
 			nomPos = ""
 		}
-		return messageNL{langue: l, rouge: true, gras: gras, champs: i.champs(l, pos, nomPos), suite: suite, lien: a.lienNavigation(navigation)}
+		lien := a.lienNavigation(navigation)
+		if p := a.lienPublicValable(i.n); p != "" { // RG-PAR-15
+			lien = p
+		}
+		return messageNL{langue: l, rouge: true, gras: gras, champs: i.champs(l, pos, nomPos), suite: suite, lien: lien}
 	}
 	for _, x := range dests {
 		l := a.langueCompte(ctx, x, i.langue)

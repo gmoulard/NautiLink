@@ -52,7 +52,7 @@ func TestAlerteDeRetard(t *testing.T) {
 	texte := e.courrier.dernier(t, "lea@exemple.org")
 	for _, attendu := range []string{"Appelez d'abord Navigateur", "canal 16 de la VHF ou 196 (CROSS).\n\nBateau : Alizé",
 		"Bateau : Alizé", "Personnes à bord : 2", "Dernière position connue", "https://www.google.com/maps?q=47.00000,-3.00000",
-		"/navigations/" + id} {
+		e.lienPublicDe(id)} {
 		if !strings.Contains(texte, attendu) {
 			t.Errorf("e-mail : %q absent de %q", attendu, texte)
 		}
