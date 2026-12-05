@@ -219,6 +219,18 @@ void main() {
         findsOneWidget,
       );
       expect(find.byKey(const Key('weather-link')), findsOneWidget);
+      // D-232 : distance parcourue et « Prévision AROME » (RG-NAV-10, RG-NAV-37).
+      expect(
+        find.byWidgetPredicate(
+          (w) =>
+              w is Text &&
+              RegExp(
+                r'^Distance parcourue : \d+,\d milles$',
+              ).hasMatch(w.data ?? ''),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('arome-link')), findsOneWidget);
       expect(find.text('Envoyer position'), findsOneWidget);
       for (final b in ['NOTE', 'Photo', 'Vocal']) {
         expect(

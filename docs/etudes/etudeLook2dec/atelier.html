@@ -171,7 +171,7 @@ function dessiner() {
 
 function changer(k, v, opt) {
   const d = depart(); const cible = opt ? etat.opt : etat.vars; const ref = opt ? d.opt : d.vars;
-  if (String(ref[k]) === String(v)) delete cible[k]; else cible[k] = v;
+  if (String(ref[k]).toLowerCase() === String(v).toLowerCase()) delete cible[k]; else cible[k] = v;
   sauver(); dessiner();
 }
 
@@ -239,6 +239,7 @@ static const onButton = ${c(v["on-primary"])};
 static const choice = ${c(v.soft)}; // bouton non choisi
 static const onChoice = ${c(v["on-soft"])};
 static const line = ${c(v.line)};
+static const surface = ${c(v.surface)}; // cartes, champs
 static const alert = ${c(v.sos)}; // SOS
 // Formes : cartes ${v.radius}, boutons ${v["btn-radius"]}, hauteur ${v["btn-h"]}, texte ${Math.round(parseFloat(v.scale) * 100)} %.`;
 }

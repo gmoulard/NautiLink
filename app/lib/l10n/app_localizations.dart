@@ -3055,6 +3055,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Navigation mise dans la corbeille.'**
   String get detailDeleted;
+
+  /// No description provided for @distanceTravelled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Distance parcourue : {distance} milles'**
+  String distanceTravelled(String distance);
+
+  /// No description provided for @aromeLink.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prévision AROME'**
+  String get aromeLink;
+
+  /// No description provided for @aromeNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'(modèle AROME de Météo-France, sur Windy)'**
+  String get aromeNote;
 }
 
 class _AppLocalizationsDelegate

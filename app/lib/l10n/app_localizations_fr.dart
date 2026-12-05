@@ -1781,4 +1781,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get detailDeleted => 'Navigation mise dans la corbeille.';
+
+  @override
+  String distanceTravelled(String distance) {
+    return 'Distance parcourue : $distance milles';
+  }
+
+  @override
+  String get aromeLink => 'Prévision AROME';
+
+  @override
+  String get aromeNote => '(modèle AROME de Météo-France, sur Windy)';
 }

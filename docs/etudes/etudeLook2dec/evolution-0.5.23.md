@@ -2,7 +2,7 @@
 
 Étude du 2026-12-05, d'après les captures du téléphone de l'utilisateur (Android, application 0.5.23, vraie application) rangées dans [`captures-0.5.23/`](captures-0.5.23/). Look en vigueur : [05-identite-marque.md §15](../../05-identite-marque.md) ([D-157](../../07-decisions.md#d-157), [D-178](../../07-decisions.md#d-178), [D-190](../../07-decisions.md#d-190), [D-207](../../07-decisions.md#d-207)).
 
-Statut : **proposition, non validée** ([Q-94](../../06-questions-ouvertes.md#q-94)). Rien n'est à appliquer avant une décision `D-nn`.
+Statut : **proposition, non retenue pour l'instant** : l'utilisateur a choisi une autre retouche du look actuel ([D-232](../../07-decisions.md#d-232)). Les constats restent valables pour un prochain atelier.
 
 ## 1. Ce qui marche
 

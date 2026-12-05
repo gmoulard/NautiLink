@@ -1,6 +1,6 @@
 # NautiLink — Versions et compatibilité
 
-Gestion des versions des trois composants de NautiLink et matrice de compatibilité ([D-128](07-decisions.md#d-128)). Mise à jour : 2026-12-03.
+Gestion des versions des trois composants de NautiLink et matrice de compatibilité ([D-128](07-decisions.md#d-128)). Mise à jour : 2026-12-05.
 
 ## 1. Composants et numéro de version
 
@@ -52,6 +52,7 @@ Une ligne par combinaison publiée ; la plus récente en haut. L'API est décrit
 
 | Date | Serveur | API | Application | Site | Compatibilité |
 |------|---------|-----|-------------|------|---------------|
+| 2026-12-05 | 0.2.52 | 0.2.14 (proposition) | 0.5.24 (vraie application, APK et IPA, publiés dans les Releases GitHub) ; démonstration 0.0.1 figée, plus publiée | 0.0.20 | Thème clair du 2026-12-05 partout ([D-232](07-decisions.md#d-232)) : fond bleu `#60BDFB`, cartes `#AAE8FD`, boutons d'action bleu nuit `#343A89`, non choisis violet `#4F57C9` en texte blanc, liens `#004FA8` (application, Application web, espace administrateur, site) ; application : bandeau en blanc, texte à 95 %, menu ⋮ à icônes, « Distance parcourue » et « Prévision AROME » sur l'écran de navigation ([RG-NAV-10](02-regles-metier.md#rg-nav-10), [RG-NAV-37](02-regles-metier.md#rg-nav-37)) ; API inchangée. |
 | 2026-12-05 | 0.2.51 | 0.2.14 (proposition) | 0.5.23 (vraie application, APK et IPA, publiés dans les Releases GitHub) ; démonstration 0.0.1 figée, plus publiée | 0.0.19 | `robots.txt` et `.well-known/security.txt` (RFC 9116, contact `contact@nautilink.org`) sur le site (`nautilink.org`) et sur l'Application web (`app.nautilink.org`, servis à la racine par le serveur, routeur Traefik `nautilink-app-fichiers` de `server/compose.yaml`) ; `security.txt` expire le 2027-12-01, à renouveler avant ; API et application inchangées. |
 | 2026-12-03 | 0.2.50 | 0.2.14 (proposition) | 0.5.23 (vraie application, APK et IPA, publiés dans les Releases GitHub) ; démonstration 0.0.1 figée, plus publiée | 0.0.18 | Application web en français et en anglais (LOT-40, TODO-6.35) : pages et messages du serveur traduits (catalogue `server/langue_textes.go`, fonction de gabarit `t`), langue du navigateur Internet (Accept-Language) avant la connexion, puis celle du compte ; choix « Langue » aussi dans « Paramètres » ; espace administrateur et exports PDF, CSV et YAML en français ([RG-PRM-03](02-regles-metier.md#rg-prm-03), [D-231](07-decisions.md#d-231)) ; API, application et site inchangés. |
 | 2026-12-03 | 0.2.49 | 0.2.14 (proposition) | 0.5.23 (vraie application, APK et IPA, publiés dans les Releases GitHub) ; démonstration 0.0.1 figée, plus publiée | 0.0.18 | Site en anglais sous `/en/` (accueil et mémo sécurité), lien « English » / « Français », langue du navigateur Internet à la première visite ([RG-PRM-09](02-regles-metier.md#rg-prm-09), [D-231](07-decisions.md#d-231)) ; serveur, API et application inchangés. |

@@ -1,6 +1,6 @@
 # Atelier du look de l'application mobile (après la 0.5.23)
 
-Comment travailler le look de l'application à partir de cette étude, jusqu'à une décision `D-nn` puis au code. Troisième atelier du look, après ceux du 2026-11-27 ([D-178](../../07-decisions.md#d-178)) et du 2026-11-28 ([D-190](../../07-decisions.md#d-190)). Question suivie : [Q-94](../../06-questions-ouvertes.md#q-94).
+Comment travailler le look de l'application à partir de cette étude, jusqu'à une décision `D-nn` puis au code. Troisième atelier du look, après ceux du 2026-11-27 ([D-178](../../07-decisions.md#d-178)) et du 2026-11-28 ([D-190](../../07-decisions.md#d-190)). Premier résultat : [D-232](../../07-decisions.md#d-232) (2026-12-05).
 
 ## 1. L'outil : `atelier.html`
 
@@ -26,7 +26,7 @@ Les maquettes sont des dessins HTML, pas l'application : elles montrent les coul
 | 3. Mélanger | Partir du favori, emprunter aux autres (ex. : couleurs de « Lagon », disposition de « Tableau de bord », boutons hauts de « Ciré jaune »). | Utilisateur | Un look retouché |
 | 4. Annoter | Notes écran par écran, y compris les écrans absents des maquettes (« Paramètres », fenêtres). | Utilisateur | Notes dans la demande |
 | 5. Envoyer | « Copier ma demande », coller dans la conversation. | Utilisateur | Demande |
-| 6. Trancher | Les points qui reviennent sur une décision (D-185, D-207…) ou une règle (RG-NAV-29…) sont posés en questions (skill `clarify-request`). | Claude, avec l'utilisateur | Décision `D-nn` datée, §15 de [05-identite-marque.md](../../05-identite-marque.md) mis à jour, Q-94 retirée |
+| 6. Trancher | Les points qui reviennent sur une décision (D-185, D-207…) ou une règle (RG-NAV-29…) sont posés en questions (skill `clarify-request`). | Claude, avec l'utilisateur | Décision `D-nn` datée, §15 de [05-identite-marque.md](../../05-identite-marque.md) mis à jour |
 | 7. Construire | Action du TODO : `app/lib/theme.dart` et écrans ; captures à 360 et 390 px, thème clair et sombre ; `flutter analyze`, `flutter test`. | Claude (agent `todo-lot`) | Nouvelle version de l'application |
 | 8. Essayer à bord | APK sur le téléphone : plein soleil, nuit, doigts mouillés ou gants, une main. | Utilisateur | Retours, nouvel atelier si besoin |
 

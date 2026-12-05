@@ -631,3 +631,16 @@ String demoWeather(Position p) {
 
 /// Météo marine de Météo-France, ouverte depuis l'écran de navigation (Q-102).
 const meteoMarineUrl = 'https://meteofrance.com/meteo-marine';
+
+/// « Prévision AROME » : modèle AROME de Météo-France sur Windy, centré sur la
+/// dernière position connue, sinon la France entière (RG-NAV-37, D-201,
+/// D-232).
+String aromeUrl(double? lat, double? lon) => lat == null || lon == null
+    ? 'https://www.windy.com/?arome,46.6,2.4,5'
+    : 'https://www.windy.com/?arome,${lat.toStringAsFixed(4)},${lon.toStringAsFixed(4)},9';
+
+/// Milles avec une décimale, virgule en français (« 1,2 »).
+String fmtMilles(AppLocalizations l, double metres) {
+  final t = (metres / 1852).toStringAsFixed(1);
+  return l.localeName.startsWith('fr') ? t.replaceAll('.', ',') : t;
+}

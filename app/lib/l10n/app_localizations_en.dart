@@ -1770,4 +1770,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get detailDeleted => 'Trip moved to the trash.';
+
+  @override
+  String distanceTravelled(String distance) {
+    return 'Distance travelled: $distance nautical miles';
+  }
+
+  @override
+  String get aromeLink => 'AROME forecast';
+
+  @override
+  String get aromeNote => '(Météo-France AROME model, on Windy)';
 }

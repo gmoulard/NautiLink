@@ -57,8 +57,9 @@ class EvenementLocal {
 /// Cases `casesAmis` lues du serveur (RG-NAV-25, schéma `CaseAmi`) :
 /// personnes cochées « E-mail », « SMS » (nulle : cochée) et « Alerte
 /// seulement » (absente : cochée) ; `null` sans cases.
-({List<String> email, List<String> sms, List<String> seulement})?
-lireCasesAmis(Object? j) {
+({List<String> email, List<String> sms, List<String> seulement})? lireCasesAmis(
+  Object? j,
+) {
   if (j is! List) return null;
   final email = <String>[], sms = <String>[], seulement = <String>[];
   for (final c in j) {
@@ -181,6 +182,29 @@ class NavigationLocale {
   /// « Dernier envoi » de l'écran de navigation (RG-NAV-10, D-229) : la
   /// dernière position reçue par le serveur, sinon l'heure du début.
   DateTime get dernierEnvoi => dernierePosition ?? debut;
+
+  /// Distance parcourue affichée sous « Dernier envoi » (RG-NAV-10, D-232) :
+  /// somme des écarts entre les positions successives du journal, en mètres.
+  double get distanceParcourue {
+    var total = 0.0;
+    PositionGps? avant;
+    for (final e in journal) {
+      final p = e.position;
+      if (p == null) continue;
+      if (avant != null) total += ConduiteNavigation.distanceMetres(avant, p);
+      avant = p;
+    }
+    return total;
+  }
+
+  /// Dernière position connue du journal (RG-JRN-10), pour « Prévision
+  /// AROME » (RG-NAV-37, D-232).
+  PositionGps? get dernierePositionConnue {
+    for (final e in journal.reversed) {
+      if (e.position != null) return e.position;
+    }
+    return null;
+  }
 
   /// Message du serveur qui a refusé cette navigation ou ses envois
   /// (démarrage refusé après coup, clôture automatique : D-140, RG-ECO-12).
