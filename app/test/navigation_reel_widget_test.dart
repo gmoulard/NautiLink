@@ -4,6 +4,7 @@ import 'package:nautilink/l10n/app_localizations.dart';
 import 'package:nautilink/main.dart';
 import 'package:nautilink/screens/dashboard.dart' show SeaMap;
 import 'package:nautilink/screens/navigation_reel.dart';
+import 'package:nautilink/theme.dart' show SosButton;
 import 'package:nautilink/reel/base_locale.dart';
 import 'package:nautilink/reel/stockage_session.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -232,7 +233,17 @@ void main() {
       );
       expect(find.byKey(const Key('arome-link')), findsOneWidget);
       expect(find.text('Envoyer position'), findsOneWidget);
-      for (final b in ['NOTE', 'Photo', 'Vocal']) {
+      // D-241 : « SOS - Mayday » sans l'icône qui répétait « SOS » ; « Note »
+      // écrit comme « Photo » et « Vocal ».
+      expect(
+        find.descendant(
+          of: find.byType(SosButton),
+          matching: find.byIcon(Icons.sos),
+        ),
+        findsNothing,
+      );
+      expect(find.text('NOTE'), findsNothing);
+      for (final b in ['Note', 'Photo', 'Vocal']) {
         expect(
           find.ancestor(
             of: find.text(b),
@@ -358,7 +369,7 @@ void main() {
       expect(sms.preremplis.last.$2, contains('Position 47.38000, -2.95000'));
       await toucher(tester, 'OK');
 
-      await toucher(tester, 'NOTE');
+      await toucher(tester, 'Note');
       await tester.enterText(find.byKey(const Key('note-text')), 'Cap au 270');
       await toucher(tester, 'Valider l\'envoi');
       expect(find.text('Note envoyée'), findsOneWidget);
@@ -394,7 +405,7 @@ void main() {
     (tester) async {
       await naviguer(tester);
       // D-225 : plus de choix « Incident - avarie » dans la fenêtre de NOTE.
-      await toucher(tester, 'NOTE');
+      await toucher(tester, 'Note');
       expect(find.text('Incident - avarie'), findsNothing);
       expect(find.byKey(const Key('incident-piece-photo')), findsNothing);
       await toucher(tester, 'Annuler');
@@ -605,7 +616,7 @@ void main() {
       };
       addTearDown(() => ouvrirLien = (_) async => false);
       await naviguer(tester, destination: 'Houat');
-      await toucher(tester, 'NOTE');
+      await toucher(tester, 'Note');
       await tester.enterText(find.byKey(const Key('note-text')), 'Bouée verte');
       await toucher(tester, 'Valider l\'envoi');
       await toucher(tester, 'OK');
@@ -880,7 +891,7 @@ void main() {
     'note du journal modifiée puis supprimée depuis le téléphone (RG-JRN-06)',
     (tester) async {
       await naviguer(tester);
-      await toucher(tester, 'NOTE');
+      await toucher(tester, 'Note');
       await tester.enterText(find.byKey(const Key('note-text')), 'Cap au 270');
       await toucher(tester, 'Valider l\'envoi');
       await toucher(tester, 'OK');

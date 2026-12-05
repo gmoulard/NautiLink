@@ -562,7 +562,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get positionSent => 'Position sent';
 
   @override
-  String get noteButton => 'NOTE';
+  String get noteButton => 'Note';
 
   @override
   String get noteTitle => 'Note';

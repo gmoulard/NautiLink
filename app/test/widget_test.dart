@@ -264,7 +264,7 @@ void main() {
       ); // un seul chronomètre (D-229)
 
       // RG-COM-03.
-      await tester.tap(find.text('NOTE'));
+      await tester.tap(find.text('Note'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'Tout va bien');
       await tester.tap(find.text('Valider l\'envoi'));

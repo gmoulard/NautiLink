@@ -1085,7 +1085,7 @@ abstract class AppLocalizations {
   /// No description provided for @noteButton.
   ///
   /// In fr, this message translates to:
-  /// **'NOTE'**
+  /// **'Note'**
   String get noteButton;
 
   /// No description provided for @noteTitle.

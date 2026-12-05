@@ -575,7 +575,8 @@ class _VaguesPainter extends CustomPainter {
   bool shouldRepaint(covariant _VaguesPainter oldDelegate) => false;
 }
 
-/// Bouton SOS rouge « SOS - Mayday », réservé à l'alerte (RG-SOS-01, D-225).
+/// Bouton SOS rouge « SOS - Mayday », réservé à l'alerte (RG-SOS-01, D-225) ;
+/// icône d'alerte sans le mot « SOS », déjà dans le libellé (D-241).
 class SosButton extends StatelessWidget {
   const SosButton({super.key, required this.onPressed});
   final VoidCallback? onPressed;
@@ -583,7 +584,7 @@ class SosButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _BoutonRouge(
     onPressed: onPressed,
-    icon: Icons.sos,
+    icon: Icons.crisis_alert,
     label: AppLocalizations.of(context).sosButton,
   );
 }
