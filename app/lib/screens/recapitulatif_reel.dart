@@ -126,7 +126,14 @@ class _RecapitulatifScreenState extends State<RecapitulatifScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        automaticallyImplyLeading: false,
+        // Flèche retour vers l'accueil (point 9 du diagnostic de l'étude du
+        // look de décembre) : l'écran de navigation est déjà fermé.
+        leading: IconButton(
+          key: const Key('recap-back'),
+          icon: const Icon(Icons.arrow_back),
+          tooltip: l.recapBackHome,
+          onPressed: () => Navigator.of(context).popUntil((r) => r.isFirst),
+        ),
         title: Text(titre, key: const Key('recap-title')),
       ),
       body: ListView(
