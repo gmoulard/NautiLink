@@ -39,6 +39,9 @@ class FauxServeurNautiLink {
   /// « Supprimer mon compte » (RG-CPT-14) : compte avec mot de passe, et
   /// corps des demandes de suppression reçues.
   bool avecMotDePasse = true;
+
+  /// « Lien public pour mes nouvelles navigations » (RG-PAR-15).
+  bool lienPublic = true;
   final suppressions = <Map>[];
   bool compteSupprime = false;
 
@@ -537,7 +540,12 @@ class FauxServeurNautiLink {
           'avecMotDePasse': avecMotDePasse,
           'telephone': ?telephoneNavigateur,
           'langue': 'fr',
+          'lienPublic': lienPublic,
         });
+      case ('PATCH', '/v1/compte'):
+        final m = c as Map;
+        if (m['lienPublic'] is bool) lienPublic = m['lienPublic'] as bool;
+        return reponse(200, {});
       case ('POST', '/v1/compte/verification/envoi'):
         return reponse(204);
       case ('GET', '/v1/navigations'):

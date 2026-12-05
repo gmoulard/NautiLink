@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nautilink/main.dart';
 import 'package:nautilink/reel/base_locale.dart';
@@ -162,5 +163,36 @@ void main() {
     await toucher(tester, const Key('detail-next'));
     expect(find.text('Alizé — Houat'), findsWidgets);
     expect(find.text('Alizé — Belle-Île'), findsNothing);
+  });
+
+  testWidgets('lien public du navigateur et « Copier le lien » (RG-PAR-15)', (
+    tester,
+  ) async {
+    String? copie;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copie = (call.arguments as Map)['text'] as String?;
+        }
+        return null;
+      },
+    );
+    serveur.n0['lienPublic'] = 'https://essai.example/public/jeton1';
+    await ouvrirListe(tester);
+    await tapText(tester, 'Alizé — Belle-Île');
+    expect(find.text('Lien public'), findsOneWidget);
+    expect(find.text('https://essai.example/public/jeton1'), findsOneWidget);
+    await toucher(tester, const Key('detail-copy-public-link'));
+    expect(copie, 'https://essai.example/public/jeton1');
+    expect(find.text('Lien copié.'), findsOneWidget);
+  });
+
+  testWidgets('sans lien public : pas de section « Lien public »', (
+    tester,
+  ) async {
+    await ouvrirListe(tester);
+    await tapText(tester, 'Alizé — Belle-Île');
+    expect(find.byKey(const Key('detail-public-link')), findsNothing);
   });
 }

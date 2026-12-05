@@ -1778,4 +1778,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aromeNote => '(Météo-France AROME model, on Windy)';
+
+  @override
+  String get publicLinkTitle => 'Public link';
+
+  @override
+  String get publicLinkHelp =>
+      'Anyone with this link sees this page without an account, read-only, without the list of friends.';
+
+  @override
+  String get publicLinkSetting => 'Public link for my new trips';
+
+  @override
+  String get publicLinkSettingHelp =>
+      'Each trip gets its own link: anyone who has it sees the trip page without an account, until three months after it ends. You can turn it off trip by trip.';
 }

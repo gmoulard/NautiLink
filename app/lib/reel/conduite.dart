@@ -96,6 +96,7 @@ class NavigationLocale {
     this.rejointe = false,
     this.parametresEnAttente,
     this.chefDeBord,
+    this.lienPublic,
     this.curseurJournal,
     this.destinationPosition,
   }) : journal = journal ?? [];
@@ -111,6 +112,11 @@ class NavigationLocale {
   /// Chef de bord relu du serveur avec la navigation (RG-NAV-36), pour le
   /// premier SMS SOS ; vide tant qu'il n'est pas connu (D-221).
   String? chefDeBord;
+
+  /// Lien public de la navigation relu du serveur (RG-PAR-15, D-233), pour
+  /// les SMS de photo, de note vocale et d'incident (RG-SMS-09) ; vide tant
+  /// qu'il n'est pas connu ou qu'il n'est plus valable.
+  String? lienPublic;
 
   /// Changements de « Paramètres navigation » faits sur ce téléphone, pas
   /// encore reçus par le serveur (corps de `PATCH …/parametres`), gardés
@@ -239,6 +245,7 @@ class NavigationLocale {
     if (rejointe) 'rejointe': true,
     'parametresEnAttente': ?parametresEnAttente,
     'chefDeBord': ?chefDeBord,
+    'lienPublic': ?lienPublic,
     'curseurJournal': ?curseurJournal,
     'destinationPosition': ?destinationPosition?.versJson(),
   };
@@ -289,6 +296,7 @@ class NavigationLocale {
           ? Map<String, Object?>.from(j['parametresEnAttente'] as Map)
           : null,
       chefDeBord: j['chefDeBord'] as String?,
+      lienPublic: j['lienPublic'] as String?,
       curseurJournal: j['curseurJournal'] as String?,
       destinationPosition: PositionGps.depuisJson(j['destinationPosition']),
     );
@@ -565,6 +573,16 @@ class ConduiteNavigation extends ChangeNotifier {
     if (chef != null && chef.isNotEmpty && chef != n.chefDeBord) {
       n.chefDeBord = chef;
       change = true;
+    }
+    // Lien public (RG-PAR-15), donné au navigateur seul ; absent : plus de
+    // lien valable (RG-SMS-09).
+    if (d['role'] == 'navigateur') {
+      final lien = (d['lienPublic'] as String?)?.trim();
+      final valable = lien == null || lien.isEmpty ? null : lien;
+      if (valable != n.lienPublic) {
+        n.lienPublic = valable;
+        change = true;
+      }
     }
     if (n.parametresEnAttente != null) {
       if (change) await _garder();

@@ -930,6 +930,17 @@ class SettingsScreen extends StatelessWidget {
               ),
             Text(l.pushSosAlways),
           ],
+          // RG-PAR-15 : lien public des nouvelles navigations (D-233).
+          if (depot is DepotReel && depot.profil != null) ...[
+            const Divider(height: 32),
+            SwitchListTile(
+              key: const Key('lien-public'),
+              title: Text(l.publicLinkSetting),
+              subtitle: Text(l.publicLinkSettingHelp),
+              value: depot.profil!.lienPublic,
+              onChanged: (v) => depot.modifierLienPublic(v),
+            ),
+          ],
           if (depot is DepotReel) ...[
             const Divider(height: 32),
             FondEcranReglage(depot: depot),

@@ -3067,6 +3067,30 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'(modèle AROME de Météo-France, sur Windy)'**
   String get aromeNote;
+
+  /// No description provided for @publicLinkTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lien public'**
+  String get publicLinkTitle;
+
+  /// No description provided for @publicLinkHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toute personne qui a ce lien voit cette page sans compte, en lecture seule, sans la liste des amis.'**
+  String get publicLinkHelp;
+
+  /// No description provided for @publicLinkSetting.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lien public pour mes nouvelles navigations'**
+  String get publicLinkSetting;
+
+  /// No description provided for @publicLinkSettingHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chaque navigation reçoit son propre lien : toute personne qui l\'a voit la page de la navigation sans compte, jusqu\'à trois mois après sa fin. Vous pouvez le désactiver navigation par navigation.'**
+  String get publicLinkSettingHelp;
 }
 
 class _AppLocalizationsDelegate

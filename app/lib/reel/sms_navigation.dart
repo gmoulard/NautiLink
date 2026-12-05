@@ -159,8 +159,9 @@ class SmsNavigation {
   final List<BateauNl> Function() bateaux;
   final String Function() langue;
 
-  /// Adresse de la page de la navigation sur la plateforme Web (RG-SMS-09 :
-  /// le lien mène à la connexion, puis à l'élément du journal).
+  /// Adresse de la page de la navigation sur la plateforme Web, avec
+  /// connexion (RG-SMS-09 : lien des SMS quand le téléphone ne connaît pas le
+  /// lien public de la navigation).
   final String Function(String navigationId) pageNavigation;
 
   /// Envoi des statuts des SMS SOS au serveur (RG-SOS-12).
@@ -289,9 +290,12 @@ class SmsNavigation {
       _ => l.smsKindPosition,
     };
     final page = pageNavigation(n.id);
+    // RG-SMS-09 : lien public de la navigation quand le téléphone le
+    // connaît (RG-PAR-15), sinon la page avec connexion.
+    final base = n.lienPublic ?? page;
     final lienEvenement = evenementId == null
-        ? page
-        : '$page#evenement-$evenementId';
+        ? base
+        : '$base#evenement-$evenementId';
     final avecPosition = const {
       'debut',
       'position_automatique',

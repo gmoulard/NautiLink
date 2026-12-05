@@ -584,5 +584,9 @@
   "distanceTravelled": "Distance parcourue : {distance} milles",
   "aromeLink": "Prévision AROME",
   "aromeNote": "(modèle AROME de Météo-France, sur Windy)",
-  "@distanceTravelled": {"placeholders": {"distance": {"type": "String"}}}
+  "@distanceTravelled": {"placeholders": {"distance": {"type": "String"}}},
+  "publicLinkTitle": "Lien public",
+  "publicLinkHelp": "Toute personne qui a ce lien voit cette page sans compte, en lecture seule, sans la liste des amis.",
+  "publicLinkSetting": "Lien public pour mes nouvelles navigations",
+  "publicLinkSettingHelp": "Chaque navigation reçoit son propre lien : toute personne qui l'a voit la page de la navigation sans compte, jusqu'à trois mois après sa fin. Vous pouvez le désactiver navigation par navigation."
 }

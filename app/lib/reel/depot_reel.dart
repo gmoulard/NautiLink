@@ -593,6 +593,7 @@ class DepotReel extends Depot {
             ? PositionGps.depuisJson(dest['position'])
             : null,
         chefDeBord: (detail['chefDeBord'] as String?)?.trim(),
+        lienPublic: detail['lienPublic'] as String?,
         // Cases relues du serveur (RG-NAV-25) ; sans elles, tous les amis
         // (RG-NAV-33, D-176).
         personnesAlertees: cases?.email ?? [for (final c in _contacts) c.id],
@@ -745,6 +746,12 @@ class DepotReel extends Depot {
   /// `debut`, `fin`, `photo` (plus de « Position en retard », D-219).
   Future<void> modifierPush(Map<String, bool> champs) async {
     await api.appel('PATCH', '/v1/compte', json: {'push': champs});
+    await actualiser();
+  }
+
+  /// « Lien public pour mes nouvelles navigations » (RG-PAR-15, D-233).
+  Future<void> modifierLienPublic(bool actif) async {
+    await api.appel('PATCH', '/v1/compte', json: {'lienPublic': actif});
     await actualiser();
   }
 

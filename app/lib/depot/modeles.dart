@@ -562,6 +562,7 @@ class ProfilNl {
     this.id,
     this.push = const {},
     this.avecMotDePasse = true,
+    this.lienPublic = true,
   });
   final String email;
   final String nom;
@@ -584,6 +585,10 @@ class ProfilNl {
   /// connexion (RG-CPT-14).
   final bool avecMotDePasse;
 
+  /// « Lien public pour mes nouvelles navigations » (RG-PAR-15, D-233),
+  /// coché par défaut.
+  final bool lienPublic;
+
   static ProfilNl? depuisJson(Object? j) {
     if (j is! Map) return null;
     return ProfilNl(
@@ -594,6 +599,7 @@ class ProfilNl {
       langue: j['langue'] as String?,
       id: j['id'] as String?,
       avecMotDePasse: j['avecMotDePasse'] != false,
+      lienPublic: j['lienPublic'] != false,
       push: {
         if (j['push'] is Map)
           for (final e in (j['push'] as Map).entries)
