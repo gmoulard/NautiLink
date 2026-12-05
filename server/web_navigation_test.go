@@ -98,6 +98,7 @@ func donneesNavEssai(navigateur, enCours bool) *donneesPage {
 	n.PersonnesABord, n.Version = 3, 2
 	evts := journalEssai()
 	d := donneesNavigation{N: n, Navigateur: navigateur, EnCours: enCours, Destination: "Glénan", Frequence: libelleFrequence(60),
+		Liens: "/navigations/" + n.ID, Fichiers: "/api/v1/fichiers/",
 		Journal: journalPresente(evts, nil, navigateur), Carte: carteDe(evts, enCours, nil, 800, 500, true, "fr"), Curseur: 42,
 		L: ligneNav{Depart: "2026-11-20 09:00 UTC", Duree: "2 h 05", Distance: distanceTexte(9260)}}
 	probleme := "Voie d'eau"

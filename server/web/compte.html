@@ -12,6 +12,8 @@
   <label class="case"><input type="checkbox" name="recevoirSms" {{if .RecevoirSms}}checked{{end}}>
     <span>{{t "Recevoir les SMS des navigations que je suis"}}</span></label>
   {{template "choix-langue" .Langue}}
+  <label class="case"><input type="checkbox" name="lienPublic" {{if .LienPublic}}checked{{end}}><span>{{t "Lien public pour mes nouvelles navigations"}}</span></label>
+  <p class="aide">{{t "Chaque navigation reçoit son propre lien : toute personne qui l'a voit la page de la navigation sans compte, jusqu'à trois mois après sa fin. Vous pouvez le désactiver navigation par navigation."}}</p>
   <h2 style="margin-top:20px">{{t "Quand je suis une navigation"}}</h2>
   <p class="aide">{{t "Ces réglages valent pour tous les navigateurs que vous suivez. Les alertes SOS et les alertes de retard arrivent toujours."}}</p>
   <label class="case"><input type="checkbox" name="emailsDebut" {{if .EmailsDebut}}checked{{end}}><span>{{t "E-mail au début d'une navigation"}}</span></label>

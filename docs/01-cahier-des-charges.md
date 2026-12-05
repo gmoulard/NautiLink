@@ -35,7 +35,7 @@ Elle comprend :
 - carte affichée sur l'écran de navigation de l'application mobile (RG-NAV-09) ;
 - envoi de SMS depuis un iPhone (RG-IOS-02) ;
 - prestataire d'envoi de SMS : les SMS partent de la carte SIM du téléphone (RG-COM-01) ;
-- accès anonyme aux navigations (RG-PAR-01) ;
+- accès anonyme aux navigations, hors du lien public d'une navigation (RG-PAR-01, RG-PAR-15) ;
 - gestion de plusieurs versions de l'application Web (RG-ADM-05) ;
 - autres langues que le français et l'anglais.
 

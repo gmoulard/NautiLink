@@ -275,20 +275,24 @@ func (a *app) routesWebPDF(mux *http.ServeMux, c string) {
 		if err != nil {
 			return err
 		}
-		evts, _, _, err := a.journalDeBord(r.Context(), n, 0)
+		doc, err := a.pdfDe(r.Context(), n, nav)
 		if err != nil {
 			return err
 		}
-		photos, err := a.photosDuJournal(r.Context(), n.id)
-		if err != nil {
-			return err
-		}
-		doc := exportPDF(nav, evts, photos, func(c *carte) []byte { return a.dalles.composer(r.Context(), c) }, constructionServeur())
-		w.Header().Set("Content-Type", "application/pdf")
-		w.Header().Set("Content-Disposition", `attachment; filename="navigation-`+n.debut.In(zoneDe(n.decalage)).Format("2006-01-02")+`.pdf"`)
-		w.Header().Set("Cache-Control", "private, no-store")
-		w.Header().Set("Content-Length", strconv.Itoa(len(doc)))
-		_, _ = w.Write(doc)
+		envoyerExport(w, nav, "pdf", "application/pdf", doc)
 		return nil
 	}))
+}
+
+// pdfDe : PDF de la navigation [n], données de la page [nav].
+func (a *app) pdfDe(ctx context.Context, n navLigne, nav donneesNavigation) ([]byte, error) {
+	evts, _, _, err := a.journalDeBord(ctx, n, 0)
+	if err != nil {
+		return nil, err
+	}
+	photos, err := a.photosDuJournal(ctx, n.id)
+	if err != nil {
+		return nil, err
+	}
+	return exportPDF(nav, evts, photos, func(c *carte) []byte { return a.dalles.composer(ctx, c) }, constructionServeur()), nil
 }

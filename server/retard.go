@@ -96,6 +96,7 @@ func (a *app) alerteDeRetard(ctx context.Context, id string, derniere time.Time)
 		return err
 	}
 	d.chef = chefDeBord(n, d.navigateur)
+	d.lienPublic = a.lienPublicValable(n)
 	if d.bateau, err = lireBateau(a.b.pool.QueryRow(ctx, "SELECT "+colonnesBateau+" FROM bateaux WHERE id = $1", n.bateau)); err != nil {
 		return err
 	}
@@ -159,7 +160,7 @@ func mailRetard(d donneesSos, n navLigne, derniere time.Time, pos *derniereConnu
 		champs:        champsBateau(l, b, &personnes, d.chef, p, enLangue(l, "Dernière position connue", "Last known position"), d.decalage),
 		desabonnement: lienDesabonnement(adresse, l)}
 	if adresse != "" {
-		m.lien = adresse + "/navigations/" + n.id
+		m.lien = d.lienDe(adresse, n.id)
 	}
 	debut := n.debut
 	return titreNavigation(l, false, b.Nom, &debut, d.decalage, "PAN PAN PAN"), m

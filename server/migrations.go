@@ -465,6 +465,13 @@ var migrations = []string{
 	// 28 — RG-NOT-10, D-224 : version HTML de chaque e-mail de la file
 	// (présentation commune) ; nulle : HTML fabriqué depuis le texte.
 	`ALTER TABLE emails_a_envoyer ADD COLUMN html text;`,
+	// 29 — RG-PAR-15, D-232 : lien public d'une navigation (jeton secret,
+	// nul : pas de lien) et réglage du compte « Lien public pour mes
+	// nouvelles navigations », coché par défaut ; les navigations déjà là
+	// reçoivent leur lien.
+	`ALTER TABLE utilisateurs ADD COLUMN lien_public boolean NOT NULL DEFAULT true;
+	ALTER TABLE navigations ADD COLUMN jeton_public text UNIQUE;
+	UPDATE navigations SET jeton_public = replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '');`,
 }
 
 // cleVerrou : verrou consultatif PostgreSQL qui empêche deux serveurs de

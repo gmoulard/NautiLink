@@ -215,15 +215,19 @@ func (a *app) routesWebExports(mux *http.ServeMux, c string) {
 			if err != nil {
 				return err
 			}
-			doc := produire(nav)
-			w.Header().Set("Content-Type", typeMedia)
-			w.Header().Set("Content-Disposition", `attachment; filename="navigation-`+nav.N.Debut.In(zoneDe(nav.N.decalage)).Format("2006-01-02")+`.`+extension+`"`)
-			w.Header().Set("Cache-Control", "private, no-store")
-			w.Header().Set("Content-Length", strconv.Itoa(len(doc)))
-			_, _ = w.Write(doc)
+			envoyerExport(w, nav, extension, typeMedia, produire(nav))
 			return nil
 		}))
 	}
 	export("csv", "text/csv; charset=utf-8", exportCSV)
 	export("yaml", "application/yaml; charset=utf-8", exportYAML)
+}
+
+// envoyerExport : fichier exporté d'une navigation, à enregistrer.
+func envoyerExport(w http.ResponseWriter, nav donneesNavigation, extension, typeMedia string, doc []byte) {
+	w.Header().Set("Content-Type", typeMedia)
+	w.Header().Set("Content-Disposition", `attachment; filename="navigation-`+nav.N.Debut.In(zoneDe(nav.N.decalage)).Format("2006-01-02")+`.`+extension+`"`)
+	w.Header().Set("Cache-Control", "private, no-store")
+	w.Header().Set("Content-Length", strconv.Itoa(len(doc)))
+	_, _ = w.Write(doc)
 }

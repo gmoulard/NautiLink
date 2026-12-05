@@ -110,7 +110,7 @@ func TestAlerteSos(t *testing.T) {
 		t.Fatalf("copie de l'e-mail de début : %q", c)
 	}
 	if txt := e.courrier.texte(n0, "lea@exemple.org", "démarré"); !strings.Contains(txt, "Glénan") ||
-		!strings.Contains(txt, "https://exemple.org/nautilink/navigations/"+id) {
+		!strings.Contains(txt, e.lienPublicDe(id)) {
 		t.Fatalf("texte de l'e-mail de début : %q", txt)
 	}
 	// Paul suit cette navigation seulement, après le démarrage, et le contact
@@ -140,7 +140,7 @@ func TestAlerteSos(t *testing.T) {
 	memes(t, "emailsEnvoyesA", envoyes, append(tous, "nav@exemple.org")...)
 	txt := e.courrier.texte(n0, "secours@exemple.org", "SOS")
 	for _, attendu := range []string{"ALERTE SOS", "Voie d'eau", "Personnes à bord : 2", "47.71234, -3.36789",
-		"https://www.google.com/maps?q=47.71234,-3.36789", "https://exemple.org/nautilink/navigations/" + id} {
+		"https://www.google.com/maps?q=47.71234,-3.36789", e.lienPublicDe(id)} {
 		if !strings.Contains(txt, attendu) {
 			t.Fatalf("texte de l'e-mail SOS sans %q : %q", attendu, txt)
 		}
@@ -225,7 +225,7 @@ func TestAlerteSos(t *testing.T) {
 	}
 	memes(t, "e-mails du SOS après la fin", e.courrier.recusPar(n0, "SOS SOS SOS"), append(tous, "nav@exemple.org")...)
 	if txt := e.courrier.texte(n0, "lea@exemple.org", "SOS"); !strings.Contains(txt, "aucune position connue") ||
-		!strings.Contains(txt, "https://exemple.org/nautilink/navigations/"+id) {
+		!strings.Contains(txt, e.lienPublicDe(id)) {
 		t.Fatalf("SOS après la fin sans position : %q", txt)
 	}
 	// Dans le journal, non modifiable et jamais masqué, même après un

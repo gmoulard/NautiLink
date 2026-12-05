@@ -383,6 +383,16 @@ type donneesSos struct {
 	nomNavigation             string
 	chef                      string     // chef de bord, pendant une navigation (RG-NAV-36)
 	debut                     *time.Time // début de la navigation, pour le titre (RG-NOT-10) ; nul hors navigation
+	lienPublic                string     // lien public valable de la navigation (RG-PAR-15), donné à la place du lien avec connexion
+}
+
+// lienDe : lien de l'e-mail vers la navigation : le lien public s'il y en a
+// un (RG-PAR-15), sinon la page avec connexion.
+func (d donneesSos) lienDe(adresse, navigation string) string {
+	if d.lienPublic != "" {
+		return d.lienPublic
+	}
+	return adresse + "/navigations/" + navigation
 }
 
 // destinatairesSos : amis qui suivent la navigation, ou de périmètre
@@ -461,6 +471,7 @@ func (a *app) donneesEtDestinatairesSos(ctx context.Context, id string) (donnees
 			return d, nil, err
 		}
 		alertees, d.nomNavigation, d.chef, d.debut = n.alertees, n.nom, chefDeBord(n, d.navigateur), &n.debut
+		d.lienPublic = a.lienPublicValable(n)
 	}
 	dests, err := a.destinatairesSos(ctx, navigateur, al.NavigationID, alertees)
 	return d, dests, err
@@ -615,7 +626,7 @@ func mailSos(d donneesSos, l, adresse string) (string, messageNL) {
 	m := messageNL{langue: l, rouge: true, gras: gras, champs: champsBateau(l, b, al.PersonnesABord, d.chef, pos, nomPos, d.decalage),
 		desabonnement: lienDesabonnement(adresse, l)}
 	if al.NavigationID != nil && adresse != "" {
-		m.lien = adresse + "/navigations/" + *al.NavigationID
+		m.lien = d.lienDe(adresse, *al.NavigationID)
 	}
 	return titreNavigation(l, false, b.Nom, d.debut, d.decalage, "SOS SOS SOS"), m
 }
@@ -745,6 +756,9 @@ func (a *app) envoyerAuxAmisDuDebut(ctx context.Context, n navLigne, dests, sans
 	fabriquer func(l string) messageNL, introCopie func(l string) string) {
 	finir := func(m messageNL, avecCompte bool) messageNL {
 		m.lien = a.lienNavigation(n.id)
+		if l := a.lienPublicValable(n); l != "" { // RG-PAR-15
+			m.lien = l
+		}
 		if avecCompte {
 			m.suite = append(m.suite, enLangue(m.langue, "Pour ne plus recevoir ces e-mails, décochez « E-mail au début d'une navigation » dans votre compte NautiLink.",
 				"To stop receiving these e-mails, untick “E-mail at the start of a trip” in your NautiLink account."))
@@ -1000,7 +1014,7 @@ func mailPositionSos(d donneesSos, l, adresse string) (string, messageNL) {
 		champs:        champsBateau(l, b, al.PersonnesABord, d.chef, pos, enLangue(l, "Position choisie", "Picked position"), d.decalage),
 		desabonnement: lienDesabonnement(adresse, l)}
 	if al.NavigationID != nil && adresse != "" {
-		m.lien = adresse + "/navigations/" + *al.NavigationID
+		m.lien = d.lienDe(adresse, *al.NavigationID)
 	}
 	return titreNavigation(l, false, b.Nom, d.debut, d.decalage, "SOS SOS SOS"), m
 }

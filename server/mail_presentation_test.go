@@ -145,7 +145,7 @@ func TestEmailIncident(t *testing.T) {
 				t.Errorf("titre : %q", m.Sujet)
 			}
 			for _, attendu := range []string{"INCIDENT OR DAMAGE reported by Navigateur on the boat Alizé", "safran cassé", "Boat : Alizé",
-				"https://www.google.com/maps?q=47.60000,-3.40000", "Photo attached to the incident: see the trip page.", "/navigations/" + id,
+				"https://www.google.com/maps?q=47.60000,-3.40000", "Photo attached to the incident: see the trip page.", e.lienPublicDe(id),
 				"How to unsubscribe: https://exemple.org/nautilink/desabonnement?langue=en"} {
 				if !strings.Contains(m.Texte, attendu) {
 					t.Errorf("e-mail de l'ami sans %q : %q", attendu, m.Texte)
