@@ -125,7 +125,7 @@ Page de la navigation → « Supprimer » → confirmation → corbeille ; resta
 
 ### 5.4 Configurer
 
-Paramètres généraux (interrupteur SMS, préférences par type, fréquence par défaut), sur le Web ou l'application mobile, synchronisés (RG-PRM-01, RG-SMS-02).
+Paramètres généraux (interrupteur SMS, préférences par type, fréquence par défaut), sur le Web ou l'application mobile, synchronisés (RG-PRM-01, RG-SMS-02). Nom, langue et lien public : aussi dans « Mon compte », sur le Web comme sur l'application mobile (RG-CPT-15).
 
 ### 5.5 Quota et abonnement
 
@@ -133,7 +133,7 @@ Le navigateur consulte le temps consommé, le temps disponible et l'heure à laq
 
 ### 5.6 Supprimer son compte
 
-Application mobile : « Assistance » → « Supprimer mon compte » ; Application web : « Mon compte » → « Supprimer mon compte ». L'écran dit ce qui sera supprimé, que l'abonnement est perdu sans remboursement et que les sauvegardes s'en vident sous 30 jours ; l'utilisateur coche la case puis saisit son mot de passe (compte sans mot de passe : « Confirmer avec Google » ou « Confirmer avec Apple »). Le compte et toutes ses données sont supprimés tout de suite ; un e-mail le confirme ; l'application revient à l'écran de connexion, données du téléphone effacées (RG-CPT-14).
+Application mobile : « Mon compte » ou « Assistance » → « Supprimer mon compte » ; Application web : « Mon compte » → « Supprimer mon compte ». L'écran dit ce qui sera supprimé, que l'abonnement est perdu sans remboursement et que les sauvegardes s'en vident sous 30 jours ; l'utilisateur coche la case puis saisit son mot de passe (compte sans mot de passe : « Confirmer avec Google » ou « Confirmer avec Apple »). Le compte et toutes ses données sont supprimés tout de suite ; un e-mail le confirme ; l'application revient à l'écran de connexion, données du téléphone effacées (RG-CPT-14).
 
 ## 6. Points restant à concevoir
 

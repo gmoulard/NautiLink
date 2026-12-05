@@ -15,6 +15,7 @@ import 'connexion.dart';
 import 'dashboard.dart';
 import 'detail_reel.dart';
 import 'memo.dart';
+import 'mon_compte.dart';
 import 'navigation.dart';
 import 'navigation_reel.dart';
 import 'suivi_reel.dart';
@@ -186,6 +187,7 @@ class HomeScreen extends StatelessWidget {
           'quota' => const QuotaScreen(),
           'sos' => const SosHistoryScreen(),
           'assistance' => const AssistanceScreen(),
+          'compte' => const MonCompteScreen(),
           _ => const DashboardScreen(),
         };
         Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
@@ -205,6 +207,13 @@ class HomeScreen extends StatelessWidget {
             'sos',
             Icons.notifications_active_outlined,
             l.menuSosHistory,
+          ),
+          // « Mon compte » (D-239), avant « Assistance » comme sur le Web.
+          _entree(
+            false,
+            'compte',
+            Icons.account_circle_outlined,
+            l.menuAccount,
           ),
           _entree(false, 'assistance', Icons.help_outline, l.menuAssistance),
           const PopupMenuDivider(),

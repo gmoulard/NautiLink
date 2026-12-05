@@ -511,5 +511,8 @@
   "publicLinkTitle": "Public link",
   "publicLinkHelp": "Anyone with this link sees this page without an account, read-only, without the list of friends.",
   "publicLinkSetting": "Public link for my new trips",
-  "publicLinkSettingHelp": "Each trip gets its own link: anyone who has it sees the trip page without an account, until three months after it ends. You can turn it off trip by trip."
+  "publicLinkSettingHelp": "Each trip gets its own link: anyone who has it sees the trip page without an account, until three months after it ends. You can turn it off trip by trip.",
+  "menuAccount": "My account",
+  "accountEmail": "E-mail address:",
+  "accountEmailNotVerified": "(not confirmed yet)"
 }

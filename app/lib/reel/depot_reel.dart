@@ -755,6 +755,13 @@ class DepotReel extends Depot {
     await actualiser();
   }
 
+  /// Nom du compte, depuis « Mon compte » (D-239) ; l'adresse e-mail n'est
+  /// pas modifiable par l'API.
+  Future<void> modifierNom(String nom) async {
+    await api.appel('PATCH', '/v1/compte', json: {'nom': nom.trim()});
+    await actualiser();
+  }
+
   /// Autorisation des notifications demandée à l'ouverture des navigations
   /// suivies, puis jeton remis au serveur (RG-AND-02).
   Future<void> preparerNotifications() async {

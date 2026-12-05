@@ -36,6 +36,9 @@ class FauxServeurNautiLink {
   bool avertissementChange = false;
   bool emailVerifie = true;
 
+  /// Nom du compte, modifiable dans « Mon compte » (D-239).
+  String nomNavigateur = 'Marin';
+
   /// « Supprimer mon compte » (RG-CPT-14) : compte avec mot de passe, et
   /// corps des demandes de suppression reçues.
   bool avecMotDePasse = true;
@@ -535,7 +538,7 @@ class FauxServeurNautiLink {
         return reponse(200, {
           'id': 'u1',
           'email': 'marin@example.org',
-          'nom': 'Marin',
+          'nom': nomNavigateur,
           'emailVerifie': emailVerifie,
           'avecMotDePasse': avecMotDePasse,
           'telephone': ?telephoneNavigateur,
@@ -545,6 +548,7 @@ class FauxServeurNautiLink {
       case ('PATCH', '/v1/compte'):
         final m = c as Map;
         if (m['lienPublic'] is bool) lienPublic = m['lienPublic'] as bool;
+        if (m['nom'] is String) nomNavigateur = m['nom'] as String;
         return reponse(200, {});
       case ('POST', '/v1/compte/verification/envoi'):
         return reponse(204);

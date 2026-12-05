@@ -1803,4 +1803,13 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get publicLinkSettingHelp =>
       'Chaque navigation reçoit son propre lien : toute personne qui l\'a voit la page de la navigation sans compte, jusqu\'à trois mois après sa fin. Vous pouvez le désactiver navigation par navigation.';
+
+  @override
+  String get menuAccount => 'Mon compte';
+
+  @override
+  String get accountEmail => 'Adresse e-mail :';
+
+  @override
+  String get accountEmailNotVerified => '(pas encore confirmée)';
 }

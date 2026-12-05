@@ -3091,6 +3091,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Chaque navigation reçoit son propre lien : toute personne qui l\'a voit la page de la navigation sans compte, jusqu\'à trois mois après sa fin. Vous pouvez le désactiver navigation par navigation.'**
   String get publicLinkSettingHelp;
+
+  /// No description provided for @menuAccount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon compte'**
+  String get menuAccount;
+
+  /// No description provided for @accountEmail.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse e-mail :'**
+  String get accountEmail;
+
+  /// No description provided for @accountEmailNotVerified.
+  ///
+  /// In fr, this message translates to:
+  /// **'(pas encore confirmée)'**
+  String get accountEmailNotVerified;
 }
 
 class _AppLocalizationsDelegate

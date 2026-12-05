@@ -1792,4 +1792,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get publicLinkSettingHelp =>
       'Each trip gets its own link: anyone who has it sees the trip page without an account, until three months after it ends. You can turn it off trip by trip.';
+
+  @override
+  String get menuAccount => 'My account';
+
+  @override
+  String get accountEmail => 'E-mail address:';
+
+  @override
+  String get accountEmailNotVerified => '(not confirmed yet)';
 }
