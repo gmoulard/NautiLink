@@ -1080,7 +1080,33 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get noBoatYet =>
-      'Aucun bateau dans votre compte : créez d\'abord la fiche de votre bateau sur la plateforme Web (« Bateaux »).';
+      'Aucun bateau dans votre compte : créez la fiche de votre bateau pour démarrer.';
+
+  @override
+  String get createBoatTitle => 'Créer mon bateau';
+
+  @override
+  String get createBoat => 'Créer';
+
+  @override
+  String get boatName => 'Nom du bateau';
+
+  @override
+  String get boatNameRequired => 'Indiquez le nom du bateau.';
+
+  @override
+  String get boatSailboat => 'Voilier';
+
+  @override
+  String get boatMotorboat => 'Bateau à moteur';
+
+  @override
+  String get createBoatLater =>
+      'Vous compléterez la fiche (longueur, immatriculation, port d\'attache…) sur l\'Application web, « Bateaux ».';
+
+  @override
+  String get createBoatOffline =>
+      'Pas de connexion Internet : la fiche du bateau se crée en ligne. Réessayez une fois connecté.';
 
   @override
   String get locationTitle => 'Votre position';

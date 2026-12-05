@@ -1912,8 +1912,56 @@ abstract class AppLocalizations {
   /// No description provided for @noBoatYet.
   ///
   /// In fr, this message translates to:
-  /// **'Aucun bateau dans votre compte : créez d\'abord la fiche de votre bateau sur la plateforme Web (« Bateaux »).'**
+  /// **'Aucun bateau dans votre compte : créez la fiche de votre bateau pour démarrer.'**
   String get noBoatYet;
+
+  /// No description provided for @createBoatTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer mon bateau'**
+  String get createBoatTitle;
+
+  /// No description provided for @createBoat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer'**
+  String get createBoat;
+
+  /// No description provided for @boatName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom du bateau'**
+  String get boatName;
+
+  /// No description provided for @boatNameRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez le nom du bateau.'**
+  String get boatNameRequired;
+
+  /// No description provided for @boatSailboat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voilier'**
+  String get boatSailboat;
+
+  /// No description provided for @boatMotorboat.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bateau à moteur'**
+  String get boatMotorboat;
+
+  /// No description provided for @createBoatLater.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous compléterez la fiche (longueur, immatriculation, port d\'attache…) sur l\'Application web, « Bateaux ».'**
+  String get createBoatLater;
+
+  /// No description provided for @createBoatOffline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de connexion Internet : la fiche du bateau se crée en ligne. Réessayez une fois connecté.'**
+  String get createBoatOffline;
 
   /// No description provided for @locationTitle.
   ///

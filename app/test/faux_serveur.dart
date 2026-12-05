@@ -77,6 +77,10 @@ class FauxServeurNautiLink {
 
   /// Navigation « Alizé — Houat » en cours sur le serveur.
   bool navigationEnCours = true;
+
+  /// Compte sans bateau (RG-NAV-34) ; `POST /v1/bateaux` les ajoute ici.
+  bool sansBateau = false;
+  final bateauxCrees = <Map<String, Object?>>[];
   bool quotaEpuise = false;
 
   /// Refus du prochain démarrage reçu : (statut, code, message).
@@ -519,11 +523,13 @@ class FauxServeurNautiLink {
       }
     }
     if (chemin.startsWith('/v1/bateaux/') && chemin.endsWith('/telephone')) {
-      associations[chemin.split('/')[3]] = (c as Map)['appareilId'] as String;
+      final id = chemin.split('/')[3];
+      associations[id] = (c as Map)['appareilId'] as String;
+      final cree = bateauxCrees.where((b) => b['id'] == id).firstOrNull;
       return reponse(200, {
-        'id': chemin.split('/')[3],
-        'nom': 'Alizé',
-        'type': 'voilier',
+        'id': id,
+        'nom': cree?['nom'] ?? 'Alizé',
+        'type': cree?['type'] ?? 'voilier',
         'appareilAssocieId': c['appareilId'],
       });
     }
@@ -586,6 +592,19 @@ class FauxServeurNautiLink {
           ],
           'abonnement': {'actif': false},
         });
+      case ('POST', '/v1/bateaux'):
+        final b = {
+          'id': 'b${10 + bateauxCrees.length}',
+          'nom': (c as Map)['nom'],
+          'type': c['type'],
+        };
+        bateauxCrees.add(b);
+        return reponse(201, b);
+      case ('GET', '/v1/bateaux') when sansBateau:
+        return reponse(200, [
+          for (final b in bateauxCrees)
+            {...b, 'appareilAssocieId': associations[b['id']]},
+        ]);
       case ('GET', '/v1/bateaux'):
         return reponse(200, [
           {

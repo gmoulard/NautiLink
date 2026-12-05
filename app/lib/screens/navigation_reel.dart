@@ -152,24 +152,134 @@ Future<void> openStartReel(BuildContext context) async {
     if (ok != true) return;
     await depot.session.voirRappelPremiereNavigation();
   }
-  final bateaux = await depot.bateauxDuTelephone();
+  var bateaux = await depot.bateauxDuTelephone();
   if (!context.mounted) return;
   if (bateaux.isEmpty) {
-    // Compte sans bateau : la fiche se crée sur le Web (D-132, D-141).
-    await showDialog<void>(
+    // Compte sans bateau : création de la fiche sur place, nom et type,
+    // complétée ensuite sur le Web (RG-NAV-34, D-232).
+    final cree = await showDialog<BateauNl>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        content: Text(l.noBoatYet),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l.ok)),
-        ],
-      ),
+      barrierDismissible: false,
+      builder: (_) => const CreerBateauDialog(),
     );
-    return;
+    if (cree == null || !context.mounted) return;
+    bateaux = [cree];
   }
   await Navigator.of(
     context,
   ).push(MaterialPageRoute(builder: (_) => StartReelScreen(bateaux: bateaux)));
+}
+
+/// « Créer mon bateau » (RG-NAV-34, D-232) : nom et type, les autres
+/// éléments de la fiche (RG-BAT-01) se complètent sur le Web (« Bateaux »).
+class CreerBateauDialog extends StatefulWidget {
+  const CreerBateauDialog({super.key});
+
+  @override
+  State<CreerBateauDialog> createState() => _CreerBateauDialogState();
+}
+
+class _CreerBateauDialogState extends State<CreerBateauDialog> {
+  final nom = TextEditingController();
+  String type = 'voilier';
+  bool envoi = false;
+  String? erreur;
+
+  @override
+  void dispose() {
+    nom.dispose();
+    super.dispose();
+  }
+
+  Future<void> _creer() async {
+    final l = AppLocalizations.of(context);
+    final texte = nom.text.trim();
+    if (texte.isEmpty) {
+      setState(() => erreur = l.boatNameRequired);
+      return;
+    }
+    setState(() {
+      envoi = true;
+      erreur = null;
+    });
+    try {
+      final b = await _depot(context).creerBateau(nom: texte, type: type);
+      if (mounted) Navigator.pop(context, b);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        envoi = false;
+        erreur = e is HorsConnexion ? l.createBoatOffline : messageErreur(l, e);
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(l.createBoatTitle),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l.noBoatYet),
+            const SizedBox(height: 16),
+            TextField(
+              key: const Key('nomBateau'),
+              controller: nom,
+              enabled: !envoi,
+              autofocus: true,
+              maxLength: 200,
+              textCapitalization: TextCapitalization.words,
+              decoration: InputDecoration(labelText: l.boatName),
+              onSubmitted: (_) => _creer(),
+            ),
+            const SizedBox(height: 8),
+            SegmentedButton<String>(
+              segments: [
+                ButtonSegment(value: 'voilier', label: Text(l.boatSailboat)),
+                ButtonSegment(value: 'moteur', label: Text(l.boatMotorboat)),
+              ],
+              selected: {type},
+              onSelectionChanged: envoi
+                  ? null
+                  : (v) => setState(() => type = v.first),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              l.createBoatLater,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            if (erreur != null) ...[
+              const SizedBox(height: 12),
+              Text(
+                erreur!,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: envoi ? null : () => Navigator.pop(context),
+          child: Text(l.cancel),
+        ),
+        FilledButton(
+          onPressed: envoi ? null : _creer,
+          child: envoi
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : Text(l.createBoat),
+        ),
+      ],
+    );
+  }
 }
 
 /// Écran de démarrage (cahier des charges §5.3) de la vraie application.
@@ -2016,7 +2126,9 @@ class _SosReelScreenState extends State<SosReelScreen> {
                 p.$2 == NaturePosition.aucune ? Icons.gps_off : Icons.gps_fixed,
                 textePosition!,
                 null,
-                couleur: p.$2 == NaturePosition.actuelle ? null : NlColors.alert,
+                couleur: p.$2 == NaturePosition.actuelle
+                    ? null
+                    : NlColors.alert,
               ),
             ...switch (sms?.$1) {
               IssueSms.sansDestinataire => [
@@ -2514,16 +2626,15 @@ class _ParametresNavigationScreenState
     final smsCircuit = depot.canalSms.disponible;
     final petit = Theme.of(context).textTheme.bodySmall;
     if (!frequencies.contains(frequence)) frequence = 60;
-    Widget coche(String cle, Set<String> s, String id, bool possible) =>
-        Center(
-          child: Checkbox(
-            key: Key('params-$cle-$id'),
-            value: s.contains(id),
-            onChanged: possible
-                ? (v) => setState(() => v == true ? s.add(id) : s.remove(id))
-                : null,
-          ),
-        );
+    Widget coche(String cle, Set<String> s, String id, bool possible) => Center(
+      child: Checkbox(
+        key: Key('params-$cle-$id'),
+        value: s.contains(id),
+        onChanged: possible
+            ? (v) => setState(() => v == true ? s.add(id) : s.remove(id))
+            : null,
+      ),
+    );
     return Scaffold(
       appBar: AppBar(title: Text(l.voyageParams)),
       body: ListView(

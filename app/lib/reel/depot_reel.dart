@@ -784,6 +784,48 @@ class DepotReel extends Depot {
     return miens.isNotEmpty ? miens : _bateaux;
   }
 
+  /// « Créer mon bateau » au démarrage d'un compte sans bateau (RG-NAV-34,
+  /// D-232) : fiche réduite au nom et au type, complétée ensuite sur le Web
+  /// (« Bateaux ») ; le bateau est associé à ce téléphone. Demande Internet :
+  /// [HorsConnexion] ou [ErreurApi] sinon.
+  Future<BateauNl> creerBateau({
+    required String nom,
+    required String type,
+  }) async {
+    final cree = BateauNl.depuisJson(
+      await api.appelObjet(
+        'POST',
+        '/v1/bateaux',
+        json: {'nom': nom, 'type': type},
+      ),
+    );
+    if (cree == null) throw const ErreurApi(500, 'erreur_interne', '');
+    var bateau = cree;
+    if (plateforme != null) {
+      final appareil = await session.appareilId();
+      try {
+        bateau =
+            BateauNl.depuisJson(
+              await api.appelObjet(
+                'PUT',
+                '/v1/bateaux/${cree.id}/telephone',
+                json: {'appareilId': appareil},
+              ),
+            ) ??
+            cree;
+      } on ErreurApi catch (e) {
+        // Le démarrage associera le téléphone (D-132).
+        debugPrint('Association du nouveau bateau : $e');
+      }
+    }
+    _bateaux = [..._bateaux, bateau];
+    await base.ecrireCopie('bateaux', [
+      for (final b in _bateaux) b.versJson(),
+    ], DateTime.now());
+    _notifier();
+    return bateau;
+  }
+
   /// « Envoi message – Début de navigation » (RG-NAV-08). Un bateau associé à
   /// un autre téléphone passe d'abord à celui-ci (D-132) ; sans Internet, le
   /// serveur le refusera, et le refus sera affiché (D-140).

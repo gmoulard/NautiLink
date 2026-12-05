@@ -316,6 +316,9 @@ Tout est réalisé : voir [Actions réalisées](Todo-done.md).
   - Critères d'acceptation : copie hors ligne anglaise (`assets/memo/securite-en.html`) ouverte quand l'application est en anglais, et le lien « Memo » des pieds de page vers `https://nautilink.org/en/memo.html` ; essai `test/memo_test.dart` étendu ; `flutter analyze` et `flutter test` sans erreur.
 - [ ] **TODO-5.36**: Demande du 2026-12-03 (conversation) : l'utilisateur ne voit pas de changement de langue dans l'application mobile. Le choix « Langue » existe depuis le 2026-11-26 (menu ⋮ de l'accueil → « Paramètres », premier champ, `SettingsScreen` de `lib/screens/compte.dart`, vraie application seulement). Dépend de : aucune.
   - Critères d'acceptation : choix constaté par l'utilisateur sur Android et sur iPhone avec la version publiée ; s'il n'y est pas, cause trouvée et corrigée ; s'il est trop caché, `Q-nn` sur son emplacement.
+- [~] **TODO-5.37**: Demande du 2026-12-05 (conversation, capture d'écran) : compte sans bateau, « Démarrer navigation » ne propose que « OK » et renvoie au Web ; la page doit proposer la création d'un bateau. Dépend de : aucune.
+  - Fait (2026-12-05, [D-232](../07-decisions.md#d-232)) : « Créer mon bateau » (nom, type) dans `app/lib/screens/navigation_reel.dart`, `creerBateau` dans `app/lib/reel/depot_reel.dart` (`POST /v1/bateaux` puis association au téléphone), essai dans `test/navigation_reel_widget_test.dart` ; RG-NAV-34 et RG-BAT-05 mis à jour.
+  - Critères d'acceptation : sur un compte sans bateau, l'utilisateur crée son bateau depuis le téléphone et arrive sur l'écran de démarrage ; `flutter analyze` et `flutter test` sans erreur.
 
 ## 6. Étape 3 — Application web
 

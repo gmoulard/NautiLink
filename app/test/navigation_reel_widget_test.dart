@@ -123,7 +123,9 @@ void main() {
           matching: find.byType(DropdownButton<int>),
         ),
       );
-      expect(menu.items!.map((i) => i.value), [for (var i = 1; i <= 100; i++) i]);
+      expect(menu.items!.map((i) => i.value), [
+        for (var i = 1; i <= 100; i++) i,
+      ]);
       expect(menu.value, 2);
       // RG-NAV-05, D-215 : fréquence en menu déroulant des 11 valeurs.
       final freq = tester.widget<DropdownButton<int>>(
@@ -150,6 +152,39 @@ void main() {
       expect(cases.first['contactId'], 'c1');
       expect(cases.first['alerteSeulement'], isTrue);
       expect(cases.first['sms'], isTrue);
+    },
+  );
+
+  testWidgets(
+    'compte sans bateau : « Créer mon bateau » puis écran de démarrage (RG-NAV-34, D-232)',
+    (tester) async {
+      serveur.sansBateau = true;
+      await connecter(tester);
+      await toucher(tester, 'Démarrer navigation');
+      await toucher(tester, 'J\'ai compris');
+      expect(find.text('Créer mon bateau'), findsOneWidget);
+      // Nom obligatoire.
+      await toucher(tester, 'Créer');
+      expect(find.text('Indiquez le nom du bateau.'), findsOneWidget);
+      expect(serveur.bateauxCrees, isEmpty);
+
+      // Hors connexion : message, la fenêtre reste ouverte.
+      await tester.enterText(find.byKey(const Key('nomBateau')), ' Mistral ');
+      serveur.coupe = true;
+      await toucher(tester, 'Créer');
+      expect(find.textContaining('Pas de connexion Internet'), findsOneWidget);
+      serveur.coupe = false;
+
+      await toucher(tester, 'Bateau à moteur');
+      await toucher(tester, 'Créer');
+      expect(serveur.bateauxCrees.single, {
+        'id': 'b10',
+        'nom': 'Mistral',
+        'type': 'moteur',
+      });
+      // Associé à ce téléphone, puis écran de démarrage avec ce bateau.
+      expect(serveur.associations['b10'], isNotNull);
+      expect(find.text('Bateau : Mistral'), findsOneWidget);
     },
   );
 
@@ -212,9 +247,8 @@ void main() {
         find.byWidgetPredicate(
           (w) =>
               w is Text &&
-              RegExp(
-                r'^Dernier envoi \d\d:\d\d, prochain prévu \d\d:\d\d$',
-              ).hasMatch(w.data ?? ''),
+              RegExp(r'^Dernier envoi \d\d:\d\d, prochain prévu \d\d:\d\d$')
+                  .hasMatch(w.data ?? ''),
         ),
         findsOneWidget,
       );
@@ -298,8 +332,10 @@ void main() {
       await naviguer(tester);
       await reveal(tester, find.byKey(const Key('voyage-params')));
       final y = tester.getTopLeft(find.text('Journal de bord')).dy;
-      expect(tester.getTopLeft(find.byKey(const Key('voyage-params'))).dy,
-          greaterThan(y));
+      expect(
+        tester.getTopLeft(find.byKey(const Key('voyage-params'))).dy,
+        greaterThan(y),
+      );
       await tester.tap(find.byKey(const Key('voyage-params')));
       await attendre(tester);
       expect(find.text('Paramètres navigation'), findsWidgets);
@@ -389,7 +425,10 @@ void main() {
       // compte comme vide : pas d'envoi, la fenêtre reste ouverte.
       final note = tester.widget<TextField>(find.byKey(const Key('note-text')));
       expect(note.controller!.text, 'Avarie sur Alizé : ');
-      expect(note.controller!.selection.baseOffset, 'Avarie sur Alizé : '.length);
+      expect(
+        note.controller!.selection.baseOffset,
+        'Avarie sur Alizé : '.length,
+      );
       await toucher(tester, 'Valider l\'envoi');
       expect(find.byKey(const Key('note-text')), findsOneWidget);
       expect(evenements(), isEmpty);
@@ -515,7 +554,10 @@ void main() {
       find.byKey(const Key('sos-problem')),
     );
     expect(champ.controller!.text, 'Détresse sur Alizé : ');
-    expect(champ.controller!.selection.baseOffset, champ.controller!.text.length);
+    expect(
+      champ.controller!.selection.baseOffset,
+      champ.controller!.text.length,
+    );
     // Modèle laissé tel quel : SOS sans problème rencontré.
     await toucher(tester, 'Confirmer le SOS');
     await attendre(tester);

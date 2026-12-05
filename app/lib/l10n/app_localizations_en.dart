@@ -1072,8 +1072,33 @@ class AppLocalizationsEn extends AppLocalizations {
       'Free voyage quota used up: the voyage cannot start. Wait for minutes to become available again, or subscribe.';
 
   @override
-  String get noBoatYet =>
-      'No boat in your account: first create your boat on the web platform (\"Boats\").';
+  String get noBoatYet => 'No boat in your account: create your boat to start.';
+
+  @override
+  String get createBoatTitle => 'Create my boat';
+
+  @override
+  String get createBoat => 'Create';
+
+  @override
+  String get boatName => 'Boat name';
+
+  @override
+  String get boatNameRequired => 'Enter the boat\'s name.';
+
+  @override
+  String get boatSailboat => 'Sailboat';
+
+  @override
+  String get boatMotorboat => 'Motorboat';
+
+  @override
+  String get createBoatLater =>
+      'You can complete the boat (length, registration, home port…) in the web app, \"Boats\".';
+
+  @override
+  String get createBoatOffline =>
+      'No Internet connection: the boat is created online. Try again once connected.';
 
   @override
   String get locationTitle => 'Your position';
