@@ -71,7 +71,7 @@ Tout ce qui n'est pas encore décidé est ici, et seulement ici. Chaque question
 ### <a id="q-103"></a>Q-103 — « Langue » dans un écran « Mon compte » de l'application mobile
 
 - Priorité : plus tard.
-- Décidé (D-237, 2026-12-05) : « Langue » dans « Paramètres » et sur l'écran de connexion de l'application mobile.
+- Décidé (D-238, 2026-12-05) : « Langue » dans « Paramètres » et sur l'écran de connexion de l'application mobile.
 - Reste : l'utilisateur a aussi demandé « Langue » dans « Mon compte », mais l'application mobile n'a pas d'écran « Mon compte » (D-236 ; « Supprimer mon compte » est dans « Assistance », RG-CPT-14). Le constat du 2026-12-05 qui le laissait croire était faux.
 - Choix possibles : a) rien de plus, « Paramètres » et l'écran de connexion suffisent ; b) créer un écran « Mon compte » dans l'application mobile (nom, adresse e-mail, langue, case du lien public, « Supprimer mon compte »), comme sur l'Application web ; c) mettre « Langue » aussi dans « Assistance ».
 - Proposition (non validée) : aucune ; à trancher par l'utilisateur.

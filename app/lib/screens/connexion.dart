@@ -202,7 +202,7 @@ class _ConnexionScreenState extends State<ConnexionScreen> {
                           style: Theme.of(context).textTheme.bodyMedium,
                         ),
                         const SizedBox(height: 16),
-                        // Langue choisie avant la connexion (RG-PRM-03, D-237).
+                        // Langue choisie avant la connexion (RG-PRM-03, D-238).
                         ChoixLangue(
                           key: const Key('login-language'),
                           depot: depot,

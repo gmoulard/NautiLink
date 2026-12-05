@@ -146,12 +146,9 @@ class DepotReel extends Depot {
     );
   }
 
-  static String _pageParDefaut(String id) {
-    final b = kApiUrl.endsWith('/api')
-        ? kApiUrl.substring(0, kApiUrl.length - 4)
-        : kApiUrl;
-    return '$b/navigations/$id';
-  }
+  /// Page d'une navigation sur l'Application web, domaine des liens des SMS
+  /// (D-237).
+  static String _pageParDefaut(String id) => '$kWebUrl/navigations/$id';
 
   /// `android` ou `ios` (schéma `Appareil`) ; vide sur le Web, qui n'est pas un téléphone.
   static String? plateformeDuTelephone() {
@@ -625,7 +622,7 @@ class DepotReel extends Depot {
     await session.choisirLangue(langue);
     _notifier();
     // Sur l'écran de connexion : gardée sur le téléphone, envoyée au compte
-    // à l'ouverture de la session (D-237).
+    // à l'ouverture de la session (D-238).
     if (_etat != EtatSession.connecte) return;
     try {
       await api.appel('PATCH', '/v1/compte', json: {'langue': effective});
@@ -999,7 +996,7 @@ class DepotReel extends Depot {
 
   /// Langue choisie sur l'écran de connexion, avant d'avoir une session :
   /// le compte la reçoit pour les SMS, les e-mails et le journal (RG-PRM-04,
-  /// D-237).
+  /// D-238).
   Future<void> _envoyerLangueChoisie() async {
     final langue = session.langue;
     if (langue == null || profil?.langue == langue) return;

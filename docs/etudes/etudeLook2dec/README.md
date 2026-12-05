@@ -1,6 +1,6 @@
 # Étude du look de l'application mobile — décembre 2026
 
-Étude demandée le 2026-12-05 à partir des captures de l'application **0.5.23**. Statut : **tranché le 2026-12-05** ([D-232](../../07-decisions.md#d-232)) : l'utilisateur est parti du look actuel et l'a retouché dans l'atelier (palette bleue du thème clair) ; les propositions restent pour les ateliers suivants. Look en vigueur : [05-identite-marque.md §15](../../05-identite-marque.md).
+Étude demandée le 2026-12-05 à partir des captures de l'application **0.5.23**. Statut : **tranché le 2026-12-05** ([D-232](../../07-decisions.md#d-232)) : l'utilisateur est parti du look actuel et l'a retouché dans l'atelier (palette bleue du thème clair), puis a demandé la version sombre de cette palette avec les textes en rouge ([D-235](../../07-decisions.md#d-235)) ; les propositions restent pour les ateliers suivants. Look en vigueur : [05-identite-marque.md §15](../../05-identite-marque.md).
 
 | Fichier | Contenu |
 |---------|---------|
@@ -31,4 +31,4 @@ Ouvrir les pages HTML depuis une copie du dépôt (elles lisent `app/assets/` et
 
 ## Suite
 
-Atelier ([atelier.md](atelier.md)) → demande de l'utilisateur → décision `D-nn` → §15 de l'identité → action du TODO. Premier passage : [D-232](../../07-decisions.md#d-232), mis en œuvre par TODO-5.38 (application 0.5.24).
+Atelier ([atelier.md](atelier.md)) → demande de l'utilisateur → décision `D-nn` → §15 de l'identité → action du TODO. Premier passage : [D-232](../../07-decisions.md#d-232), mis en œuvre par TODO-5.38 (application 0.5.24) ; thème sombre : [D-235](../../07-decisions.md#d-235), TODO-5.41 (application 0.5.26).

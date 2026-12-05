@@ -21,7 +21,7 @@ type config struct {
 	SMTPMotDePasse  string
 	Expediteur      string // NAUTILINK_EXPEDITEUR, adresse de l'expéditeur
 	// AdressePublique : NAUTILINK_ADRESSE_PUBLIQUE, adresse vue des
-	// utilisateurs, chemin compris (ex. https://vdl.moulard.org/nautilink),
+	// utilisateurs, chemin compris (https://app.nautilink.org/nautilink, D-237),
 	// pour les liens des e-mails ; vide : déduite de la requête.
 	AdressePublique string
 	// Identifiants clients OAuth (NAUTILINK_GOOGLE_CLIENTS,

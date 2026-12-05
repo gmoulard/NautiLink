@@ -55,7 +55,7 @@ void main() {
   );
 
   testWidgets(
-    'téléphone en français, anglais choisi sur l\'écran de connexion puis envoyé au compte (RG-PRM-03, D-237)',
+    'téléphone en français, anglais choisi sur l\'écran de connexion puis envoyé au compte (RG-PRM-03, D-238)',
     (tester) async {
       SharedPreferences.setMockInitialValues({});
       tester.platformDispatcher.localeTestValue = const Locale('fr', 'FR');

@@ -6,7 +6,7 @@ import '../reel/depot_reel.dart';
 /// Choix « Langue » de la vraie application (RG-PRM-03) : « Langue du
 /// téléphone », « Français » ou « English ». Un seul réglage, gardé sur le
 /// téléphone et envoyé au compte une fois connecté, proposé dans
-/// « Paramètres » et sur l'écran de connexion (D-237).
+/// « Paramètres » et sur l'écran de connexion (D-238).
 class ChoixLangue extends StatelessWidget {
   const ChoixLangue({super.key, required this.depot});
 
