@@ -163,12 +163,7 @@ class _RecapitulatifScreenState extends State<RecapitulatifScreen> {
           if (meteoArrivee != null)
             Text(info(l.infoWeatherEnd, texteMeteo(l, meteoArrivee))),
           Text(info(l.infoDuration, fmtDuration(l, duree))),
-          Text(
-            info(
-              l.infoDistance,
-              l.distanceNm((distance! / 1852).toStringAsFixed(1)),
-            ),
-          ),
+          Text(info(l.infoDistance, l.distanceNm(fmtMilles(l, distance!)))),
           if (trace.isNotEmpty) ...[
             const SizedBox(height: 12),
             SizedBox(

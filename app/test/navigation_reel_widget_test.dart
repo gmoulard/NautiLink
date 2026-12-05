@@ -622,7 +622,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Durée : 1 h 35 min'), findsOneWidget);
-      expect(find.text('Distance : 6.0 milles'), findsOneWidget);
+      expect(find.text('Distance : 6,0 milles'), findsOneWidget);
       expect(find.byKey(const Key('follow-map')), findsOneWidget);
       expect(find.byKey(const Key('map-attribution')), findsOneWidget);
       expect(find.byKey(const Key('recap-offline')), findsNothing);
@@ -658,7 +658,7 @@ void main() {
       expect(find.byKey(const Key('recap-offline')), findsOneWidget);
       expect(find.text('Alizé — Houat'), findsOneWidget);
       expect(find.text('Personnes à bord : 1'), findsOneWidget);
-      expect(find.text('Distance : 0.0 milles'), findsOneWidget);
+      expect(find.text('Distance : 0,0 milles'), findsOneWidget);
       // Positions du téléphone : la carte reste affichée.
       expect(find.byKey(const Key('follow-map')), findsOneWidget);
       await reveal(tester, find.text('Retour à l\'accueil'));

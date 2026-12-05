@@ -179,7 +179,7 @@ class _DetailNavigationScreenState extends State<DetailNavigationScreen> {
                 if (r.distanceMetres != null)
                   InfoGras(
                     l.infoDistance,
-                    l.distanceNm((r.distanceMetres! / 1852).toStringAsFixed(1)),
+                    l.distanceNm(fmtMilles(l, r.distanceMetres!)),
                   ),
                 if (s.trace.isNotEmpty) ...[
                   const SizedBox(height: 12),

@@ -124,9 +124,7 @@ class _NavigationSuivieScreenState extends State<NavigationSuivieScreen> {
                   Text(
                     info(
                       l.infoDistance,
-                      l.distanceNm(
-                        (r.distanceMetres! / 1852).toStringAsFixed(1),
-                      ),
+                      l.distanceNm(fmtMilles(l, r.distanceMetres!)),
                     ),
                   ),
                 if (d.personnesABord != null)
