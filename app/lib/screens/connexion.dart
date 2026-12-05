@@ -7,6 +7,7 @@ import '../reel/api.dart';
 import '../reel/depot_reel.dart';
 import '../reel/identites.dart';
 import '../theme.dart';
+import 'langue.dart';
 import 'pied.dart';
 import 'warning.dart';
 
@@ -200,7 +201,13 @@ class _ConnexionScreenState extends State<ConnexionScreen> {
                           textAlign: TextAlign.center,
                           style: Theme.of(context).textTheme.bodyMedium,
                         ),
-                        const SizedBox(height: 20),
+                        const SizedBox(height: 16),
+                        // Langue choisie avant la connexion (RG-PRM-03, D-237).
+                        ChoixLangue(
+                          key: const Key('login-language'),
+                          depot: depot,
+                        ),
+                        const SizedBox(height: 16),
                         if (depot.sessionExpiree) ...[
                           Text(
                             l.sessionExpired,

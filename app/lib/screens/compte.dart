@@ -12,6 +12,7 @@ import '../reel/sms_navigation.dart';
 import '../theme.dart';
 import 'pied.dart';
 import 'connexion.dart';
+import 'langue.dart';
 import 'memo.dart';
 
 /// Écrans « Autres écrans » de l'application mobile (cahier des charges §5.5) :
@@ -829,32 +830,7 @@ class SettingsScreen extends StatelessWidget {
           ],
           // RG-PRM-03 : langue du téléphone par défaut, ou choisie.
           if (depot is DepotReel) ...[
-            DropdownButtonFormField<String>(
-              key: const Key('settings-language'),
-              isExpanded: true,
-              initialValue: depot.langueChoisie ?? '',
-              decoration: InputDecoration(
-                labelText: l.settingsLanguage,
-                border: const OutlineInputBorder(),
-              ),
-              items: [
-                DropdownMenuItem(value: '', child: Text(l.languagePhone)),
-                DropdownMenuItem(value: 'fr', child: Text(l.languageFrench)),
-                DropdownMenuItem(value: 'en', child: Text(l.languageEnglish)),
-              ],
-              onChanged: (v) {
-                final choix = v == null || v.isEmpty ? null : v;
-                final telephone = WidgetsBinding
-                    .instance
-                    .platformDispatcher
-                    .locale
-                    .languageCode;
-                depot.choisirLangue(
-                  choix,
-                  effective: choix ?? (telephone == 'en' ? 'en' : 'fr'),
-                );
-              },
-            ),
+            ChoixLangue(key: const Key('settings-language'), depot: depot),
             const SizedBox(height: 16),
           ],
           DropdownButtonFormField<int>(

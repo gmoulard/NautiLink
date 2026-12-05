@@ -68,11 +68,12 @@ Tout ce qui n'est pas encore décidé est ici, et seulement ici. Chaque question
 - Décidé (D-87) : le nom NautiLink est gardé, sous réserve des vérifications ci-dessous.
 - Reste : consulter les bases de marques INPI, EUIPO et OMPI ; obtenir un avis juridique (cas Nauti-Link) ; puis réserver les domaines et les comptes libres.
 
-### <a id="q-103"></a>Q-103 — Emplacement du choix de la langue dans l'application mobile
+### <a id="q-103"></a>Q-103 — « Langue » dans un écran « Mon compte » de l'application mobile
 
-- Priorité : lancement.
-- Cas : le 2026-12-03, l'utilisateur ne trouve pas comment changer la langue de l'application mobile ([D-231](07-decisions.md#d-231), TODO-5.36). Constat du 2026-12-05 : le choix « Langue » (« Langue du téléphone », « Français », « English ») existe dans la vraie application depuis la version 0.5.19 (2026-12-02 au soir), avant les versions publiées le 2026-12-03 (0.5.22 et suivantes) ; il est le premier champ de « Paramètres », dans le menu ⋮ de l'accueil, seulement une fois connecté ([RG-PRM-03](02-regles-metier.md#rg-prm-03)). Il n'apparaît ni sur l'écran de connexion ni dans « Mon compte » ; l'Application web le propose dans « Paramètres » et dans « Mon compte ». Rien ne prouve un défaut : le choix est sans doute trop caché, ou la version installée sur le téléphone était antérieure à la 0.5.19.
-- Choix possibles : a) le laisser seulement dans « Paramètres » ; b) l'ajouter aussi dans « Mon compte », comme sur l'Application web ; c) l'ajouter aussi sur l'écran de connexion (avant d'avoir un compte) ; d) b et c.
+- Priorité : plus tard.
+- Décidé (D-237, 2026-12-05) : « Langue » dans « Paramètres » et sur l'écran de connexion de l'application mobile.
+- Reste : l'utilisateur a aussi demandé « Langue » dans « Mon compte », mais l'application mobile n'a pas d'écran « Mon compte » (D-236 ; « Supprimer mon compte » est dans « Assistance », RG-CPT-14). Le constat du 2026-12-05 qui le laissait croire était faux.
+- Choix possibles : a) rien de plus, « Paramètres » et l'écran de connexion suffisent ; b) créer un écran « Mon compte » dans l'application mobile (nom, adresse e-mail, langue, case du lien public, « Supprimer mon compte »), comme sur l'Application web ; c) mettre « Langue » aussi dans « Assistance ».
 - Proposition (non validée) : aucune ; à trancher par l'utilisateur.
 
 ### <a id="q-30"></a>Q-30 — Maquettes et accessibilité
