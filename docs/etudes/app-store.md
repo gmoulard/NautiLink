@@ -310,7 +310,7 @@ En place :
 
 Manque :
 
-- **Google Play n'accepte que le format Android App Bundle (`.aab`)** pour une nouvelle application ; le workflow ne construit que des APK. Le § 13 donne la construction à la main ; un job du workflow qui construit l'AAB et l'envoie à la Play Console (comme pour l'App Store) reste à faire (§ 20, question 4) ;
+- **Google Play n'accepte que le format Android App Bundle (`.aab`)** pour une nouvelle application. Le workflow « AppAndroidAPK » le construit avec la clé fixe et le publie dans l'artefact « aab-google-play » de l'exécution (`nautilink<version>-<build>.aab`, hors de la release GitHub) : le télécharger (onglet « Actions », exécution, « Artifacts ») et l'importer à la main dans la Play Console. Le § 13.2 donne la construction à la main ; l'envoi automatique à la Play Console reste à faire (§ 20, question 4) ;
 - le compte développeur, l'application dans la Play Console, ses déclarations, l'achat intégré et le compte de service du serveur (§ 12 à § 17).
 
 Ordre à suivre : compte (§ 12), clé et AAB (§ 13), application (§ 14), déclarations (§ 15), fiche (§ 16), achat (§ 17), essais et production (§ 18). Compter une demi-journée pour la saisie, plus **au moins 14 jours d'essai fermé** pour un compte personnel (§ 18.2) et la relecture de Google (quelques heures à 7 jours, souvent plus pour un nouveau compte ou une déclaration SMS).

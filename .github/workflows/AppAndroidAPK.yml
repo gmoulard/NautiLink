@@ -11,8 +11,10 @@ name: AppAndroidAPK
 # marquée « latest », avec SHA256SUMS.txt ; le workflow « AppIphoneIPA » du
 # même commit y ajoute l'IPA (même build, D-217) : le premier des deux crée la
 # release, le second y ajoute son fichier (job « release », un à la fois par
-# étiquette). Le site ne publie plus les fichiers. Aucune publication sur
-# Google Play (D-61).
+# étiquette). Le site ne publie plus les fichiers. Avec la clé fixe, construit
+# aussi l'AAB pour Google Play (artefact « aab-google-play »,
+# nautilink<version>-<build>.aab), importé à la main dans la Play Console
+# (docs/etudes/app-store.md § 13).
 # Versions (D-128, docs/09-versions.md) : version de app/pubspec.yaml ; build =
 # nombre de commits de main (git rev-list --count HEAD), le même que l'IPA du
 # même commit (D-217).
@@ -99,6 +101,14 @@ jobs:
             echo "::warning::Secrets de signature absents : APK de production signé avec une clé de débogage"
           fi
           flutter build apk --release $DEFINES --dart-define=NAUTILINK_MODE=reel
+          # Android App Bundle pour Google Play (docs/etudes/app-store.md § 13),
+          # mêmes définitions et même clé ; seulement avec la clé fixe (un AAB
+          # signé avec la clé de débogage est refusé par la Play Console).
+          if [ -n "$CLE_BASE64" ]; then
+            flutter build appbundle --release $DEFINES --dart-define=NAUTILINK_MODE=reel
+            mkdir -p ../google-play
+            cp build/app/outputs/bundle/release/app-release.aab "../google-play/nautilink$VERSION-$BUILD.aab"
+          fi
           rm -f "$RUNNER_TEMP/nautilink-production.jks"
           unset NAUTILINK_KEYSTORE
           mkdir -p ../livrables
@@ -116,6 +126,13 @@ jobs:
           name: apk
           path: livrables
           if-no-files-found: error
+          retention-days: 90
+      # AAB pour Google Play : artefact à part, hors de la release GitHub.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aab-google-play
+          path: google-play
+          if-no-files-found: ignore
           retention-days: 90
 
   # Release GitHub de la construction (D-228), sur main seulement et quand app/
