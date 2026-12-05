@@ -5,6 +5,8 @@
 ///   « vitrine ») ou vraie application branchée sur le serveur.
 /// - `--dart-define=NAUTILINK_API=<adresse>` : point d'entrée de l'API
 ///   (08-architecture.md §4), sans `/v1` final.
+/// - `--dart-define=NAUTILINK_WEB=<adresse>` : adresse de l'Application web,
+///   chemin compris, domaine des liens mis dans les SMS (D-237).
 library;
 
 enum ModeApplication { demo, reel }
@@ -23,6 +25,14 @@ const ModeApplication kMode = _mode == 'reel'
 const String kApiUrl = String.fromEnvironment(
   'NAUTILINK_API',
   defaultValue: 'https://vdl.moulard.org/nautilink/api',
+);
+
+/// Adresse de l'Application web, chemin compris, sans `/` final : base des
+/// liens des SMS (page d'une navigation), toujours sur `app.nautilink.org`
+/// même quand l'API est appelée ailleurs (D-237).
+const String kWebUrl = String.fromEnvironment(
+  'NAUTILINK_WEB',
+  defaultValue: 'https://app.nautilink.org/nautilink',
 );
 
 /// Achat unique de 10 ans, même identifiant sur Google Play et l'App Store

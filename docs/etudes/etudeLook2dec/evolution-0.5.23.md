@@ -4,7 +4,7 @@
 
 Statut : **proposition, non retenue pour l'instant** : l'utilisateur a choisi une autre retouche du look actuel ([D-232](../../07-decisions.md#d-232)). Les constats restent valables pour un prochain atelier.
 
-Suite donnée (2026-12-05) : le point 12 (icônes du menu ⋮, filet avant « Se déconnecter ») est repris par [D-232](../../07-decisions.md#d-232) (application 0.5.24) ; le format des nombres du point 9 (« 0,0 milles » au lieu de « 0.0 ») est corrigé dans l'application 0.5.29 (récapitulatif, suivi et détail d'une navigation), la barre de titre du récapitulatif reste à faire ; les autres points ne sont repris ni par D-232 ni par [D-235](../../07-decisions.md#d-235), et restent ouverts.
+Suite donnée (2026-12-05) : le point 12 (icônes du menu ⋮, filet avant « Se déconnecter ») est repris par [D-232](../../07-decisions.md#d-232) (application 0.5.24) ; le format des nombres du point 9 (« 0,0 milles » au lieu de « 0.0 ») est corrigé dans l'application 0.5.31 (récapitulatif, suivi et détail d'une navigation), la barre de titre du récapitulatif reste à faire ; les autres points ne sont repris ni par D-232 ni par [D-235](../../07-decisions.md#d-235), et restent ouverts.
 
 ## 1. Ce qui marche
 
