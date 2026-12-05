@@ -50,7 +50,7 @@ const LOOKS = [
   {
     id: "passerelle", num: "Proposition 1", nom: "Passerelle",
     idee: "Comme les instruments d'une passerelle de navire : fond très sombre, grands chiffres lumineux, rien de superflu. Pensé pour la nuit et pour ne pas éblouir le chef de bord.",
-    charte: "Thème sombre de la charte (D-97) poussé plus loin ; turquoise lumineux pour les actions ; rouge réservé au SOS.",
+    charte: "Thème sombre de la charte de l'époque (D-97, remplacé depuis par D-235) poussé plus loin ; turquoise lumineux pour les actions ; rouge réservé au SOS.",
     pour: ["Lisible la nuit sans perdre la vision nocturne", "Chiffres (durée, prochain envoi) visibles de loin", "Économise la batterie sur écran OLED"],
     contre: ["Austère en journée, peu « vacances »", "Le thème clair reste à dessiner à part"],
     vars: { bg: "#050F1C", bg2: "#0A1B2E", surface: "#0F2438", ink: "#E3EEF7", ink2: "#8FA9BF", primary: "#2BC0C6", "on-primary": "#04121F", soft: "#15314D", "on-soft": "#E3EEF7", sos: "#E35D5D", "on-sos": "#fff", pan: "#E35D5D", line: "#1D3A57", link: "#5AAEE6", radius: "14px", "btn-radius": "12px", "num-font": "ui-monospace, 'SF Mono', Menlo, Consolas, monospace", shadow: "none", "hero-color": "#0A1B2E", "hero-ink": "#E3EEF7", scale: "0.95" },

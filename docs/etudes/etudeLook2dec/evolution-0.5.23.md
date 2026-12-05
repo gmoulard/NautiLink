@@ -4,6 +4,8 @@
 
 Statut : **proposition, non retenue pour l'instant** : l'utilisateur a choisi une autre retouche du look actuel ([D-232](../../07-decisions.md#d-232)). Les constats restent valables pour un prochain atelier.
 
+Suite donnée (2026-12-05) : le point 12 (icônes du menu ⋮, filet avant « Se déconnecter ») est repris par [D-232](../../07-decisions.md#d-232) (application 0.5.24) ; les autres points ne sont repris ni par D-232 ni par [D-235](../../07-decisions.md#d-235), et restent ouverts (le point 9, « 0.0 milles » au lieu de « 0,0 », est toujours dans le récapitulatif, le suivi et le détail d'une navigation).
+
 ## 1. Ce qui marche
 
 - **Bandeau photo de l'accueil** (D-178) : le voilier sur le ciel, le logo et « NautiLink » se lisent bien ; c'est l'image de marque.
