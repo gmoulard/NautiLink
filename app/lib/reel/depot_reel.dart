@@ -146,12 +146,9 @@ class DepotReel extends Depot {
     );
   }
 
-  static String _pageParDefaut(String id) {
-    final b = kApiUrl.endsWith('/api')
-        ? kApiUrl.substring(0, kApiUrl.length - 4)
-        : kApiUrl;
-    return '$b/navigations/$id';
-  }
+  /// Page d'une navigation sur l'Application web, domaine des liens des SMS
+  /// (D-236).
+  static String _pageParDefaut(String id) => '$kWebUrl/navigations/$id';
 
   /// `android` ou `ios` (schéma `Appareil`) ; vide sur le Web, qui n'est pas un téléphone.
   static String? plateformeDuTelephone() {

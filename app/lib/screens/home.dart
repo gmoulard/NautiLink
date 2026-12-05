@@ -576,14 +576,9 @@ class _SavedVoyagesScreenState extends State<SavedVoyagesScreen> {
   }
 }
 
-/// Page d'une navigation sur la plateforme Web, servie par le serveur à côté
-/// de l'API (`<chemin>/navigations/<id>`, TODO-6.2).
-String voyagePageUrl(String id) {
-  final b = kApiUrl.endsWith('/api')
-      ? kApiUrl.substring(0, kApiUrl.length - 4)
-      : kApiUrl;
-  return '$b/navigations/$id';
-}
+/// Page d'une navigation sur la plateforme Web (`<chemin>/navigations/<id>`,
+/// TODO-6.2), sur le domaine de l'Application web (D-236).
+String voyagePageUrl(String id) => '$kWebUrl/navigations/$id';
 
 Future<void> openStart(BuildContext context) async {
   final state = AppScope.of(context);
